@@ -301,7 +301,7 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"buyuk","ust":"kısa üst yazı","metin":"1-3 kelimelik büyük yazı"}
   {"tur":"liste","maddeler":["en fazla 3 madde, her biri en fazla 5 kelime"]}
   {"tur":"taktik","dizilis":"4-2-3-1 gibi","vurgu":"defans|orta|hucum"}
-  {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","statlar":[["HIZ","88"],["DEF","90"]]}  (SADECE notta veri varsa)
+  {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
   İlk bölüm genelde "buyuk", son bölüm "kapanis" olsun. Görsellerdeki yazılar da doğru Türkçe karakterli olsun.
 - Bölüm etiketi (etiket) kısa olsun: örnek "İPUCU 1/3", "HABER", "TAHMİN", "SIRA SENDE".
@@ -326,7 +326,8 @@ Google aramasini kullanarak su konuyu GUNCEL kaynaklardan arastir: "{konu}"
 
 Kurallar:
 - Sadece arama sonuclarinda gercekten gecen bilgileri kullan. Emin olmadigin reyting, fiyat veya oyuncu YAZMA.
-- Oyuncu kartlari icin: oyuncu adi, kart turu (ornek: TOTW, Gold, Hero), genel reyting, mevki, varsa yaklasik fiyat (PS/Xbox).
+- Oyuncu kartlari icin: oyuncu adi, kart turu (ornek: TOTW, Gold, Hero), genel reyting, mevki, varsa yaklasik fiyat (PS/Xbox)
+  ve kaynakta yaziyorsa 6 ana istatistik (HIZ, SUT, PAS, TOP, DEF, FIZ) -> "statlar": [["HIZ","88"], ...].
 - En fazla 5 oyuncu.
 - Konu oyuncu listesi degil de gelisme/haber ise (ornek: "bu hafta UT'de neler oldu", yeni promo, SBC, etkinlik),
   "haberler" listesine en fazla 4 kisa madde yaz; her madde tarihli ve kaynakta gecen bir gelisme olsun.
@@ -336,7 +337,7 @@ Kurallar:
 Sadece su JSON'u yaz, baska hicbir sey yazma:
 {{"ozet":"bulduklarinin 2-3 cumlelik Turkce ozeti","bulunamadi":false,
  "haberler":["kisa Turkce madde", "..."],
- "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","not":"kisa aciklama"}}]}}"""
+ "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","statlar":[],"not":"kisa aciklama"}}]}}"""
 
 
 def arastir(konu):
@@ -552,6 +553,164 @@ def satir_bol(d, metin, font, max_w):
     if cur:
         satirlar.append(cur)
     return satirlar
+
+
+TEMALAR = {
+    # ust renk, alt renk, vurgu, yazi
+    "altin": ((92, 70, 22), (24, 18, 6), (255, 214, 102), (255, 246, 220)),
+    "neon": ((10, 60, 48), (3, 12, 22), (57, 255, 136), (235, 255, 245)),
+    "mor": ((70, 22, 110), (14, 6, 30), (214, 120, 255), (248, 236, 255)),
+    "buz": ((30, 70, 120), (6, 14, 34), (120, 210, 255), (236, 248, 255)),
+}
+
+
+def _sekil(w, h):
+    # ust kenari ortada sivri, yanlari egik, alti yuvarlak-kesik: ozgun kalkan
+    c = 70
+    return [(c, 0), (w / 2 - 40, 0), (w / 2, 26), (w / 2 + 40, 0), (w - c, 0), (w, c),
+            (w, h - 120), (w - 40, h - 60), (w / 2 + 60, h), (w / 2 - 60, h), (40, h - 60), (0, h - 120), (0, c)]
+
+
+def kart_ciz(veri, tema="neon", W=600, H=880):
+    ust, alt, vurgu, yazi = TEMALAR[tema]
+    S = 2  # yuksek cozunurlukte ciz, sonra kucult (puruzsuz kenar)
+    w, h = W * S, H * S
+    sek = [(x * S, y * S) for x, y in _sekil(W, H)]
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).polygon(sek, fill=255)
+
+    # zemin: dikey gradyan + kosegen parlama
+    zemin = Image.new("RGB", (w, h))
+    zd = ImageDraw.Draw(zemin)
+    for y in range(h):
+        k = y / h
+        zd.line([(0, y), (w, y)], fill=tuple(int(ust[i] * (1 - k) + alt[i] * k) for i in range(3)))
+    zemin = zemin.convert("RGBA")
+    # ince desen: altigen benzeri capraz cizgiler
+    des = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(des)
+    for x in range(-h, w, 26 * S):
+        dd.line([(x, h), (x + h * 0.6, 0)], fill=vurgu + (10,), width=2 * S)
+    for x in range(0, w + h, 26 * S):
+        dd.line([(x, h), (x - h * 0.6, 0)], fill=vurgu + (6,), width=2 * S)
+    zemin.alpha_composite(des)
+    # buyuk isik halkasi (oyuncu arkasi)
+    hal = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(hal).ellipse([w * 0.18, h * 0.06, w * 1.02, h * 0.62], fill=vurgu + (70,))
+    zemin.alpha_composite(hal.filter(ImageFilter.GaussianBlur(60 * S)))
+    # parlama seridi
+    par = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(par).polygon([(w * 0.55, 0), (w * 0.75, 0), (w * 0.25, h), (w * 0.05, h)], fill=(255, 255, 255, 22))
+    zemin.alpha_composite(par.filter(ImageFilter.GaussianBlur(18 * S)))
+
+    d = ImageDraw.Draw(zemin)
+
+    # oyuncu silueti (golgeli bust)
+    cx, cy = w * 0.62, h * 0.33
+    sil = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sil)
+    gov = [(cx - 210 * S, h * 0.585), (cx - 190 * S, cy + 95 * S), (cx - 70 * S, cy + 55 * S),
+           (cx, cy + 75 * S), (cx + 70 * S, cy + 55 * S), (cx + 190 * S, cy + 95 * S), (cx + 210 * S, h * 0.585)]
+    sd.polygon(gov, fill=(0, 0, 0, 150))
+    sd.polygon([(cx - 48 * S, cy + 30 * S), (cx + 48 * S, cy + 30 * S), (cx + 40 * S, cy + 70 * S), (cx - 40 * S, cy + 70 * S)],
+               fill=(0, 0, 0, 160))
+    sd.ellipse([cx - 78 * S, cy - 120 * S, cx + 78 * S, cy + 48 * S], fill=(0, 0, 0, 160))
+    # yaka cizgisi
+    sd.line([(cx - 60 * S, cy + 58 * S), (cx, cy + 92 * S), (cx + 60 * S, cy + 58 * S)], fill=vurgu + (180,), width=6 * S)
+    zemin.alpha_composite(sil)
+    # silueti alttan karartarak bilgi alanina yumusak gecis
+    kar = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    kd = ImageDraw.Draw(kar)
+    for y in range(int(h * 0.45), int(h * 0.6)):
+        a = int(200 * (y - h * 0.45) / (h * 0.15))
+        kd.line([(0, y), (w, y)], fill=alt + (min(220, a),))
+    kd.rectangle([0, h * 0.6, w, h], fill=alt + (220,))
+    zemin.alpha_composite(kar)
+
+    d = ImageDraw.Draw(zemin)
+    # reyting (gradyan dolgu)
+    rt = str(veri.get("reyting", ""))[:3]
+    f_rt = anton(150 * S)
+    rl = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(rl).text((52 * S, 40 * S), rt, font=f_rt, fill=255)
+    gr = Image.new("RGBA", (w, h))
+    gd = ImageDraw.Draw(gr)
+    for y in range(h):
+        k = min(1, max(0, (y - 40 * S) / (190 * S)))
+        gd.line([(0, y), (w, y)], fill=tuple(int(255 * (1 - k) + vurgu[i] * k) for i in range(3)) + (255,))
+    golge = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    golge.putalpha(rl.filter(ImageFilter.GaussianBlur(8 * S)).point(lambda a: a // 2))
+    zemin.alpha_composite(golge, (4 * S, 6 * S))
+    zemin.alpha_composite(Image.composite(gr, Image.new("RGBA", (w, h), (0, 0, 0, 0)), rl))
+    d = ImageDraw.Draw(zemin)
+    d.text((60 * S, 222 * S), tr_upper(str(veri.get("mevki", "")))[:4], font=mont(44 * S, 900), fill=vurgu)
+    d.line([(60 * S, 285 * S), (150 * S, 285 * S)], fill=vurgu + (160,), width=3 * S)
+    # kart turu rozeti
+    tur = tr_upper(str(veri.get("kart", "")))[:12]
+    if tur:
+        fw = d.textlength(tur, font=mont(24 * S, 900))
+        d.rounded_rectangle([60 * S, 302 * S, 60 * S + fw + 28 * S, 342 * S], radius=10 * S, fill=vurgu)
+        d.text((74 * S, 307 * S), tur, font=mont(24 * S, 900), fill=alt)
+
+    # isim
+    ad = tr_upper(str(veri.get("ad", "")))[:20]
+    s = 76
+    while s > 40 and d.textlength(ad, font=anton(s * S)) > (W - 90) * S:
+        s -= 4
+    d.text((w / 2, 560 * S), ad, font=anton(s * S), fill=yazi, anchor="mm")
+    d.line([(90 * S, 612 * S), (w - 90 * S, 612 * S)], fill=vurgu + (120,), width=2 * S)
+
+    # statlar: 2 sutun x 3 satir
+    statlar = [st for st in (veri.get("statlar") or []) if isinstance(st, (list, tuple)) and len(st) >= 2][:6]
+    for i, (lab, val) in enumerate(statlar):
+        col, row = i % 2, i // 2
+        x = (70 + col * 250) * S
+        y = (636 + row * 62) * S
+        try:
+            v = int(re.findall(r"\d+", str(val))[0])
+        except Exception:
+            continue
+        d.text((x, y), str(v), font=anton(44 * S), fill=yazi)
+        d.text((x + 70 * S, y + 10 * S), tr_upper(lab)[:4], font=mont(26 * S, 800), fill=yazi + (190,))
+        d.rounded_rectangle([x + 150 * S, y + 24 * S, x + 210 * S, y + 32 * S], radius=4 * S, fill=(255, 255, 255, 40))
+        d.rounded_rectangle([x + 150 * S, y + 24 * S, x + 150 * S + int(60 * S * v / 99), y + 32 * S], radius=4 * S, fill=vurgu)
+
+    # fiyat
+    if veri.get("fiyat"):
+        fy = str(veri["fiyat"])[:10]
+        f = mont(30 * S, 900)
+        fw = d.textlength(fy, font=f)
+        x1 = (W - 50) * S - fw - 70 * S
+        d.rounded_rectangle([x1, 230 * S, (W - 50) * S, 284 * S], radius=27 * S, fill=(0, 0, 0, 130), outline=vurgu, width=3 * S)
+        d.ellipse([x1 + 12 * S, 242 * S, x1 + 42 * S, 272 * S], fill=vurgu)
+        d.text((x1 + 27 * S, 257 * S), "C", font=mont(20 * S, 900), fill=alt, anchor="mm")
+        d.text((x1 + 54 * S, 238 * S), fy, font=f, fill=yazi)
+
+    # marka
+    d.text((w / 2, (H - 40) * S), "FUT10", font=anton(28 * S), fill=vurgu + (200,), anchor="mm")
+
+    # maskele
+    kart = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    kart.paste(zemin, (0, 0), mask)
+    # metal kenar: dis gradyan cerceve + ic ince cizgi
+    kenar = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(kenar).polygon(sek, outline=vurgu + (255,), width=10 * S)
+    ic = [((x - w / 2) * 0.965 + w / 2, (y - h / 2) * 0.972 + h / 2) for x, y in sek]
+    ImageDraw.Draw(kenar).polygon(ic, outline=(255, 255, 255, 90), width=2 * S)
+    kart.alpha_composite(kenar)
+    return kart.resize((W, H), Image.LANCZOS)
+
+
+
+def kart_temasi(kart_turu):
+    t = tr_upper(str(kart_turu or ""))
+    if any(x in t for x in ("TOTW", "HAFTA", "TEAM OF THE WEEK")):
+        return "neon"
+    if any(x in t for x in ("ICON", "İKON", "HERO", "KAHRAMAN", "ÖZEL", "OZEL", "PROMO", "TOTY", "TOTS", "FLASHBACK", "EVO")):
+        return "mor"
+    if any(x in t for x in ("GÜMÜŞ", "GUMUS", "SILVER", "BRONZ")):
+        return "buz"
+    return "altin"
 
 
 class Cizer:
@@ -783,53 +942,20 @@ class Cizer:
 
     def _kart(self, g):
         key = json.dumps(g, sort_keys=True, ensure_ascii=False)
-        if key in self.kartlar:
-            return self.kartlar[key]
-        CW, CH = 400, 520
-        c = Image.new("RGBA", (CW, CH), (0, 0, 0, 0))
-        cut = 46
-        shape = [(cut, 0), (CW - cut, 0), (CW, cut), (CW, CH - cut), (CW - cut, CH), (cut, CH), (0, CH - cut), (0, cut)]
-        grad = Image.new("RGBA", (CW, CH))
-        gd = ImageDraw.Draw(grad)
-        for y in range(CH):
-            k = y / CH
-            gd.line([(0, y), (CW, y)], fill=(int(14 + 4 * k), int(70 - 50 * k), int(60 - 20 * k), 255))
-        mask = Image.new("L", (CW, CH), 0)
-        ImageDraw.Draw(mask).polygon(shape, fill=255)
-        c.paste(grad, (0, 0), mask)
-        d = ImageDraw.Draw(c)
-        for x in range(-CH, CW, 38):
-            d.line([(x, CH), (x + CH, 0)], fill=(57, 255, 136, 14), width=10)
-        c.putalpha(Image.composite(c.getchannel("A"), Image.new("L", (CW, CH), 0), mask))
-        d = ImageDraw.Draw(c)
-        d.polygon(shape, outline=GREEN, width=5)
-        d.text((38, 14), str(g.get("reyting", ""))[:3], font=anton(110), fill=WHITE)
-        d.text((42, 150), tr_upper(str(g.get("mevki", "")))[:4], font=mont(40, 900), fill=GREEN)
-        if g.get("fiyat"):
-            fy = str(g["fiyat"])[:10]
-            fw = d.textlength(fy, font=mont(28, 900))
-            d.rounded_rectangle([CW - 40 - fw - 28, 214, CW - 40, 254], radius=12, fill=GREEN)
-            d.text((CW - 40 - fw - 14, 218), fy, font=mont(28, 900), fill=NAVY)
-        sil = (150, 230, 190, 90)
-        d.ellipse([215, 45, 315, 145], fill=sil)
-        d.pieslice([160, 138, 370, 348], 180, 360, fill=sil)
-        d.line([28, 262, CW - 28, 262], fill=(57, 255, 136, 160), width=3)
-        ad = tr_upper(str(g.get("ad", "")))[:22]
-        f = sigdir(d, ad, anton, CW - 50, 46, 26)
-        d.text((CW / 2, 300), ad, font=f, fill=WHITE, anchor="mm")
-        for i, st in enumerate((g.get("statlar") or [])[:4]):
-            try:
-                lab, val = str(st[0])[:4], int(re.findall(r"\d+", str(st[1]))[0])
-            except Exception:
-                continue
-            col, row = i % 2, i // 2
-            x, y = 40 + col * 185, 352 + row * 70
-            d.text((x, y), str(val), font=mont(38, 900), fill=WHITE)
-            d.text((x + 62, y + 7), tr_upper(lab), font=mont(30, 700), fill=(170, 220, 195))
-            d.rectangle([x, y + 52, x + 150, y + 58], fill=(255, 255, 255, 40))
-            d.rectangle([x, y + 52, x + int(150 * min(99, val) / 99), y + 58], fill=GREEN)
-        self.kartlar[key] = c
-        return c
+        if key not in self.kartlar:
+            yol = g.get("resim")
+            if yol and os.path.exists(yol):
+                # kullanicinin gonderdigi kart ekran goruntusu
+                k = Image.open(yol).convert("RGBA")
+                k.thumbnail((560, 600), Image.LANCZOS)
+                m = Image.new("L", k.size, 0)
+                ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
+                k.putalpha(m)
+            else:
+                k = kart_ciz(g, kart_temasi(g.get("kart")))
+                k = k.resize((int(k.width * 0.7), int(k.height * 0.7)), Image.LANCZOS)
+            self.kartlar[key] = k
+        return self.kartlar[key]
 
     def g_oyuncu(self, img, tt, b):
         g = b.get("gorsel", {})
@@ -841,7 +967,7 @@ class Cizer:
         PAD = 90
         a = Image.new("L", (rc.width + 2 * PAD, rc.height + 2 * PAD), 0)
         a.paste(rc.getchannel("A").point(lambda v: v * 110 // 255), (PAD, PAD))
-        glow = Image.new("RGBA", a.size, GREEN + (0,))
+        glow = Image.new("RGBA", a.size, TEMALAR[kart_temasi(g.get("kart"))][2] + (0,))
         glow.putalpha(a.filter(ImageFilter.GaussianBlur(30)))
         cx = (W - rc.width) // 2
         cy = int(BY + (BH - rc.height) / 2 + (1 - p) * 700)
@@ -1088,6 +1214,57 @@ def siradaki_is(d, tuket):
     return {"tur": "konu", "not": k}
 
 
+def resim_topla(d, oyuncular, bekle_sn=900):
+    """Kullanicidan sirayla kart ekran goruntusu bekler. {index: dosya_yolu} dondurur."""
+    n = len(oyuncular)
+    liste = "\n".join(f"{i + 1}) {o.get('ad')} ({o.get('reyting', '')} {o.get('mevki', '')})" for i, o in enumerate(oyuncular))
+    mesaj("Videoya koymak icin su kartlarin ekran goruntulerini SIRAYLA gonder (oyundan ya da Web App'ten):\n"
+          f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
+    os.makedirs(CIKTI, exist_ok=True)
+    resimler, bitis = {}, time.time() + bekle_sn
+    while time.time() < bitis and len(resimler) < n:
+        r = tg("getUpdates", data={"offset": d["offset"], "timeout": 50})
+        if not r or not r.get("ok"):
+            time.sleep(5)
+            continue
+        for u in r["result"]:
+            d["offset"] = u["update_id"] + 1
+            m = u.get("message") or {}
+            if str((m.get("chat") or {}).get("id")) != TG_CHAT:
+                continue
+            fid = None
+            if m.get("photo"):
+                fid = m["photo"][-1]["file_id"]
+            elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
+                fid = m["document"]["file_id"]
+            if fid:
+                i = next(j for j in range(n) if j not in resimler)
+                yol = os.path.join(CIKTI, f"kart_{i}.jpg")
+                try:
+                    tg_indir(fid, yol)
+                    resimler[i] = yol
+                    mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
+                except Exception as e:
+                    mesaj(f"Resim alinamadi, tekrar gonder: {e}")
+                continue
+            t = (m.get("text") or "").lower().strip()
+            if t in ("tamam", "atla", "devam", "bitti"):
+                bitis = 0
+                break
+            if t:
+                mesaj("Su an kart resimlerini bekliyorum. Bitirmek icin: tamam / resimsiz devam: atla")
+        durum_yaz(d)
+    mesaj(f"{len(resimler)} kart resmi kullanilacak, video hazirlaniyor...")
+    return resimler
+
+
+def _ad_eslesir(a, b):
+    a, b = tr_upper(str(a)), tr_upper(str(b))
+    if not a or not b:
+        return False
+    return a in b or b in a or a.split()[-1] == b.split()[-1]
+
+
 def arastirma_taslak(d, konu):
     mesaj(f"Arastiriyorum: {konu}")
     sonuc = arastir(konu)
@@ -1099,10 +1276,19 @@ def arastirma_taslak(d, konu):
         not_ += "\nGelismeler:\n" + "\n".join(f"- {h}" for h in sonuc["haberler"][:4])
     if sonuc.get("oyuncular"):
         not_ += "\nOyuncular:\n" + "\n".join(
-            f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')}"
+            f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')} | statlar: {o.get('statlar') or '-'}"
             for o in sonuc["oyuncular"][:5])
     is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
+    oyuncular = (sonuc.get("oyuncular") or [])[:5]
+    resimler = resim_topla(d, oyuncular) if oyuncular and TG_CHAT else {}
     veri = metin_uret(is_)
+    for b in veri.get("bolumler", []):
+        g = b.get("gorsel") or {}
+        if g.get("tur") == "oyuncu":
+            for i, o in enumerate(oyuncular):
+                if i in resimler and _ad_eslesir(g.get("ad"), o.get("ad")):
+                    g["resim"] = resimler[i]
+                    break
     yol = os.path.join(CIKTI, "video.mp4")
     sure = video_yap(veri, d.get("ses", SES_ADI), yol)
     fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
