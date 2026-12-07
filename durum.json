@@ -1,5 +1,5 @@
 {
- "offset": 567799597,
+ "offset": 567799598,
  "saat": 19,
  "aktif": true,
  "son_yayin": "",
@@ -9,6 +9,9 @@
  "gizlilik": "public",
  "ses": "Puck",
  "onay": null,
- "arastirma_kuyruk": [],
- "son_totw": ""
+ "arastirma_kuyruk": [
+  "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
+ ],
+ "son_totw": "",
+ "son_hata": "2026-12-07"
 }
