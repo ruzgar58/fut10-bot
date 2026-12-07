@@ -34,6 +34,7 @@ TR_SAAT_FARKI = 3  # Istanbul UTC+3
 VARSAYILAN_DURUM = {
     "offset": 0, "saat": 19, "aktif": True, "son_yayin": "", "kullanilan": [],
     "kuyruk": [], "gecmis": [], "gizlilik": "public", "ses": SES_ADI,
+    "onay": None, "arastirma_kuyruk": [], "son_totw": "",
 }
 
 
@@ -89,17 +90,35 @@ def mesaj(metin, chat=None):
 
 
 def video_gonder(yol, aciklama):
+    """Videoyu Telegram'a gonderir, Telegram dosya kimligini dondurur."""
     if not TG_CHAT:
-        return
+        return None
     with open(yol, "rb") as f:
-        tg("sendVideo", data={"chat_id": TG_CHAT, "caption": aciklama[:1000], "supports_streaming": True},
-           files={"video": ("fut10.mp4", f, "video/mp4")})
+        r = tg("sendVideo", data={"chat_id": TG_CHAT, "caption": aciklama[:1000], "supports_streaming": True},
+               files={"video": ("fut10.mp4", f, "video/mp4")})
+    try:
+        return r["result"]["video"]["file_id"]
+    except Exception:
+        return None
+
+
+def tg_indir(file_id, yol):
+    r = tg("getFile", data={"file_id": file_id})
+    if not r or not r.get("ok"):
+        raise RuntimeError("Onay bekleyen video Telegram'dan alinamadi.")
+    url = f"https://api.telegram.org/file/bot{TG_TOKEN}/{r['result']['file_path']}"
+    veri = requests.get(url, timeout=300)
+    veri.raise_for_status()
+    with open(yol, "wb") as f:
+        f.write(veri.content)
 
 
 YARDIM = """FUT10 bot komutlari:
 
 deneme  -> deneme videosu yapar, sadece buraya gonderir
 yayinla -> hemen video yapip YouTube'a yukler
+arastir <konu> -> bot internette arastirir, video taslagi gonderir (ornek: arastir 100 bin alti en iyi sag bekler)
+onayla / reddet -> arastirma taslagini YouTube'a yukle / sil
 haber <not> -> haber videosu icin not (ornek: haber TOTW'da Mbappe ve Rodri var)
 tahmin <not> -> gelecek hafta tahmini icin not
 konu <konu> -> siradaki videonun konusunu belirler
@@ -167,6 +186,20 @@ def komutlari_isle(d):
         elif kelime == "acik":
             d["gizlilik"] = "public"
             mesaj("Videolar HERKESE ACIK yuklenecek.")
+        elif kelime in ("arastir", "arastirma", "arat"):
+            if not geri:
+                mesaj("Ornek: arastir 100 bin alti en iyi sag bekler")
+            else:
+                d["arastirma_kuyruk"].append(geri)
+                mesaj(f"Arastirma siraya alindi: {geri}\nBitince taslak videoyu kaynaklariyla buraya gonderecegim.")
+        elif kelime in ("onayla", "onay", "evet"):
+            if not d.get("onay"):
+                mesaj("Onay bekleyen video yok.")
+            else:
+                isler.append("onayla")
+        elif kelime in ("reddet", "iptal", "hayir"):
+            d["onay"] = None
+            mesaj("Taslak silindi, YouTube'a yuklenmeyecek.")
         elif kelime == "sil":
             d["kuyruk"] = []
             mesaj("Bekleyen notlar silindi.")
@@ -252,7 +285,9 @@ DİL KURALLARI (çok önemli):
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
 - Uydurma bilgi verme. Emin olmadığın oyun içi rakamı (reyting, istatistik, tarih, fiyat) YAZMA.
   Reyting/istatistik sadece kullanıcının notunda varsa kullanılır.
-- "haber" türünde sadece notta yazanlara dayan, üstüne bilgi ekleme.
+- "haber" ve "arastirma" türlerinde sadece notta yazanlara dayan, üstüne bilgi ekleme.
+- "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
+  (ad, reyting, mevki ve varsa fiyat notta yazdığı gibi; fiyatı "fiyat" alanına koy, örnek "85K").
 - "tahmin" türünde bunun bir TAHMİN olduğunu açıkça söyle, sızıntı/kesin bilgi gibi sunma.
 
 GÖRSELLER: Her bölüm için bir görsel seç:
@@ -277,6 +312,44 @@ TR_HARF = set("çğıöşüÇĞİÖŞÜ")
 def turkce_mi(veri):
     metin = " ".join(b.get("metin", "") for b in veri.get("bolumler", []))
     return sum(ch in TR_HARF for ch in metin) >= max(3, len(metin) // 120)
+
+
+ARASTIRMA_TALIMAT = """Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team icin arastirma yapan bir asistansin.
+Google aramasini kullanarak su konuyu GUNCEL kaynaklardan arastir: "{konu}"
+
+Kurallar:
+- Sadece arama sonuclarinda gercekten gecen bilgileri kullan. Emin olmadigin reyting, fiyat veya oyuncu YAZMA.
+- Oyuncu kartlari icin: oyuncu adi, kart turu (ornek: TOTW, Gold, Hero), genel reyting, mevki, varsa yaklasik fiyat (PS/Xbox).
+- En fazla 5 oyuncu.
+- Bilgi bulamazsan "bulunamadi": true dondur.
+
+Sadece su JSON'u yaz, baska hicbir sey yazma:
+{{"ozet":"bulduklarinin 2-3 cumlelik Turkce ozeti","bulunamadi":false,
+ "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","not":"kisa aciklama"}}]}}"""
+
+
+def arastir(konu):
+    tarih = tr_simdi().strftime("%d.%m.%Y")
+    govde = {
+        "contents": [{"role": "user", "parts": [{"text": ARASTIRMA_TALIMAT.format(tarih=tarih, konu=konu)}]}],
+        "tools": [{"google_search": {}}],
+        "generationConfig": {"temperature": 0.2},
+    }
+    model = model_sec("text")
+    r = gemini_istek(model, govde)
+    aday = r["candidates"][0]
+    yazi = "".join(p.get("text", "") for p in aday["content"]["parts"])
+    m = re.search(r"\{.*\}", yazi, re.S)
+    if not m:
+        raise RuntimeError("Arastirma sonucu okunamadi.")
+    sonuc = json.loads(m.group(0))
+    kaynaklar = []
+    for ch in (aday.get("groundingMetadata", {}) or {}).get("groundingChunks", []) or []:
+        w = ch.get("web") or {}
+        if w.get("uri"):
+            kaynaklar.append(f"{w.get('title', '')} - {w['uri']}")
+    sonuc["kaynaklar"] = kaynaklar[:6]
+    return sonuc
 
 
 def metin_uret(is_):
@@ -721,6 +794,11 @@ class Cizer:
         d.polygon(shape, outline=GREEN, width=5)
         d.text((38, 14), str(g.get("reyting", ""))[:3], font=anton(110), fill=WHITE)
         d.text((42, 150), tr_upper(str(g.get("mevki", "")))[:4], font=mont(40, 900), fill=GREEN)
+        if g.get("fiyat"):
+            fy = str(g["fiyat"])[:10]
+            fw = d.textlength(fy, font=mont(28, 900))
+            d.rounded_rectangle([CW - 40 - fw - 28, 214, CW - 40, 254], radius=12, fill=GREEN)
+            d.text((CW - 40 - fw - 14, 218), fy, font=mont(28, 900), fill=NAVY)
         sil = (150, 230, 190, 90)
         d.ellipse([215, 45, 315, 145], fill=sil)
         d.pieslice([160, 138, 370, 348], 180, 360, fill=sil)
@@ -999,6 +1077,43 @@ def siradaki_is(d, tuket):
     return {"tur": "konu", "not": k}
 
 
+def arastirma_taslak(d, konu):
+    mesaj(f"Arastiriyorum: {konu}")
+    sonuc = arastir(konu)
+    if sonuc.get("bulunamadi") or not sonuc.get("oyuncular"):
+        mesaj(f"Guvenilir bilgi bulamadim: {konu}\n{sonuc.get('ozet', '')}")
+        return
+    satirlar = [f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')}"
+                for o in sonuc["oyuncular"]]
+    not_ = sonuc.get("ozet", "") + "\nOyuncular:\n" + "\n".join(satirlar)
+    is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
+    veri = metin_uret(is_)
+    yol = os.path.join(CIKTI, "video.mp4")
+    sure = video_yap(veri, d.get("ses", SES_ADI), yol)
+    fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
+    if not fid:
+        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+    d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    durum_yaz(d)
+    kaynak = "\n".join(sonuc.get("kaynaklar") or ["(kaynak linki gelmedi)"])
+    mesaj(f"Bulduklarim:\n{not_}\n\nKaynaklar:\n{kaynak}\n\n"
+          "Bilgiler dogruysa: onayla\nYanlis varsa: reddet (istersen dogrusunu 'haber ...' ile yaz)")
+
+
+def onayli_yukle(d):
+    o = d.get("onay")
+    if not o:
+        return
+    yol = os.path.join(CIKTI, "onay.mp4")
+    os.makedirs(CIKTI, exist_ok=True)
+    tg_indir(o["file_id"], yol)
+    vid = yt_yukle(yol, o["veri"], d["gizlilik"])
+    d["onay"] = None
+    d["gecmis"] = (d["gecmis"] + [o["veri"].get("baslik", "")])[-30:]
+    durum_yaz(d)
+    mesaj(f"Onaylanan video YouTube'a yuklendi:\nhttps://youtube.com/shorts/{vid}")
+
+
 def uret(d, yukle):
     is_ = siradaki_is(d, tuket=False)
     is_["gecmis"] = d["gecmis"]
@@ -1032,9 +1147,21 @@ def calistir(mod):
         if (mod == "tick" and d["aktif"] and simdi.hour == d["saat"]
                 and d["son_yayin"] != simdi.strftime("%Y-%m-%d") and "yayinla" not in isler):
             isler.append("yayinla")
+        # Her carsamba aksami haftanin takimi (TOTW) icin otomatik arastirma taslagi
+        hafta = simdi.strftime("%G-%V")
+        if mod == "tick" and simdi.weekday() == 2 and simdi.hour >= 22 and d.get("son_totw") != hafta:
+            d["son_totw"] = hafta
+            d["arastirma_kuyruk"].append("Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar")
         for is_ in isler:
-            uret(d, yukle=(is_ == "yayinla"))
+            if is_ == "onayla":
+                onayli_yukle(d)
+            else:
+                uret(d, yukle=(is_ == "yayinla"))
             durum_yaz(d)
+        while d.get("arastirma_kuyruk"):
+            konu = d["arastirma_kuyruk"].pop(0)
+            durum_yaz(d)
+            arastirma_taslak(d, konu)
     except Exception as e:
         durum_yaz(d)
         mesaj(f"HATA: {str(e)[:900]}")
@@ -1073,10 +1200,16 @@ def yerel_test():
 
 
 if __name__ == "__main__":
-    mod = (sys.argv[1] if len(sys.argv) > 1 else "tick").strip().lower()
+    tam = " ".join(sys.argv[1:]).strip() or "tick"
+    mod = tam.split()[0].lower()
     if mod == "test":
         yerel_test()
     elif mod in ("tick", "deneme", "yayinla"):
         calistir(mod)
+    elif mod in ("arastir", "arastirma"):
+        d = durum_oku()
+        d["arastirma_kuyruk"].append(tam.split(None, 1)[1] if len(tam.split(None, 1)) > 1 else "Bu haftanin TOTW kadrosu")
+        durum_yaz(d)
+        calistir("tick")
     else:
         print("Bilinmeyen mod:", mod)
