@@ -453,22 +453,21 @@ def wav_yaz(yol, pcm, hiz):
 
 
 def sesleri_hazirla(veri, ses_adi, sahte=False):
-    """Her bolum icin ayri ses uretir, bolum zamanlarini hesaplar."""
+    """Tum metni TEK seferde seslendirir (kota tasarrufu), bolumleri
+    sessizlik araliklarindan ayirir ve bolum zamanlarini hesaplar."""
     hiz = 24000
+    bolumler = veri["bolumler"]
+    if sahte:
+        parcalar = [sessizlik(max(1.6, len(b["metin"].split()) * 0.36), hiz) for b in bolumler]
+    else:
+        metin = "\n\n".join(b["metin"].strip() for b in bolumler)
+        pcm, hiz = ses_uret(metin, ses_adi)
+        parcalar = bolumlere_bol(sessizlik_kirp(pcm), len(bolumler), hiz,
+                                 [len(b["metin"]) for b in bolumler])
     pcm_tum = sessizlik(0.3, hiz)
     t = 0.3
-    for i, b in enumerate(veri["bolumler"]):
-        if sahte:
-            sure = max(1.6, len(b["metin"].split()) * 0.36)
-            pcm = sessizlik(sure, hiz)
-        else:
-            if i:
-                time.sleep(4)
-            pcm, hiz2 = ses_uret(b["metin"], ses_adi)
-            if i == 0 and hiz2 != hiz:
-                hiz = hiz2
-                pcm_tum = sessizlik(0.3, hiz)
-            # bas/son sessizligi kirp
+    for b, pcm in zip(bolumler, parcalar):
+        if not sahte:
             pcm = sessizlik_kirp(pcm)
         sure = len(pcm) / 2 / hiz
         b["start"], b["end"] = t, t + sure
@@ -476,6 +475,50 @@ def sesleri_hazirla(veri, ses_adi, sahte=False):
         t += sure + 0.28
     pcm_tum += sessizlik(0.6, hiz)
     return pcm_tum, hiz, t + 0.6
+
+
+def bolumlere_bol(pcm, adet, hiz, uzunluklar, esik=350):
+    """Tek ses kaydini, en uzun sessiz araliklardan 'adet' parcaya boler."""
+    n = len(pcm) // 2
+    ornek = struct.unpack(f"<{n}h", pcm[: n * 2])
+    pen = int(hiz * 0.02)
+    sessiz = []
+    for i in range(0, n - pen, pen):
+        sessiz.append(max(abs(x) for x in ornek[i:i + pen:4]) < esik)
+    araliklar = []  # (uzunluk, orta_ornek)
+    bas = None
+    for k, ss in enumerate(sessiz + [False]):
+        if ss and bas is None:
+            bas = k
+        elif not ss and bas is not None:
+            if k - bas >= 6 and bas > 0:
+                araliklar.append((k - bas, (bas + k) // 2 * pen))
+            bas = None
+    if adet <= 1:
+        return [pcm]
+    if len(araliklar) >= adet - 1:
+        # beklenen kesim noktalarina (metin uzunluguna gore) en yakin uzun araliklari sec
+        top = sum(uzunluklar)
+        beklenen, acc = [], 0
+        for u in uzunluklar[:-1]:
+            acc += u
+            beklenen.append(acc / top * n)
+        secilen = []
+        aday = sorted(araliklar, key=lambda a: -a[0])[: max(adet * 3, adet - 1)]
+        for b in beklenen:
+            en = min((a for a in aday if a[1] not in secilen),
+                     key=lambda a: abs(a[1] - b) / n - a[0] / 60, default=None)
+            if en:
+                secilen.append(en[1])
+        kesim = sorted(secilen)
+    else:
+        top = sum(uzunluklar)
+        kesim, acc = [], 0
+        for u in uzunluklar[:-1]:
+            acc += u
+            kesim.append(int(acc / top * n))
+    sinir = [0] + kesim + [n]
+    return [pcm[sinir[i] * 2: sinir[i + 1] * 2] for i in range(adet)]
 
 
 def sessizlik_kirp(pcm, esik=300):
