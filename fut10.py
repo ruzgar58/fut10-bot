@@ -293,6 +293,8 @@ DİL KURALLARI (çok önemli):
 - "haber" ve "arastirma" türlerinde sadece notta yazanlara dayan, üstüne bilgi ekleme.
 - "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
   (ad, reyting, mevki ve varsa fiyat notta yazdığı gibi; fiyatı "fiyat" alanına koy, örnek "85K").
+  Notta "Gelismeler" varsa bunları haber bülteni gibi anlat; görsel olarak "liste" ya da "buyuk" kullan.
+  Toplam bölüm sayısı en fazla 6 olsun.
 - "tahmin" türünde bunun bir TAHMİN olduğunu açıkça söyle, sızıntı/kesin bilgi gibi sunma.
 
 GÖRSELLER: Her bölüm için bir görsel seç:
@@ -326,10 +328,14 @@ Kurallar:
 - Sadece arama sonuclarinda gercekten gecen bilgileri kullan. Emin olmadigin reyting, fiyat veya oyuncu YAZMA.
 - Oyuncu kartlari icin: oyuncu adi, kart turu (ornek: TOTW, Gold, Hero), genel reyting, mevki, varsa yaklasik fiyat (PS/Xbox).
 - En fazla 5 oyuncu.
+- Konu oyuncu listesi degil de gelisme/haber ise (ornek: "bu hafta UT'de neler oldu", yeni promo, SBC, etkinlik),
+  "haberler" listesine en fazla 4 kisa madde yaz; her madde tarihli ve kaynakta gecen bir gelisme olsun.
+  O gelismelerde one cikan kartlar varsa "oyuncular" listesine de ekle.
 - Bilgi bulamazsan "bulunamadi": true dondur.
 
 Sadece su JSON'u yaz, baska hicbir sey yazma:
 {{"ozet":"bulduklarinin 2-3 cumlelik Turkce ozeti","bulunamadi":false,
+ "haberler":["kisa Turkce madde", "..."],
  "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","not":"kisa aciklama"}}]}}"""
 
 
@@ -1085,12 +1091,16 @@ def siradaki_is(d, tuket):
 def arastirma_taslak(d, konu):
     mesaj(f"Arastiriyorum: {konu}")
     sonuc = arastir(konu)
-    if sonuc.get("bulunamadi") or not sonuc.get("oyuncular"):
+    if sonuc.get("bulunamadi") or not (sonuc.get("oyuncular") or sonuc.get("haberler")):
         mesaj(f"Guvenilir bilgi bulamadim: {konu}\n{sonuc.get('ozet', '')}")
         return
-    satirlar = [f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')}"
-                for o in sonuc["oyuncular"]]
-    not_ = sonuc.get("ozet", "") + "\nOyuncular:\n" + "\n".join(satirlar)
+    not_ = sonuc.get("ozet", "")
+    if sonuc.get("haberler"):
+        not_ += "\nGelismeler:\n" + "\n".join(f"- {h}" for h in sonuc["haberler"][:4])
+    if sonuc.get("oyuncular"):
+        not_ += "\nOyuncular:\n" + "\n".join(
+            f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')}"
+            for o in sonuc["oyuncular"][:5])
     is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
     veri = metin_uret(is_)
     yol = os.path.join(CIKTI, "video.mp4")
