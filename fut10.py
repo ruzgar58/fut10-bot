@@ -117,7 +117,9 @@ def komutlari_isle(d):
     isler = []
     r = tg("getUpdates", data={"offset": d["offset"], "timeout": 0})
     if not r or not r.get("ok"):
+        print("Telegram okunamadi:", (r or {}).get("description", "baglanti yok / token bos"))
         return isler
+    print("Telegram yeni mesaj sayisi:", len(r["result"]))
     for u in r["result"]:
         d["offset"] = u["update_id"] + 1
         m = u.get("message") or u.get("edited_message")
