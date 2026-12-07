@@ -250,40 +250,55 @@ def _surum(ad):
 
 
 def model_sec(tur):
+    """Uygun modelleri tercih sirasina gore liste olarak dondurur (ilki yogunsa digerine gecilir)."""
     zorla = os.environ.get("GEMINI_TTS_MODEL" if tur == "tts" else "GEMINI_TEXT_MODEL")
     if zorla:
-        return zorla
+        return [zorla]
     ms = gemini_modeller()
     if tur == "tts":
         aday = [m for m in ms if "tts" in m]
         aday.sort(key=lambda m: ("flash" in m, "preview" not in m, _surum(m)), reverse=True)
     else:
-        aday = [m for m in ms if m.startswith("gemini-") and "flash" in m and not any(
-            x in m for x in ("tts", "image", "live", "audio", "lite", "thinking", "exp", "embedding"))]
-        aday.sort(key=lambda m: ("preview" not in m, _surum(m)), reverse=True)
+        aday = [m for m in ms if m.startswith("gemini-") and ("flash" in m or "pro" in m) and not any(
+            x in m for x in ("tts", "image", "live", "audio", "thinking", "exp", "embedding", "computer"))]
+        # once kararli flash, sonra lite, en son pro (pahali)
+        aday.sort(key=lambda m: ("flash" in m and "lite" not in m, "flash" in m, "preview" not in m, _surum(m)),
+                  reverse=True)
     if not aday:
         raise RuntimeError(f"Uygun Gemini modeli bulunamadi ({tur}).")
-    return aday[0]
+    return aday[:4]
 
 
-def gemini_istek(model, govde):
-    for deneme in range(5):
-        try:
-            r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde,
-                              headers={"x-goog-api-key": GEMINI_KEY}, timeout=240)
-        except requests.exceptions.RequestException as e:
-            print(f"Gemini baglanti sorunu ({e.__class__.__name__}), tekrar deneniyor...")
-            time.sleep(20 * (deneme + 1))
-            continue
-        if r.status_code == 200:
-            return r.json()
-        if r.status_code in (429, 500, 503):
-            bekle = 25 * (deneme + 1)
-            print(f"Gemini {r.status_code}, {bekle} sn bekleniyor...")
-            time.sleep(bekle)
-            continue
-        raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
-    raise RuntimeError("Gemini su an cok yogun ya da ucretsiz kota doldu. Biraz sonra tekrar denenecek.")
+def gemini_istek(modeller, govde):
+    if isinstance(modeller, str):
+        modeller = [modeller]
+    son = ""
+    for model in modeller:
+        for deneme in range(3):
+            try:
+                r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde,
+                                  headers={"x-goog-api-key": GEMINI_KEY}, timeout=150)
+            except requests.exceptions.RequestException as e:
+                son = f"{model}: baglanti sorunu ({e.__class__.__name__})"
+                print(son)
+                time.sleep(10)
+                break  # zaman asiminda ayni modeli bekleme, siradakine gec
+            if r.status_code == 200:
+                print("Gemini modeli:", model)
+                return r.json()
+            son = f"{model}: {r.status_code} {r.text[:160]}"
+            print(son)
+            if r.status_code in (500, 503):
+                time.sleep(15 * (deneme + 1))
+                continue
+            if r.status_code in (404, 400) and "not found" in r.text.lower():
+                break
+            if r.status_code == 429:
+                time.sleep(20)
+                break  # bu modelin kotasi dolu olabilir, siradakini dene
+            raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
+    raise RuntimeError("GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, "
+                       f"bir sonraki calismada tekrar denenecek. ({son[:150]})")
 
 
 METIN_TALIMAT = """Sen "FUT10" adlı Türkçe YouTube Shorts kanalının metin yazarısın. Kanal EA SPORTS FC 27 ve
@@ -389,7 +404,6 @@ def metin_uret(is_):
         "generationConfig": {"responseMimeType": "application/json", "temperature": 0.95},
     }
     model = model_sec("text")
-    print("Metin modeli:", model)
     veri = None
     for deneme in range(3):
         r = gemini_istek(model, govde)
@@ -1397,6 +1411,7 @@ def uret(d, yukle):
     ozet = f"{veri.get('baslik', '')}\nSure: {sure:.0f} sn"
     if yukle:
         vid = yt_yukle(yol, veri, d["gizlilik"])
+        d["bekleyen_yayin"] = False
         siradaki_is(d, tuket=True)  # konu sadece basarili yuklemeden sonra kullanildi sayilir
         d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
         d["gecmis"] = (d["gecmis"] + [veri.get("baslik", "")])[-30:]
@@ -1425,22 +1440,34 @@ def calistir(mod):
         if mod == "tick" and simdi.weekday() == 2 and simdi.hour >= 22 and d.get("son_totw") != hafta:
             d["son_totw"] = hafta
             d["arastirma_kuyruk"].append("Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar")
+        if d.get("bekleyen_yayin") and "yayinla" not in isler:
+            isler.append("yayinla")
         for is_ in isler:
+            if is_ == "yayinla":
+                d["bekleyen_yayin"] = True
+                durum_yaz(d)
             if is_ == "onayla":
                 onayli_yukle(d)
             else:
                 uret(d, yukle=(is_ == "yayinla"))
             durum_yaz(d)
         for is_ in [k for k in d["kuyruk"] if k.get("tur") == "ekran"]:
+            ekran_taslak(d, is_)  # hata olursa is sirada kalir
             d["kuyruk"].remove(is_)
             durum_yaz(d)
-            ekran_taslak(d, is_)
         while d.get("arastirma_kuyruk"):
-            konu = d["arastirma_kuyruk"].pop(0)
+            konu = d["arastirma_kuyruk"][0]
+            arastirma_taslak(d, konu)  # hata olursa konu sirada kalir
+            d["arastirma_kuyruk"].pop(0)
             durum_yaz(d)
-            arastirma_taslak(d, konu)
     except Exception as e:
         durum_yaz(d)
+        if "GEMINI_YOGUN" in str(e):
+            if d.get("son_hata") != tr_simdi().strftime("%Y-%m-%d"):
+                d["son_hata"] = tr_simdi().strftime("%Y-%m-%d")
+                durum_yaz(d)
+                mesaj("Gemini su an yogun ya da kota dolu. Isler sirada bekliyor, bot her saat kendisi tekrar deneyecek.")
+            return
         mesaj(f"HATA: {str(e)[:900]}")
         raise
     finally:
