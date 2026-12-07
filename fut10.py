@@ -118,7 +118,8 @@ YARDIM = """FUT10 bot komutlari:
 deneme  -> deneme videosu yapar, sadece buraya gonderir
 yayinla -> hemen video yapip YouTube'a yukler
 arastir <konu> -> bot internette arastirir, video taslagi gonderir (ornek: arastir 100 bin alti en iyi sag bekler)
-onayla / reddet -> arastirma taslagini YouTube'a yukle / sil
+onayla / reddet -> taslagi YouTube'a yukle / sil
+[resim gonder] -> oyundan ekran goruntusu at (altina not yaz), bot video taslagi yapar
 haber <not> -> haber videosu icin not (ornek: haber TOTW'da Mbappe ve Rodri var)
 tahmin <not> -> gelecek hafta tahmini icin not
 konu <konu> -> siradaki videonun konusunu belirler
@@ -142,9 +143,22 @@ def komutlari_isle(d):
     for u in r["result"]:
         d["offset"] = u["update_id"] + 1
         m = u.get("message") or u.get("edited_message")
-        if not m or "text" not in m:
+        if not m:
             continue
         chat = str(m["chat"]["id"])
+        fid = None
+        if m.get("photo"):
+            fid = m["photo"][-1]["file_id"]
+        elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
+            fid = m["document"]["file_id"]
+        if fid and TG_CHAT and chat == TG_CHAT:
+            not_ = (m.get("caption") or "").strip() or "Oyundan bir ekran görüntüsü"
+            d["kuyruk"].append({"tur": "ekran", "not": not_, "resim": fid})
+            mesaj("Ekran goruntusu alindi. Video taslagi hazirlanip onayina gonderilecek.\n"
+                  "Ipucu: resmi atarken altina kisa bir not yazarsan (ornek: 'Kerimoglu 87 paketten cikti') video daha iyi olur.")
+            continue
+        if "text" not in m:
+            continue
         metin = m["text"].strip()
         if not TG_CHAT:
             mesaj(f"Merhaba! Senin sohbet numaran: {chat}\n\nBu numarayi GitHub'a TELEGRAM_CHAT_ID adiyla gizli anahtar olarak ekle.", chat)
@@ -291,6 +305,8 @@ DİL KURALLARI (çok önemli):
 - Uydurma bilgi verme. Emin olmadığın oyun içi rakamı (reyting, istatistik, tarih, fiyat) YAZMA.
   Reyting/istatistik sadece kullanıcının notunda varsa kullanılır.
 - "haber" ve "arastirma" türlerinde sadece notta yazanlara dayan, üstüne bilgi ekleme.
+- "ekran" türünde kullanıcı oyundan bir ekran görüntüsü paylaştı (paket açılışı, kart, kadro vb.). Sadece notta yazanı
+  anlat, görüntüde ne olduğunu uydurma. Heyecanlı bir paylaşım gibi konuş ve izleyicilere fikirlerini sor. 3-4 bölüm yeter.
 - "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
   (ad, reyting, mevki ve varsa fiyat notta yazdığı gibi; fiyatı "fiyat" alanına koy, örnek "85K").
   Notta "Gelismeler" varsa bunları haber bülteni gibi anlat; görsel olarak "liste" ya da "buyuk" kullan.
@@ -974,6 +990,39 @@ class Cizer:
         img.alpha_composite(glow, (cx - PAD, cy - PAD))
         img.alpha_composite(rc, (cx, cy))
 
+    def g_ekran(self, img, tt, b, i, n):
+        yol = b.get("gorsel", {}).get("resim")
+        if not yol or not os.path.exists(yol):
+            return self.g_buyuk(img, tt, b, i == 0)
+        if yol not in self.kartlar:
+            r = Image.open(yol).convert("RGB")
+            self.kartlar[yol] = r
+        r = self.kartlar[yol]
+        # toplam ekran suresi boyunca yavas yakinlasma (Ken Burns)
+        t0 = self.B[0]["start"]
+        t1 = self.B[-1]["start"]
+        z = 1.0 + 0.12 * clamp((tt - t0) / max(1, t1 - t0))
+        maxw, maxh = BW, BH + 120
+        oran = min(maxw / r.width, maxh / r.height)
+        gw, gh = int(r.width * oran), int(r.height * oran)
+        cw, ch = r.width / z, r.height / z
+        cx0, cy0 = (r.width - cw) / 2, (r.height - ch) / 2
+        parca = r.crop((int(cx0), int(cy0), int(cx0 + cw), int(cy0 + ch))).resize((gw, gh), Image.BILINEAR).convert("RGBA")
+        m = Image.new("L", (gw, gh), 0)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, gw - 1, gh - 1], radius=30, fill=255)
+        parca.putalpha(m)
+        k = ease_out((tt - t0 + 0.2) / 0.5)
+        x = (W - gw) // 2
+        y = int(BY + (BH - gh) / 2 + (1 - k) * 80)
+        PAD = 60
+        a = Image.new("L", (gw + 2 * PAD, gh + 2 * PAD), 0)
+        a.paste(m.point(lambda v: v * 120 // 255), (PAD, PAD))
+        glow = Image.new("RGBA", a.size, GREEN + (0,))
+        glow.putalpha(a.filter(ImageFilter.GaussianBlur(26)))
+        img.alpha_composite(glow, (x - PAD, y - PAD))
+        img.alpha_composite(parca, (x, y))
+        ImageDraw.Draw(img).rounded_rectangle([x, y, x + gw - 1, y + gh - 1], radius=30, outline=GREEN, width=4)
+
     def g_kapanis(self, img, tt, b):
         d = ImageDraw.Draw(img)
         k = ease_out((tt - b["start"]) / 0.5)
@@ -1059,6 +1108,8 @@ class Cizer:
                 self.g_oyuncu(img, tt, b)
             elif tur == "kapanis":
                 self.g_kapanis(img, tt, b)
+            elif tur == "ekran":
+                self.g_ekran(img, tt, b, si, n)
             else:
                 self.g_buyuk(img, tt, b, si == 0)
         except Exception as e:
@@ -1196,10 +1247,11 @@ def yt_yukle(yol, veri, gizlilik):
 # Akis
 # =====================================================================
 def siradaki_is(d, tuket):
-    if d["kuyruk"]:
-        is_ = dict(d["kuyruk"][0])
+    normal = [k for k in d["kuyruk"] if k.get("tur") != "ekran"]
+    if normal:
+        is_ = dict(normal[0])
         if tuket:
-            d["kuyruk"].pop(0)
+            d["kuyruk"].remove(normal[0])
         return is_
     kalan = [k for k in konular() if k not in d["kullanilan"]]
     if not kalan:
@@ -1301,6 +1353,26 @@ def arastirma_taslak(d, konu):
           "Bilgiler dogruysa: onayla\nYanlis varsa: reddet (istersen dogrusunu 'haber ...' ile yaz)")
 
 
+def ekran_taslak(d, is_):
+    os.makedirs(CIKTI, exist_ok=True)
+    resim = os.path.join(CIKTI, "ekran.jpg")
+    tg_indir(is_["resim"], resim)
+    mesaj(f"Ekran goruntusu videosu hazirlaniyor: {is_['not'][:100]}")
+    veri = metin_uret({"tur": "ekran", "not": is_["not"], "gecmis": d["gecmis"]})
+    bl = veri["bolumler"]
+    for i, b in enumerate(bl):
+        if i < len(bl) - 1 or len(bl) == 1:
+            b["gorsel"] = {"tur": "ekran", "resim": resim}
+    yol = os.path.join(CIKTI, "video.mp4")
+    sure = video_yap(veri, d.get("ses", SES_ADI), yol)
+    fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
+    if not fid:
+        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+    d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    durum_yaz(d)
+    mesaj("Begendiysen: onayla\nBegenmediysen: reddet")
+
+
 def onayli_yukle(d):
     o = d.get("onay")
     if not o:
@@ -1359,6 +1431,10 @@ def calistir(mod):
             else:
                 uret(d, yukle=(is_ == "yayinla"))
             durum_yaz(d)
+        for is_ in [k for k in d["kuyruk"] if k.get("tur") == "ekran"]:
+            d["kuyruk"].remove(is_)
+            durum_yaz(d)
+            ekran_taslak(d, is_)
         while d.get("arastirma_kuyruk"):
             konu = d["arastirma_kuyruk"].pop(0)
             durum_yaz(d)
