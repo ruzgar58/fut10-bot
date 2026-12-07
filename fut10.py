@@ -234,38 +234,54 @@ def gemini_istek(model, govde):
     raise RuntimeError("Gemini kotasi dolu ya da cok yogun (429). Ucretsiz kota bitmis olabilir.")
 
 
-METIN_TALIMAT = """Sen "FUT10" adli Turkce YouTube Shorts kanalinin metin yazarisin. Kanal EA SPORTS FC 27 ve
-Ultimate Team hakkinda: oyun teknikleri, taktikler, dizilisler, Ultimate modu ipuclari, guncel haberler.
+METIN_TALIMAT = """Sen "FUT10" adlı Türkçe YouTube Shorts kanalının metin yazarısın. Kanal EA SPORTS FC 27 ve
+Ultimate Team hakkında: oyun teknikleri, taktikler, dizilişler, Ultimate modu ipuçları, güncel haberler.
 
-Kurallar:
-- Turkce, enerjik, samimi, genc bir sunucu gibi konus. Kisa cumleler.
-- Toplam konusma metni 95-135 kelime (yaklasik 40-55 saniye).
-- 4 ya da 5 bolum: ilk bolum guclu bir kanca (ilk 2 saniyede merak uyandir), ortadakiler icerik, son bolum kisa kapanis + yorum/takip cagrisi.
-- Her videoda acilis ve kapanis cumleleri FARKLI olsun. Asagidaki son basliklara benzeme.
-- Uydurma bilgi verme. Kesin olmadigin oyun ici rakami (reyting, istatistik, tarih, fiyat) YAZMA.
-  Reyting/istatistik sadece kullanicinin notunda varsa kullanilir.
-- "haber" turunde sadece notta yazanlara dayan, ustune bilgi ekleme.
-- "tahmin" turunde bunun bir TAHMIN oldugunu acikca soyle, sizinti/kesin bilgi gibi sunma.
-- Her bolum icin bir gorsel sec:
-  {"tur":"buyuk","ust":"kisa ust yazi","metin":"1-3 kelimelik buyuk yazi"}
+DİL KURALLARI (çok önemli):
+- Kusursuz, doğal ve akıcı Türkçe yaz. Türkçe yazım kurallarına (TDK) uy.
+- Türkçe karakterleri MUTLAKA doğru kullan: ç, ğ, ı, İ, ö, ş, ü. Asla "yapiyorsun", "hatayi" gibi karaktersiz yazma.
+- Devrik, çeviri kokan cümle kurma. Bir Türk oyuncunun gerçekten konuştuğu gibi yaz.
+- Oyun terimlerini Türk oyuncuların kullandığı şekilde yaz: "jockey", "SBC", "TOTW", "Ultimate Team", "kimya", "diziliş", "pres".
+- Kısaltmaları ve İngilizce kelimeleri seslendirme doğru okusun diye gerektiğinde Türkçe okunuşa yakın yaz.
+- Sayıları rakamla değil yazıyla yaz (örnek: "üç hata", "doksan bir reyting").
+
+İÇERİK KURALLARI:
+- Enerjik, samimi, genç bir sunucu gibi konuş. Kısa cümleler.
+- Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
+- 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
+- Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
+- Uydurma bilgi verme. Emin olmadığın oyun içi rakamı (reyting, istatistik, tarih, fiyat) YAZMA.
+  Reyting/istatistik sadece kullanıcının notunda varsa kullanılır.
+- "haber" türünde sadece notta yazanlara dayan, üstüne bilgi ekleme.
+- "tahmin" türünde bunun bir TAHMİN olduğunu açıkça söyle, sızıntı/kesin bilgi gibi sunma.
+
+GÖRSELLER: Her bölüm için bir görsel seç:
+  {"tur":"buyuk","ust":"kısa üst yazı","metin":"1-3 kelimelik büyük yazı"}
   {"tur":"liste","maddeler":["en fazla 3 madde, her biri en fazla 5 kelime"]}
   {"tur":"taktik","dizilis":"4-2-3-1 gibi","vurgu":"defans|orta|hucum"}
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","statlar":[["HIZ","88"],["DEF","90"]]}  (SADECE notta veri varsa)
-  {"tur":"kapanis","ozet":["en fazla 3 kisa kelime"]}
-  Ilk bolum genelde "buyuk", son bolum "kapanis" olsun.
-- Bolum etiketi (etiket) kisa olsun: ornek "IPUCU 1/3", "HABER", "TAHMIN", "SIRA SENDE".
-- Bolum basligi (baslik) en fazla 18 karakter, BUYUK HARF.
+  {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
+  İlk bölüm genelde "buyuk", son bölüm "kapanis" olsun. Görsellerdeki yazılar da doğru Türkçe karakterli olsun.
+- Bölüm etiketi (etiket) kısa olsun: örnek "İPUCU 1/3", "HABER", "TAHMİN", "SIRA SENDE".
+- Bölüm başlığı (baslik) en fazla 18 karakter.
 
-Sadece su JSON'u dondur:
-{"baslik":"YouTube basligi, en fazla 70 karakter, merak uyandiran",
- "aciklama":"2-3 cumlelik video aciklamasi",
+Sadece şu JSON'u döndür:
+{"baslik":"YouTube başlığı, en fazla 70 karakter, merak uyandıran",
+ "aciklama":"2-3 cümlelik video açıklaması",
  "etiketler":["fc27","ultimate team", "..."],
- "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bolumde soylenecek konusma","gorsel":{...}}]}"""
+ "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","gorsel":{...}}]}"""
+
+TR_HARF = set("çğıöşüÇĞİÖŞÜ")
+
+
+def turkce_mi(veri):
+    metin = " ".join(b.get("metin", "") for b in veri.get("bolumler", []))
+    return sum(ch in TR_HARF for ch in metin) >= max(3, len(metin) // 120)
 
 
 def metin_uret(is_):
     d_gecmis = is_.get("gecmis", [])[-8:]
-    istek = f"Video turu: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videolarin basliklari (bunlara benzeme): {d_gecmis}"
+    istek = f"Video türü: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videoların başlıkları (bunlara benzeme): {d_gecmis}\n\nMetni doğru Türkçe karakterlerle yaz."
     govde = {
         "systemInstruction": {"parts": [{"text": METIN_TALIMAT}]},
         "contents": [{"role": "user", "parts": [{"text": istek}]}],
@@ -273,20 +289,28 @@ def metin_uret(is_):
     }
     model = model_sec("text")
     print("Metin modeli:", model)
-    r = gemini_istek(model, govde)
-    yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
-    yazi = yazi.strip().strip("`")
-    if yazi.startswith("json"):
-        yazi = yazi[4:]
-    veri = json.loads(yazi)
-    assert veri.get("bolumler"), "Metinde bolum yok"
+    veri = None
+    for deneme in range(3):
+        r = gemini_istek(model, govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+        yazi = yazi.strip().strip("`")
+        if yazi.startswith("json"):
+            yazi = yazi[4:]
+        try:
+            veri = json.loads(yazi)
+        except Exception:
+            continue
+        if veri.get("bolumler") and turkce_mi(veri):
+            return veri
+        print("Metin Türkçe karakter kontrolünden geçmedi, yeniden yazdırılıyor...")
+    assert veri and veri.get("bolumler"), "Metin üretilemedi"
     return veri
 
 
 def ses_uret(metin, ses_adi):
     model = model_sec("tts")
     govde = {
-        "contents": [{"parts": [{"text": "Enerjik, heyecanli ama net bir Turkce spor sunucusu gibi oku:\n" + metin}]}],
+        "contents": [{"parts": [{"text": metin}]}],
         "generationConfig": {
             "responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": ses_adi}}},
