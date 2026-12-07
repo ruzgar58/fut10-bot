@@ -1000,7 +1000,7 @@ def siradaki_is(d, tuket):
 
 
 def uret(d, yukle):
-    is_ = siradaki_is(d, tuket=yukle)
+    is_ = siradaki_is(d, tuket=False)
     is_["gecmis"] = d["gecmis"]
     mesaj(f"Video hazirlaniyor ({'yayin' if yukle else 'deneme'})... Konu: {is_['not'][:120]}")
     veri = metin_uret(is_)
@@ -1009,6 +1009,7 @@ def uret(d, yukle):
     ozet = f"{veri.get('baslik', '')}\nSure: {sure:.0f} sn"
     if yukle:
         vid = yt_yukle(yol, veri, d["gizlilik"])
+        siradaki_is(d, tuket=True)  # konu sadece basarili yuklemeden sonra kullanildi sayilir
         d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
         d["gecmis"] = (d["gecmis"] + [veri.get("baslik", "")])[-30:]
         durum_yaz(d)
