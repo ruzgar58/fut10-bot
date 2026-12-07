@@ -3,7 +3,9 @@
  "saat": 19,
  "aktif": true,
  "son_yayin": "",
- "kullanilan": [],
+ "kullanilan": [
+  "Savunmada en sık yapılan 3 hata"
+ ],
  "kuyruk": [],
  "gecmis": [],
  "gizlilik": "public",
