@@ -254,8 +254,13 @@ def model_sec(tur):
 
 def gemini_istek(model, govde):
     for deneme in range(5):
-        r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde,
-                          headers={"x-goog-api-key": GEMINI_KEY}, timeout=180)
+        try:
+            r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde,
+                              headers={"x-goog-api-key": GEMINI_KEY}, timeout=240)
+        except requests.exceptions.RequestException as e:
+            print(f"Gemini baglanti sorunu ({e.__class__.__name__}), tekrar deneniyor...")
+            time.sleep(20 * (deneme + 1))
+            continue
         if r.status_code == 200:
             return r.json()
         if r.status_code in (429, 500, 503):
@@ -264,7 +269,7 @@ def gemini_istek(model, govde):
             time.sleep(bekle)
             continue
         raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
-    raise RuntimeError("Gemini kotasi dolu ya da cok yogun (429). Ucretsiz kota bitmis olabilir.")
+    raise RuntimeError("Gemini su an cok yogun ya da ucretsiz kota doldu. Biraz sonra tekrar denenecek.")
 
 
 METIN_TALIMAT = """Sen "FUT10" adlı Türkçe YouTube Shorts kanalının metin yazarısın. Kanal EA SPORTS FC 27 ve
