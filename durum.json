@@ -1,5 +1,5 @@
 {
- "offset": 567799608,
+ "offset": 567799610,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -10,25 +10,12 @@
  "kuyruk": [],
  "gecmis": [
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
-  "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!"
+  "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
+  "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!"
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": {
-  "file_id": "BAACAgQAAxkDAAN-axhIsOzliALzcAeNviSGQOPZVbAAAsMhAALhN8hQXaEZbEyukX49BA",
-  "depo": true,
-  "veri": {
-   "baslik": "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!",
-   "aciklama": "Ultimate Team'e bu hafta eklenen tüm Kadro Kurma Görevlerinin güncel coin maliyetlerini ve öne çıkan oyuncuları inceliyoruz.",
-   "etiketler": [
-    "fc27",
-    "ultimate team",
-    "sbc",
-    "barclaysmen",
-    "oyuncu incelemesi"
-   ]
-  }
- },
+ "onay": null,
  "arastirma_kuyruk": [
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
