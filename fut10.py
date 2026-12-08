@@ -337,12 +337,15 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
   TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
-  ve konuşmada tuşu hem PlayStation hem Xbox adıyla söyle (örnek: "L2 ya da LT tuşunu basılı tut"). Sadece terim söyleyip geçme;
-  o hareketin hangi tuşla, nasıl yapıldığını ve ne işe yaradığını anlat.
+  ve konuşmada tuşu PlayStation kolundaki adıyla söyle (Türk oyuncular böyle konuşur): L1, L2, R1, R2, Kare, Üçgen, Daire,
+  Çarpı, sol analog, sağ analog, yön tuşları. Xbox adı SÖYLEME. Örnek: "L2'yi basılı tut, sol analogla rakibin önünde kal."
+  Sadece terim söyleyip geçme. Her teknik için mantık sırası şu olsun: HANGİ DURUMDA kullanılır -> HANGİ TUŞA NASIL basılır
+  -> NE OLUR / neden işe yarar. Genel geçer, boş tavsiye verme ("iyi oyna", "dikkatli ol" gibi). Her ipucu oyunda hemen
+  denenebilecek somut bir şey olsun ve ipuçları birbiriyle mantıklı bir sıra izlesin.
   VARSAYILAN TUŞLAR (sadece bunları kullan, emin olmadığın tuşu söyleme):
-   jockey = L2/LT basılı | koşu = R2/RT | kısa pas = Çarpı/A | ara pas = Üçgen/Y | şut = Daire/B | orta = Kare/X |
-   takım arkadaşıyla baskı = R1/RB basılı | savunmada pozisyon alma = Çarpı/A basılı | ayakta müdahale = Daire/B |
-   kayarak müdahale = Kare/X | oyuncu değiştirme = L1/LB | yetenek hareketleri = sağ analog | taktik değişikliği = yön tuşları
+   oyuncuyu yönlendirme = sol analog | jockey = L2 basılı | koşu = R2 | kısa pas = Çarpı | ara pas = Üçgen | şut = Daire |
+   orta = Kare | takım arkadaşıyla baskı = R1 basılı | savunmada pozisyon alma = Çarpı basılı | ayakta müdahale = Daire |
+   kayarak müdahale = Kare | oyuncu değiştirme = L1 | yetenek hareketleri = sağ analog | taktik değişikliği = yön tuşları
   İlk bölüm genelde "buyuk", son bölüm "kapanis" olsun. Görsellerdeki yazılar da doğru Türkçe karakterli olsun.
 - Bölüm etiketi (etiket) kısa olsun: örnek "İPUCU 1/3", "HABER", "TAHMİN", "SIRA SENDE".
 - Bölüm başlığı (baslik) en fazla 18 karakter.
@@ -1159,9 +1162,9 @@ class Cizer:
         elif ad == "KARE":
             d.rectangle([x - r, y - r, x + r, y + r], outline=renk, width=4)
 
-    TUS_AD = {"L1": "L1 / LB", "L2": "L2 / LT", "R1": "R1 / RB", "R2": "R2 / RT", "SOL_ANALOG": "SOL ANALOG",
-              "SAG_ANALOG": "SAĞ ANALOG", "KARE": "KARE / X", "UCGEN": "ÜÇGEN / Y", "DAIRE": "DAİRE / B",
-              "CARPI": "ÇARPI / A", "YON": "YÖN TUŞLARI"}
+    TUS_AD = {"L1": "L1", "L2": "L2", "R1": "R1", "R2": "R2", "SOL_ANALOG": "SOL ANALOG",
+              "SAG_ANALOG": "SAĞ ANALOG", "KARE": "KARE", "UCGEN": "ÜÇGEN", "DAIRE": "DAİRE",
+              "CARPI": "ÇARPI", "YON": "YÖN TUŞLARI"}
 
     def g_kumanda(self, img, tt, b):
         g = b.get("gorsel", {})
