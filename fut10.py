@@ -120,6 +120,7 @@ yayinla -> hemen video yapip YouTube'a yukler
 arastir <konu> -> bot internette arastirir, video taslagi gonderir (ornek: arastir 100 bin alti en iyi sag bekler)
 onayla / reddet -> taslagi YouTube'a yukle / sil
 [resim gonder] -> oyundan ekran goruntusu at (altina not yaz), bot video taslagi yapar
+[video gonder] -> oyundan klip at (altina ne oldugunu yaz), bot anlatimli video taslagi yapar
 haber <not> -> haber videosu icin not (ornek: haber TOTW'da Mbappe ve Rodri var)
 tahmin <not> -> gelecek hafta tahmini icin not
 konu <konu> -> siradaki videonun konusunu belirler
@@ -152,6 +153,16 @@ def komutlari_isle(d):
             fid = m["photo"][-1]["file_id"]
         elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
             fid = m["document"]["file_id"]
+        vid = None
+        if m.get("video"):
+            vid = m["video"]["file_id"]
+        elif (m.get("document") or {}).get("mime_type", "").startswith("video/"):
+            vid = m["document"]["file_id"]
+        if vid and TG_CHAT and chat == TG_CHAT:
+            not_ = (m.get("caption") or "").strip() or "Oyundan bir an"
+            d["kuyruk"].append({"tur": "klip", "not": not_, "video": vid})
+            mesaj("Klip alindi, video taslagi hazirlaniyor. Ne oldugunu kisaca yazarsan (videonun altina not) daha iyi anlatirim.")
+            continue
         if fid and TG_CHAT and chat == TG_CHAT:
             not_ = (m.get("caption") or "").strip()
             if not not_ and d.get("arastirma_kuyruk"):
@@ -342,6 +353,10 @@ DİL KURALLARI (çok önemli):
 - Uydurma bilgi verme. Emin olmadığın oyun içi rakamı (reyting, istatistik, tarih, fiyat) YAZMA.
   Reyting/istatistik sadece kullanıcının notunda varsa kullanılır.
 - "haber" ve "arastirma" türlerinde sadece notta yazanlara dayan, üstüne bilgi ekleme.
+- "klip" türünde kullanıcı oyundan gerçek bir video klip paylaştı (gol, yetenek hareketi, kurtarış, paket açılışı vb.).
+  Ekranda klip oynarken sen yorumcu gibi anlat. Sadece notta yazanı anlat, klipte ne olduğunu UYDURMA. Not kısaysa
+  genel ama doğru şeyler söyle. 3-4 bölüm, toplam 60-100 kelime. Teknik bir hareketse hangi tuşla yapıldığını söyle.
+  Son bölümde izleyiciye soru sor ("Sen olsan ne yapardın?" gibi).
 - "ekran" türünde kullanıcı oyundan bir ekran görüntüsü paylaştı (paket açılışı, kart, kadro vb.). Sadece notta yazanı
   anlat, görüntüde ne olduğunu uydurma. Heyecanlı bir paylaşım gibi konuş ve izleyicilere fikirlerini sor. 3-4 bölüm yeter.
 - "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
@@ -1301,6 +1316,23 @@ class Cizer:
             if eylem:
                 d.text((W / 2, y0 + 86), eylem, font=mont(34, 800), fill=GREEN, anchor="mm")
 
+    KLIP_Y, KLIP_H = 590, 700
+
+    def g_klip(self, img, tt, b):
+        kareler = self.v.get("_klip_kareler") or []
+        if not kareler:
+            return self.g_buyuk(img, tt, b, False)
+        yol = kareler[int(tt * FPS) % len(kareler)]
+        k = Image.open(yol).convert("RGBA")
+        m = Image.new("L", k.size, 0)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=34, fill=255)
+        k.putalpha(m)
+        x = (W - k.width) // 2
+        cerceve = Image.new("RGBA", (k.width + 16, k.height + 16), (0, 0, 0, 0))
+        ImageDraw.Draw(cerceve).rounded_rectangle([0, 0, k.width + 15, k.height + 15], radius=40, fill=GREEN + (255,))
+        img.alpha_composite(cerceve.filter(ImageFilter.GaussianBlur(10)), (x - 8, self.KLIP_Y - 8))
+        img.alpha_composite(k, (x, self.KLIP_Y))
+
     def g_kapanis(self, img, tt, b):
         d = ImageDraw.Draw(img)
         k = ease_out((tt - b["start"]) / 0.5)
@@ -1388,6 +1420,8 @@ class Cizer:
                 self.g_kapanis(img, tt, b)
             elif tur == "kumanda":
                 self.g_kumanda(img, tt, b)
+            elif tur == "klip":
+                self.g_klip(img, tt, b)
             elif tur == "ekran":
                 self.g_ekran(img, tt, b, si, n)
             else:
@@ -1469,9 +1503,16 @@ def video_yap(veri, ses_adi, yol, sahte=False):
     wav = os.path.join(CIKTI, "ses.wav")
     wav_yaz(wav, pcm, hiz)
     c = Cizer(veri, toplam)
+    ses_girdi, filtre = ["-i", wav], []
+    klip_ses = veri.get("_klip_ses")
+    if klip_ses:
+        # oyunun kendi sesi arkada kisik calsin, anlatim one ciksin
+        ses_girdi += ["-stream_loop", "-1", "-i", klip_ses]
+        filtre = ["-filter_complex", "[2:a]volume=0.22[o];[1:a][o]amix=inputs=2:duration=first:normalize=0[a]",
+                  "-map", "0:v", "-map", "[a]"]
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", wav,
-                          "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+                          "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"] + ses_girdi + filtre +
+                         ["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
                           "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", yol],
                          stdin=subprocess.PIPE)
     for fi in range(c.N):
@@ -1527,7 +1568,7 @@ def yt_yukle(yol, veri, gizlilik):
 # Akis
 # =====================================================================
 def siradaki_is(d, tuket):
-    normal = [k for k in d["kuyruk"] if k.get("tur") != "ekran"]
+    normal = [k for k in d["kuyruk"] if k.get("tur") not in ("ekran", "klip")]
     if normal:
         is_ = dict(normal[0])
         if tuket:
@@ -1682,6 +1723,47 @@ def ekran_taslak(d, is_):
     mesaj("Begendiysen: onayla\nBegenmediysen: reddet")
 
 
+def klip_hazirla(kaynak):
+    """Klibi karelere ayirir (dikey video icin ortadan kirpilmis) ve sesini cikarir."""
+    ffmpeg_hazirla()
+    klasor = os.path.join(CIKTI, "klip")
+    shutil.rmtree(klasor, ignore_errors=True)
+    os.makedirs(klasor)
+    h = Cizer.KLIP_H
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", kaynak, "-t", "90",
+                    "-vf", f"fps={FPS},scale=-2:{h},crop='min(iw,{W - 60})':{h}", "-q:v", "3",
+                    os.path.join(klasor, "%05d.jpg")], check=True)
+    kareler = sorted(os.path.join(klasor, f) for f in os.listdir(klasor))
+    ses = os.path.join(CIKTI, "klip_ses.wav")
+    r = subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", kaynak, "-vn", "-ac", "1", "-ar", "24000", ses])
+    return kareler, (ses if r.returncode == 0 and os.path.exists(ses) and os.path.getsize(ses) > 10000 else None)
+
+
+def klip_taslak(d, is_):
+    os.makedirs(CIKTI, exist_ok=True)
+    kaynak = os.path.join(CIKTI, "klip_kaynak.mp4")
+    tg_indir(is_["video"], kaynak)
+    mesaj(f"Klip videosu hazirlaniyor: {is_['not'][:100]}")
+    kareler, ses = klip_hazirla(kaynak)
+    if not kareler:
+        raise RuntimeError("Klip okunamadi.")
+    veri = metin_uret({"tur": "klip", "not": is_["not"], "gecmis": d["gecmis"]})
+    bl = veri["bolumler"]
+    for i, b in enumerate(bl):
+        g = b.get("gorsel") or {}
+        if g.get("tur") != "kumanda" and (i < len(bl) - 1 or len(bl) == 1):
+            b["gorsel"] = {"tur": "klip"}
+    veri["_klip_kareler"], veri["_klip_ses"] = kareler, ses
+    yol = os.path.join(CIKTI, "video.mp4")
+    sure = video_yap(veri, d.get("ses", SES_ADI), yol)
+    fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
+    if not fid:
+        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol), "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    durum_yaz(d)
+    mesaj(taslak_kontrol(veri) + "\n\nBegendiysen: onayla\nBegenmediysen: reddet")
+
+
 def taslak_kontrol(veri):
     """Taslakta eksik var mi bakar, kullaniciya kisa rapor yazar."""
     uyari = []
@@ -1826,6 +1908,10 @@ def calistir(mod):
                 onayli_yukle(d)
             else:
                 uret(d, yukle=(is_ == "yayinla"))
+            durum_yaz(d)
+        for is_ in [k for k in d["kuyruk"] if k.get("tur") == "klip"]:
+            klip_taslak(d, is_)  # hata olursa is sirada kalir
+            d["kuyruk"].remove(is_)
             durum_yaz(d)
         for is_ in [k for k in d["kuyruk"] if k.get("tur") == "ekran"]:
             ekran_taslak(d, is_)  # hata olursa is sirada kalir
