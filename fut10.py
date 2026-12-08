@@ -166,9 +166,9 @@ def komutlari_isle(d):
             continue
         if fid and TG_CHAT and chat == TG_CHAT:
             not_ = (m.get("caption") or "").strip()
-            if not not_ and d.get("arastirma_kuyruk"):
+            if d.get("arastirma_kuyruk") and (not not_ or len(not_.split()) <= 3):
                 # arastirma videosu icin kart resmi: kaybolmasin, sonra kullanilacak
-                d.setdefault("kart_resimleri", []).append(fid)
+                d.setdefault("kart_resimleri", []).append([fid, not_])
                 mesaj("Kart resmi kaydedildi, video hazirlanirken kullanilacak.")
                 continue
             d["kuyruk"].append({"tur": "ekran", "not": not_ or "Oyundan bir ekran görüntüsü", "resim": fid})
@@ -471,7 +471,7 @@ def arastir(konu):
     return sonuc
 
 
-def kart_kirp(yol, ad=""):
+def kart_kirp(yol, ad="", adaylar=None):
     """Ekran goruntusunden sadece oyuncu kartini keser (Gemini ile kartin yerini bulur)."""
     try:
         im = Image.open(yol).convert("RGB")
@@ -482,8 +482,12 @@ def kart_kirp(yol, ad=""):
         govde = {
             "contents": [{"role": "user", "parts": [
                 {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
-                {"text": "Bu ekran goruntusunde bir futbol oyuncu karti (Ultimate Team karti) var" +
-                         (f" ({ad})" if ad else "") + ". Sadece kartin kendisini kapsayan kutuyu ver: kartin "
+                {"text": "Bu ekran goruntusunde futbol oyuncu karti (Ultimate Team karti) var" +
+                         (f" ({ad})" if ad else "") +
+                         (". Kart su oyunculardan birine ait: " + ", ".join(adaylar) +
+                          ". Kartin UZERINDE YAZAN isme ve sayfanin basligindaki isme bakarak hangisi oldugunu bul. "
+                          "'ad' alanina listedeki ismi aynen yaz; emin degilsen bos birak" if adaylar else "") +
+                         ". Sadece kartin kendisini kapsayan kutuyu ver: kartin "
                          "kenarlari dahil, yazilar/menuler/arka plan haric. Kartin uzerinde yazan oyuncu adini da ver. "
                          "JSON: {\"box_2d\":[ymin,xmin,ymax,xmax],\"ad\":\"...\"} (0-1000 olcekli). "
                          "Kart yoksa {\"box_2d\":null}."}]}],
@@ -1906,8 +1910,10 @@ def resim_topla(d, oyuncular, bekle_sn=900):
     os.makedirs(CIKTI, exist_ok=True)
     resimler = {}
     sayac = [0]
+    sayac_cap = [""]
 
-    def ekle(fid):
+    def ekle(fid, cap=""):
+        sayac_cap[0] = cap
         sayac[0] += 1
         yol = os.path.join(CIKTI, f"kart_{sayac[0]}.jpg")
         try:
@@ -1915,12 +1921,20 @@ def resim_topla(d, oyuncular, bekle_sn=900):
         except Exception as e:
             mesaj(f"Resim alinamadi, tekrar gonder: {e}")
             return
-        bulunan = kart_kirp(yol)
+        bulunan = kart_kirp(yol, adaylar=[str(o.get("ad")) for o in oyuncular])
         i = next((j for j, o in enumerate(oyuncular) if j not in resimler and _ad_eslesir(bulunan, o.get("ad"))), None)
         if i is None:
-            i = next((j for j in range(n) if j not in resimler), None)
-        if i is None:
-            return
+            bos = [j for j in range(n) if j not in resimler]
+            if len(bos) == 1:
+                i = bos[0]
+            else:
+                mesaj("Bu resmin hangi oyuncuya ait oldugunu okuyamadim. Lutfen resmin altina oyuncunun adini yazarak tekrar gonder.")
+                return
+        cap = (sayac_cap[0] or "").strip()
+        if cap:
+            j2 = next((j for j, o in enumerate(oyuncular) if _ad_eslesir(cap, o.get("ad"))), None)
+            if j2 is not None:
+                i = j2
         resimler[i] = yol
         d.setdefault("kart_arsiv", {})[str(oyuncular[i].get("ad"))] = fid
         mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
@@ -1936,9 +1950,10 @@ def resim_topla(d, oyuncular, bekle_sn=900):
                 resimler[j] = yol
             except Exception as e:
                 print("arsiv karti alinamadi:", e)
-    for fid in d.pop("kart_resimleri", []):
+    for kr in d.pop("kart_resimleri", []):
+        fid, cap = (kr if isinstance(kr, list) else [kr, ""])
         if len(resimler) < n:
-            ekle(fid)
+            ekle(fid, cap)
     durum_yaz(d)
     if len(resimler) >= n:
         mesaj("Tum kart resimleri hazir, video hazirlaniyor...")
@@ -1964,7 +1979,7 @@ def resim_topla(d, oyuncular, bekle_sn=900):
             elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
                 fid = m["document"]["file_id"]
             if fid:
-                ekle(fid)
+                ekle(fid, m.get("caption") or "")
                 continue
             t = (m.get("text") or "").lower().strip()
             if t in ("tamam", "atla", "devam", "bitti"):
