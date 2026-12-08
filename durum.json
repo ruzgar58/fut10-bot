@@ -1,5 +1,5 @@
 {
- "offset": 567799600,
+ "offset": 567799603,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -14,45 +14,21 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAANwaxhFL2iZbEaGaKYHLy9qr-3hOroAAsAhAALhN8hQ2-G0loIC__49BA",
+  "veri": {
+   "baslik": "FC 27 Bu Haftanın En İyi SBC'leri ve Fiyatları!",
+   "aciklama": "Ultimate Team'de bu hafta gelen Barclaysmen Kahraman SBC'leri ve oyuncu seçimlerinin güncel coin maliyetlerini inceledik. Hangi kadro kurma görevini yapmak mantıklı?",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "sbc",
+    "ea fc 27",
+    "barclaysmen hero"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "Bu haftanın SBC'leri ve kaç coin tuttukları (8 Aralık)",
-   "sonuc": {
-    "ozet": "Bu hafta Ultimate Team'de Premier League temalı Barclaysmen Hero SBC'leri öne çıkıyor. Fiyatlar 7-8 Aralık'ta FUTWIZ ve FUT.GG'nin en ucuz çözümüne göre; piyasaya göre biraz değişebilir.",
-    "haberler": [
-     "Sol Campbell ve Fabregas 7 günlük kiralık SBC: yaklaşık 3K (3 bin coin), 14 Aralık'a kadar",
-     "86+ Scream Hero oyuncu seçimi (3 karttan 1'i): yaklaşık 58K (58 bin coin), tekrar yapılabilir, 14 Aralık'a kadar",
-     "Campaign Mix oyuncu seçimi (havuzda 91 Mbappé, Olise, Dembélé var): yaklaşık 41K (41 bin coin), 11 Aralık'a kadar"
-    ],
-    "oyuncular": [
-     {
-      "ad": "Tomas Rosicky",
-      "kart": "Barclaysmen Hero",
-      "reyting": "88",
-      "mevki": "OOS",
-      "fiyat": "37K",
-      "statlar": [],
-      "not": "yaklaşık 37K (37 bin coin), tek kadro, 13 Aralık'a kadar"
-     },
-     {
-      "ad": "Kolo Touré",
-      "kart": "Barclaysmen Hero",
-      "reyting": "88",
-      "mevki": "STP",
-      "fiyat": "154K",
-      "statlar": [],
-      "not": "yaklaşık 154K (154 bin coin), pahalı ama iki Large Gold Pack geri veriyor"
-     }
-    ],
-    "kaynaklar": [
-     "https://www.futwiz.com/guides/fc-27-tomas-rosicky-sbc",
-     "https://www.futwiz.com/guides/fc-27-premier-league-hall-of-fame-sbc",
-     "https://timesaver.gg/blog/fc-27-campaign-mix-player-pick-sbc-worth-it-all-140-players-odds",
-     "https://timesaver.gg/blog/fc-27-kolo-toure-sbc-worth-it-barclaysmen-hero-88-cost"
-    ]
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
