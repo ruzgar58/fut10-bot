@@ -119,6 +119,7 @@ deneme  -> deneme videosu yapar, sadece buraya gonderir
 yayinla -> hemen video yapip YouTube'a yukler
 arastir <konu> -> bot internette arastirir, video taslagi gonderir (ornek: arastir 100 bin alti en iyi sag bekler)
 onayla / reddet -> taslagi YouTube'a yukle / sil
+yenile -> son arastirma videosunu bastan hazirla
 [resim gonder] -> oyundan ekran goruntusu at (altina not yaz), bot video taslagi yapar
 [video gonder] -> oyundan klip at (altina ne oldugunu yaz), bot anlatimli video taslagi yapar
 haber <not> -> haber videosu icin not (ornek: haber TOTW'da Mbappe ve Rodri var)
@@ -233,6 +234,13 @@ def komutlari_isle(d):
                 mesaj("Onay bekleyen video yok.")
             else:
                 isler.append("onayla")
+        elif kelime in ("yenile", "tekrar"):
+            if d.get("son_arastirma"):
+                d["onay"] = None
+                d["arastirma_kuyruk"].insert(0, d["son_arastirma"])
+                mesaj("Son video bastan hazirlanacak. Kart resimlerini hatirliyorum, tekrar istemem.")
+            else:
+                mesaj("Yeniden yapilacak video yok.")
         elif kelime in ("reddet", "iptal", "hayir"):
             d["onay"] = None
             mesaj("Taslak silindi, YouTube'a yuklenmeyecek.")
@@ -374,7 +382,8 @@ DİL KURALLARI (çok önemli):
 - "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
   (ad, reyting, mevki ve varsa fiyat notta yazdığı gibi; fiyatı "fiyat" alanına koy, örnek "85K").
   Notta "Gelismeler" varsa bunları haber bülteni gibi anlat; görsel olarak "liste" ya da "buyuk" kullan.
-  Toplam bölüm sayısı en fazla 6 olsun.
+  Notta adı geçen HER oyuncu MUTLAKA kendi bölümünde "oyuncu" görseliyle yer alsın, hiçbirini atlama.
+  Haberleri gerekirse birleştir ama oyuncu atlama. Toplam bölüm sayısı en fazla 7 olsun.
 - "tahmin" türünde bunun bir TAHMİN olduğunu açıkça söyle, sızıntı/kesin bilgi gibi sunma.
 
 GÖRSELLER: Her bölüm için bir görsel seç:
@@ -1913,8 +1922,20 @@ def resim_topla(d, oyuncular, bekle_sn=900):
         if i is None:
             return
         resimler[i] = yol
+        d.setdefault("kart_arsiv", {})[str(oyuncular[i].get("ad"))] = fid
         mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
 
+    arsiv = d.get("kart_arsiv", {})
+    for j, o in enumerate(oyuncular):
+        fid = next((f for a, f in arsiv.items() if _ad_eslesir(a, o.get("ad"))), None)
+        if fid and j not in resimler:
+            yol = os.path.join(CIKTI, f"arsiv_{j}.jpg")
+            try:
+                tg_indir(fid, yol)
+                kart_kirp(yol, o.get("ad", ""))
+                resimler[j] = yol
+            except Exception as e:
+                print("arsiv karti alinamadi:", e)
     for fid in d.pop("kart_resimleri", []):
         if len(resimler) < n:
             ekle(fid)
@@ -1964,6 +1985,7 @@ def _ad_eslesir(a, b):
 
 
 def arastirma_taslak(d, konu):
+    d["son_arastirma"] = konu
     if isinstance(konu, dict):
         # arastirma disarida (Claude tarafindan) yapildi, sonuc hazir geldi
         sonuc = konu.get("sonuc") or {}
@@ -1987,6 +2009,16 @@ def arastirma_taslak(d, konu):
     oyuncular = (sonuc.get("oyuncular") or [])[:5]
     resimler = resim_topla(d, oyuncular) if oyuncular and TG_CHAT else {}
     veri = metin_uret(is_)
+    for deneme in range(2):
+        eksik = eksik_oyuncular(veri, oyuncular)
+        if not eksik:
+            break
+        print("Metinde eksik oyuncu var, yeniden yazdiriliyor:", eksik)
+        is_2 = dict(is_)
+        is_2["not"] = is_["not"] + "\n\nDİKKAT: Önceki denemede şu oyuncular unutuldu, MUTLAKA her birine ayrı " \
+                      "'oyuncu' görselli bölüm aç: " + ", ".join(eksik)
+        veri = metin_uret(is_2)
+    veri["_beklenen_oyuncular"] = [o.get("ad") for o in oyuncular]
     for b in veri.get("bolumler", []):
         g = b.get("gorsel") or {}
         if g.get("tur") == "oyuncu":
@@ -2067,9 +2099,18 @@ def klip_taslak(d, is_):
     mesaj(taslak_kontrol(veri) + "\n\nBegendiysen: onayla\nBegenmediysen: reddet")
 
 
+def eksik_oyuncular(veri, oyuncular):
+    gorulen = [(b.get("gorsel") or {}).get("ad", "") for b in veri.get("bolumler", [])
+               if (b.get("gorsel") or {}).get("tur") == "oyuncu"]
+    return [o.get("ad") for o in oyuncular if not any(_ad_eslesir(g, o.get("ad")) for g in gorulen)]
+
+
 def taslak_kontrol(veri):
     """Taslakta eksik var mi bakar, kullaniciya kisa rapor yazar."""
     uyari = []
+    eks = eksik_oyuncular(veri, [{"ad": a} for a in veri.get("_beklenen_oyuncular") or []])
+    if eks:
+        uyari.append("VIDEODA EKSIK OYUNCU: " + ", ".join(eks) + " (reddet yazarsan yeniden hazirlarim)")
     bl = veri.get("bolumler", [])
     for i, b in enumerate(bl, 1):
         g = b.get("gorsel") or {}
