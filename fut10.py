@@ -316,6 +316,10 @@ DİL KURALLARI (çok önemli):
 - Konuşmada "TOTW" yerine "haftanın takımı" de. Oyunun adını konuşmada "FC yirmi yedi" diye yaz; her cümlede tekrar etme, bir kere yeter.
 - Kısaltmaları ve İngilizce kelimeleri seslendirme doğru okusun diye gerektiğinde Türkçe okunuşa yakın yaz.
 - Sayıları rakamla değil yazıyla yaz (örnek: "üç hata", "doksan bir reyting").
+- COIN FİYATLARI: Notta "58 bin coin (58K)" gibi yazar. Konuşmada bin cinsinden söyle: "elli sekiz bin coin" ya da
+  "elli sekiz K". ASLA rakamı bölme, "bin yedi yüz" gibi yanlış okuma yapma; sayıyı nottakinden değiştirme.
+  Görsellerde fiyatı "58K" biçiminde yaz. Toplam/karşılaştırma yapacaksan nottaki sayılarla doğru hesapla
+  (örnek: 37K + 154K = 191K). Emin değilsen hesap yapma.
 
 İÇERİK KURALLARI:
 - Enerjik, samimi, genç bir sunucu gibi konuş. Kısa cümleler.
@@ -409,6 +413,52 @@ def arastir(konu):
             kaynaklar.append(f"{w.get('title', '')} - {w['uri']}")
     sonuc["kaynaklar"] = kaynaklar[:6]
     return sonuc
+
+
+def kart_kirp(yol, ad=""):
+    """Ekran goruntusunden sadece oyuncu kartini keser (Gemini ile kartin yerini bulur)."""
+    try:
+        im = Image.open(yol).convert("RGB")
+        kucuk = im.copy()
+        kucuk.thumbnail((1024, 1024))
+        buf = io.BytesIO()
+        kucuk.save(buf, "JPEG", quality=85)
+        govde = {
+            "contents": [{"role": "user", "parts": [
+                {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
+                {"text": "Bu ekran goruntusunde bir futbol oyuncu karti (Ultimate Team karti) var" +
+                         (f" ({ad})" if ad else "") + ". Sadece kartin kendisini kapsayan kutuyu ver: kartin "
+                         "kenarlari dahil, yazilar/menuler/arka plan haric. JSON: {\"box_2d\":[ymin,xmin,ymax,xmax]} "
+                         "(0-1000 olcekli). Kart yoksa {\"box_2d\":null}."}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+        }
+        r = gemini_istek(model_sec("text"), govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+        kutu = json.loads(re.search(r"\{.*\}", yazi, re.S).group(0)).get("box_2d")
+        if not kutu or len(kutu) != 4:
+            return
+        y0, x0, y1, x1 = [int(v) for v in kutu]
+        w, h = im.size
+        pay = 0.015
+        x0, x1 = max(0, (x0 / 1000 - pay) * w), min(w, (x1 / 1000 + pay) * w)
+        y0, y1 = max(0, (y0 / 1000 - pay) * h), min(h, (y1 / 1000 + pay) * h)
+        if (x1 - x0) < w * 0.12 or (y1 - y0) < h * 0.08:
+            return
+        im.crop((int(x0), int(y0), int(x1), int(y1))).save(yol, "JPEG", quality=95)
+        print("kart kirpildi:", ad, (int(x0), int(y0), int(x1), int(y1)))
+    except Exception as e:
+        print("kart kirpilamadi:", e)
+
+
+def fiyat_sade(metin):
+    """'57.600 coin' -> '58 bin coin (58K)'. Seslendirme ve hesap karismasin."""
+    def cevir(m):
+        n = int(re.sub(r"[.,\s]", "", m.group(1)))
+        if n < 1000:
+            return m.group(0)
+        k = round(n / 1000)
+        return f"{k} bin coin ({k}K)"
+    return re.sub(r"(\d{1,3}(?:[.,\s]\d{3})+|\d{4,})\s*coin", cevir, metin)
 
 
 def metin_uret(is_):
@@ -1503,6 +1553,7 @@ def resim_topla(d, oyuncular, bekle_sn=900):
                 yol = os.path.join(CIKTI, f"kart_{i}.jpg")
                 try:
                     tg_indir(fid, yol)
+                    kart_kirp(yol, oyuncular[i].get("ad", ""))
                     resimler[i] = yol
                     mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
                 except Exception as e:
@@ -1545,6 +1596,7 @@ def arastirma_taslak(d, konu):
         not_ += "\nOyuncular:\n" + "\n".join(
             f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')} | statlar: {o.get('statlar') or '-'}"
             for o in sonuc["oyuncular"][:5])
+    not_ = fiyat_sade(not_)
     is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
     oyuncular = (sonuc.get("oyuncular") or [])[:5]
     resimler = resim_topla(d, oyuncular) if oyuncular and TG_CHAT else {}
