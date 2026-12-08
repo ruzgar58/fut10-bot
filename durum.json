@@ -1,5 +1,5 @@
 {
- "offset": 567799606,
+ "offset": 567799608,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -14,77 +14,26 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAN-axhIsOzliALzcAeNviSGQOPZVbAAAsMhAALhN8hQXaEZbEyukX49BA",
+  "depo": true,
+  "veri": {
+   "baslik": "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!",
+   "aciklama": "Ultimate Team'e bu hafta eklenen tüm Kadro Kurma Görevlerinin güncel coin maliyetlerini ve öne çıkan oyuncuları inceliyoruz.",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "sbc",
+    "barclaysmen",
+    "oyuncu incelemesi"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "Bu haftanın SBC'leri ve kaç coin tuttukları (8 Aralık)",
-   "sonuc": {
-    "ozet": "Bu hafta Ultimate Team'de Premier League temalı Barclaysmen Hero SBC'leri öne çıkıyor. Fiyatlar 7-8 Aralık'taki en ucuz çözümlere göre; piyasaya göre biraz değişebilir.",
-    "haberler": [
-     "Sol Campbell ve Fabregas 7 günlük kiralık SBC: yaklaşık 3K (3 bin coin), 14 Aralık'a kadar",
-     "86+ Scream Hero oyuncu seçimi (3 karttan 1'i): yaklaşık 58K (58 bin coin), tekrar yapılabilir, 14 Aralık'a kadar",
-     "Campaign Mix oyuncu seçimi (havuzda 91 Mbappé, Olise, Dembélé var): yaklaşık 42K (42 bin coin), 11 Aralık'a kadar"
-    ],
-    "oyuncular": [
-     {
-      "ad": "Tomas Rosicky",
-      "kart": "Barclaysmen Hero",
-      "reyting": "88",
-      "mevki": "OOS",
-      "fiyat": "37K",
-      "statlar": [],
-      "not": "yaklaşık 37K (37 bin coin), tek kadro, 13 Aralık'a kadar"
-     },
-     {
-      "ad": "Kolo Touré",
-      "kart": "Barclaysmen Hero",
-      "reyting": "88",
-      "mevki": "STP",
-      "fiyat": "186K",
-      "statlar": [
-       [
-        "HIZ",
-        "84"
-       ],
-       [
-        "ŞUT",
-        "58"
-       ],
-       [
-        "PAS",
-        "63"
-       ],
-       [
-        "TOP",
-        "67"
-       ],
-       [
-        "DEF",
-        "89"
-       ],
-       [
-        "FİZ",
-        "87"
-       ]
-      ],
-      "not": "yaklaşık 186K (186 bin coin), 3 görev, 18 Aralık'a kadar"
-     }
-    ],
-    "kaynaklar": [
-     "https://www.futwiz.com/guides/fc-27-tomas-rosicky-sbc",
-     "https://www.futwiz.com/guides/fc-27-premier-league-hall-of-fame-sbc",
-     "https://timesaver.gg/blog/fc-27-campaign-mix-player-pick-sbc-worth-it-all-140-players-odds",
-     "Kolo Touré fiyatı: senin attığın ekran görüntüsü (185.800)"
-    ]
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
  "son_hata": "2026-12-08",
  "bekleyen_yayin": false,
- "arastirma_deneme": "2026-12-08",
- "kart_resimleri": [
-  "AgACAgQAAxkBAANeaxg--doFkKyDiNWcLlk3kv3QI7IAAj0SaxvhN8hQXQTZghVeuhYBAAMCAAN5AAM9BA"
- ]
+ "arastirma_deneme": "2026-12-08"
 }
