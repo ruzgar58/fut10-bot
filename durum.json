@@ -1,5 +1,5 @@
 {
- "offset": 567799616,
+ "offset": 567799618,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -11,25 +11,12 @@
  "gecmis": [
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
   "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
-  "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!"
+  "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!",
+  "Ultimate Team'de Bu Hafta Neler Var? (7-13 Aralık)"
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": {
-  "file_id": "BAACAgQAAxkDAAOjaxheGPKyeKwu2N90P_SCel0wy-IAAukhAALhN8hQz6dLEnKnLWU9BA",
-  "depo": true,
-  "veri": {
-   "baslik": "Ultimate Team'de Bu Hafta Neler Var? (7-13 Aralık)",
-   "aciklama": "7-13 Aralık haftasında Ultimate Team modundaki tüm önemli gelişmeleri ve yenilikleri derledik. Barclaysmen oyuncuları, sunucu bakımı saatleri ve haftanın takımı tahminleri videomuzda.",
-   "etiketler": [
-    "fc27",
-    "ultimate team",
-    "barclaysmen",
-    "totw13",
-    "ea fc 27"
-   ]
-  }
- },
+ "onay": null,
  "arastirma_kuyruk": [
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
