@@ -371,7 +371,11 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"taktik","dizilis":"4-2-3-1 gibi","vurgu":"defans|orta|hucum"}
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
   {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
+  {"tur":"mac","senaryo":"sut|pas|savunma|kontra","tuslar":["DAIRE"],"yazi":"en fazla 3 kelime"}  (gerçekçi sahada
+   oyuncuların hareket ettiği kısa animasyon: sut=ceza sahası önünden şut ve gol, pas=paslaşıp ara pasla koşu,
+   savunma=rakibin önünde kalıp topu kapma, kontra=uzun pasla hızlı atak. Maç içi bir durumu anlatırken bunu kullan.)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
+  Teknik videolarda görselleri karıştır: önce "mac" ile durumu göster, sonra "kumanda" ile tuşu göster.
   TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
   ve konuşmada tuşu PlayStation kolundaki adıyla söyle (Türk oyuncular böyle konuşur): L1, L2, R1, R2, Kare, Üçgen, Daire,
   Çarpı, sol analog, sağ analog, yön tuşları. Xbox adı SÖYLEME. Örnek: "L2'yi basılı tut, sol analogla rakibin önünde kal."
@@ -905,6 +909,162 @@ def kart_temasi(kart_turu):
     return "altin"
 
 
+
+# =====================================================================
+# Gercekci saha animasyonu (perspektifli yarim saha)
+# =====================================================================
+SAHA_EN, SAHA_BOY, SAHA_PX = 68.0, 57.0, 16  # metre; y=52.5 kale cizgisi
+SAHA_EKRAN = [(-160, 1400), (1240, 1400), (960, 600), (120, 600)]
+SAHA_Y0 = 14.0  # ekranda gorunen en yakin cizgi (metre)  # yakin-sol, yakin-sag, uzak-sag, uzak-sol
+
+
+def _homografi(kaynak, hedef):
+    """4 nokta eslesmesinden 8 katsayili perspektif donusumu (kaynak -> hedef)."""
+    A, B = [], []
+    for (x, y), (u, v) in zip(kaynak, hedef):
+        A.append([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.append(u)
+        A.append([0, 0, 0, x, y, 1, -v * x, -v * y]); B.append(v)
+    n = 8
+    M = [A[i] + [B[i]] for i in range(n)]
+    for c in range(n):
+        piv = max(range(c, n), key=lambda r: abs(M[r][c]))
+        M[c], M[piv] = M[piv], M[c]
+        for r in range(n):
+            if r != c:
+                f = M[r][c] / M[c][c]
+                M[r] = [a - f * b for a, b in zip(M[r], M[c])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+
+def _uygula(h, x, y):
+    w = h[6] * x + h[7] * y + 1
+    return (h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w
+
+
+_SAHA_METRE = [(0, SAHA_Y0), (SAHA_EN, SAHA_Y0), (SAHA_EN, SAHA_BOY), (0, SAHA_BOY)]
+H_EKRAN = _homografi(_SAHA_METRE, SAHA_EKRAN)
+
+
+def saha_noktasi(x, y):
+    """Saha metresi -> ekran pikseli."""
+    return _uygula(H_EKRAN, x, y)
+
+
+def saha_olcek(x, y):
+    """O noktadaki 1 metrenin ekrandaki piksel karsiligi."""
+    a = saha_noktasi(x - 0.5, y)
+    b = saha_noktasi(x + 0.5, y)
+    return abs(b[0] - a[0])
+
+
+def saha_resmi():
+    """Ustten cimen dokusu ciz, perspektifle ekrana yatir."""
+    pw, ph = int(SAHA_EN * SAHA_PX), int(SAHA_BOY * SAHA_PX)
+    T = Image.new("RGBA", (pw, ph), (24, 92, 44, 255))
+    d = ImageDraw.Draw(T)
+
+    def P(x, y):
+        return x * SAHA_PX, (SAHA_BOY - y) * SAHA_PX
+
+    for i in range(12):  # bicilmis cim seritleri
+        y0, y1 = i * 5.25, (i + 1) * 5.25
+        renk = (30, 112, 52, 255) if i % 2 else (25, 98, 46, 255)
+        d.rectangle([*P(0, y1), *P(SAHA_EN, y0)], fill=renk)
+    rnd = random.Random(3)
+    for _ in range(9000):  # cim dokusu
+        x, y = rnd.uniform(0, pw), rnd.uniform(0, ph)
+        c = rnd.randint(-14, 14)
+        d.point((x, y), fill=(28 + c, 105 + c, 50 + c, 255))
+    beyaz, k = (235, 245, 235, 255), 3
+    d.line([*P(0, 0), *P(SAHA_EN, 0)], fill=beyaz, width=k)                     # orta cizgi
+    d.line([*P(0, 52.5), *P(SAHA_EN, 52.5)], fill=beyaz, width=k)               # kale cizgisi
+    d.line([*P(0.4, 0), *P(0.4, 52.5)], fill=beyaz, width=k)
+    d.line([*P(SAHA_EN - 0.4, 0), *P(SAHA_EN - 0.4, 52.5)], fill=beyaz, width=k)
+    m = SAHA_EN / 2
+    d.rectangle([*P(m - 20.15, 52.5), *P(m + 20.15, 36)], outline=beyaz, width=k)   # ceza sahasi
+    d.rectangle([*P(m - 9.16, 52.5), *P(m + 9.16, 47)], outline=beyaz, width=k)     # kale alani
+    sx, sy = P(m, 41.5)
+    d.ellipse([sx - 5, sy - 5, sx + 5, sy + 5], fill=beyaz)                        # penalti noktasi
+    r = 9.15 * SAHA_PX
+    d.arc([sx - r, sy - r, sx + r, sy + r], 37, 143, fill=beyaz, width=k)          # yay
+    cx, cy = P(m, 0)
+    d.arc([cx - r, cy - r, cx + r, cy + r], 180, 360, fill=beyaz, width=k)         # orta yuvarlak
+    d.rectangle([*P(m - 3.66, 54.5), *P(m + 3.66, 52.5)], outline=beyaz, width=k)   # kale
+    for i in range(1, 8):
+        xx = m - 3.66 + i * 7.32 / 8
+        d.line([*P(xx, 54.5), *P(xx, 52.5)], fill=(235, 245, 235, 110), width=1)
+    # perspektif: ekran -> doku koordinati (ters donusum)
+    yy = (SAHA_BOY - SAHA_Y0) * SAHA_PX
+    doku_pt = [(0, yy), (pw, yy), (pw, 0), (0, 0)]
+    hinv = _homografi(SAHA_EKRAN, doku_pt)
+    ekran = T.transform((W, H), Image.PERSPECTIVE, hinv, Image.BICUBIC)
+    maske = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(maske).polygon(SAHA_EKRAN, fill=255)
+    ekran.putalpha(ImageChops.multiply(ekran.getchannel("A"), maske))
+    # isik: uzak taraf karanlik, yakin taraf parlak
+    isik = Image.new("L", (1, H))
+    for y in range(H):
+        isik.putpixel((0, y), int(clamp((y - 600) / 900) * 70 + 140))
+    isik = isik.resize((W, H))
+    ekran.putalpha(ImageChops.multiply(ekran.getchannel("A"), isik.point(lambda v: min(255, v + 60))))
+    golge = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(golge).rectangle([0, 0, W, H], fill=(0, 0, 0, 0))
+    return ekran
+
+
+# Senaryolar: (zaman 0-1, {oyuncu: (x,y)}, top_kimde_ya_da_konum)
+SENARYO = {
+    "sut": [
+        (0.00, {"A1": (40, 28), "D1": (37, 40), "D2": (28, 38), "K": (34, 51.6)}, "A1"),
+        (0.45, {"A1": (39, 35.5), "D1": (38, 38.5), "D2": (31, 39), "K": (34.5, 51.2)}, "A1"),
+        (0.62, {"A1": (39, 35.8), "D1": (38.5, 38), "D2": (31.5, 39), "K": (35.5, 51.2)}, (37.3, 53.2)),
+        (1.00, {"A1": (40, 37), "D1": (38.5, 38), "D2": (32, 39.5), "K": (36.5, 51.4)}, (37.3, 53.4)),
+    ],
+    "pas": [
+        (0.00, {"A1": (18, 24), "A2": (34, 28), "A3": (52, 31), "D1": (30, 38), "D2": (46, 39), "K": (34, 51.6)}, "A1"),
+        (0.25, {"A1": (19, 25), "A2": (34, 29), "A3": (52, 33), "D1": (31, 38), "D2": (46, 39), "K": (34, 51.6)}, "A2"),
+        (0.45, {"A1": (21, 27), "A2": (35, 30), "A3": (50, 37), "D1": (33, 37), "D2": (47, 39), "K": (34, 51.4)}, "A2"),
+        (0.75, {"A1": (23, 30), "A2": (36, 31), "A3": (45, 44), "D1": (34, 37), "D2": (48, 40), "K": (36, 50.8)}, "A3"),
+        (1.00, {"A1": (24, 32), "A2": (37, 33), "A3": (42, 47), "D1": (35, 38), "D2": (47, 42), "K": (37, 50.6)}, "A3"),
+    ],
+    "savunma": [
+        (0.00, {"R1": (34, 38), "D": (34, 26), "D2": (24, 22), "R2": (20, 32)}, "R1"),
+        (0.55, {"R1": (36, 27), "D": (35.5, 22.5), "D2": (25, 20), "R2": (21, 26)}, "R1"),
+        (0.72, {"R1": (36.5, 24.5), "D": (36.2, 23.2), "D2": (25, 19), "R2": (21, 24)}, "D"),
+        (1.00, {"R1": (37.5, 24), "D": (33, 20), "D2": (25, 19), "R2": (22, 23)}, "D"),
+    ],
+    "kontra": [
+        (0.00, {"D": (30, 16), "A1": (52, 22), "A2": (20, 24), "R1": (46, 30), "R2": (32, 31), "K": (34, 51.6)}, "D"),
+        (0.20, {"D": (30, 16), "A1": (53, 25), "A2": (21, 26), "R1": (46, 30), "R2": (32, 31), "K": (34, 51.6)}, "D"),
+        (0.50, {"D": (30, 17), "A1": (54, 34), "A2": (25, 33), "R1": (48, 31), "R2": (33, 32), "K": (34, 51.4)}, "A1"),
+        (1.00, {"D": (30, 19), "A1": (46, 46), "A2": (30, 43), "R1": (49, 38), "R2": (35, 37), "K": (36, 51)}, "A1"),
+    ],
+}
+
+
+def _senaryo_an(ad, t):
+    kf = SENARYO.get(ad) or SENARYO["pas"]
+    t = clamp(t)
+    for i in range(len(kf) - 1):
+        t0, p0, b0 = kf[i]
+        t1, p1, b1 = kf[i + 1]
+        if t0 <= t <= t1:
+            k = (t - t0) / max(1e-6, t1 - t0)
+            k = k * k * (3 - 2 * k)
+            pos = {n: (p0[n][0] + (p1[n][0] - p0[n][0]) * k, p0[n][1] + (p1[n][1] - p0[n][1]) * k) for n in p0}
+            def topkonum(bb, pp):
+                return (pp[bb][0], pp[bb][1] - 0.9) if isinstance(bb, str) else bb
+            a = topkonum(b0, {n: p0[n] for n in p0})
+            c = topkonum(b1, {n: p1[n] for n in p1})
+            if isinstance(b0, str) and b0 == b1:
+                top = (pos[b0][0], pos[b0][1] - 0.9)
+            else:
+                top = (a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k)
+            return pos, top, (b0 != b1)
+    t0, p0, b0 = kf[-1]
+    return dict(p0), ((p0[b0][0], p0[b0][1] - 0.9) if isinstance(b0, str) else b0), False
+
+
 class Cizer:
     def __init__(self, veri, toplam):
         random.seed(7)
@@ -1318,6 +1478,73 @@ class Cizer:
 
     KLIP_Y, KLIP_H = 590, 700
 
+    def g_mac(self, img, tt, b):
+        g = b.get("gorsel", {})
+        if "_saha3d" not in self.kartlar:
+            self.kartlar["_saha3d"] = saha_resmi()
+        k = ease_out((tt - b["start"] + 0.1) / 0.5)
+        saha = self.kartlar["_saha3d"]
+        if k < 1:
+            saha = saha.copy()
+            saha.putalpha(saha.getchannel("A").point(lambda a: int(a * k)))
+        img.alpha_composite(saha)
+        sen = str(g.get("senaryo", "pas")).lower()
+        sure = max(1.0, b["end"] - b["start"])
+        t = (tt - b["start"] - 0.3) / (sure - 0.5)
+        pos, top, ucuyor = _senaryo_an(sen, t)
+        d = ImageDraw.Draw(img)
+        # top izi
+        if ucuyor:
+            kf = SENARYO.get(sen) or SENARYO["pas"]
+            onceki = None
+            for i in range(14):
+                pp, tp, u2 = _senaryo_an(sen, t - i * 0.012)
+                if not u2:
+                    break
+                x, y = saha_noktasi(*tp)
+                if onceki:
+                    d.line([onceki, (x, y)], fill=(255, 255, 255), width=max(1, 6 - i // 3))
+                onceki = (x, y)
+        # oyuncular (uzaktan yakina ciz)
+        for ad, (x, y) in sorted(pos.items(), key=lambda kv: -kv[1][1]):
+            sx, sy = saha_noktasi(x, y)
+            o = saha_olcek(x, y)
+            r = max(11, 1.05 * o)
+            d.ellipse([sx - r * 1.1, sy + r * 0.55, sx + r * 1.1, sy + r * 1.05], fill=(0, 0, 0, 90))  # golge
+            if ad.startswith("K"):
+                renk = (255, 200, 60)
+            elif ad.startswith("R"):
+                renk = (232, 64, 72)
+            else:
+                renk = GREEN
+            gov = (sx - r, sy - r * 2.4, sx + r, sy + r * 0.6)
+            d.rounded_rectangle(gov, radius=r, fill=renk, outline=(255, 255, 255), width=max(2, int(r / 5)))
+            d.ellipse([sx - r * 0.6, sy - r * 3.5, sx + r * 0.6, sy - r * 2.3], fill=(235, 210, 180))
+        # top
+        bx, by = saha_noktasi(*top)
+        br = max(6, 0.45 * saha_olcek(*top))
+        d.ellipse([bx - br, by - br, bx + br, by + br], fill=(255, 255, 255), outline=(20, 20, 20), width=2)
+        # gol anı
+        if sen == "sut" and t > 0.66:
+            p = clamp((t - 0.66) / 0.15)
+            d.text((W / 2, 700), "GOL", font=anton(int(120 + 60 * (1 - p))), fill=WHITE, anchor="mm",
+                   stroke_width=6, stroke_fill=GREEN)
+        # alt etiket: hangi tus
+        tuslar = [str(x).upper() for x in (g.get("tuslar") or [])][:2]
+        yazi = "  +  ".join(self.TUS_AD.get(x, x) for x in tuslar)
+        eylem = tr_upper(str(g.get("yazi") or g.get("eylem") or ""))[:26]
+        if yazi or eylem:
+            f = mont(44, 900)
+            ust = yazi or eylem
+            alt = eylem if yazi else ""
+            bw = max(d.textlength(ust, font=f), d.textlength(alt, font=mont(32, 800))) + 90
+            y0 = 1230
+            d.rounded_rectangle([W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + (112 if alt else 76)], radius=26,
+                                fill=(5, 10, 26), outline=GREEN, width=4)
+            d.text((W / 2, y0 + 38), ust, font=f, fill=WHITE, anchor="mm")
+            if alt:
+                d.text((W / 2, y0 + 86), alt, font=mont(32, 800), fill=GREEN, anchor="mm")
+
     def g_klip(self, img, tt, b):
         kareler = self.v.get("_klip_kareler") or []
         if not kareler:
@@ -1422,6 +1649,8 @@ class Cizer:
                 self.g_kumanda(img, tt, b)
             elif tur == "klip":
                 self.g_klip(img, tt, b)
+            elif tur == "mac":
+                self.g_mac(img, tt, b)
             elif tur == "ekran":
                 self.g_ekran(img, tt, b, si, n)
             else:
