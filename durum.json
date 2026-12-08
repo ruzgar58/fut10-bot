@@ -16,6 +16,43 @@
  "ses": "Puck",
  "onay": null,
  "arastirma_kuyruk": [
+  {
+   "konu": "Bu haftanın SBC'leri ve kaç coin tuttukları (8 Aralık)",
+   "sonuc": {
+    "ozet": "Bu hafta Ultimate Team'de Premier League temalı Barclaysmen Hero SBC'leri öne çıkıyor. Fiyatlar 8 Aralık sabahı FUTWIZ ve FUT.GG çözücülerinin en ucuz yoluna göre; piyasaya göre değişebilir.",
+    "haberler": [
+     "Sol Campbell ve Fabregas 7 günlük kiralık SBC: yaklaşık 2.700 coin, 14 Aralık'a kadar",
+     "86+ Scream Hero oyuncu seçimi (3'ten 1): yaklaşık 57.600 coin, tekrar yapılabilir, 14 Aralık'a kadar",
+     "Campaign Mix oyuncu seçimi (havuzda 91 Mbappé, Olise, Dembélé): yaklaşık 41.300 coin, 11 Aralık'a kadar"
+    ],
+    "oyuncular": [
+     {
+      "ad": "Tomas Rosicky",
+      "kart": "Barclaysmen Hero",
+      "reyting": "88",
+      "mevki": "OOS",
+      "fiyat": "37K",
+      "statlar": [],
+      "not": "tek kadro, 13 Aralık'a kadar"
+     },
+     {
+      "ad": "Kolo Touré",
+      "kart": "Barclaysmen Hero",
+      "reyting": "88",
+      "mevki": "STP",
+      "fiyat": "154K",
+      "statlar": [],
+      "not": "pahalı ama iki Large Gold Pack geri veriyor"
+     }
+    ],
+    "kaynaklar": [
+     "https://www.futwiz.com/guides/fc-27-tomas-rosicky-sbc",
+     "https://www.futwiz.com/guides/fc-27-premier-league-hall-of-fame-sbc",
+     "https://timesaver.gg/blog/fc-27-campaign-mix-player-pick-sbc-worth-it-all-140-players-odds",
+     "https://timesaver.gg/blog/fc-27-kolo-toure-sbc-worth-it-barclaysmen-hero-88-cost"
+    ]
+   }
+  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
