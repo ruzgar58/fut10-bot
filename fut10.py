@@ -1655,7 +1655,7 @@ def arastirma_taslak(d, konu):
     fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
     if not fid:
         raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
-    d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol), "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
     durum_yaz(d)
     kaynak = "\n".join(sonuc.get("kaynaklar") or ["(kaynak linki gelmedi)"])
     mesaj(f"Bulduklarim:\n{not_}\n\nKaynaklar:\n{kaynak}\n\n{taslak_kontrol(veri)}\n\n"
@@ -1677,7 +1677,7 @@ def ekran_taslak(d, is_):
     fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{veri.get('baslik', '')}\nSure: {sure:.0f} sn")
     if not fid:
         raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
-    d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol), "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
     durum_yaz(d)
     mesaj("Begendiysen: onayla\nBegenmediysen: reddet")
 
@@ -1705,13 +1705,60 @@ def taslak_kontrol(veri):
     return "Kontrol - dikkat:\n" + "\n".join("- " + u for u in uyari)
 
 
+GH_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+GH_REPO = os.environ.get("GITHUB_REPOSITORY", "")
+
+
+def _gh(yontem, yol, **kw):
+    h = kw.pop("headers", {})
+    h.update({"Authorization": f"Bearer {GH_TOKEN}", "Accept": h.get("Accept", "application/vnd.github+json")})
+    return requests.request(yontem, yol if yol.startswith("http") else f"https://api.github.com/repos/{GH_REPO}{yol}",
+                            headers=h, timeout=300, **kw)
+
+
+def taslak_sakla(yol):
+    """Taslak videoyu tam kalitede GitHub'da (gizli depo, 'taslak' surumu) saklar.
+    Telegram botlari 20 MB'den buyuk dosyayi geri indiremedigi icin gerekli."""
+    if not (GH_TOKEN and GH_REPO):
+        return False
+    try:
+        r = _gh("GET", "/releases/tags/taslak")
+        if r.status_code == 404:
+            r = _gh("POST", "/releases", json={"tag_name": "taslak", "name": "taslak", "prerelease": True})
+        r.raise_for_status()
+        rel = r.json()
+        for a in rel.get("assets", []):
+            if a["name"] == "taslak.mp4":
+                _gh("DELETE", f"/releases/assets/{a['id']}")
+        url = rel["upload_url"].split("{")[0] + "?name=taslak.mp4"
+        with open(yol, "rb") as f:
+            u = _gh("POST", url, data=f, headers={"Content-Type": "video/mp4"})
+        u.raise_for_status()
+        return True
+    except Exception as e:
+        print("taslak saklanamadi:", e)
+        return False
+
+
+def taslak_indir(yol):
+    rel = _gh("GET", "/releases/tags/taslak").json()
+    a = next(a for a in rel.get("assets", []) if a["name"] == "taslak.mp4")
+    r = _gh("GET", f"/releases/assets/{a['id']}", headers={"Accept": "application/octet-stream"})
+    r.raise_for_status()
+    with open(yol, "wb") as f:
+        f.write(r.content)
+
+
 def onayli_yukle(d):
     o = d.get("onay")
     if not o:
         return
     yol = os.path.join(CIKTI, "onay.mp4")
     os.makedirs(CIKTI, exist_ok=True)
-    tg_indir(o["file_id"], yol)
+    if o.get("depo"):
+        taslak_indir(yol)
+    else:
+        tg_indir(o["file_id"], yol)
     vid = yt_yukle(yol, o["veri"], d["gizlilik"])
     d["onay"] = None
     d["gecmis"] = (d["gecmis"] + [o["veri"].get("baslik", "")])[-30:]
@@ -1731,7 +1778,7 @@ def uret(d, yukle):
         fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{ozet}")
         if not fid:
             raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
-        d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+        d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol), "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
         d["bekleyen_yayin"] = False
         siradaki_is(d, tuket=True)
         d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
