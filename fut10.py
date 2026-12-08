@@ -128,6 +128,7 @@ durdur / baslat -> gunluk yayini durdur / baslat
 gizli / acik -> videolar gizli mi herkese acik mi yuklensin
 durum -> ayarlari gosterir
 sil -> bekleyen notlari siler
+taslak ac / taslak kapat -> gunluk videolar once onayina gelsin / dogrudan yuklensin
 
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
 
@@ -152,8 +153,13 @@ def komutlari_isle(d):
         elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
             fid = m["document"]["file_id"]
         if fid and TG_CHAT and chat == TG_CHAT:
-            not_ = (m.get("caption") or "").strip() or "Oyundan bir ekran görüntüsü"
-            d["kuyruk"].append({"tur": "ekran", "not": not_, "resim": fid})
+            not_ = (m.get("caption") or "").strip()
+            if not not_ and d.get("arastirma_kuyruk"):
+                # arastirma videosu icin kart resmi: kaybolmasin, sonra kullanilacak
+                d.setdefault("kart_resimleri", []).append(fid)
+                mesaj("Kart resmi kaydedildi, video hazirlanirken kullanilacak.")
+                continue
+            d["kuyruk"].append({"tur": "ekran", "not": not_ or "Oyundan bir ekran görüntüsü", "resim": fid})
             mesaj("Ekran goruntusu alindi. Video taslagi hazirlanip onayina gonderilecek.\n"
                   "Ipucu: resmi atarken altina kisa bir not yazarsan (ornek: 'Kerimoglu 87 paketten cikti') video daha iyi olur.")
             continue
@@ -206,6 +212,11 @@ def komutlari_isle(d):
             else:
                 d["arastirma_kuyruk"].append(geri)
                 mesaj(f"Arastirma siraya alindi: {geri}\nBitince taslak videoyu kaynaklariyla buraya gonderecegim.")
+        elif kelime == "taslak":
+            ac = geri.strip().lower() not in ("kapat", "kapali", "hayir", "off")
+            d["taslak_mod"] = ac
+            mesaj("Taslak modu ACIK: her video once buraya gelecek, 'onayla' dersen YouTube'a yuklenecek."
+                  if ac else "Taslak modu KAPALI: gunluk videolar dogrudan YouTube'a yuklenecek.")
         elif kelime in ("onayla", "onay", "evet"):
             if not d.get("onay"):
                 mesaj("Onay bekleyen video yok.")
@@ -322,7 +333,9 @@ DİL KURALLARI (çok önemli):
   (örnek: 37K + 154K = 191K). Emin değilsen hesap yapma.
 
 İÇERİK KURALLARI:
-- Enerjik, samimi, genç bir sunucu gibi konuş. Kısa cümleler.
+- PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
+  "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
+  Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
@@ -428,26 +441,30 @@ def kart_kirp(yol, ad=""):
                 {"inlineData": {"mimeType": "image/jpeg", "data": base64.b64encode(buf.getvalue()).decode()}},
                 {"text": "Bu ekran goruntusunde bir futbol oyuncu karti (Ultimate Team karti) var" +
                          (f" ({ad})" if ad else "") + ". Sadece kartin kendisini kapsayan kutuyu ver: kartin "
-                         "kenarlari dahil, yazilar/menuler/arka plan haric. JSON: {\"box_2d\":[ymin,xmin,ymax,xmax]} "
-                         "(0-1000 olcekli). Kart yoksa {\"box_2d\":null}."}]}],
+                         "kenarlari dahil, yazilar/menuler/arka plan haric. Kartin uzerinde yazan oyuncu adini da ver. "
+                         "JSON: {\"box_2d\":[ymin,xmin,ymax,xmax],\"ad\":\"...\"} (0-1000 olcekli). "
+                         "Kart yoksa {\"box_2d\":null}."}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
         }
         r = gemini_istek(model_sec("text"), govde)
         yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
-        kutu = json.loads(re.search(r"\{.*\}", yazi, re.S).group(0)).get("box_2d")
+        cevap = json.loads(re.search(r"\{.*\}", yazi, re.S).group(0))
+        kutu = cevap.get("box_2d")
+        bulunan = str(cevap.get("ad") or "")
         if not kutu or len(kutu) != 4:
-            return
+            return bulunan
         y0, x0, y1, x1 = [int(v) for v in kutu]
         w, h = im.size
         pay = 0.015
         x0, x1 = max(0, (x0 / 1000 - pay) * w), min(w, (x1 / 1000 + pay) * w)
         y0, y1 = max(0, (y0 / 1000 - pay) * h), min(h, (y1 / 1000 + pay) * h)
-        if (x1 - x0) < w * 0.12 or (y1 - y0) < h * 0.08:
-            return
-        im.crop((int(x0), int(y0), int(x1), int(y1))).save(yol, "JPEG", quality=95)
-        print("kart kirpildi:", ad, (int(x0), int(y0), int(x1), int(y1)))
+        if (x1 - x0) >= w * 0.12 and (y1 - y0) >= h * 0.08:
+            im.crop((int(x0), int(y0), int(x1), int(y1))).save(yol, "JPEG", quality=95)
+            print("kart kirpildi:", ad, bulunan, (int(x0), int(y0), int(x1), int(y1)))
+        return bulunan
     except Exception as e:
         print("kart kirpilamadi:", e)
+        return ""
 
 
 def fiyat_sade(metin):
@@ -456,7 +473,11 @@ def fiyat_sade(metin):
         n = int(re.sub(r"[.,\s]", "", m.group(1)))
         if n < 1000:
             return m.group(0)
-        k = round(n / 1000)
+        if n >= 1_000_000:
+            mn = math.ceil(n / 100_000) / 10
+            yazi = f"{mn:g}".replace(".", ",")
+            return f"{yazi} milyon coin ({mn:g}M)"
+        k = math.ceil(n / 1000)
         return f"{k} bin coin ({k}K)"
     return re.sub(r"(\d{1,3}(?:[.,\s]\d{3})+|\d{4,})\s*coin", cevir, metin)
 
@@ -1526,13 +1547,42 @@ def siradaki_is(d, tuket):
 
 
 def resim_topla(d, oyuncular, bekle_sn=900):
-    """Kullanicidan sirayla kart ekran goruntusu bekler. {index: dosya_yolu} dondurur."""
+    """Kart resimlerini toplar: once onceden atilanlar, eksik varsa kullanicidan ister.
+    Resimdeki ismi okuyup dogru oyuncuyla eslestirir. {index: dosya_yolu} dondurur."""
     n = len(oyuncular)
-    liste = "\n".join(f"{i + 1}) {o.get('ad')} ({o.get('reyting', '')} {o.get('mevki', '')})" for i, o in enumerate(oyuncular))
-    mesaj("Videoya koymak icin su kartlarin ekran goruntulerini SIRAYLA gonder (oyundan ya da Web App'ten):\n"
-          f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
     os.makedirs(CIKTI, exist_ok=True)
-    resimler, bitis = {}, time.time() + bekle_sn
+    resimler = {}
+    sayac = [0]
+
+    def ekle(fid):
+        sayac[0] += 1
+        yol = os.path.join(CIKTI, f"kart_{sayac[0]}.jpg")
+        try:
+            tg_indir(fid, yol)
+        except Exception as e:
+            mesaj(f"Resim alinamadi, tekrar gonder: {e}")
+            return
+        bulunan = kart_kirp(yol)
+        i = next((j for j, o in enumerate(oyuncular) if j not in resimler and _ad_eslesir(bulunan, o.get("ad"))), None)
+        if i is None:
+            i = next((j for j in range(n) if j not in resimler), None)
+        if i is None:
+            return
+        resimler[i] = yol
+        mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
+
+    for fid in d.pop("kart_resimleri", []):
+        if len(resimler) < n:
+            ekle(fid)
+    durum_yaz(d)
+    if len(resimler) >= n:
+        mesaj("Tum kart resimleri hazir, video hazirlaniyor...")
+        return resimler
+    eksik = [o for j, o in enumerate(oyuncular) if j not in resimler]
+    liste = "\n".join(f"- {o.get('ad')} ({o.get('reyting', '')} {o.get('mevki', '')})" for o in eksik)
+    mesaj("Videoya koymak icin su kartlarin ekran goruntulerini gonder (sira onemli degil, ben eslestiririm):\n"
+          f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
+    bitis = time.time() + bekle_sn
     while time.time() < bitis and len(resimler) < n:
         r = tg("getUpdates", data={"offset": d["offset"], "timeout": 50})
         if not r or not r.get("ok"):
@@ -1549,15 +1599,7 @@ def resim_topla(d, oyuncular, bekle_sn=900):
             elif (m.get("document") or {}).get("mime_type", "").startswith("image/"):
                 fid = m["document"]["file_id"]
             if fid:
-                i = next(j for j in range(n) if j not in resimler)
-                yol = os.path.join(CIKTI, f"kart_{i}.jpg")
-                try:
-                    tg_indir(fid, yol)
-                    kart_kirp(yol, oyuncular[i].get("ad", ""))
-                    resimler[i] = yol
-                    mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
-                except Exception as e:
-                    mesaj(f"Resim alinamadi, tekrar gonder: {e}")
+                ekle(fid)
                 continue
             t = (m.get("text") or "").lower().strip()
             if t in ("tamam", "atla", "devam", "bitti"):
@@ -1616,7 +1658,7 @@ def arastirma_taslak(d, konu):
     d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
     durum_yaz(d)
     kaynak = "\n".join(sonuc.get("kaynaklar") or ["(kaynak linki gelmedi)"])
-    mesaj(f"Bulduklarim:\n{not_}\n\nKaynaklar:\n{kaynak}\n\n"
+    mesaj(f"Bulduklarim:\n{not_}\n\nKaynaklar:\n{kaynak}\n\n{taslak_kontrol(veri)}\n\n"
           "Bilgiler dogruysa: onayla\nYanlis varsa: reddet (istersen dogrusunu 'haber ...' ile yaz)")
 
 
@@ -1638,6 +1680,29 @@ def ekran_taslak(d, is_):
     d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
     durum_yaz(d)
     mesaj("Begendiysen: onayla\nBegenmediysen: reddet")
+
+
+def taslak_kontrol(veri):
+    """Taslakta eksik var mi bakar, kullaniciya kisa rapor yazar."""
+    uyari = []
+    bl = veri.get("bolumler", [])
+    for i, b in enumerate(bl, 1):
+        g = b.get("gorsel") or {}
+        if g.get("tur") == "oyuncu":
+            if not g.get("resim"):
+                uyari.append(f"{i}. bolum: {g.get('ad', '?')} icin gercek kart resmi yok (kendi kart cizimimiz kullanildi)")
+            if not g.get("fiyat"):
+                uyari.append(f"{i}. bolum: {g.get('ad', '?')} fiyati yok")
+            if not g.get("reyting"):
+                uyari.append(f"{i}. bolum: {g.get('ad', '?')} reytingi yok")
+        if len((b.get("metin") or "").split()) < 6:
+            uyari.append(f"{i}. bolum konusmasi cok kisa")
+    kelime = sum(len((b.get("metin") or "").split()) for b in bl)
+    if kelime < 80:
+        uyari.append(f"Toplam konusma kisa ({kelime} kelime)")
+    if not uyari:
+        return "Kontrol: eksik bulmadim."
+    return "Kontrol - dikkat:\n" + "\n".join("- " + u for u in uyari)
 
 
 def onayli_yukle(d):
@@ -1662,6 +1727,17 @@ def uret(d, yukle):
     yol = os.path.join(CIKTI, "video.mp4")
     sure = video_yap(veri, d.get("ses", SES_ADI), yol)
     ozet = f"{veri.get('baslik', '')}\nSure: {sure:.0f} sn"
+    if yukle and d.get("taslak_mod"):
+        fid = video_gonder(yol, f"TASLAK (yuklenmedi)\n{ozet}")
+        if not fid:
+            raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+        d["onay"] = {"file_id": fid, "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+        d["bekleyen_yayin"] = False
+        siradaki_is(d, tuket=True)
+        d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
+        durum_yaz(d)
+        mesaj(taslak_kontrol(veri) + "\n\nBegendiysen: onayla\nBegenmediysen: reddet")
+        return
     if yukle:
         vid = yt_yukle(yol, veri, d["gizlilik"])
         d["bekleyen_yayin"] = False
