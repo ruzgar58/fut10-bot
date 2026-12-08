@@ -1527,8 +1527,14 @@ def _ad_eslesir(a, b):
 
 
 def arastirma_taslak(d, konu):
-    mesaj(f"Arastiriyorum: {konu}")
-    sonuc = arastir(konu)
+    if isinstance(konu, dict):
+        # arastirma disarida (Claude tarafindan) yapildi, sonuc hazir geldi
+        sonuc = konu.get("sonuc") or {}
+        konu = konu.get("konu", "")
+        mesaj(f"Hazir arastirmadan video yapiyorum: {konu}")
+    else:
+        mesaj(f"Arastiriyorum: {konu}")
+        sonuc = arastir(konu)
     if sonuc.get("bulunamadi") or not (sonuc.get("oyuncular") or sonuc.get("haberler")):
         mesaj(f"Guvenilir bilgi bulamadim: {konu}\n{sonuc.get('ozet', '')}")
         return
@@ -1652,6 +1658,13 @@ def calistir(mod):
             durum_yaz(d)
         while d.get("arastirma_kuyruk"):
             konu = d["arastirma_kuyruk"][0]
+            bugun = tr_simdi().strftime("%Y-%m-%d")
+            if not isinstance(konu, dict):
+                # internetten arastirma kotasi pahali: ayni gun bir kereden fazla deneme
+                if d.get("arastirma_deneme") == bugun:
+                    break
+                d["arastirma_deneme"] = bugun
+                durum_yaz(d)
             arastirma_taslak(d, konu)  # hata olursa konu sirada kalir
             d["arastirma_kuyruk"].pop(0)
             durum_yaz(d)
