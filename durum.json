@@ -1,5 +1,5 @@
 {
- "offset": 567799610,
+ "offset": 567799612,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -15,47 +15,23 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAOLaxhWu6dfuYwdxvXVS0gPqw_2q_cAAtMhAALhN8hQI5f5WSnPuvk9BA",
+  "depo": true,
+  "veri": {
+   "baslik": "Ultimate Team'de Bu Hafta: Barclaysmen, Bakım ve Ücretsiz Oynama!",
+   "aciklama": "Ultimate Team modunda bu hafta Barclaysmen etkinliği, sunucu bakımı, Xbox ücretsiz oynama günleri ve yeni haftanın takımı tahminleri sizi bekliyor. Tüm detaylar videoda!",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "barclaysmen",
+    "thierry henry",
+    "david silva",
+    "haftanin takimi"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "Bu hafta Ultimate Team'de neler oluyor (8 Aralık)",
-   "sonuc": {
-    "ozet": "Sezon 3 Premier League Barclaysmen 4 Aralık'ta başladı. Bu hafta bakım, ücretsiz oynama hafta sonu ve yeni haftanın takımı var.",
-    "haberler": [
-     "Barclaysmen 1. takım 11 Aralık'a kadar paketlerde; en yüksek kart 92 Thierry Henry, David Silva ilk kez ICON olarak 91 ile geldi",
-     "Çarşamba 9 Aralık Türkiye saatiyle 09:00-15:00 arası sunucu bakımı var, maç başlatma yarım saat önce kapanıyor",
-     "FC 27, 10-13 Aralık arasında Xbox Free Play Days ile ücretsiz oynanabilecek (Game Pass üyeleri)",
-     "Haftanın takımı 13, 9 Aralık Çarşamba akşamı açıklanacak; tahminlerde Bruno Fernandes, Patrik Schick ve Pavlidis öne çıkıyor (bu bir tahmin)",
-     "Sezon 3'te sırada Festive Showdowns, Winter Wildcards ve Running Riot etkinlikleri var"
-    ],
-    "oyuncular": [
-     {
-      "ad": "Thierry Henry",
-      "kart": "Barclaysmen",
-      "reyting": "92",
-      "mevki": "",
-      "fiyat": "",
-      "statlar": [],
-      "not": "Barclaysmen 1. takımın en yüksek kartı"
-     },
-     {
-      "ad": "David Silva",
-      "kart": "ICON",
-      "reyting": "91",
-      "mevki": "",
-      "fiyat": "",
-      "statlar": [],
-      "not": "Ultimate Team'e ilk kez ICON olarak geldi"
-     }
-    ],
-    "kaynaklar": [
-     "https://www.futwiz.com/guides/fc-27-promo-calendar",
-     "https://games.gg/ea-sports-fc-27/guides/ea-sports-fc-27-barclaysmen-team-1-players-ratings-dates",
-     "https://www.yardbarker.com/soccer/articles/ea_fc_27_will_be_free_to_play_how_to_gain_access/s1_17615_44682326",
-     "https://realsport101.com/article/fc-27-totw-13-predictions-bruno-fernandes-patrik-schick-and-vangelis-pavlidis-headline-standout-contenders"
-    ]
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
