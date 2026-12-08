@@ -1,5 +1,5 @@
 {
- "offset": 567799603,
+ "offset": 567799606,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -34,5 +34,8 @@
  "son_totw": "",
  "son_hata": "2026-12-08",
  "bekleyen_yayin": false,
- "arastirma_deneme": "2026-12-08"
+ "arastirma_deneme": "2026-12-08",
+ "kart_resimleri": [
+  "AgACAgQAAxkBAANeaxg--doFkKyDiNWcLlk3kv3QI7IAAj0SaxvhN8hQXQTZghVeuhYBAAMCAAN5AAM9BA"
+ ]
 }
