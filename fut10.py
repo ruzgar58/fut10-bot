@@ -308,7 +308,11 @@ DİL KURALLARI (çok önemli):
 - Kusursuz, doğal ve akıcı Türkçe yaz. Türkçe yazım kurallarına (TDK) uy.
 - Türkçe karakterleri MUTLAKA doğru kullan: ç, ğ, ı, İ, ö, ş, ü. Asla "yapiyorsun", "hatayi" gibi karaktersiz yazma.
 - Devrik, çeviri kokan cümle kurma. Bir Türk oyuncunun gerçekten konuştuğu gibi yaz.
-- Oyun terimlerini Türk oyuncuların kullandığı şekilde yaz: "jockey", "SBC", "Ultimate Team", "kimya", "diziliş", "pres".
+- JARGON KULLANMA: "jockey", "contain", "skill move", "finesse", "trivela", "meta" gibi teknik/İngilizce terimleri ne konuşmada
+  ne başlıkta ne görsel yazılarında kullan. Bunun yerine hareketi herkesin anlayacağı sade Türkçeyle anlat.
+  Örnek: "jockey kullan" DEME -> "L2'ye basılı tut, oyuncun rakibe dalmadan geri geri yürüsün ve önünde kalsın" DE.
+  Bölüm başlıkları da sade olsun: "JOCKEY" değil "RAKİBİN ÖNÜNDE KAL" gibi.
+- Oyunun mod adlarını (Ultimate Team, SBC) gerekirse kullanabilirsin ama ilk geçtiği yerde ne olduğunu kısaca söyle.
 - Konuşmada "TOTW" yerine "haftanın takımı" de. Oyunun adını konuşmada "FC yirmi yedi" diye yaz; her cümlede tekrar etme, bir kere yeter.
 - Kısaltmaları ve İngilizce kelimeleri seslendirme doğru okusun diye gerektiğinde Türkçe okunuşa yakın yaz.
 - Sayıları rakamla değil yazıyla yaz (örnek: "üç hata", "doksan bir reyting").
@@ -343,7 +347,7 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   -> NE OLUR / neden işe yarar. Genel geçer, boş tavsiye verme ("iyi oyna", "dikkatli ol" gibi). Her ipucu oyunda hemen
   denenebilecek somut bir şey olsun ve ipuçları birbiriyle mantıklı bir sıra izlesin.
   VARSAYILAN TUŞLAR (sadece bunları kullan, emin olmadığın tuşu söyleme):
-   oyuncuyu yönlendirme = sol analog | jockey = L2 basılı | koşu = R2 | kısa pas = Çarpı | ara pas = Üçgen | şut = Daire |
+   oyuncuyu yönlendirme = sol analog | rakibe dalmadan önünde kalma (geri geri savunma) = L2 basılı | koşu = R2 | kısa pas = Çarpı | ara pas = Üçgen | şut = Daire |
    orta = Kare | takım arkadaşıyla baskı = R1 basılı | savunmada pozisyon alma = Çarpı basılı | ayakta müdahale = Daire |
    kayarak müdahale = Kare | oyuncu değiştirme = L1 | yetenek hareketleri = sağ analog | taktik değişikliği = yön tuşları
   İlk bölüm genelde "buyuk", son bölüm "kapanis" olsun. Görsellerdeki yazılar da doğru Türkçe karakterli olsun.
@@ -1677,7 +1681,7 @@ def yerel_test():
              "metin": "Bir: stoperini sürekli yerinden çıkarıyorsun. Baskıyı orta sahayla yap.",
              "gorsel": {"tur": "taktik", "dizilis": "4-2-3-1", "vurgu": "defans"}},
             {"etiket": "HATA 2/3", "baslik": "JOCKEY KULLAN",
-             "metin": "İki: rakibe koşarak dalıyorsun. Jockey tuşuyla yan yan takip et, önünde kal.",
+             "metin": "İki: rakibe koşarak dalıyorsun. L2'ye basılı tut, geri geri yürüyerek önünde kal.",
              "gorsel": {"tur": "kumanda", "tuslar": ["L2"], "eylem": "BASILI TUT"}},
             {"etiket": "HABER", "baslik": "HAFTANIN KARTI",
              "metin": "Notta verdiğin oyuncu kartı böyle görünecek.",
