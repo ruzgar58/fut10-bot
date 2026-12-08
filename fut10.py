@@ -504,6 +504,50 @@ def fiyat_sade(metin):
     return re.sub(r"(\d{1,3}(?:[.,\s]\d{3})+|\d{4,})\s*coin", cevir, metin)
 
 
+DUZELTME_TALIMAT = """Sen titiz bir Türkçe editörsün. Sana bir YouTube Shorts metni JSON olarak verilecek.
+Görevin: baslik, aciklama, her bölümün etiket, baslik ve metin alanlarını ve görsellerdeki yazıları düzeltmek.
+- TDK yazım kuralları, Türkçe karakterler (ç ğ ı İ ö ş ü), noktalama, ek yazımı (de/da, ki, mi ayrı yazımı), büyük-küçük harf.
+- Çeviri kokan, devrik ya da yapay duran cümleleri bir Türk spikerin doğal konuşmasına çevir. Laubali ifade kalmasın.
+- Tekrar eden kelime ve cümleleri azalt. Her cümle kısa, net ve anlaşılır olsun.
+- Anlamı, oyuncu adlarını, sayıları, fiyatları, tarihleri ve tuş adlarını ASLA değiştirme. Bilgi ekleme, bilgi çıkarma.
+- JSON yapısını ve alan adlarını aynen koru (gorsel içindeki tur, senaryo, tuslar gibi teknik alanlara dokunma).
+Sadece düzeltilmiş JSON'u döndür."""
+
+
+def turkce_duzelt(veri):
+    """Ikinci gozle Turkce kontrol: yazim, dogallik. Hata olursa orijinali dondurur."""
+    try:
+        govde = {
+            "systemInstruction": {"parts": [{"text": DUZELTME_TALIMAT}]},
+            "contents": [{"role": "user", "parts": [{"text": json.dumps(veri, ensure_ascii=False)}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+        }
+        r = gemini_istek(model_sec("text"), govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"]).strip().strip("`")
+        if yazi.startswith("json"):
+            yazi = yazi[4:]
+        yeni = json.loads(yazi)
+        eski_b, yeni_b = veri.get("bolumler", []), yeni.get("bolumler", [])
+        if len(eski_b) != len(yeni_b) or not turkce_mi(yeni):
+            return veri
+        for e, y in zip(eski_b, yeni_b):
+            # teknik gorsel alanlari koru, sadece yazilari al
+            eg, yg = e.get("gorsel") or {}, y.get("gorsel") or {}
+            for k in ("metin", "ust", "maddeler", "ozet", "yazi", "eylem"):
+                if k in yg and k in eg and type(yg[k]) == type(eg[k]):
+                    eg[k] = yg[k]
+            for k in ("etiket", "baslik", "metin"):
+                if isinstance(y.get(k), str) and y[k].strip():
+                    e[k] = y[k]
+        for k in ("baslik", "aciklama"):
+            if isinstance(yeni.get(k), str) and yeni[k].strip():
+                veri[k] = yeni[k]
+        print("Turkce duzeltme uygulandi.")
+    except Exception as e:
+        print("Turkce duzeltme atlandi:", e)
+    return veri
+
+
 def metin_uret(is_):
     d_gecmis = is_.get("gecmis", [])[-8:]
     bugun = tr_simdi()
@@ -532,7 +576,7 @@ def metin_uret(is_):
         except Exception:
             continue
         if veri.get("bolumler") and turkce_mi(veri):
-            return veri
+            return turkce_duzelt(veri)
         print("Metin Türkçe karakter kontrolünden geçmedi, yeniden yazdırılıyor...")
     assert veri and veri.get("bolumler"), "Metin üretilemedi"
     return veri
