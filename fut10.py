@@ -1778,6 +1778,14 @@ def yt_token():
 def yt_yukle(yol, veri, gizlilik):
     token = yt_token()
     baslik = str(veri.get("baslik", "FUT10"))[:90]
+    kucuk = baslik.lower().replace("İ", "i")
+    if ("bu hafta" in kucuk or "haftalık" in kucuk or "haftanın" in kucuk) and not re.search(r"\d+\s*-\s*\d+", baslik):
+        b = tr_simdi()
+        pzt = b - datetime.timedelta(days=b.weekday())
+        paz = pzt + datetime.timedelta(days=6)
+        AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+        baslik = f"{baslik[:70]} ({pzt.day}-{paz.day} {AY[paz.month - 1]})" if pzt.month == paz.month else \
+            f"{baslik[:62]} ({pzt.day} {AY[pzt.month - 1]}-{paz.day} {AY[paz.month - 1]})"
     if "#shorts" not in baslik.lower():
         baslik = (baslik[:90] + " #shorts")[:100]
     etiketler = [str(t)[:30] for t in (veri.get("etiketler") or [])][:15] + ["fut10", "fc27", "ultimate team"]
