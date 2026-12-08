@@ -335,6 +335,18 @@ DİL KURALLARI (çok önemli):
   Örnek: "jockey kullan" DEME -> "L2'ye basılı tut, oyuncun rakibe dalmadan geri geri yürüsün ve önünde kalsın" DE.
   Bölüm başlıkları da sade olsun: "JOCKEY" değil "RAKİBİN ÖNÜNDE KAL" gibi.
 - Oyunun mod adlarını (Ultimate Team, SBC) gerekirse kullanabilirsin ama ilk geçtiği yerde ne olduğunu kısaca söyle.
+- OYUNCU DİLİ: Türk FC oyuncularının gerçekten kullandığı kelimeleri kullan; ne ham İngilizce jargon ne de kitap Türkçesi.
+  Doğru kullanım sözlüğü (solda oyuncuların dediği):
+   kart, reyting, kadro, diziliş, kimya, paket, paket açılışı, coin, transfer piyasası, yem kart (SBC'de harcanan ucuz kart),
+   SBC (ilk geçtiğinde "kadro kurma görevi"), haftanın takımı (TOTW), ikon (ICON), hero kartı, promo, evrim (Evolutions),
+   oyun stili (PlayStyle), Rivals, Champions / hafta sonu ligi, Squad Battles, ödül, görev,
+   plase şut, sert şut, düşük şut, ara pas, havadan ara pas, yerden orta, havadan orta, çalım / yetenek hareketi,
+   pres, takım arkadaşıyla pres, savunmada geri çekilme, kontra atak, kanat bindirmesi, ofsayt taktiği,
+   hız, şut, pas, top sürme, defans, fizik (6 ana stat).
+  YANLIŞ örnekler: "konteyn", "skill move", "finesse shot", "squad building challenge", "takım kimyası skoru",
+  "oyuncu değerlendirmesi" (reyting de), "para" (coin de), "kart paketi satın alma" (paket aç de).
+- Oyuncunun kafasında soru bırakma: bir şeyden bahsediyorsan nerede bulunacağını söyle
+  (örnek: "SBC menüsünde", "Ödüller sekmesinde", "transfer piyasasında").
 - Konuşmada "TOTW" yerine "haftanın takımı" de. Oyunun adını konuşmada "FC yirmi yedi" diye yaz; her cümlede tekrar etme, bir kere yeter.
 - Kısaltmaları ve İngilizce kelimeleri seslendirme doğru okusun diye gerektiğinde Türkçe okunuşa yakın yaz.
 - Sayıları rakamla değil yazıyla yaz (örnek: "üç hata", "doksan bir reyting").
@@ -586,7 +598,7 @@ OKUNUS = [
     (r"\bEA SPORTS FC\b", "İ Ey Spor Ef Si"), (r"\bEA FC\b", "İ Ey Ef Si"), (r"\bEA\b", "İ Ey"),
     (r"\bFC\b", "Ef Si"), (r"\bFUT10\b", "Fut On"), (r"\bFut10\b", "Fut On"),
     (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
-    (r"\bTOTW\b", "haftanın takımı"), (r"\bICON\b", "Aykın"), (r"\b[Jj]ockey\b", "cokey"),
+    (r"\bTOTW\b", "haftanın takımı"), (r"\bICON\b", "ikon"), (r"\b[Jj]ockey\b", "cokey"),
     (r"\bL1\b", "El bir"), (r"\bL2\b", "El iki"), (r"\bR1\b", "Ar bir"), (r"\bR2\b", "Ar iki"),
     (r"\bLT\b", "El Ti"), (r"\bRT\b", "Ar Ti"), (r"\bLB\b", "El Bi"), (r"\bRB\b", "Ar Bi"),
 ]
