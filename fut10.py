@@ -390,6 +390,9 @@ GÖRSELLER: Her bölüm için bir görsel seç:
 - Bölüm etiketi (etiket) kısa olsun: örnek "İPUCU 1/3", "HABER", "TAHMİN", "SIRA SENDE".
 - Bölüm başlığı (baslik) en fazla 18 karakter.
 
+TARİH: Başlıkta ya da içerikte "bu hafta", "haftalık", "bugün" gibi zaman ifadesi geçiyorsa yanına isteğin başında
+verilen tarih aralığını yaz. Örnek başlık: "Bu Hafta UT'de Neler Var? (7-13 Aralık)". Açıklamaya da tarihi ekle.
+
 Sadece şu JSON'u döndür:
 {"baslik":"YouTube başlığı, en fazla 70 karakter, merak uyandıran",
  "aciklama":"2-3 cümlelik video açıklaması",
@@ -503,7 +506,14 @@ def fiyat_sade(metin):
 
 def metin_uret(is_):
     d_gecmis = is_.get("gecmis", [])[-8:]
-    istek = f"Video türü: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videoların başlıkları (bunlara benzeme): {d_gecmis}\n\nMetni doğru Türkçe karakterlerle yaz."
+    bugun = tr_simdi()
+    pzt = bugun - datetime.timedelta(days=bugun.weekday())
+    paz = pzt + datetime.timedelta(days=6)
+    AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    aralik = (f"{pzt.day}-{paz.day} {AY[paz.month - 1]}" if pzt.month == paz.month
+              else f"{pzt.day} {AY[pzt.month - 1]} - {paz.day} {AY[paz.month - 1]}")
+    istek = f"Bugün: {bugun.day} {AY[bugun.month - 1]} {bugun.year}. Bu haftanın tarih aralığı: {aralik}.\n" \
+            f"Video türü: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videoların başlıkları (bunlara benzeme): {d_gecmis}\n\nMetni doğru Türkçe karakterlerle yaz."
     govde = {
         "systemInstruction": {"parts": [{"text": METIN_TALIMAT}]},
         "contents": [{"role": "user", "parts": [{"text": istek}]}],
