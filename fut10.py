@@ -308,7 +308,8 @@ DİL KURALLARI (çok önemli):
 - Kusursuz, doğal ve akıcı Türkçe yaz. Türkçe yazım kurallarına (TDK) uy.
 - Türkçe karakterleri MUTLAKA doğru kullan: ç, ğ, ı, İ, ö, ş, ü. Asla "yapiyorsun", "hatayi" gibi karaktersiz yazma.
 - Devrik, çeviri kokan cümle kurma. Bir Türk oyuncunun gerçekten konuştuğu gibi yaz.
-- Oyun terimlerini Türk oyuncuların kullandığı şekilde yaz: "jockey", "SBC", "TOTW", "Ultimate Team", "kimya", "diziliş", "pres".
+- Oyun terimlerini Türk oyuncuların kullandığı şekilde yaz: "jockey", "SBC", "Ultimate Team", "kimya", "diziliş", "pres".
+- Konuşmada "TOTW" yerine "haftanın takımı" de. Oyunun adını konuşmada "FC yirmi yedi" diye yaz; her cümlede tekrar etme, bir kere yeter.
 - Kısaltmaları ve İngilizce kelimeleri seslendirme doğru okusun diye gerektiğinde Türkçe okunuşa yakın yaz.
 - Sayıları rakamla değil yazıyla yaz (örnek: "üç hata", "doksan bir reyting").
 
@@ -333,7 +334,15 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"liste","maddeler":["en fazla 3 madde, her biri en fazla 5 kelime"]}
   {"tur":"taktik","dizilis":"4-2-3-1 gibi","vurgu":"defans|orta|hucum"}
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
+  {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
+  TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
+  ve konuşmada tuşu hem PlayStation hem Xbox adıyla söyle (örnek: "L2 ya da LT tuşunu basılı tut"). Sadece terim söyleyip geçme;
+  o hareketin hangi tuşla, nasıl yapıldığını ve ne işe yaradığını anlat.
+  VARSAYILAN TUŞLAR (sadece bunları kullan, emin olmadığın tuşu söyleme):
+   jockey = L2/LT basılı | koşu = R2/RT | kısa pas = Çarpı/A | ara pas = Üçgen/Y | şut = Daire/B | orta = Kare/X |
+   takım arkadaşıyla baskı = R1/RB basılı | savunmada pozisyon alma = Çarpı/A basılı | ayakta müdahale = Daire/B |
+   kayarak müdahale = Kare/X | oyuncu değiştirme = L1/LB | yetenek hareketleri = sağ analog | taktik değişikliği = yön tuşları
   İlk bölüm genelde "buyuk", son bölüm "kapanis" olsun. Görsellerdeki yazılar da doğru Türkçe karakterli olsun.
 - Bölüm etiketi (etiket) kısa olsun: örnek "İPUCU 1/3", "HABER", "TAHMİN", "SIRA SENDE".
 - Bölüm başlığı (baslik) en fazla 18 karakter.
@@ -422,7 +431,24 @@ def metin_uret(is_):
     return veri
 
 
+OKUNUS = [
+    (r"\bEA SPORTS FC\b", "İ Ey Spor Ef Si"), (r"\bEA FC\b", "İ Ey Ef Si"), (r"\bEA\b", "İ Ey"),
+    (r"\bFC\b", "Ef Si"), (r"\bFUT10\b", "Fut On"), (r"\bFut10\b", "Fut On"),
+    (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
+    (r"\bTOTW\b", "haftanın takımı"), (r"\bICON\b", "Aykın"), (r"\b[Jj]ockey\b", "cokey"),
+    (r"\bL1\b", "El bir"), (r"\bL2\b", "El iki"), (r"\bR1\b", "Ar bir"), (r"\bR2\b", "Ar iki"),
+    (r"\bLT\b", "El Ti"), (r"\bRT\b", "Ar Ti"), (r"\bLB\b", "El Bi"), (r"\bRB\b", "Ar Bi"),
+]
+
+
+def okunus_duzelt(metin):
+    for a, b in OKUNUS:
+        metin = re.sub(a, b, metin)
+    return metin
+
+
 def ses_uret(metin, ses_adi):
+    metin = okunus_duzelt(metin)
     model = model_sec("tts")
     govde = {
         "contents": [{"parts": [{"text": metin}]}],
@@ -1080,6 +1106,123 @@ class Cizer:
         img.alpha_composite(parca, (x, y))
         ImageDraw.Draw(img).rounded_rectangle([x, y, x + gw - 1, y + gh - 1], radius=30, outline=GREEN, width=4)
 
+    def _kumanda_konum(self):
+        cx, cy = BX + BW / 2, BY + BH / 2 - 10
+        return cx, cy, {
+            "L2": (cx - 255, cy - 250), "L1": (cx - 255, cy - 190), "R2": (cx + 255, cy - 250), "R1": (cx + 255, cy - 190),
+            "YON": (cx - 255, cy - 40), "SOL_ANALOG": (cx - 135, cy + 95), "SAG_ANALOG": (cx + 135, cy + 95),
+            "UCGEN": (cx + 255, cy - 100), "DAIRE": (cx + 315, cy - 40), "CARPI": (cx + 255, cy + 20), "KARE": (cx + 195, cy - 40),
+        }
+
+    def _kumanda_taban(self):
+        if "_kumanda" in self.kartlar:
+            return self.kartlar["_kumanda"]
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        cx, cy, K = self._kumanda_konum()
+        govde = (24, 34, 60, 255)
+        kenar = (70, 92, 140, 255)
+        # omuz tuslari
+        for ad in ("L2", "L1", "R2", "R1"):
+            x, y = K[ad]
+            w, h = (150, 44) if ad.endswith("2") else (170, 40)
+            d.rounded_rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], radius=18, fill=govde, outline=kenar, width=3)
+        # govde: iki tutamak + orta
+        d.ellipse([cx - 420, cy - 170, cx - 90, cy + 270], fill=govde, outline=kenar, width=4)
+        d.ellipse([cx + 90, cy - 170, cx + 420, cy + 270], fill=govde, outline=kenar, width=4)
+        d.rounded_rectangle([cx - 330, cy - 165, cx + 330, cy + 130], radius=90, fill=govde)
+        d.line([cx - 255, cy - 165, cx + 255, cy - 165], fill=kenar, width=4)
+        # yon tuslari
+        x, y = K["YON"]
+        for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+            d.rounded_rectangle([x + dx * 42 - 22, y + dy * 42 - 22, x + dx * 42 + 22, y + dy * 42 + 22], radius=6, fill=(45, 60, 95))
+        # analoglar
+        for ad in ("SOL_ANALOG", "SAG_ANALOG"):
+            x, y = K[ad]
+            d.ellipse([x - 52, y - 52, x + 52, y + 52], fill=(12, 18, 34), outline=kenar, width=3)
+            d.ellipse([x - 36, y - 36, x + 36, y + 36], fill=(45, 60, 95))
+        # yuz tuslari
+        for ad in ("UCGEN", "DAIRE", "CARPI", "KARE"):
+            x, y = K[ad]
+            d.ellipse([x - 30, y - 30, x + 30, y + 30], fill=(45, 60, 95))
+        self.kartlar["_kumanda"] = lay
+        return lay
+
+    def _sembol(self, d, ad, x, y, renk, r=15):
+        if ad == "UCGEN":
+            d.polygon([(x, y - r), (x + r, y + r * 0.8), (x - r, y + r * 0.8)], outline=renk, width=4)
+        elif ad == "DAIRE":
+            d.ellipse([x - r, y - r, x + r, y + r], outline=renk, width=4)
+        elif ad == "CARPI":
+            d.line([x - r, y - r, x + r, y + r], fill=renk, width=4)
+            d.line([x - r, y + r, x + r, y - r], fill=renk, width=4)
+        elif ad == "KARE":
+            d.rectangle([x - r, y - r, x + r, y + r], outline=renk, width=4)
+
+    TUS_AD = {"L1": "L1 / LB", "L2": "L2 / LT", "R1": "R1 / RB", "R2": "R2 / RT", "SOL_ANALOG": "SOL ANALOG",
+              "SAG_ANALOG": "SAĞ ANALOG", "KARE": "KARE / X", "UCGEN": "ÜÇGEN / Y", "DAIRE": "DAİRE / B",
+              "CARPI": "ÇARPI / A", "YON": "YÖN TUŞLARI"}
+
+    def g_kumanda(self, img, tt, b):
+        g = b.get("gorsel", {})
+        es = {"SAG": "SAG_ANALOG", "SOL": "SOL_ANALOG", "R3": "SAG_ANALOG", "L3": "SOL_ANALOG", "X": "CARPI",
+              "LT": "L2", "RT": "R2", "LB": "L1", "RB": "R1", "Y": "UCGEN", "B": "DAIRE", "A": "CARPI"}
+        tuslar = []
+        for t in (g.get("tuslar") or [])[:2]:
+            t = tr_upper(str(t)).replace("İ", "I").replace("Ç", "C").replace("Ğ", "G").replace("Ü", "U").replace(" ", "_")
+            t = es.get(t, t)
+            if t in self.TUS_AD and t not in tuslar:
+                tuslar.append(t)
+        k = ease_out((tt - b["start"] - 0.05) / 0.45)
+        if k <= 0:
+            return
+        taban = self._kumanda_taban()
+        if k < 1:
+            taban = taban.copy()
+            taban.putalpha(taban.getchannel("A").point(lambda a: int(a * k)))
+            img.alpha_composite(taban, (0, int((1 - k) * 120)))
+            return
+        img.alpha_composite(taban)
+        d = ImageDraw.Draw(img)
+        cx, cy, K = self._kumanda_konum()
+        for ad in ("UCGEN", "DAIRE", "CARPI", "KARE"):
+            self._sembol(d, ad, *K[ad], (150, 170, 210) if ad not in tuslar else NAVY)
+        nabiz = 0.5 + 0.5 * math.sin(tt * 7)
+        for ad in tuslar:
+            x, y = K[ad]
+            if ad in ("L1", "L2", "R1", "R2"):
+                w, h = (150, 44) if ad.endswith("2") else (170, 40)
+                d.rounded_rectangle([x - w / 2, y - h / 2, x + w / 2, y + h / 2], radius=18, fill=GREEN)
+                d.text((x, y), ad, font=anton(34), fill=NAVY, anchor="mm")
+                rr = 26 + 16 * nabiz
+                d.rounded_rectangle([x - w / 2 - rr / 2, y - h / 2 - rr / 2, x + w / 2 + rr / 2, y + h / 2 + rr / 2],
+                                    radius=26, outline=GREEN, width=4)
+            else:
+                r0 = 52 if "ANALOG" in ad else (78 if ad == "YON" else 30)
+                if ad == "YON":
+                    for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+                        d.rounded_rectangle([x + dx * 42 - 22, y + dy * 42 - 22, x + dx * 42 + 22, y + dy * 42 + 22],
+                                            radius=6, fill=GREEN)
+                else:
+                    d.ellipse([x - r0, y - r0, x + r0, y + r0], fill=GREEN)
+                    self._sembol(d, ad, x, y, NAVY)
+                rr = r0 + 14 + 18 * nabiz
+                d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=GREEN, width=4)
+        # alt etiket
+        if tuslar:
+            yazi = "  +  ".join(self.TUS_AD[t] for t in tuslar)
+            eylem = tr_upper(str(g.get("eylem", "")))[:20]
+            f = mont(46, 900)
+            tw = d.textlength(yazi, font=f)
+            ew = d.textlength(eylem, font=mont(34, 800)) if eylem else 0
+            bw = max(tw, ew) + 90
+            y0 = BY + BH - 20
+            d.rounded_rectangle([W / 2 - bw / 2, y0 - 10, W / 2 + bw / 2, y0 + (120 if eylem else 80)], radius=28,
+                                fill=(5, 10, 26, 235), outline=GREEN, width=4)
+            d.text((W / 2, y0 + 32), yazi, font=f, fill=WHITE, anchor="mm")
+            if eylem:
+                d.text((W / 2, y0 + 86), eylem, font=mont(34, 800), fill=GREEN, anchor="mm")
+
     def g_kapanis(self, img, tt, b):
         d = ImageDraw.Draw(img)
         k = ease_out((tt - b["start"]) / 0.5)
@@ -1165,6 +1308,8 @@ class Cizer:
                 self.g_oyuncu(img, tt, b)
             elif tur == "kapanis":
                 self.g_kapanis(img, tt, b)
+            elif tur == "kumanda":
+                self.g_kumanda(img, tt, b)
             elif tur == "ekran":
                 self.g_ekran(img, tt, b, si, n)
             else:
@@ -1530,7 +1675,7 @@ def yerel_test():
              "gorsel": {"tur": "taktik", "dizilis": "4-2-3-1", "vurgu": "defans"}},
             {"etiket": "HATA 2/3", "baslik": "JOCKEY KULLAN",
              "metin": "İki: rakibe koşarak dalıyorsun. Jockey tuşuyla yan yan takip et, önünde kal.",
-             "gorsel": {"tur": "liste", "maddeler": ["Jockey tuşunu basılı tut", "Rakibin önünde kal", "Doğru anda müdahale et"]}},
+             "gorsel": {"tur": "kumanda", "tuslar": ["L2"], "eylem": "BASILI TUT"}},
             {"etiket": "HABER", "baslik": "HAFTANIN KARTI",
              "metin": "Notta verdiğin oyuncu kartı böyle görünecek.",
              "gorsel": {"tur": "oyuncu", "ad": "Örnek Oyuncu", "reyting": "91", "mevki": "STP",
