@@ -8,7 +8,12 @@
   "Jockey nasıl doğru kullanılır",
   "Pas yolunu kapatmanın püf noktaları"
  ],
- "kuyruk": [],
+ "kuyruk": [
+  {
+   "tur": "reklam",
+   "not": "futjeton.net reklam"
+  }
+ ],
  "gecmis": [
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
   "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
@@ -19,22 +24,7 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": {
-  "file_id": "BAACAgQAAxkDAAOyaxmE7iTbzCxNzyMpiHg98s90CEUAAhIiAAIqWMhQdjbTWa7qRzk9BA",
-  "depo": true,
-  "veri": {
-   "baslik": "FC 27 Coin, WL Boost ve Div Kasma: futjeton.net",
-   "aciklama": "FC 27 Ultimate Team için coin, hafta sonu ligi (WL) boost ve div kasma hizmeti. 7 yıllık tecrübe, uygun fiyat, garantili teslimat. Sipariş: https://futjeton.net",
-   "etiketler": [
-    "fc27 coin",
-    "fc 27 coin",
-    "futjeton",
-    "wl boost",
-    "div kasma",
-    "ultimate team coin"
-   ]
-  }
- },
+ "onay": null,
  "arastirma_kuyruk": [
   {
    "konu": "Ultimate Team'de az parayla kadro kurmanın 3 yolu",
