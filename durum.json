@@ -1,5 +1,5 @@
 {
- "offset": 567799620,
+ "offset": 567799621,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-09",
@@ -16,26 +16,12 @@
   "Ultimate Team'de Bu Hafta Neler Var? (7-13 Aralık)",
   "MUTLAKA ÖĞRENİN! En Etkili 4 Çalım Hareketi",
   "Rakipten Önce Pas Yolunu Kesin: Gol Yememe Rehberi",
-  "FC 27 Coin, WL Boost ve Div Kasma: futjeton.net"
+  "FC 27 Coin, WL Boost ve Div Kasma: futjeton.net",
+  "Az Coin ile Efsane Kadro Kurmanın 3 Yolu"
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": {
-  "file_id": "BAACAgQAAxkDAAO-axmRJETOnKKlFS_344e67mM6HIAAAjgiAAIqWMhQc5YuLq6sNQABPQQ",
-  "depo": true,
-  "veri": {
-   "baslik": "Az Coin ile Efsane Kadro Kurmanın 3 Yolu",
-   "aciklama": "Ultimate Team'de az coin ile rakipleri mağlup edecek güçlü kadrolar kurmanın etkili yollarını anlatıyoruz. Evrimler, oyun stilleri ve ücretsiz görev ödülleriyle takımınızı hemen güçlendirin.",
-   "etiketler": [
-    "fc27",
-    "ultimate team",
-    "kadro kurma",
-    "bütçe kadrosu",
-    "sbc",
-    "evrimler"
-   ]
-  }
- },
+ "onay": null,
  "arastirma_kuyruk": [
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
