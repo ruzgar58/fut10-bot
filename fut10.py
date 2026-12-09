@@ -367,7 +367,6 @@ DİL KURALLARI (çok önemli):
 - PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
   "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
   Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
-  Son bölümün konuşmasının EN SONUNA her zaman şu cümleyi aynen ekle: "Coin, WL boost ve div kasma için futjeton.net, link profilde."
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
@@ -1813,7 +1812,7 @@ class Cizer:
 
     def kare(self, fi):
         tt = fi / FPS
-        if tt < 0.55:
+        if tt < 0.55 and not self.v.get("_reklam"):
             # ilk kare = kapak (YouTube kucuk resmi), sonra hizla videoya gecer
             kp = self.kapak()
             if tt < 0.35:
@@ -1980,7 +1979,58 @@ def video_yap(veri, ses_adi, yol, sahte=False):
     p.stdin.close()
     if p.wait() != 0:
         raise RuntimeError("ffmpeg video birlestirme hatasi")
+    if not sahte and not veri.get("_reklam"):
+        toplam += reklam_ekle(yol, ses_adi)
     return toplam
+
+
+def reklam_dosyasi(ses_adi):
+    """10 saniyelik futjeton.net reklamini hazirlar (once GitHub'daki kayitli kopyaya bakar)."""
+    hedef = os.path.join(CIKTI, "reklam.mp4")
+    if os.path.exists(hedef):
+        return hedef
+    surum = f"reklam-{REKLAM_SURUM}"
+    try:
+        rel = _gh("GET", f"/releases/tags/{surum}")
+        if rel.status_code == 200:
+            a = next((a for a in rel.json().get("assets", []) if a["name"] == "reklam.mp4"), None)
+            if a:
+                r = _gh("GET", f"/releases/assets/{a['id']}", headers={"Accept": "application/octet-stream"})
+                r.raise_for_status()
+                open(hedef, "wb").write(r.content)
+                return hedef
+    except Exception as e:
+        print("kayitli reklam alinamadi:", e)
+    veri = json.loads(json.dumps(REKLAM))
+    video_yap(veri, ses_adi, hedef)
+    try:  # sonraki videolar icin sakla (her seferinde seslendirme harcamasin)
+        r = _gh("POST", "/releases", json={"tag_name": surum, "name": surum, "prerelease": True})
+        if r.status_code in (200, 201):
+            url = r.json()["upload_url"].split("{")[0] + "?name=reklam.mp4"
+            with open(hedef, "rb") as f:
+                _gh("POST", url, data=f, headers={"Content-Type": "video/mp4"})
+    except Exception as e:
+        print("reklam saklanamadi:", e)
+    return hedef
+
+
+def reklam_ekle(yol, ses_adi):
+    """Videonun sonuna 10 saniyelik reklami ekler. Sorun olursa videoya dokunmaz."""
+    try:
+        rk = reklam_dosyasi(ses_adi)
+        gecici = yol + ".birlesik.mp4"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", yol, "-i", rk, "-filter_complex",
+                        "[0:a]aresample=48000[a0];[1:a]aresample=48000[a1];[0:v][a0][1:v][a1]concat=n=2:v=1:a=1[v][a]",
+                        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
+                        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", gecici],
+                       check=True)
+        os.replace(gecici, yol)
+        r = subprocess.run(["ffmpeg", "-i", rk], capture_output=True, text=True)
+        m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
+        return int(m.group(2)) * 60 + float(m.group(3)) if m else 10.0
+    except Exception as e:
+        print("reklam eklenemedi:", e)
+        return 0.0
 
 
 # =====================================================================
@@ -2242,7 +2292,9 @@ def klip_hazirla(kaynak):
     return kareler, (ses if r.returncode == 0 and os.path.exists(ses) and os.path.getsize(ses) > 10000 else None)
 
 
+REKLAM_SURUM = "1"  # reklam metni/gorseli degisirse arttir, yeniden uretilsin
 REKLAM = {
+    "_reklam": True,
     "baslik": "FC 27 Coin, WL Boost ve Div Kasma: futjeton.net",
     "aciklama": "FC 27 Ultimate Team için coin, hafta sonu ligi (WL) boost ve div kasma hizmeti. 7 yıllık tecrübe, "
                 "uygun fiyat, garantili teslimat. Sipariş: https://futjeton.net",
