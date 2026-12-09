@@ -1,41 +1,42 @@
-# Her satır bir video konusu. Bot sırayla kullanır. Yeni satır ekleyebilirsin.
+# Her satır bir video konusu. Bot sırayla kullanır; konular kategori kategori karışık dizildi
+# (Ultimate Team, hücum, taktik, diğer) ki art arda benzer video çıkmasın.
 Savunmada en sık yapılan 3 hata
 Jockey nasıl doğru kullanılır
 Pas yolunu kapatmanın püf noktaları
-Kontra atakta 3 altın kural
-Kanat oyunu: bekleri doğru kullanmak
-Ceza sahasında soğukkanlı bitiricilik
-Duran top: kornerde etkili varyasyonlar
-Penaltı atarken dikkat edilecek 3 şey
-Kalecinle penaltı kurtarma ipuçları
-Topa sahip olma oyunu nasıl kurulur
-Pres ayarları: ne zaman yüksek pres yapmalı
-Defans hattı derinliği nasıl ayarlanır
-4-2-3-1 dizilişinin artıları ve eksileri
-4-3-3 dizilişi kime uygun
-5-2-1-2 ile savunma güvencesi
-4-4-2: klasik ama hâlâ etkili
 Ultimate Team'de az parayla kadro kurmanın 3 yolu
+Ceza sahasında soğukkanlı bitiricilik
+4-2-3-1 dizilişinin artıları ve eksileri
+Penaltı atarken dikkat edilecek 3 şey
 Transfer pazarında akıllı alım satım taktikleri
-SBC'leri verimli tamamlama taktikleri
-Haftalık hedefleri hızlı bitirme yolları
-Division Rivals'ta yükselmenin sırları
-Champions elemelerine nasıl hazırlanmalı
-Kadroda takım uyumu (kimya) mantığı
-Oyun tarzları (PlayStyle) neden önemli
-Oyuncu rolleri ve odak ayarları
-Yeni başlayanlar için 3 yetenek hareketi
 Şut türleri: plase, sert ve alçak şut
+Pres ayarları: ne zaman yüksek pres yapmalı
+Duran top: kornerde etkili varyasyonlar
+SBC'leri verimli tamamlama taktikleri
 Ara pasını ne zaman atmalısın
-Uzun topla oyun ne zaman işe yarar
-Maç içinde taktik değiştirme zamanlaması
-Yorgunluk ve oyuncu değişikliği zamanlaması
-Kaleci çıkışlarını doğru kullanmak
-Ofsayt tuzağının riskleri
+4-3-3 dizilişi kime uygun
 Rakibi okumak: ilk 10 dakikada nelere bakmalı
-Gol yedikten sonra sakin kalmanın yolları
-Kamera ve kontrol ayarları tavsiyeleri
-Hücumda genişlik ve derinlik
-Orta sahada top kaybını azaltmanın yolları
-Ceza sahası dışından şut ne zaman çekilmeli
+Haftalık hedefleri hızlı bitirme yolları
 Kafa golü için orta açma teknikleri
+Oyuncu rolleri ve odak ayarları
+Kalecinle penaltı kurtarma ipuçları
+Division Rivals'ta yükselmenin sırları
+Ceza sahası dışından şut ne zaman çekilmeli
+5-2-1-2 ile savunma güvencesi
+Orta sahada top kaybını azaltmanın yolları
+Champions elemelerine nasıl hazırlanmalı
+Kanat oyunu: bekleri doğru kullanmak
+Maç içinde taktik değiştirme zamanlaması
+Gol yedikten sonra sakin kalmanın yolları
+Kadroda takım uyumu (kimya) mantığı
+Hücumda genişlik ve derinlik
+4-4-2: klasik ama hâlâ etkili
+Kaleci çıkışlarını doğru kullanmak
+Oyun tarzları (PlayStyle) neden önemli
+Kontra atakta 3 altın kural
+Topa sahip olma oyunu nasıl kurulur
+Kamera ve kontrol ayarları tavsiyeleri
+Defans hattı derinliği nasıl ayarlanır
+Ofsayt tuzağının riskleri
+Uzun topla oyun ne zaman işe yarar
+Yorgunluk ve oyuncu değişikliği zamanlaması
+Yeni başlayanlar için 3 yetenek hareketi
