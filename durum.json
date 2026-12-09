@@ -8,7 +8,12 @@
   "Jockey nasıl doğru kullanılır",
   "Pas yolunu kapatmanın püf noktaları"
  ],
- "kuyruk": [],
+ "kuyruk": [
+  {
+   "tur": "reklam",
+   "not": "futjeton.net reklam"
+  }
+ ],
  "gecmis": [
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
   "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
@@ -21,6 +26,19 @@
  "ses": "Puck",
  "onay": null,
  "arastirma_kuyruk": [
+  {
+   "konu": "Ultimate Team'de az parayla kadro kurmanın 3 yolu",
+   "sonuc": {
+    "ozet": "Genel ipucu videosu (güncel fiyat yok, fiyat uydurma). Az coinle güçlü kadro kurmanın 3 yolu: transfer piyasası, SBC ödülleri ve kiralık/evrim kartları gibi oyun içi yollar. Somut ve uygulanabilir anlat.",
+    "haberler": [
+     "Ucuz ama oyun stili (PlayStyle) iyi olan kartlara bak: reytingi düşük ama oyunda hızlı ve etkili kartlar",
+     "Haftalık hedefler ve ücretsiz SBC ödüllerini kaçırma: bedava paket ve oyuncu kazandırır",
+     "Evrim (Evolutions) ile elindeki ucuz kartı güçlendir"
+    ],
+    "oyuncular": [],
+    "kaynaklar": []
+   }
+  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
