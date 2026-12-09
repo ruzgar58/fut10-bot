@@ -20,21 +20,23 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAO-axmRJETOnKKlFS_344e67mM6HIAAAjgiAAIqWMhQc5YuLq6sNQABPQQ",
+  "depo": true,
+  "veri": {
+   "baslik": "Az Coin ile Efsane Kadro Kurmanın 3 Yolu",
+   "aciklama": "Ultimate Team'de az coin ile rakipleri mağlup edecek güçlü kadrolar kurmanın etkili yollarını anlatıyoruz. Evrimler, oyun stilleri ve ücretsiz görev ödülleriyle takımınızı hemen güçlendirin.",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "kadro kurma",
+    "bütçe kadrosu",
+    "sbc",
+    "evrimler"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "Ultimate Team'de az parayla kadro kurmanın 3 yolu",
-   "sonuc": {
-    "ozet": "Genel ipucu videosu (güncel fiyat yok, fiyat uydurma). Az coinle güçlü kadro kurmanın 3 yolu: transfer piyasası, SBC ödülleri ve kiralık/evrim kartları gibi oyun içi yollar. Somut ve uygulanabilir anlat.",
-    "haberler": [
-     "Ucuz ama oyun stili (PlayStyle) iyi olan kartlara bak: reytingi düşük ama oyunda hızlı ve etkili kartlar",
-     "Haftalık hedefler ve ücretsiz SBC ödüllerini kaçırma: bedava paket ve oyuncu kazandırır",
-     "Evrim (Evolutions) ile elindeki ucuz kartı güçlendir"
-    ],
-    "oyuncular": [],
-    "kaynaklar": []
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
