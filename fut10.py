@@ -758,7 +758,7 @@ NAVY = (5, 10, 26)
 WHITE = (245, 248, 255)
 DIM = (140, 156, 190)
 RED = (255, 77, 94)
-BX, BY, BW, BH = 60, 640, 960, 640
+BX, BY, BW, BH = 30, 500, 1020, 860
 
 
 def fontlari_hazirla():
@@ -1265,8 +1265,39 @@ class Cizer:
         glow = Image.new("L", (W, H), 0)
         ImageDraw.Draw(glow).ellipse([-300, -500, 900, 500], fill=70)
         glow = glow.filter(ImageFilter.GaussianBlur(200))
-        bg = Image.composite(Image.new("RGB", (W, H), (40, 90, 140)), bg, glow)
-        return bg.convert("RGBA")
+        bg = Image.composite(Image.new("RGB", (W, H), (40, 90, 140)), bg, glow).convert("RGBA")
+        # stadyum atmosferi: projektorler, tribun, kisik saha
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dl = ImageDraw.Draw(lay)
+        for x in (-40, W + 40):  # projektor isik konileri
+            dl.polygon([(x, 150), (W / 2 - 260, 1250), (W / 2 + 260, 1250)], fill=(200, 230, 255, 16))
+        rnd = random.Random(7)
+        for _ in range(1400):  # tribun (seyirci silueti)
+            x, y = rnd.uniform(-20, W + 20), rnd.uniform(470, 640)
+            r = rnd.uniform(3, 7)
+            c = rnd.randint(18, 40)
+            dl.ellipse([x - r, y - r, x + r, y + r], fill=(c, c + 8, c + 26, 255))
+        for _ in range(90):  # flas isiklari
+            x, y = rnd.uniform(0, W), rnd.uniform(470, 640)
+            dl.ellipse([x - 2, y - 2, x + 2, y + 2], fill=(255, 255, 255, rnd.randint(60, 200)))
+        bg.alpha_composite(lay.filter(ImageFilter.GaussianBlur(1.2)))
+        try:
+            saha = saha_resmi()
+            saha.putalpha(saha.getchannel("A").point(lambda a: int(a * 0.32)))
+            bg.alpha_composite(saha)
+        except Exception as e:
+            print("arka saha cizilemedi:", e)
+        isik = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        di = ImageDraw.Draw(isik)
+        for x in (90, W - 90):  # projektor parlakligi
+            di.ellipse([x - 120, 120, x + 120, 260], fill=(235, 245, 255, 150))
+        bg.alpha_composite(isik.filter(ImageFilter.GaussianBlur(60)))
+        # okunabilirlik icin ust ve alt koyulastirma
+        kar = Image.new("L", (1, H))
+        for y in range(H):
+            kar.putpixel((0, y), int(150 * clamp(1 - y / 420) + 170 * clamp((y - 1380) / 380)))
+        bg.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 4)] * 3 + [kar.resize((W, H))]))
+        return bg
 
     def _bokeh(self):
         lay = Image.new("RGBA", (W + 400, H + 400), (0, 0, 0, 0))
@@ -1469,13 +1500,13 @@ class Cizer:
             if yol and os.path.exists(yol):
                 # kullanicinin gonderdigi kart ekran goruntusu
                 k = Image.open(yol).convert("RGBA")
-                k.thumbnail((560, 600), Image.LANCZOS)
+                k.thumbnail((700, 780), Image.LANCZOS)
                 m = Image.new("L", k.size, 0)
                 ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
                 k.putalpha(m)
             else:
                 k = kart_ciz(g, kart_temasi(g.get("kart")))
-                k = k.resize((int(k.width * 0.7), int(k.height * 0.7)), Image.LANCZOS)
+                k = k.resize((int(k.width * 0.9), int(k.height * 0.9)), Image.LANCZOS)
             self.kartlar[key] = k
         return self.kartlar[key]
 
@@ -1639,7 +1670,7 @@ class Cizer:
             tw = d.textlength(yazi, font=f)
             ew = d.textlength(eylem, font=mont(34, 800)) if eylem else 0
             bw = max(tw, ew) + 90
-            y0 = BY + BH - 20
+            y0 = BY + BH - 110
             d.rounded_rectangle([W / 2 - bw / 2, y0 - 10, W / 2 + bw / 2, y0 + (120 if eylem else 80)], radius=28,
                                 fill=(5, 10, 26, 235), outline=GREEN, width=4)
             d.text((W / 2, y0 + 32), yazi, font=f, fill=WHITE, anchor="mm")
@@ -1750,6 +1781,16 @@ class Cizer:
         by = cy + (60 if n else -55) + (1 - k) * 100
         d.rounded_rectangle([cx - bw / 2, by, cx + bw / 2, by + bh], radius=bh / 2, fill=GREEN)
         d.text((cx, by + bh / 2), "TAKİP ET", font=anton(int(62 * pulse)), fill=NAVY, anchor="mm")
+        # site reklami
+        sk = ease_out((tt - b["start"] - 0.5) / 0.4)
+        if sk > 0:
+            sy = by + bh + 50 + (1 - sk) * 60
+            ust, alt = "FC 27 COIN İÇİN", "futjeton.net"
+            fa = anton(84)
+            sw = d.textlength(alt, font=fa) + 90
+            d.rounded_rectangle([cx - sw / 2, sy, cx + sw / 2, sy + 170], radius=30, fill=(255, 214, 64), outline=NAVY, width=5)
+            d.text((cx, sy + 42), ust, font=mont(34, 900), fill=NAVY, anchor="mm")
+            d.text((cx, sy + 112), alt, font=fa, fill=NAVY, anchor="mm")
 
     def _panel_ciz(self, img, tt, b, panel):
         bk = ease_out((tt - b["start"] + 0.1) / 0.5)
@@ -1855,7 +1896,7 @@ class Cizer:
         if aktif is not None:
             grp = self.chunks[aktif[4]]
             texts = [tr_upper(w[2]) for w in grp]
-            size, space, maxw = 76, 22, W - 120
+            size, space, maxw = 84, 22, W - 100
             while size > 48 and max(d.textlength(s_, font=mont(size, 900)) for s_ in texts) > maxw - 40:
                 size -= 4
             f = mont(size, 900)
@@ -1869,7 +1910,7 @@ class Cizer:
                 cur.append(i)
             lines.append(cur)
             lh = int(size * 1.5)
-            y0 = 1470 - len(lines) * lh // 2
+            y0 = 1555 - len(lines) * lh // 2
             ck = ease_out((tt - grp[0][0]) / 0.15)
             for li, idx in enumerate(lines):
                 lw = sum(wid[i] + 28 for i in idx) + space * (len(idx) - 1)
@@ -1967,7 +2008,8 @@ def yt_yukle(yol, veri, gizlilik):
     if "#shorts" not in baslik.lower():
         baslik = (baslik[:90] + " #shorts")[:100]
     etiketler = [str(t)[:30] for t in (veri.get("etiketler") or [])][:15] + ["fut10", "fc27", "ultimate team"]
-    aciklama = (str(veri.get("aciklama", "")) + "\n\n#fc27 #ultimateteam #eafc #fut10 #shorts"
+    aciklama = (str(veri.get("aciklama", "")) + "\n\n🛒 FC 27 coin: https://futjeton.net"
+                "\n\n#fc27 #ultimateteam #eafc #fut10 #shorts"
                 "\n\nBu kanal EA veya lisans verenleri tarafindan onaylanmamistir ve onlarla bagli degildir.")
     meta = {
         "snippet": {"title": baslik, "description": aciklama[:4900], "tags": etiketler, "categoryId": "20",
