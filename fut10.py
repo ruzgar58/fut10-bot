@@ -595,7 +595,7 @@ def metin_uret(is_):
     aralik = (f"{pzt.day}-{paz.day} {AY[paz.month - 1]}" if pzt.month == paz.month
               else f"{pzt.day} {AY[pzt.month - 1]} - {paz.day} {AY[paz.month - 1]}")
     istek = f"Bugün: {bugun.day} {AY[bugun.month - 1]} {bugun.year}. Bu haftanın tarih aralığı: {aralik}.\n" \
-            f"Video türü: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videoların başlıkları (bunlara benzeme): {d_gecmis}\n\nMetni doğru Türkçe karakterlerle yaz."
+            f"Video türü: {is_['tur']}\nKonu / not: {is_['not']}\n\nSon videoların başlıkları: {d_gecmis}\nBu videolardan FARKLI ol: aynı ipucunu, aynı tuşu, aynı kalıp cümleyi ya da aynı açılışı tekrar etme. Konu benzer görünse bile yeni ve farklı bir bilgi ver; izleyici 'bunu zaten izledim' dememeli.\n\nMetni doğru Türkçe karakterlerle yaz."
     govde = {
         "systemInstruction": {"parts": [{"text": METIN_TALIMAT}]},
         "contents": [{"role": "user", "parts": [{"text": istek}]}],
