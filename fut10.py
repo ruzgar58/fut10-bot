@@ -622,7 +622,7 @@ def metin_uret(is_):
 
 
 OKUNUS = [
-    (r"\b[Ff]utjeton\.net\b", "futjeton nokta net"), (r"\bWL\b", "Dabılyu El"),
+    (r"\b[Ff]utjeton\.net\b", "futjeton nokta net"), (r"\b[Bb]oost(ing)?\b", "bust"), (r"\bWL\b", "Dabılyu El"),
     (r"\bEA SPORTS FC\b", "İ Ey Spor Ef Si"), (r"\bEA FC\b", "İ Ey Ef Si"), (r"\bEA\b", "İ Ey"),
     (r"\bFC\b", "Ef Si"), (r"\bFUT10\b", "Fut On"), (r"\bFut10\b", "Fut On"),
     (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
