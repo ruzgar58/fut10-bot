@@ -16,34 +16,48 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAOqaxirs53mren0h9pJeWpr8V3G2X4AApEiAALhN8hQG2br-tUAAbYqPQQ",
+  "depo": true,
+  "veri": {
+   "baslik": "MUTLAKA ÖĞRENİN! En Etkili 4 Çalım Hareketi",
+   "aciklama": "FC 27'de savunmaları kolayca geçmenizi sağlayacak en etkili 4 çalım hareketini ve tuş kombinasyonlarını derledik. Kadronuzu güçlendirecek taktikler için takipte kalın.",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "çalım rehberi",
+    "beceri hareketleri",
+    "taktik",
+    "oyun ipuçları"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "Herkesin öğrenmesi gereken 4 beceri hareketi (çalım) - teknik video",
-   "sonuc": {
-    "ozet": "TEKNİK VİDEO: FC 27'de en işe yarayan 4 çalım. Her biri için: hangi durumda, hangi tuşla (PlayStation), kaç yıldız gerekir. Görsellerde 'kumanda' kullan, gerekirse 'mac' (savunma ya da pas) ile durumu göster. Yıldız = oyuncunun yetenek hareketi yıldızı (kartta yazar).",
-    "haberler": [
-     "Top yuvarlama (2 yıldız): sağ analogu sağa ya da sola BASILI TUT. Rakip önüne geldiğinde topu yana çekip açı açar; oyunun en çok işe yarayan çalımı.",
-     "Rulet / Zidane dönüşü (3 yıldız): sağ analogu aşağıdan sağa (ya da aşağıdan sola) doğru ÇEVİR. Rakip üstüne gelirken dönerek arkasına geçersin.",
-     "Yönlü top arası (1 yıldız, herkes yapabilir): L1 ve R1'i birlikte basılı tut, sağ analogu topu atmak istediğin yöne it. Rakip bacaklarını açınca arasından geçirirsin.",
-     "Sahte şut (1 yıldız): L2'yi basılı tut, Kare ya da Daire'ye bas ve hemen ardından Çarpı'ya bas. Kaleci ya da defans şuta yatar, sen topu kesip devam edersin.",
-     "İpucu: Yetenek hareketi yıldızı kartta yazar; yıldızı yetmeyen oyuncu o çalımı yapamaz. Pratik için ana menüde Antrenman sahasını kullan."
-    ],
-    "oyuncular": [],
-    "kaynaklar": [
-     "https://realsport101.com/article/fc-27-skill-moves-guide-new-skills-meta-techniques",
-     "https://driffle.com/blog/all-ea-fc-27-skill-moves-and-controls-guide/",
-     "https://games.gg/ea-sports-fc-27/guides/ea-fc-27-skill-moves-complete-guide/"
-    ]
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
  "son_totw": "",
  "son_hata": "2026-12-09",
  "bekleyen_yayin": false,
  "arastirma_deneme": "2026-12-09",
- "son_arastirma": "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler",
+ "son_arastirma": {
+  "konu": "Herkesin öğrenmesi gereken 4 beceri hareketi (çalım) - teknik video",
+  "sonuc": {
+   "ozet": "TEKNİK VİDEO: FC 27'de en işe yarayan 4 çalım. Her biri için: hangi durumda, hangi tuşla (PlayStation), kaç yıldız gerekir. Görsellerde 'kumanda' kullan, gerekirse 'mac' (savunma ya da pas) ile durumu göster. Yıldız = oyuncunun yetenek hareketi yıldızı (kartta yazar).",
+   "haberler": [
+    "Top yuvarlama (2 yıldız): sağ analogu sağa ya da sola BASILI TUT. Rakip önüne geldiğinde topu yana çekip açı açar; oyunun en çok işe yarayan çalımı.",
+    "Rulet / Zidane dönüşü (3 yıldız): sağ analogu aşağıdan sağa (ya da aşağıdan sola) doğru ÇEVİR. Rakip üstüne gelirken dönerek arkasına geçersin.",
+    "Yönlü top arası (1 yıldız, herkes yapabilir): L1 ve R1'i birlikte basılı tut, sağ analogu topu atmak istediğin yöne it. Rakip bacaklarını açınca arasından geçirirsin.",
+    "Sahte şut (1 yıldız): L2'yi basılı tut, Kare ya da Daire'ye bas ve hemen ardından Çarpı'ya bas. Kaleci ya da defans şuta yatar, sen topu kesip devam edersin.",
+    "İpucu: Yetenek hareketi yıldızı kartta yazar; yıldızı yetmeyen oyuncu o çalımı yapamaz. Pratik için ana menüde Antrenman sahasını kullan."
+   ],
+   "oyuncular": [],
+   "kaynaklar": [
+    "https://realsport101.com/article/fc-27-skill-moves-guide-new-skills-meta-techniques",
+    "https://driffle.com/blog/all-ea-fc-27-skill-moves-and-controls-guide/",
+    "https://games.gg/ea-sports-fc-27/guides/ea-fc-27-skill-moves-complete-guide/"
+   ]
+  }
+ },
  "kart_arsiv": {
   "David Silva": "AgACAgQAAxkBAAOFaxhSLSao4GZMPNQbuqjdhhKqHusAAlgSaxvhN8hQOCSAUrSmm4oBAAMCAAN5AAM9BA",
   "Thierry Henry": "AgACAgQAAxkBAAOGaxhSLZRilO_QOUUFwJTOddeld4kAAlkSaxvhN8hQmrbwTEYK3wkBAAMCAAN5AAM9BA"
