@@ -1,5 +1,5 @@
 {
- "offset": 567799618,
+ "offset": 567799619,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-08",
@@ -12,26 +12,12 @@
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
   "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
   "Bu Haftanın Tüm SBC Fiyatları ve En Mantıklı Seçenekler!",
-  "Ultimate Team'de Bu Hafta Neler Var? (7-13 Aralık)"
+  "Ultimate Team'de Bu Hafta Neler Var? (7-13 Aralık)",
+  "MUTLAKA ÖĞRENİN! En Etkili 4 Çalım Hareketi"
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": {
-  "file_id": "BAACAgQAAxkDAAOqaxirs53mren0h9pJeWpr8V3G2X4AApEiAALhN8hQG2br-tUAAbYqPQQ",
-  "depo": true,
-  "veri": {
-   "baslik": "MUTLAKA ÖĞRENİN! En Etkili 4 Çalım Hareketi",
-   "aciklama": "FC 27'de savunmaları kolayca geçmenizi sağlayacak en etkili 4 çalım hareketini ve tuş kombinasyonlarını derledik. Kadronuzu güçlendirecek taktikler için takipte kalın.",
-   "etiketler": [
-    "fc27",
-    "ultimate team",
-    "çalım rehberi",
-    "beceri hareketleri",
-    "taktik",
-    "oyun ipuçları"
-   ]
-  }
- },
+ "onay": null,
  "arastirma_kuyruk": [
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler"
  ],
