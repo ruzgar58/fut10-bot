@@ -414,8 +414,21 @@ GÖRSELLER: Her bölüm için bir görsel seç:
 TARİH: Başlıkta ya da içerikte "bu hafta", "haftalık", "bugün" gibi zaman ifadesi geçiyorsa yanına isteğin başında
 verilen tarih aralığını yaz. Örnek başlık: "Bu Hafta UT'de Neler Var? (7-13 Aralık)". Açıklamaya da tarihi ekle.
 
+BAŞLIK VE KAPAK (çok önemli, izlenmeyi bunlar belirler):
+- Başlık kısa ve vurucu olsun (en fazla 60 karakter). En ilgi çekici bilgiyi BAŞA koy: sayı, oyuncu adı, fiyat ya da sonuç.
+  İyi örnekler: "92 HENRY GELDİ! Bu Hafta UT'de Neler Var? (7-13 Aralık)", "37K'ya 88 Rosicky: Alınır mı?",
+  "Bu Hatayı Yapan Herkes Gol Yiyor", "100K Altı En İyi 5 Sağ Bek".
+  Başlıkta en fazla 1-2 kelime BÜYÜK HARF olsun, gerisi normal. Yalan ya da abartı vaat etme ("bedava 1 milyon" gibi),
+  videoda olmayan bir şeyi başlığa yazma.
+- "kapak" alanı videonun ilk karesi ve küçük resmidir; telefonda ekranı kaydıran biri yarım saniyede anlamalı:
+  ust: 1-3 kelimelik küçük üst yazı (örnek: "BU HAFTA UT'DE", "SBC ANALİZİ", "SAVUNMA DERSİ")
+  ana: 1-3 kelimelik dev yazı, en çarpıcı şey (örnek: "HENRY GELDİ", "ALINIR MI?", "GOL YEME!")
+  vurgu: en fazla 6 karakter, kocaman rozet (örnek: "92", "37K", "5 BEK", "3 HATA") — yoksa boş bırak
+  Kapak yazıları büyük harf ve doğru Türkçe karakterli olsun.
+
 Sadece şu JSON'u döndür:
-{"baslik":"YouTube başlığı, en fazla 70 karakter, merak uyandıran",
+{"baslik":"YouTube başlığı, en fazla 60 karakter, en çarpıcı bilgi başta",
+ "kapak":{"ust":"...","ana":"...","vurgu":"..."},
  "aciklama":"2-3 cümlelik video açıklaması",
  "etiketler":["fc27","ultimate team", "..."],
  "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","gorsel":{...}}]}"""
@@ -1144,6 +1157,84 @@ def _senaryo_an(ad, t):
     return dict(p0), ((p0[b0][0], p0[b0][1] - 0.9) if isinstance(b0, str) else b0), False
 
 
+
+
+def _sigdir(d, yazi, font_fn, boy, max_en):
+    while boy > 40 and d.textlength(yazi, font=font_fn(boy)) > max_en:
+        boy -= 6
+    return font_fn(boy)
+
+
+def kapak_ciz(veri, arka, kart_resmi=None):
+    """Videonun ilk karesi / kucuk resmi: dev yazi, rozet, varsa gercek kart."""
+    kp = veri.get("kapak") or {}
+    ust = tr_upper(str(kp.get("ust") or "FC 27 · ULTIMATE TEAM"))[:28]
+    ana = tr_upper(str(kp.get("ana") or veri.get("baslik", "")))[:40]
+    vurgu = tr_upper(str(kp.get("vurgu") or ""))[:7]
+    img = arka.copy()
+    # isik patlamasi
+    isik = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    di = ImageDraw.Draw(isik)
+    for i, a in enumerate(range(-80, 81, 20)):
+        x = W / 2 + a * 9
+        di.polygon([(W / 2, 760), (x - 60, -200), (x + 60, -200)], fill=(57, 255, 136, 22 if i % 2 else 10))
+    di.ellipse([W / 2 - 520, 360, W / 2 + 520, 1160], fill=(57, 255, 136, 46))
+    img.alpha_composite(isik.filter(ImageFilter.GaussianBlur(40)))
+    d = ImageDraw.Draw(img)
+    # orta: gercek kart ya da dev rozet
+    if kart_resmi and os.path.exists(kart_resmi):
+        k = Image.open(kart_resmi).convert("RGBA")
+        k.thumbnail((640, 820), Image.LANCZOS)
+        m = Image.new("L", k.size, 0)
+        ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=30, fill=255)
+        k.putalpha(m)
+        k = k.rotate(-4, resample=Image.BICUBIC, expand=True)
+        parlama = Image.new("RGBA", (k.width + 120, k.height + 120), (0, 0, 0, 0))
+        ImageDraw.Draw(parlama).rounded_rectangle([40, 40, k.width + 80, k.height + 80], radius=50, fill=GREEN + (210,))
+        cx, cy = W // 2, 800
+        img.alpha_composite(parlama.filter(ImageFilter.GaussianBlur(34)), (cx - parlama.width // 2, cy - parlama.height // 2))
+        img.alpha_composite(k, (cx - k.width // 2, cy - k.height // 2))
+    elif vurgu:
+        f = _sigdir(d, vurgu, anton, 420, W - 160)
+        d.text((W / 2, 780), vurgu, font=f, fill=GREEN, anchor="mm", stroke_width=10, stroke_fill=NAVY)
+        vurgu = ""
+    # ust yazi
+    f_ust = _sigdir(d, ust, lambda z: mont(z, 900), 64, W - 200)
+    uw = d.textlength(ust, font=f_ust) + 70
+    d.rounded_rectangle([W / 2 - uw / 2, 160, W / 2 + uw / 2, 250], radius=45, fill=GREEN)
+    d.text((W / 2, 205), ust, font=f_ust, fill=NAVY, anchor="mm")
+    # ana yazi (2 satira kadar)
+    kel = ana.split()
+    satirlar = [ana]
+    if len(kel) > 1 and d.textlength(ana, font=anton(200)) > W - 100:
+        orta = len(kel) // 2 + len(kel) % 2
+        satirlar = [" ".join(kel[:orta]), " ".join(kel[orta:])]
+    boy = min(_sigdir(d, s_, anton, 230, W - 90).size for s_ in satirlar)
+    f_ana = anton(boy)
+    y = 1330 if len(satirlar) == 1 else 1250
+    golge = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(golge)
+    for i, s_ in enumerate(satirlar):
+        gd.text((W / 2 + 8, y + i * boy * 0.98 + 10), s_, font=f_ana, fill=(0, 0, 0, 200), anchor="mm")
+    img.alpha_composite(golge.filter(ImageFilter.GaussianBlur(8)))
+    d = ImageDraw.Draw(img)
+    for i, s_ in enumerate(satirlar):
+        d.text((W / 2, y + i * boy * 0.98), s_, font=f_ana, fill=WHITE if i == 0 else (255, 214, 64),
+               anchor="mm", stroke_width=7, stroke_fill=NAVY)
+    # rozet
+    if vurgu:
+        f_v = _sigdir(d, vurgu, anton, 120, 340)
+        vw = d.textlength(vurgu, font=f_v) + 80
+        x0, y0 = W - 70 - vw, 300
+        rz = Image.new("RGBA", (int(vw) + 40, 220), (0, 0, 0, 0))
+        ImageDraw.Draw(rz).rounded_rectangle([20, 20, vw + 20, 200], radius=36, fill=(255, 214, 64), outline=NAVY, width=6)
+        ImageDraw.Draw(rz).text((vw / 2 + 20, 112), vurgu, font=f_v, fill=NAVY, anchor="mm")
+        img.alpha_composite(rz.rotate(8, resample=Image.BICUBIC, expand=False), (int(x0), y0))
+    d = ImageDraw.Draw(img)
+    d.text((W / 2, H - 90), "EA ile bağlantılı değildir", font=mont(24, 600), fill=(150, 160, 190), anchor="mm")
+    return img
+
+
 class Cizer:
     def __init__(self, veri, toplam):
         random.seed(7)
@@ -1670,7 +1761,25 @@ class Cizer:
             img.alpha_composite(panel, (BX, BY))
 
     # ---------- kare
+    def kapak(self):
+        if "_kapak" not in self.kartlar:
+            kr = next(((b.get("gorsel") or {}).get("resim") for b in self.B
+                       if (b.get("gorsel") or {}).get("resim")), None)
+            self.kartlar["_kapak"] = kapak_ciz(self.v, self.bg, kr)
+        return self.kartlar["_kapak"]
+
     def kare(self, fi):
+        tt = fi / FPS
+        if tt < 0.55:
+            # ilk kare = kapak (YouTube kucuk resmi), sonra hizla videoya gecer
+            kp = self.kapak()
+            if tt < 0.35:
+                return kp.convert("RGB")
+            alt = self._kare(fi).convert("RGBA")
+            return Image.blend(kp, alt, clamp((tt - 0.35) / 0.2)).convert("RGB")
+        return self._kare(fi)
+
+    def _kare(self, fi):
         tt = fi / FPS
         img = self.bg.copy()
         ox = int(200 + 120 * math.sin(tt * 0.5))
