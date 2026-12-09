@@ -367,6 +367,7 @@ DİL KURALLARI (çok önemli):
 - PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
   "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
   Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
+  Son bölümün konuşmasının EN SONUNA her zaman şu cümleyi aynen ekle: "Coin, WL boost ve div kasma için futjeton.net, link profilde."
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
@@ -621,6 +622,7 @@ def metin_uret(is_):
 
 
 OKUNUS = [
+    (r"\b[Ff]utjeton\.net\b", "futjeton nokta net"), (r"\bWL\b", "Dabılyu El"),
     (r"\bEA SPORTS FC\b", "İ Ey Spor Ef Si"), (r"\bEA FC\b", "İ Ey Ef Si"), (r"\bEA\b", "İ Ey"),
     (r"\bFC\b", "Ef Si"), (r"\bFUT10\b", "Fut On"), (r"\bFut10\b", "Fut On"),
     (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
@@ -2035,7 +2037,7 @@ def yt_yukle(yol, veri, gizlilik):
 # Akis
 # =====================================================================
 def siradaki_is(d, tuket):
-    normal = [k for k in d["kuyruk"] if k.get("tur") not in ("ekran", "klip")]
+    normal = [k for k in d["kuyruk"] if k.get("tur") not in ("ekran", "klip", "reklam")]
     if normal:
         is_ = dict(normal[0])
         if tuket:
@@ -2240,6 +2242,43 @@ def klip_hazirla(kaynak):
     return kareler, (ses if r.returncode == 0 and os.path.exists(ses) and os.path.getsize(ses) > 10000 else None)
 
 
+REKLAM = {
+    "baslik": "FC 27 Coin, WL Boost ve Div Kasma: futjeton.net",
+    "aciklama": "FC 27 Ultimate Team için coin, hafta sonu ligi (WL) boost ve div kasma hizmeti. 7 yıllık tecrübe, "
+                "uygun fiyat, garantili teslimat. Sipariş: https://futjeton.net",
+    "etiketler": ["fc27 coin", "fc 27 coin", "futjeton", "wl boost", "div kasma", "ultimate team coin"],
+    "kapak": {"ust": "FUTJETON.NET", "ana": "COIN LAZIM MI?", "vurgu": "7 YIL"},
+    "bolumler": [
+        {"etiket": "FUTJETON.NET", "baslik": "COIN LAZIM MI?",
+         "metin": "FC 27 için coin mi lazım? Kadronu hemen güçlendir.",
+         "gorsel": {"tur": "buyuk", "ust": "FC 27", "metin": "COIN"}},
+        {"etiket": "HİZMETLER", "baslik": "NELER VAR?",
+         "metin": "Futjeton.net'te coin, WL boost ve div kasma hizmeti var.",
+         "gorsel": {"tur": "liste", "maddeler": ["FC 27 COIN", "WL BOOST", "DİV KASMA"]}},
+        {"etiket": "NEDEN BİZ?", "baslik": "7 YIL TECRÜBE",
+         "metin": "Yedi yıllık tecrübe, uygun fiyat ve garantili teslimat.",
+         "gorsel": {"tur": "buyuk", "ust": "GARANTİLİ TESLİMAT", "metin": "7 YIL"}},
+        {"etiket": "SİPARİŞ", "baslik": "HEMEN GİR",
+         "metin": "Hemen futjeton.net'e gir, link profilde ve açıklamada.",
+         "gorsel": {"tur": "kapanis", "ozet": ["COIN", "WL BOOST", "DİV KASMA"]}},
+    ],
+}
+
+
+def reklam_taslak(d):
+    veri = json.loads(json.dumps(REKLAM))
+    yol = os.path.join(CIKTI, "video.mp4")
+    os.makedirs(CIKTI, exist_ok=True)
+    sure = video_yap(veri, d.get("ses", SES_ADI), yol)
+    fid = video_gonder(yol, f"TASLAK REKLAM (yuklenmedi)\nSure: {sure:.0f} sn")
+    if not fid:
+        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol),
+                 "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    durum_yaz(d)
+    mesaj("futjeton.net reklam videosu hazir. Begendiysen: onayla / Begenmediysen: reddet")
+
+
 def klip_taslak(d, is_):
     os.makedirs(CIKTI, exist_ok=True)
     kaynak = os.path.join(CIKTI, "klip_kaynak.mp4")
@@ -2419,15 +2458,25 @@ def calistir(mod):
             else:
                 uret(d, yukle=(is_ == "yayinla"))
             durum_yaz(d)
+        for is_ in [k for k in d["kuyruk"] if k.get("tur") == "reklam"]:
+            if d.get("onay"):
+                break  # once bekleyen taslak onaylanmali/reddedilmeli
+            reklam_taslak(d)
+            d["kuyruk"].remove(is_)
+            durum_yaz(d)
         for is_ in [k for k in d["kuyruk"] if k.get("tur") == "klip"]:
+            if d.get("onay"):
+                break  # once bekleyen taslak onaylanmali/reddedilmeli
             klip_taslak(d, is_)  # hata olursa is sirada kalir
             d["kuyruk"].remove(is_)
             durum_yaz(d)
         for is_ in [k for k in d["kuyruk"] if k.get("tur") == "ekran"]:
+            if d.get("onay"):
+                break  # once bekleyen taslak onaylanmali/reddedilmeli
             ekran_taslak(d, is_)  # hata olursa is sirada kalir
             d["kuyruk"].remove(is_)
             durum_yaz(d)
-        while d.get("arastirma_kuyruk"):
+        while d.get("arastirma_kuyruk") and not d.get("onay"):
             konu = d["arastirma_kuyruk"][0]
             bugun = tr_simdi().strftime("%Y-%m-%d")
             if not isinstance(konu, dict):
