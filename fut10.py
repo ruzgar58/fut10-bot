@@ -2380,11 +2380,11 @@ def arastirma_taslak(d, konu):
         return
     not_ = sonuc.get("ozet", "")
     if sonuc.get("haberler"):
-        not_ += "\nGelismeler:\n" + "\n".join(f"- {h}" for h in sonuc["haberler"][:4])
+        not_ += "\nGelismeler:\n" + "\n".join(f"- {h}" for h in sonuc["haberler"][:6])
     if sonuc.get("oyuncular"):
         not_ += "\nOyuncular:\n" + "\n".join(
             f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')} | statlar: {o.get('statlar') or '-'}"
-            for o in sonuc["oyuncular"][:5])
+            for o in sonuc["oyuncular"][:8])
     not_ = fiyat_sade(not_)
     is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
     oyuncular = (sonuc.get("oyuncular") or [])[:8]
