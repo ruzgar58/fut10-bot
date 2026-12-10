@@ -23,77 +23,23 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAPmaxrbBgVu6IDSiFAoG8wk2oTAsyoAAgwiAAKbWNhQMfao7sQ2GsI9BA",
+  "depo": true,
+  "veri": {
+   "baslik": "1M Coinle Efsane Kadro Omurgası (7-13 Aralık)",
+   "aciklama": "EA SPORTS FC 27 Ultimate Team'de 1 milyon coin bütçeyle kurabileceğiniz en güçlü 6 kartlık kadro omurgasını inceledik. Güncel piyasa fiyatları ve detaylar videoda.",
+   "etiketler": [
+    "fc27",
+    "ultimate team",
+    "kadro önerisi",
+    "1m kadro",
+    "coin",
+    "squad builder"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
-  {
-   "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 970K (10 Aralık fiyatları)",
-   "sonuc": {
-    "ozet": "Kadro önerisi videosu. Fiyatlar 10 Aralık 2026 öğleden sonra konsol piyasası (FUTMIND canlı fiyat ve meta puanı). Fiyatlar gün içinde değişebilir, bunu videoda kısaca söyle. 6 kartın toplamı yaklaşık 968K; kalan yaklaşık 32K ile boş mevkiler ucuz kartlarla doldurulur. Her kart için neden alındığını tek cümleyle söyle (meta puanı yüksek, fiyatına göre güçlü).",
-    "haberler": [
-     "6 kartın toplamı: 28K + 369K + 48K + 127K + 249K + 149K = 970K (fiyatlar kullanıcının attığı 10 Aralık ekran görüntülerinden)",
-     "Kalan 32K ile bekleri ve diğer mevkileri ucuz ama hızlı kartlarla doldur"
-    ],
-    "oyuncular": [
-     {
-      "ad": "Thibaut Courtois",
-      "kart": "Altın (normal)",
-      "reyting": "90",
-      "mevki": "KL",
-      "fiyat": "28K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 92.6, kaleci için fiyat/performans en iyisi"
-     },
-     {
-      "ad": "Virgil van Dijk",
-      "kart": "Thunderstruck",
-      "reyting": "90",
-      "mevki": "STP",
-      "fiyat": "369K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 93.4, savunmanın lideri"
-     },
-     {
-      "ad": "Yui Hasegawa",
-      "kart": "UWCL Road to the Knockouts",
-      "reyting": "89",
-      "mevki": "DOS",
-      "fiyat": "48K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 93.9, sadece 49K, en büyük fırsat"
-     },
-     {
-      "ad": "Mariona",
-      "kart": "Thunderstruck",
-      "reyting": "90",
-      "mevki": "MO",
-      "fiyat": "127K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 93.6, orta saha motoru"
-     },
-     {
-      "ad": "Vini Jr.",
-      "kart": "Altın (normal)",
-      "reyting": "89",
-      "mevki": "SLK",
-      "fiyat": "249K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 92.6, sol kanat ve forvet oynar"
-     },
-     {
-      "ad": "Melchie Dumornay",
-      "kart": "Altın (normal)",
-      "reyting": "88",
-      "mevki": "SNT",
-      "fiyat": "149K",
-      "statlar": [],
-      "not": "oyun içi performans (meta) puanı 92.6, ucuz ve etkili forvet"
-     }
-    ],
-    "kaynaklar": [
-     "https://futmind.com/players/best/under-1m (10 Aralık 2026, 18:11 TR)"
-    ]
-   }
-  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler",
   "Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar"
  ],
@@ -102,67 +48,67 @@
  "bekleyen_yayin": false,
  "arastirma_deneme": "2026-12-10",
  "son_arastirma": {
-  "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 968K (10 Aralık fiyatları)",
+  "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 970K (10 Aralık fiyatları)",
   "sonuc": {
    "ozet": "Kadro önerisi videosu. Fiyatlar 10 Aralık 2026 öğleden sonra konsol piyasası (FUTMIND canlı fiyat ve meta puanı). Fiyatlar gün içinde değişebilir, bunu videoda kısaca söyle. 6 kartın toplamı yaklaşık 968K; kalan yaklaşık 32K ile boş mevkiler ucuz kartlarla doldurulur. Her kart için neden alındığını tek cümleyle söyle (meta puanı yüksek, fiyatına göre güçlü).",
    "haberler": [
-    "6 kartın toplamı: 28K + 363K + 49K + 129K + 247K + 152K = 968K",
+    "6 kartın toplamı: 28K + 369K + 48K + 127K + 249K + 149K = 970K (fiyatlar kullanıcının attığı 10 Aralık ekran görüntülerinden)",
     "Kalan 32K ile bekleri ve diğer mevkileri ucuz ama hızlı kartlarla doldur"
    ],
    "oyuncular": [
     {
      "ad": "Thibaut Courtois",
-     "kart": "",
-     "reyting": "",
+     "kart": "Altın (normal)",
+     "reyting": "90",
      "mevki": "KL",
      "fiyat": "28K",
      "statlar": [],
-     "not": "meta puanı 92.6, kaleci için fiyat/performans en iyisi"
+     "not": "oyun içi performans (meta) puanı 92.6, kaleci için fiyat/performans en iyisi"
     },
     {
      "ad": "Virgil van Dijk",
-     "kart": "",
-     "reyting": "",
+     "kart": "Thunderstruck",
+     "reyting": "90",
      "mevki": "STP",
-     "fiyat": "363K",
+     "fiyat": "369K",
      "statlar": [],
-     "not": "meta puanı 93.4, savunmanın lideri"
+     "not": "oyun içi performans (meta) puanı 93.4, savunmanın lideri"
     },
     {
      "ad": "Yui Hasegawa",
-     "kart": "",
-     "reyting": "",
+     "kart": "UWCL Road to the Knockouts",
+     "reyting": "89",
      "mevki": "DOS",
-     "fiyat": "49K",
+     "fiyat": "48K",
      "statlar": [],
-     "not": "meta puanı 93.9, sadece 49K, en büyük fırsat"
+     "not": "oyun içi performans (meta) puanı 93.9, sadece 49K, en büyük fırsat"
     },
     {
      "ad": "Mariona",
-     "kart": "",
-     "reyting": "",
+     "kart": "Thunderstruck",
+     "reyting": "90",
      "mevki": "MO",
-     "fiyat": "129K",
+     "fiyat": "127K",
      "statlar": [],
-     "not": "meta puanı 93.6, orta saha motoru"
+     "not": "oyun içi performans (meta) puanı 93.6, orta saha motoru"
     },
     {
      "ad": "Vini Jr.",
-     "kart": "",
-     "reyting": "",
+     "kart": "Altın (normal)",
+     "reyting": "89",
      "mevki": "SLK",
-     "fiyat": "247K",
+     "fiyat": "249K",
      "statlar": [],
-     "not": "meta puanı 92.6, sol kanat ve forvet oynar"
+     "not": "oyun içi performans (meta) puanı 92.6, sol kanat ve forvet oynar"
     },
     {
      "ad": "Melchie Dumornay",
-     "kart": "",
-     "reyting": "",
+     "kart": "Altın (normal)",
+     "reyting": "88",
      "mevki": "SNT",
-     "fiyat": "152K",
+     "fiyat": "149K",
      "statlar": [],
-     "not": "meta puanı 92.6, ucuz ve etkili forvet"
+     "not": "oyun içi performans (meta) puanı 92.6, ucuz ve etkili forvet"
     }
    ],
    "kaynaklar": [
@@ -172,32 +118,12 @@
  },
  "kart_arsiv": {
   "David Silva": "AgACAgQAAxkBAAOFaxhSLSao4GZMPNQbuqjdhhKqHusAAlgSaxvhN8hQOCSAUrSmm4oBAAMCAAN5AAM9BA",
-  "Thierry Henry": "AgACAgQAAxkBAAOGaxhSLZRilO_QOUUFwJTOddeld4kAAlkSaxvhN8hQmrbwTEYK3wkBAAMCAAN5AAM9BA"
- },
- "kart_resimleri": [
-  [
-   "AgACAgQAAxkBAAPIaxrSnY-4e_g97Z0md8P0ih6f3AIAAqkSaxsqWNhQjWPLYM1BhJEBAAMCAAN5AAM9BA",
-   ""
-  ],
-  [
-   "AgACAgQAAxkBAAPJaxrSnVH_qUI2B0EZSEPnlTFz5cQAAqoSaxsqWNhQwhMQRJRHh-IBAAMCAAN5AAM9BA",
-   ""
-  ],
-  [
-   "AgACAgQAAxkBAAPKaxrSnfY77QzrtnEPl1fRmA6s7m0AAqsSaxsqWNhQLp7L9wrfZTABAAMCAAN5AAM9BA",
-   ""
-  ],
-  [
-   "AgACAgQAAxkBAAPLaxrSndS5FYUGrDlks1XxBqY7EMgAAqwSaxsqWNhQzE7Yf90fH7oBAAMCAAN5AAM9BA",
-   ""
-  ],
-  [
-   "AgACAgQAAxkBAAPMaxrSnQe9Xnpi6eBxowiUv8HiM_sAAq0SaxsqWNhQ8Up2ts-fnQABAQADAgADeQADPQQ",
-   ""
-  ],
-  [
-   "AgACAgQAAxkBAAPNaxrSnSLHGKSDgxnqcHzbuu75JWYAAq4SaxsqWNhQ5PZRtOTALR8BAAMCAAN5AAM9BA",
-   ""
-  ]
- ]
+  "Thierry Henry": "AgACAgQAAxkBAAOGaxhSLZRilO_QOUUFwJTOddeld4kAAlkSaxvhN8hQmrbwTEYK3wkBAAMCAAN5AAM9BA",
+  "Melchie Dumornay": "AgACAgQAAxkBAAPIaxrSnY-4e_g97Z0md8P0ih6f3AIAAqkSaxsqWNhQjWPLYM1BhJEBAAMCAAN5AAM9BA",
+  "Vini Jr.": "AgACAgQAAxkBAAPJaxrSnVH_qUI2B0EZSEPnlTFz5cQAAqoSaxsqWNhQwhMQRJRHh-IBAAMCAAN5AAM9BA",
+  "Mariona": "AgACAgQAAxkBAAPKaxrSnfY77QzrtnEPl1fRmA6s7m0AAqsSaxsqWNhQLp7L9wrfZTABAAMCAAN5AAM9BA",
+  "Yui Hasegawa": "AgACAgQAAxkBAAPLaxrSndS5FYUGrDlks1XxBqY7EMgAAqwSaxsqWNhQzE7Yf90fH7oBAAMCAAN5AAM9BA",
+  "Virgil van Dijk": "AgACAgQAAxkBAAPMaxrSnQe9Xnpi6eBxowiUv8HiM_sAAq0SaxsqWNhQ8Up2ts-fnQABAQADAgADeQADPQQ",
+  "Thibaut Courtois": "AgACAgQAAxkBAAPNaxrSnSLHGKSDgxnqcHzbuu75JWYAAq4SaxsqWNhQ5PZRtOTALR8BAAMCAAN5AAM9BA"
+ }
 }
