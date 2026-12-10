@@ -589,6 +589,8 @@ def kart_kirp(yol, ad="", adaylar=None):
                          (f" ({ad})" if ad else "") +
                          (". Kart su oyunculardan birine ait: " + ", ".join(adaylar) +
                           ". Kartin UZERINDE YAZAN isme ve sayfanin basligindaki isme bakarak hangisi oldugunu bul. "
+                          "Sayfa basliginda oyuncunun tam/resmi adi yazabilir (ornek: 'Vinicius Jose de Oliveira Junior' = "
+                          "'Vini Jr.', 'Maria Francesca Caldentey Oliver' = 'Mariona'); reyting ve mevki de ipucudur. "
                           "'ad' alanina listedeki ismi aynen yaz; emin degilsen bos birak" if adaylar else "") +
                          ". Sadece kartin kendisini kapsayan kutuyu ver: kartin "
                          "kenarlari dahil, yazilar/menuler/arka plan haric. Kartin uzerinde yazan oyuncu adini da ver. "
@@ -2307,11 +2309,43 @@ def resim_topla(d, oyuncular, bekle_sn=900):
     return resimler
 
 
+# Lakapla bilinen oyuncular: kartta lakap, sayfa basliginda tam ad yazar
+LAKAP = {
+    "vini jr": ["vinicius", "vinícius", "vini"], "mariona": ["caldentey", "maria francesca"],
+    "pedri": ["pedro gonzalez"], "rodri": ["rodrigo hernandez"], "raphinha": ["raphael dias"],
+    "casemiro": ["carlos henrique"], "neymar": ["neymar da silva"], "alisson": ["alisson ramses", "alisson becker"],
+    "ederson": ["ederson santana"], "marquinhos": ["marcos aoas"], "gavi": ["pablo martin paez"],
+    "ronaldinho": ["ronaldo de assis"], "kaka": ["ricardo izecson", "kaká"], "ronaldo": ["ronaldo luis nazario"],
+    "aitana": ["aitana bonmati"], "alexia": ["alexia putellas"], "rivellino": ["roberto rivellino"],
+    "formiga": ["miraildes"], "nuno mendes": ["nuno alexandre"], "estevao": ["estêvão", "estevao willian"],
+    "zico": ["arthur antunes"], "pele": ["edson arantes"], "garrincha": ["manuel francisco"],
+}
+
+
+def _sade(x):
+    import unicodedata
+    x = unicodedata.normalize("NFKD", str(x).lower().replace("ı", "i"))
+    x = "".join(c for c in x if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9 ]+", " ", x).strip()
+
+
 def _ad_eslesir(a, b):
-    a, b = tr_upper(str(a)), tr_upper(str(b))
+    """Kartta/sayfada okunan isim ile listedeki ismi esler: aksan, lakap, tam ad, yazim farki."""
+    a, b = _sade(a), _sade(b)
     if not a or not b:
         return False
-    return a in b or b in a or a.split()[-1] == b.split()[-1]
+    if a in b or b in a:
+        return True
+    ta, tb = set(t for t in a.split() if len(t) >= 3), set(t for t in b.split() if len(t) >= 3)
+    if ta & tb:
+        return True
+    for lakap, tamlar in LAKAP.items():
+        lk = _sade(lakap)
+        hepsi = [lk] + [_sade(t) for t in tamlar]
+        if any(h in a for h in hepsi) and any(h in b for h in hepsi):
+            return True
+    import difflib
+    return difflib.SequenceMatcher(None, a, b).ratio() >= 0.72
 
 
 def arastirma_taslak(d, konu):
