@@ -25,6 +25,75 @@
  "ses": "Puck",
  "onay": null,
  "arastirma_kuyruk": [
+  {
+   "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 968K (10 Aralık fiyatları)",
+   "sonuc": {
+    "ozet": "Kadro önerisi videosu. Fiyatlar 10 Aralık 2026 öğleden sonra konsol piyasası (FUTMIND canlı fiyat ve meta puanı). Fiyatlar gün içinde değişebilir, bunu videoda kısaca söyle. 6 kartın toplamı yaklaşık 968K; kalan yaklaşık 32K ile boş mevkiler ucuz kartlarla doldurulur. Her kart için neden alındığını tek cümleyle söyle (meta puanı yüksek, fiyatına göre güçlü).",
+    "haberler": [
+     "6 kartın toplamı: 28K + 363K + 49K + 129K + 247K + 152K = 968K",
+     "Kalan 32K ile bekleri ve diğer mevkileri ucuz ama hızlı kartlarla doldur"
+    ],
+    "oyuncular": [
+     {
+      "ad": "Thibaut Courtois",
+      "kart": "",
+      "reyting": "",
+      "mevki": "KL",
+      "fiyat": "28K",
+      "statlar": [],
+      "not": "meta puanı 92.6, kaleci için fiyat/performans en iyisi"
+     },
+     {
+      "ad": "Virgil van Dijk",
+      "kart": "",
+      "reyting": "",
+      "mevki": "STP",
+      "fiyat": "363K",
+      "statlar": [],
+      "not": "meta puanı 93.4, savunmanın lideri"
+     },
+     {
+      "ad": "Yui Hasegawa",
+      "kart": "",
+      "reyting": "",
+      "mevki": "DOS",
+      "fiyat": "49K",
+      "statlar": [],
+      "not": "meta puanı 93.9, sadece 49K, en büyük fırsat"
+     },
+     {
+      "ad": "Mariona",
+      "kart": "",
+      "reyting": "",
+      "mevki": "MO",
+      "fiyat": "129K",
+      "statlar": [],
+      "not": "meta puanı 93.6, orta saha motoru"
+     },
+     {
+      "ad": "Vini Jr.",
+      "kart": "",
+      "reyting": "",
+      "mevki": "SLK",
+      "fiyat": "247K",
+      "statlar": [],
+      "not": "meta puanı 92.6, sol kanat ve forvet oynar"
+     },
+     {
+      "ad": "Melchie Dumornay",
+      "kart": "",
+      "reyting": "",
+      "mevki": "SNT",
+      "fiyat": "152K",
+      "statlar": [],
+      "not": "meta puanı 92.6, ucuz ve etkili forvet"
+     }
+    ],
+    "kaynaklar": [
+     "https://futmind.com/players/best/under-1m (10 Aralık 2026, 18:11 TR)"
+    ]
+   }
+  },
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler",
   "Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar"
  ],
