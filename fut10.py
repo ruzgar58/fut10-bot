@@ -82,7 +82,36 @@ def tg(metod, **kw):
         return None
 
 
+TR_DUZELT = [
+    ("alindi", "alındı"), ("Alindi", "Alındı"), ("hazirlaniyor", "hazırlanıyor"), ("hazirlanip", "hazırlanıp"),
+    ("hazirlanirken", "hazırlanırken"), ("hazirlarim", "hazırlarım"), ("hazirla", "hazırla"), ("hazir", "hazır"),
+    ("kullanilacak", "kullanılacak"), ("Begendiysen", "Beğendiysen"), ("Begenmediysen", "Beğenmediysen"),
+    ("gonder", "gönder"), ("gonderilecek", "gönderilecek"), ("gonderilemedi", "gönderilemedi"), ("yuklendi", "yüklendi"),
+    ("yukle", "yükle"), ("Yukleme", "Yükleme"), ("yuklenmedi", "yüklenmedi"), ("Anlamadim", "Anlamadım"),
+    ("icin", "için"), ("goruntusu", "görüntüsü"), ("goruntulerini", "görüntülerini"), ("resmin", "resmin"),
+    ("okuyamadim", "okuyamadım"), ("okuyamadiklarimi", "okuyamadıklarımı"), ("oldugunu", "olduğunu"),
+    ("Lutfen", "Lütfen"), ("adini", "adını"), ("yazarak", "yazarak"), ("Arastiriyorum", "Araştırıyorum"),
+    ("arastirmadan", "araştırmadan"), ("Bulduklarim", "Bulduklarım"), ("dogruysa", "doğruysa"), ("Yanlis", "Yanlış"),
+    ("dogrusunu", "doğrusunu"), ("eslestiririm", "eşleştiririm"), ("onemli", "önemli"), ("degil", "değil"),
+    ("atinca", "atınca"), ("Resimsiz", "Resimsiz"), ("dakika", "dakika"), ("Tum", "Tüm"), ("Kontrol - dikkat", "Kontrol – dikkat"),
+    ("bulmadim", "bulmadım"), ("fiyati", "fiyatı"), ("bolum", "bölüm"), ("cizimimiz", "çizimimiz"),
+    ("Simdi", "Şimdi"), ("siradaki", "sıradaki"), ("Siradaki", "Sıradaki"), ("sirada", "sırada"), ("cok", "çok"),
+    ("yogun", "yoğun"), ("ucretsiz", "ücretsiz"), ("deneyecek", "deneyecek"), ("Isler", "İşler"), ("acik", "açık"),
+    ("ACIK", "AÇIK"), ("KAPALI", "KAPALI"), ("gunluk", "günlük"), ("dogrudan", "doğrudan"), ("Durum", "Durum"),
+    ("Yayin", "Yayın"), ("yayin", "yayın"), ("Kalan", "Kalan"), ("konu", "konu"), ("Bekleyen", "Bekleyen"),
+    ("Ornek", "Örnek"), ("ornek", "örnek"), ("Ipucu", "İpucu"), ("kisa", "kısa"), ("altina", "altına"),
+    ("Kerimoglu", "Kerimoğlu"), ("cikti", "çıktı"), ("Hata", "Hata"), ("basarisiz", "başarısız"),
+]
+
+
+def tr_duzelt(metin):
+    for a, b in TR_DUZELT:
+        metin = re.sub(r"\b" + re.escape(a) + r"\b", b, metin)
+    return metin
+
+
 def mesaj(metin, chat=None):
+    metin = tr_duzelt(metin)
     chat = chat or TG_CHAT
     if chat:
         tg("sendMessage", data={"chat_id": chat, "text": metin[:4000], "disable_web_page_preview": True})
@@ -135,6 +164,56 @@ taslak ac / taslak kapat -> gunluk videolar once onayina gelsin / dogrudan yukle
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
 
 
+BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
+                    "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
+                    "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak"}
+
+
+def durum_ozeti(d):
+    o = d.get("onay")
+    satir = []
+    if o:
+        satir.append(f"Onayını bekleyen taslak: \"{(o.get('veri') or {}).get('baslik', '')}\" (onayla / reddet / yenile)")
+    else:
+        satir.append("Onay bekleyen taslak yok.")
+    ak = [k if isinstance(k, str) else k.get("konu", "") for k in d.get("arastirma_kuyruk", [])]
+    if ak:
+        satir.append("Sıradaki araştırma videoları: " + "; ".join(a[:60] for a in ak[:3]))
+    if d.get("kuyruk"):
+        satir.append(f"Bekleyen not/resim/klip: {len(d['kuyruk'])}")
+    satir.append(f"Günlük video saati: {d.get('saat')}:00 · Son yayın: {d.get('son_yayin') or '-'}")
+    satir.append("Bot her 30 dakikada bir mesajlarını kontrol ediyor.")
+    return "\n".join(satir)
+
+
+def niyet_anla(metin, d):
+    """Komut olmayan mesaji anlamaya calisir: komuta cevirir ya da kisa cevap yazar."""
+    try:
+        govde = {
+            "systemInstruction": {"parts": [{"text":
+                "Sen Fut10 adlı FC 27 YouTube Shorts botunun Telegram asistanısın. Kullanıcı Türk, kısa ve günlük dille yazar. "
+                "Mesajı şu komutlardan birine çevir ya da kısa cevap ver. Komutlar: onayla (taslağı YouTube'a yükle), "
+                "reddet (taslağı sil), yenile (son videoyu baştan yap), haber <not> (not ile video), arastir <konu> "
+                "(internetten araştırıp video), deneme (deneme videosu), yayinla (hemen video yükle), saat <0-23>, "
+                "durdur, baslat, taslak ac, taslak kapat, durum (durumu sor), yardim. "
+                "Kurallar: Kullanıcı açıkça yükle/onaylıyorum/olmuş yükle derse onayla. 'tamam', 'ok' gibi belirsiz "
+                "tek kelimeyi ONAY SAYMA; cevap ile ne yapmak istediğini sor. Yeni video konusu istiyorsa arastir <konu>. "
+                "Soru soruyorsa ya da sohbet ediyorsa komut boş, cevap alanına durumdan yararlanarak 1-2 cümle Türkçe "
+                "cevap yaz. JSON döndür: {\"komut\":\"...\",\"arg\":\"...\",\"cevap\":\"...\"}"}]},
+            "contents": [{"role": "user", "parts": [{"text": f"Botun durumu:\n{durum_ozeti(d)}\n\nKullanıcı mesajı: {metin}"}]}],
+            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2},
+        }
+        r = gemini_istek(model_sec("text"), govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+        c = json.loads(re.search(r"\{.*\}", yazi, re.S).group(0))
+        k = str(c.get("komut") or "").lower().strip().replace("ı", "i").replace("ş", "s").replace("ç", "c").replace("ü", "u").replace("ö", "o").replace("ğ", "g").replace("i̇", "i")
+        k = k.split()[0] if k.split() else ""
+        return {"komut": k, "arg": c.get("arg") or "", "cevap": c.get("cevap") or ""}
+    except Exception as e:
+        print("niyet anlasilamadi:", e)
+        return {"komut": "", "cevap": "Ne yapmak istediğini tam anlayamadım. " + durum_ozeti(d) + "\nKomutlar için: yardim"}
+
+
 def komutlari_isle(d):
     """Telegram'daki yeni mesajlari okur. Uretilecek isleri liste olarak dondurur."""
     isler = []
@@ -183,7 +262,16 @@ def komutlari_isle(d):
             continue
         if chat != TG_CHAT:
             continue  # yabancilara cevap verme
-        alt = metin.lower().replace("/", "").replace("ı", "i").replace("ş", "s").replace("ç", "c")
+        alt = metin.lower().replace("/", "").replace("ı", "i").replace("ş", "s").replace("ç", "c").replace("ü", "u").replace("ö", "o").replace("ğ", "g").replace("i̇", "i")
+        ilk = alt.split()[0] if alt.split() else ""
+        if ilk not in BILINEN_KOMUTLAR:
+            cevap = niyet_anla(metin, d)
+            if cevap.get("komut") and cevap["komut"] in BILINEN_KOMUTLAR and cevap["komut"] != "durum":
+                metin = (cevap["komut"] + " " + (cevap.get("arg") or "")).strip()
+                alt = metin.lower().replace("ı", "i").replace("ş", "s").replace("ç", "c").replace("ü", "u").replace("ö", "o").replace("ğ", "g").replace("i̇", "i")
+            else:
+                mesaj(cevap.get("cevap") or durum_ozeti(d))
+                continue
         kelime = alt.split()[0] if alt.split() else ""
         geri = metin.split(None, 1)[1].strip() if len(metin.split(None, 1)) > 1 else ""
         if kelime in ("start", "yardim", "help", "komutlar"):
@@ -248,6 +336,8 @@ def komutlari_isle(d):
             d["kuyruk"] = []
             mesaj("Bekleyen notlar silindi.")
         elif kelime == "durum":
+            mesaj(durum_ozeti(d))
+            continue
             kalan = len([k for k in konular() if k not in d["kullanilan"]])
             mesaj(f"Durum: {'ACIK' if d['aktif'] else 'DURDURULDU'}\nYayin saati: {d['saat']}:00\n"
                   f"Yukleme: {'herkese acik' if d['gizlilik'] == 'public' else 'gizli'}\n"
