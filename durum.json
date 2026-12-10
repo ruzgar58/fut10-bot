@@ -26,67 +26,67 @@
  "onay": null,
  "arastirma_kuyruk": [
   {
-   "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 968K (10 Aralık fiyatları)",
+   "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 970K (10 Aralık fiyatları)",
    "sonuc": {
     "ozet": "Kadro önerisi videosu. Fiyatlar 10 Aralık 2026 öğleden sonra konsol piyasası (FUTMIND canlı fiyat ve meta puanı). Fiyatlar gün içinde değişebilir, bunu videoda kısaca söyle. 6 kartın toplamı yaklaşık 968K; kalan yaklaşık 32K ile boş mevkiler ucuz kartlarla doldurulur. Her kart için neden alındığını tek cümleyle söyle (meta puanı yüksek, fiyatına göre güçlü).",
     "haberler": [
-     "6 kartın toplamı: 28K + 363K + 49K + 129K + 247K + 152K = 968K",
+     "6 kartın toplamı: 28K + 369K + 48K + 127K + 249K + 149K = 970K (fiyatlar kullanıcının attığı 10 Aralık ekran görüntülerinden)",
      "Kalan 32K ile bekleri ve diğer mevkileri ucuz ama hızlı kartlarla doldur"
     ],
     "oyuncular": [
      {
       "ad": "Thibaut Courtois",
-      "kart": "",
-      "reyting": "",
+      "kart": "Altın (normal)",
+      "reyting": "90",
       "mevki": "KL",
       "fiyat": "28K",
       "statlar": [],
-      "not": "meta puanı 92.6, kaleci için fiyat/performans en iyisi"
+      "not": "oyun içi performans (meta) puanı 92.6, kaleci için fiyat/performans en iyisi"
      },
      {
       "ad": "Virgil van Dijk",
-      "kart": "",
-      "reyting": "",
+      "kart": "Thunderstruck",
+      "reyting": "90",
       "mevki": "STP",
-      "fiyat": "363K",
+      "fiyat": "369K",
       "statlar": [],
-      "not": "meta puanı 93.4, savunmanın lideri"
+      "not": "oyun içi performans (meta) puanı 93.4, savunmanın lideri"
      },
      {
       "ad": "Yui Hasegawa",
-      "kart": "",
-      "reyting": "",
+      "kart": "UWCL Road to the Knockouts",
+      "reyting": "89",
       "mevki": "DOS",
-      "fiyat": "49K",
+      "fiyat": "48K",
       "statlar": [],
-      "not": "meta puanı 93.9, sadece 49K, en büyük fırsat"
+      "not": "oyun içi performans (meta) puanı 93.9, sadece 49K, en büyük fırsat"
      },
      {
       "ad": "Mariona",
-      "kart": "",
-      "reyting": "",
+      "kart": "Thunderstruck",
+      "reyting": "90",
       "mevki": "MO",
-      "fiyat": "129K",
+      "fiyat": "127K",
       "statlar": [],
-      "not": "meta puanı 93.6, orta saha motoru"
+      "not": "oyun içi performans (meta) puanı 93.6, orta saha motoru"
      },
      {
       "ad": "Vini Jr.",
-      "kart": "",
-      "reyting": "",
+      "kart": "Altın (normal)",
+      "reyting": "89",
       "mevki": "SLK",
-      "fiyat": "247K",
+      "fiyat": "249K",
       "statlar": [],
-      "not": "meta puanı 92.6, sol kanat ve forvet oynar"
+      "not": "oyun içi performans (meta) puanı 92.6, sol kanat ve forvet oynar"
      },
      {
       "ad": "Melchie Dumornay",
-      "kart": "",
-      "reyting": "",
+      "kart": "Altın (normal)",
+      "reyting": "88",
       "mevki": "SNT",
-      "fiyat": "152K",
+      "fiyat": "149K",
       "statlar": [],
-      "not": "meta puanı 92.6, ucuz ve etkili forvet"
+      "not": "oyun içi performans (meta) puanı 92.6, ucuz ve etkili forvet"
      }
     ],
     "kaynaklar": [
