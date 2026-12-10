@@ -30,78 +30,10 @@
   "Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar"
  ],
  "son_totw": "2026-50",
- "son_hata": "2026-12-10",
+ "son_hata": "2026-12-11",
  "bekleyen_yayin": false,
- "arastirma_deneme": "2026-12-10",
- "son_arastirma": {
-  "konu": "1 milyon coinle kadronun omurgası: 6 kart toplam yaklaşık 970K (10 Aralık fiyatları)",
-  "sonuc": {
-   "ozet": "Kadro önerisi videosu. Fiyatlar 10 Aralık 2026 öğleden sonra konsol piyasası (FUTMIND canlı fiyat ve meta puanı). Fiyatlar gün içinde değişebilir, bunu videoda kısaca söyle. 6 kartın toplamı yaklaşık 968K; kalan yaklaşık 32K ile boş mevkiler ucuz kartlarla doldurulur. Her kart için neden alındığını tek cümleyle söyle (meta puanı yüksek, fiyatına göre güçlü).",
-   "haberler": [
-    "6 kartın toplamı: 28K + 369K + 48K + 127K + 249K + 149K = 970K (fiyatlar kullanıcının attığı 10 Aralık ekran görüntülerinden)",
-    "Kalan 32K ile bekleri ve diğer mevkileri ucuz ama hızlı kartlarla doldur"
-   ],
-   "oyuncular": [
-    {
-     "ad": "Thibaut Courtois",
-     "kart": "Altın (normal)",
-     "reyting": "90",
-     "mevki": "KL",
-     "fiyat": "28K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 92.6, kaleci için fiyat/performans en iyisi"
-    },
-    {
-     "ad": "Virgil van Dijk",
-     "kart": "Thunderstruck",
-     "reyting": "90",
-     "mevki": "STP",
-     "fiyat": "369K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 93.4, savunmanın lideri"
-    },
-    {
-     "ad": "Yui Hasegawa",
-     "kart": "UWCL Road to the Knockouts",
-     "reyting": "89",
-     "mevki": "DOS",
-     "fiyat": "48K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 93.9, sadece 49K, en büyük fırsat"
-    },
-    {
-     "ad": "Mariona",
-     "kart": "Thunderstruck",
-     "reyting": "90",
-     "mevki": "MO",
-     "fiyat": "127K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 93.6, orta saha motoru"
-    },
-    {
-     "ad": "Vini Jr.",
-     "kart": "Altın (normal)",
-     "reyting": "89",
-     "mevki": "SLK",
-     "fiyat": "249K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 92.6, sol kanat ve forvet oynar"
-    },
-    {
-     "ad": "Melchie Dumornay",
-     "kart": "Altın (normal)",
-     "reyting": "88",
-     "mevki": "SNT",
-     "fiyat": "149K",
-     "statlar": [],
-     "not": "oyun içi performans (meta) puanı 92.6, ucuz ve etkili forvet"
-    }
-   ],
-   "kaynaklar": [
-    "https://futmind.com/players/best/under-1m (10 Aralık 2026, 18:11 TR)"
-   ]
-  }
- },
+ "arastirma_deneme": "2026-12-11",
+ "son_arastirma": "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler",
  "kart_arsiv": {
   "David Silva": "AgACAgQAAxkBAAOFaxhSLSao4GZMPNQbuqjdhhKqHusAAlgSaxvhN8hQOCSAUrSmm4oBAAMCAAN5AAM9BA",
   "Thierry Henry": "AgACAgQAAxkBAAOGaxhSLZRilO_QOUUFwJTOddeld4kAAlkSaxvhN8hQmrbwTEYK3wkBAAMCAAN5AAM9BA",
