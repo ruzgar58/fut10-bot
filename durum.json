@@ -1,5 +1,5 @@
 {
- "offset": 567799621,
+ "offset": 567799628,
  "saat": 19,
  "aktif": true,
  "son_yayin": "2026-12-10",
@@ -173,5 +173,31 @@
  "kart_arsiv": {
   "David Silva": "AgACAgQAAxkBAAOFaxhSLSao4GZMPNQbuqjdhhKqHusAAlgSaxvhN8hQOCSAUrSmm4oBAAMCAAN5AAM9BA",
   "Thierry Henry": "AgACAgQAAxkBAAOGaxhSLZRilO_QOUUFwJTOddeld4kAAlkSaxvhN8hQmrbwTEYK3wkBAAMCAAN5AAM9BA"
- }
+ },
+ "kart_resimleri": [
+  [
+   "AgACAgQAAxkBAAPIaxrSnY-4e_g97Z0md8P0ih6f3AIAAqkSaxsqWNhQjWPLYM1BhJEBAAMCAAN5AAM9BA",
+   ""
+  ],
+  [
+   "AgACAgQAAxkBAAPJaxrSnVH_qUI2B0EZSEPnlTFz5cQAAqoSaxsqWNhQwhMQRJRHh-IBAAMCAAN5AAM9BA",
+   ""
+  ],
+  [
+   "AgACAgQAAxkBAAPKaxrSnfY77QzrtnEPl1fRmA6s7m0AAqsSaxsqWNhQLp7L9wrfZTABAAMCAAN5AAM9BA",
+   ""
+  ],
+  [
+   "AgACAgQAAxkBAAPLaxrSndS5FYUGrDlks1XxBqY7EMgAAqwSaxsqWNhQzE7Yf90fH7oBAAMCAAN5AAM9BA",
+   ""
+  ],
+  [
+   "AgACAgQAAxkBAAPMaxrSnQe9Xnpi6eBxowiUv8HiM_sAAq0SaxsqWNhQ8Up2ts-fnQABAQADAgADeQADPQQ",
+   ""
+  ],
+  [
+   "AgACAgQAAxkBAAPNaxrSnSLHGKSDgxnqcHzbuu75JWYAAq4SaxsqWNhQ5PZRtOTALR8BAAMCAAN5AAM9BA",
+   ""
+  ]
+ ]
 }
