@@ -132,12 +132,29 @@ def video_gonder(yol, aciklama):
 
 
 def tg_indir(file_id, yol):
-    r = tg("getFile", data={"file_id": file_id})
-    if not r or not r.get("ok"):
-        raise RuntimeError("Onay bekleyen video Telegram'dan alinamadi.")
+    """Telegram'dan dosya indirir; gecici hatalarda birkac kez tekrar dener."""
+    son = ""
+    for deneme in range(4):
+        r = tg("getFile", data={"file_id": file_id})
+        if r and r.get("ok"):
+            break
+        son = (r or {}).get("description", "baglanti hatasi")
+        bekle = ((r or {}).get("parameters") or {}).get("retry_after", 3 * (deneme + 1))
+        print("getFile basarisiz:", son, "-> tekrar", bekle, "sn sonra")
+        time.sleep(min(int(bekle), 30))
+    else:
+        raise RuntimeError(f"Telegram dosyayi vermedi ({son}).")
     url = f"https://api.telegram.org/file/bot{TG_TOKEN}/{r['result']['file_path']}"
-    veri = requests.get(url, timeout=300)
-    veri.raise_for_status()
+    for deneme in range(3):
+        try:
+            veri = requests.get(url, timeout=300)
+            veri.raise_for_status()
+            break
+        except Exception as e:
+            if deneme == 2:
+                raise
+            print("indirme hatasi, tekrar:", e)
+            time.sleep(3)
     with open(yol, "wb") as f:
         f.write(veri.content)
 
@@ -2370,7 +2387,7 @@ def arastirma_taslak(d, konu):
             for o in sonuc["oyuncular"][:5])
     not_ = fiyat_sade(not_)
     is_ = {"tur": "arastirma", "not": f"Konu: {konu}\n{not_}", "gecmis": d["gecmis"]}
-    oyuncular = (sonuc.get("oyuncular") or [])[:5]
+    oyuncular = (sonuc.get("oyuncular") or [])[:8]
     resimler = resim_topla(d, oyuncular) if oyuncular and TG_CHAT else {}
     veri = metin_uret(is_)
     for deneme in range(2):
