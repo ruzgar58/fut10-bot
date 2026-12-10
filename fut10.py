@@ -2162,7 +2162,8 @@ def resim_topla(d, oyuncular, bekle_sn=900):
         mesaj("Tum kart resimleri hazir, video hazirlaniyor...")
         return resimler
     eksik = [o for j, o in enumerate(oyuncular) if j not in resimler]
-    liste = "\n".join(f"- {o.get('ad')} ({o.get('reyting', '')} {o.get('mevki', '')})" for o in eksik)
+    liste = "\n".join(f"- {o.get('ad')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('kart', '') or 'normal kart'}"
+                      + (f" | {o.get('fiyat')}" if o.get('fiyat') else "") for o in eksik)
     mesaj("Videoya koymak icin su kartlarin ekran goruntulerini gonder (sira onemli degil, ben eslestiririm):\n"
           f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
     bitis = time.time() + bekle_sn
