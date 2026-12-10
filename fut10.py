@@ -2114,6 +2114,20 @@ def resim_topla(d, oyuncular, bekle_sn=900):
     resimler = {}
     sayac = [0]
     sayac_cap = [""]
+    bilinmeyen = []  # okunamayan resimler: (fid, yol) -> sonra eleme yoluyla eslesir
+
+    def ata(i, yol, fid):
+        resimler[i] = yol
+        d.setdefault("kart_arsiv", {})[str(oyuncular[i].get("ad"))] = fid
+        mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
+
+    def elemeyle_ata():
+        """Okunamayan resim sayisi eksik oyuncu sayisina esitse, eksiklere sirayla ver."""
+        bos = [j for j in range(n) if j not in resimler]
+        if bilinmeyen and len(bilinmeyen) == len(bos):
+            for j, (fid, yol) in zip(bos, list(bilinmeyen)):
+                ata(j, yol, fid)
+            bilinmeyen.clear()
 
     def ekle(fid, cap=""):
         sayac_cap[0] = cap
@@ -2126,21 +2140,17 @@ def resim_topla(d, oyuncular, bekle_sn=900):
             return
         bulunan = kart_kirp(yol, adaylar=[str(o.get("ad")) for o in oyuncular])
         i = next((j for j, o in enumerate(oyuncular) if j not in resimler and _ad_eslesir(bulunan, o.get("ad"))), None)
-        if i is None:
-            bos = [j for j in range(n) if j not in resimler]
-            if len(bos) == 1:
-                i = bos[0]
-            else:
-                mesaj("Bu resmin hangi oyuncuya ait oldugunu okuyamadim. Lutfen resmin altina oyuncunun adini yazarak tekrar gonder.")
-                return
         cap = (sayac_cap[0] or "").strip()
         if cap:
             j2 = next((j for j, o in enumerate(oyuncular) if _ad_eslesir(cap, o.get("ad"))), None)
             if j2 is not None:
                 i = j2
-        resimler[i] = yol
-        d.setdefault("kart_arsiv", {})[str(oyuncular[i].get("ad"))] = fid
-        mesaj(f"{len(resimler)}/{n} alindi: {oyuncular[i].get('ad')}")
+        if i is None:
+            bilinmeyen.append((fid, yol))  # simdilik beklet, digerleri gelince eleme yoluyla bulunur
+            elemeyle_ata()
+            return
+        ata(i, yol, fid)
+        elemeyle_ata()
 
     arsiv = d.get("kart_arsiv", {})
     for j, o in enumerate(oyuncular):
@@ -2157,15 +2167,21 @@ def resim_topla(d, oyuncular, bekle_sn=900):
         fid, cap = (kr if isinstance(kr, list) else [kr, ""])
         if len(resimler) < n:
             ekle(fid, cap)
+    elemeyle_ata()
     durum_yaz(d)
     if len(resimler) >= n:
         mesaj("Tum kart resimleri hazir, video hazirlaniyor...")
         return resimler
+    if bilinmeyen:
+        bos = [oyuncular[j].get("ad") for j in range(n) if j not in resimler]
+        mesaj(f"{len(bilinmeyen)} resmi tam okuyamadim; eksik kartlar: {', '.join(bos)}. "
+              "Eksik kartlarin resmini at ya da 'tamam' yaz, okuyamadiklarimi bu kartlara sirayla veririm.")
     eksik = [o for j, o in enumerate(oyuncular) if j not in resimler]
     liste = "\n".join(f"- {o.get('ad')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('kart', '') or 'normal kart'}"
                       + (f" | {o.get('fiyat')}" if o.get('fiyat') else "") for o in eksik)
-    mesaj("Videoya koymak icin su kartlarin ekran goruntulerini gonder (sira onemli degil, ben eslestiririm):\n"
-          f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
+    if not bilinmeyen:
+        mesaj("Videoya koymak icin su kartlarin ekran goruntulerini gonder (sira onemli degil, ben eslestiririm):\n"
+              f"{liste}\n\nHepsini atinca: tamam\nResimsiz devam etmek icin: atla\n15 dakika bekliyorum.")
     bitis = time.time() + bekle_sn
     while time.time() < bitis and len(resimler) < n:
         r = tg("getUpdates", data={"offset": d["offset"], "timeout": 50})
@@ -2187,6 +2203,11 @@ def resim_topla(d, oyuncular, bekle_sn=900):
                 continue
             t = (m.get("text") or "").lower().strip()
             if t in ("tamam", "atla", "devam", "bitti"):
+                if t != "atla" and bilinmeyen:
+                    bos = [j for j in range(n) if j not in resimler]
+                    for j, (f2, y2) in zip(bos, list(bilinmeyen)):
+                        ata(j, y2, f2)
+                    bilinmeyen.clear()
                 bitis = 0
                 break
             if t:
