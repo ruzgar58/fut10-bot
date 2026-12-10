@@ -489,6 +489,9 @@ DİL KURALLARI (çok önemli):
 - "arastirma" türünde notta verilen her oyuncu için ayrı bir bölüm yap ve görseli "oyuncu" olsun
   (ad, reyting, mevki ve varsa fiyat notta yazdığı gibi; fiyatı "fiyat" alanına koy, örnek "85K").
   Notta "Gelismeler" varsa bunları haber bülteni gibi anlat; görsel olarak "liste" ya da "buyuk" kullan.
+  İlk bölüm (giriş) EN FAZLA 15 kelime olsun ve görseli "buyuk" olsun (oyuncu görseli değil); oyuncuları giriş
+  bölümünde sayma. Her bölümün konuşması SADECE o bölümün görselindeki oyuncuyu anlatsın (görsel Van Dijk ise
+  konuşma da Van Dijk). Oyuncu bölümünde fiyatı ve neden alınacağını söyle.
   Notta adı geçen HER oyuncu MUTLAKA kendi bölümünde "oyuncu" görseliyle yer alsın, hiçbirini atlama.
   Haberleri gerekirse birleştir ama oyuncu atlama. Toplam bölüm sayısı en fazla 7 olsun.
 - "tahmin" türünde bunun bir TAHMİN olduğunu açıkça söyle, sızıntı/kesin bilgi gibi sunma.
@@ -785,10 +788,19 @@ def sesleri_hazirla(veri, ses_adi, sahte=False):
     if sahte:
         parcalar = [sessizlik(max(1.6, len(b["metin"].split()) * 0.36), hiz) for b in bolumler]
     else:
-        metin = "\n\n".join(b["metin"].strip() for b in bolumler)
-        pcm, hiz = ses_uret(metin, ses_adi)
-        parcalar = bolumlere_bol(sessizlik_kirp(pcm), len(bolumler), hiz,
-                                 [len(b["metin"]) for b in bolumler])
+        # Her bolum AYRI seslendirilir: ses ve goruntu birebir senkron olur (kayma olmaz).
+        # Kota dolarsa tek seferlik seslendirmeye duser.
+        try:
+            parcalar = []
+            for b in bolumler:
+                pcm, hiz = ses_uret(b["metin"].strip(), ses_adi)
+                parcalar.append(pcm)
+        except RuntimeError as e:
+            print("Bolum bolum seslendirme olmadi, tek seferde deneniyor:", e)
+            metin = "\n\n".join(b["metin"].strip() for b in bolumler)
+            pcm, hiz = ses_uret(metin, ses_adi)
+            parcalar = bolumlere_bol(sessizlik_kirp(pcm), len(bolumler), hiz,
+                                     [len(b["metin"]) for b in bolumler])
     pcm_tum = sessizlik(0.3, hiz)
     t = 0.3
     for b, pcm in zip(bolumler, parcalar):
@@ -1610,7 +1622,10 @@ class Cizer:
             if yol and os.path.exists(yol):
                 # kullanicinin gonderdigi kart ekran goruntusu
                 k = Image.open(yol).convert("RGBA")
-                k.thumbnail((700, 780), Image.LANCZOS)
+                # kucuk ekran goruntusunu buyut (kart ekranda net ve buyuk gorunsun)
+                olcek = min(600 / k.height, 520 / k.width)
+                k = k.resize((int(k.width * olcek), int(k.height * olcek)), Image.LANCZOS)
+                k = k.filter(ImageFilter.UnsharpMask(radius=2, percent=120, threshold=2))
                 m = Image.new("L", k.size, 0)
                 ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
                 k.putalpha(m)
@@ -1633,9 +1648,30 @@ class Cizer:
         glow = Image.new("RGBA", a.size, TEMALAR[kart_temasi(g.get("kart"))][2] + (0,))
         glow.putalpha(a.filter(ImageFilter.GaussianBlur(30)))
         cx = (W - rc.width) // 2
-        cy = int(BY + (BH - rc.height) / 2 + (1 - p) * 700)
+        bilgi_h = 190 if g.get("resim") else 0
+        cy = int(BY + (BH - rc.height - bilgi_h) / 2 + (1 - p) * 700)
         img.alpha_composite(glow, (cx - PAD, cy - PAD))
         img.alpha_composite(rc, (cx, cy))
+        if bilgi_h and p > 0.5:
+            # gercek kart resminin altina: isim, reyting/mevki/surum ve fiyat
+            d = ImageDraw.Draw(img)
+            y0 = cy + rc.height + 24
+            ad = str(g.get("ad", "")).upper()  # yabanci isim: Turkce İ kullanma
+            f_ad = anton(70)
+            while d.textlength(ad, font=f_ad) > W - 160 and f_ad.size > 40:
+                f_ad = anton(f_ad.size - 4)
+            alt = " · ".join(x for x in [f"{g.get('reyting', '')} {tr_upper(str(g.get('mevki', '')))}".strip(),
+                                         tr_upper(str(g.get("kart", "")))[:26]] if x)
+            fiyat = tr_upper(str(g.get("fiyat", "")))
+            d.text((W / 2, y0 + 36), ad, font=f_ad, fill=WHITE, anchor="mm", stroke_width=4, stroke_fill=NAVY)
+            if alt:
+                d.text((W / 2, y0 + 92), alt, font=mont(32, 800), fill=(190, 205, 235), anchor="mm")
+            if fiyat:
+                f_f = anton(60)
+                fw = d.textlength(fiyat, font=f_f) + 70
+                d.rounded_rectangle([W / 2 - fw / 2, y0 + 118, W / 2 + fw / 2, y0 + 190], radius=22,
+                                    fill=(255, 214, 64), outline=NAVY, width=4)
+                d.text((W / 2, y0 + 154), fiyat, font=f_f, fill=NAVY, anchor="mm")
 
     def g_ekran(self, img, tt, b, i, n):
         yol = b.get("gorsel", {}).get("resim")
