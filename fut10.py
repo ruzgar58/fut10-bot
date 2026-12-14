@@ -474,12 +474,14 @@ DİL KURALLARI (çok önemli):
 - PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
   "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
   Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
-- MİZAH (öğretici + eğlenceli): Kanalın maskotu "Jeton": altın bir coin'den çıkmış, kollu bacaklı küçük bir çizgi karakter;
-  videoda ekranda koşturup kartları kapmaya çalışıyor. Her videoda bilgiyi bozmadan TEK bir zekice, hafif espri yap:
+- MİZAH (öğretici + eğlenceli): İzleyici kitlesi 25-30 yaş arası yetişkin oyuncular; çocukça espri YAPMA. Kanalın maskotu
+  "Jeton": güneş gözlüklü, boynunda kulaklıkla gezen, kendinden emin ve hafif alaycı bir altın coin karakteri; ekranda
+  koşup kartları kapıyor. Mizah kuru, zekice ve oyuncu kültürüne dayalı olsun. Her videoda bilgiyi bozmadan TEK bir zekice, hafif espri yap:
   FC oyuncularının bildiği durumlar üzerine (paket şansı, cüzdanın boşalması, yem kartlar, son dakika golü, transfer
   piyasasında fiyatın uçması gibi). Hakaret, argo, laubali hitap yok; espri kısa olsun, bilgiye yer açsın.
 - Her bölüme "maskot" alanı ekle: Jeton'un konuşma balonunda çıkacak, en fazla 4 kelimelik komik tepki, BÜYÜK HARF ve doğru
-  Türkçe karakterli (örnek: "BU KART BENİM!", "CÜZDANIM AĞLIYOR", "YEM KART MI? BEN Mİ?", "PAS VER BANA!", "HEMEN KAPTIM!").
+  Türkçe karakterli; ton alaycı ve yetişkin, çocuksu değil (örnek: "CÜZDAN İZİN VERDİ", "EA YİNE YAPTI", "PAKET ŞANSIM: YOK",
+  "TARTIŞMA YOK, BENİM", "YEM KART HAYATI", "BU FİYATA ALINIR").
   Oyuncu kartı bölümlerinde mutlaka olsun; konuşmada söylenen şeyle ilgili olsun, her bölümde farklı olsun.
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
@@ -1437,58 +1439,143 @@ def tebesir_karalama(boy, tur, rnd):
 ALTIN, ALTIN_KOYU = (255, 197, 49), (176, 125, 0)
 
 
-def maskot_ciz(t, kosu=False, konus=0.0, bak=0.0, kol="normal", kirp=False):
-    S = 280
-    im = Image.new("RGBA", (S, S + 56), (0, 0, 0, 0))
+_MASKOT_GOVDE = {}
+
+
+def _maskot_govde(r):
+    """Isikli altin coin govdesi (bir kez cizilir)."""
+    if r in _MASKOT_GOVDE:
+        return _MASKOT_GOVDE[r]
+    S = 2 * r + 20
+    im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
-    cx, cy, r = S / 2, 120, 86
-    sal = math.sin(t * 18) if kosu else 0.0
-    # bacaklar
-    for i, bx in enumerate((cx - 26, cx + 26)):
-        a = (sal if i == 0 else -sal) * 0.6
-        ex, ey = bx + 50 * math.sin(a), cy + r + 66 * math.cos(a)
-        d.line([(bx, cy + r - 8), (ex, ey)], fill=NAVY, width=12)
-        d.ellipse([ex - 22 + (6 if bak >= 0 else -6), ey - 9, ex + 22 + (6 if bak >= 0 else -6), ey + 11], fill=(235, 60, 60), outline=NAVY, width=4)
-    # kollar
-    def kol_ciz(sx, sy, ex, ey):
-        d.line([(sx, sy), (ex, ey)], fill=NAVY, width=11)
-        d.ellipse([ex - 15, ey - 15, ex + 15, ey + 15], fill=WHITE, outline=NAVY, width=4)
-    if kol == "salla":
-        kol_ciz(cx - r + 6, cy + 10, cx - r - 40, cy + 60)
-        w = math.sin(t * 12) * 0.6
-        kol_ciz(cx + r - 6, cy + 10, cx + r + 50 * math.cos(-1.1 + w), cy + 10 + 70 * math.sin(-1.1 + w))
-    elif kol == "isaret":
-        kol_ciz(cx - r + 6, cy + 5, cx - r - 72, cy - 30)
-        kol_ciz(cx + r - 6, cy + 10, cx + r + 30, cy + 64)
-    elif kol == "yukari":
-        kol_ciz(cx - r + 6, cy, cx - r - 30, cy - 80)
-        kol_ciz(cx + r - 6, cy, cx + r + 30, cy - 80)
-    else:
-        kol_ciz(cx - r + 6, cy + 10, cx - r - 34 - 14 * sal, cy + 64)
-        kol_ciz(cx + r - 6, cy + 10, cx + r + 34 + 14 * sal, cy + 64)
-    # govde (coin)
-    d.ellipse([cx - r - 5, cy - r - 5, cx + r + 5, cy + r + 5], fill=NAVY)
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ALTIN)
-    d.ellipse([cx - r + 12, cy - r + 12, cx + r - 12, cy + r - 12], outline=ALTIN_KOYU, width=6)
-    d.ellipse([cx - r + 22, cy - r + 16, cx - 10, cy - 22], fill=(255, 232, 150))  # parlama
-    # yuz
-    px = 7 * bak
-    for ex in (cx - 30, cx + 30):
-        if kirp:
-            d.line([(ex - 14, cy - 12), (ex + 14, cy - 12)], fill=NAVY, width=6)
-        else:
-            d.ellipse([ex - 17, cy - 38, ex + 17, cy + 10], fill=WHITE, outline=NAVY, width=4)
-            d.ellipse([ex - 8 + px, cy - 22, ex + 8 + px, cy - 2], fill=NAVY)
-            d.ellipse([ex - 3 + px, cy - 19, ex + 2 + px, cy - 13], fill=WHITE)
-    for ex in (cx - 52, cx + 52):
-        d.ellipse([ex - 12, cy + 8, ex + 12, cy + 22], fill=(255, 140, 120))
-    if konus > 0.05:
-        h = 8 + 26 * konus
-        d.ellipse([cx - 20, cy + 22, cx + 20, cy + 22 + h], fill=(110, 30, 30), outline=NAVY, width=4)
-        d.ellipse([cx - 9, cy + 20 + h * 0.6, cx + 9, cy + 22 + h], fill=(240, 100, 110))
-    else:
-        d.arc([cx - 26, cy + 4, cx + 26, cy + 44], 20, 160, fill=NAVY, width=6)
+    c = S / 2
+    d.ellipse([c - r - 7, c - r - 7, c + r + 7, c + r + 7], fill=NAVY)
+    d.ellipse([c - r, c - r, c + r, c + r], fill=(150, 104, 0))  # kenar
+    for i in range(64):  # tirtikli coin kenari
+        a = 2 * math.pi * i / 64
+        d.line([(c + (r - 2) * math.cos(a), c + (r - 2) * math.sin(a)),
+                (c + (r - 15) * math.cos(a), c + (r - 15) * math.sin(a))], fill=(205, 150, 20), width=5)
+    ri = r - 17
+    for k in range(40):  # sol ustten isikli degrade
+        f = k / 39
+        rr = ri * (1 - 0.6 * f)
+        ox, oy = -ri * 0.28 * f, -ri * 0.3 * f
+        col = (int(232 + 23 * f), int(168 + 62 * f), int(28 + 90 * f))
+        d.ellipse([c + ox - rr, c + oy - rr, c + ox + rr, c + oy + rr], fill=col)
+    d.ellipse([c - ri, c - ri, c + ri, c + ri], outline=(176, 125, 0), width=6)
+    d.ellipse([c - ri + 16, c - ri + 16, c + ri - 16, c + ri - 16], outline=(206, 150, 18), width=3)
+    _MASKOT_GOVDE[r] = im
     return im
+
+
+def maskot_ciz(t, kosu=False, konus=0.0, bak=0.0, kol="normal", kirp=False, gozluk=0.0, ifade="havali"):
+    """'Jeton': kanalin maskotu. Hedef kitle yetiskin oyuncular: havali, hafif alayci.
+    2 kat buyuk cizilip kucultulur (puruzsuz kenar). gozluk: 0 yok .. 1 tam takili."""
+    Z = 2
+    S = 300
+    im = Image.new("RGBA", (S * Z, (S + 70) * Z), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+
+    def P(x, y):
+        return (x * Z, y * Z)
+
+    def ln(pts, col, w):
+        d.line([P(*q) for q in pts], fill=col, width=int(w * Z), joint="curve")
+        for q in (pts[0], pts[-1]):
+            rr = w * Z / 2
+            d.ellipse([q[0] * Z - rr, q[1] * Z - rr, q[0] * Z + rr, q[1] * Z + rr], fill=col)
+
+    def el(x, y, rr, fill, out=NAVY, w=4):
+        d.ellipse([(x - rr) * Z, (y - rr) * Z, (x + rr) * Z, (y + rr) * Z], fill=fill, outline=out, width=int(w * Z))
+
+    cx, cy, r = S / 2, 132, 90
+    sal = math.sin(t * 18) if kosu else 0.0
+    # bacaklar + bogazli spor ayakkabi
+    for i, bx in enumerate((cx - 28, cx + 28)):
+        a = (sal if i == 0 else -sal) * 0.65
+        ex, ey = bx + 50 * math.sin(a), cy + r + 70 * math.cos(a)
+        ln([(bx, cy + r - 10), (ex, ey)], NAVY, 13)
+        yon = 8 if bak >= 0 else -8
+        d.rounded_rectangle([(ex - 26 + yon) * Z, (ey - 16) * Z, (ex + 26 + yon) * Z, (ey + 12) * Z], radius=12 * Z,
+                            fill=(245, 245, 245), outline=NAVY, width=4 * Z)
+        d.rectangle([(ex - 26 + yon) * Z, (ey + 4) * Z, (ex + 26 + yon) * Z, (ey + 12) * Z], fill=(30, 30, 36))
+        d.line([P(ex - 8 + yon, ey - 10), P(ex + 6 + yon, ey - 10)], fill=(57, 255, 136), width=3 * Z)
+    # arka kol (kollar bagli pozunda govdenin onunde cizilir)
+    def kol_ciz(sx, sy, mx, my, ex, ey):
+        ln([(sx, sy), (mx, my), (ex, ey)], NAVY, 12)
+        el(ex, ey, 15, (40, 44, 58), NAVY, 3)
+    if kol not in ("bagli",):
+        if kol == "salla":
+            w = math.sin(t * 11) * 0.5
+            kol_ciz(cx - r + 8, cy + 18, cx - r - 24, cy + 50, cx - r - 30, cy + 78)
+            kol_ciz(cx + r - 8, cy + 10, cx + r + 34, cy - 10, cx + r + 40 + 30 * math.sin(w), cy - 60)
+        elif kol == "isaret":
+            kol_ciz(cx - r + 8, cy + 8, cx - r - 40, cy - 6, cx - r - 82, cy - 30)
+            kol_ciz(cx + r - 8, cy + 18, cx + r + 22, cy + 44, cx + r + 18, cy + 76)
+        elif kol == "yukari":
+            kol_ciz(cx - r + 8, cy + 4, cx - r - 28, cy - 30, cx - r - 30, cy - 88)
+            kol_ciz(cx + r - 8, cy + 4, cx + r + 28, cy - 30, cx + r + 30, cy - 88)
+        else:  # kosu / normal
+            kol_ciz(cx - r + 8, cy + 14, cx - r - 26, cy + 40 - 20 * sal, cx - r - 30 - 18 * sal, cy + 70)
+            kol_ciz(cx + r - 8, cy + 14, cx + r + 26, cy + 40 + 20 * sal, cx + r + 30 + 18 * sal, cy + 70)
+    # kulaklik bandi (govdenin arkasinda, altta gorunur)
+    d.arc([(cx - 74) * Z, (cy + 10) * Z, (cx + 74) * Z, (cy + r + 26) * Z], 20, 160, fill=(28, 30, 40), width=9 * Z)
+    # govde
+    g = _maskot_govde(r * Z)
+    im.alpha_composite(g, (int(cx * Z - g.width / 2), int(cy * Z - g.height / 2)))
+    # boyundaki kulaklik kaplari
+    for hx in (cx - 70, cx + 70):
+        d.rounded_rectangle([(hx - 16) * Z, (cy + 58) * Z, (hx + 16) * Z, (cy + 96) * Z], radius=12 * Z, fill=(28, 30, 40), outline=NAVY, width=3 * Z)
+        d.rounded_rectangle([(hx - 8) * Z, (cy + 66) * Z, (hx + 8) * Z, (cy + 88) * Z], radius=6 * Z, fill=(57, 255, 136))
+    # yuz
+    px = 6 * bak
+    ex1, ex2, ey = cx - 32, cx + 32, cy - 14
+    if gozluk < 0.99:
+        for j, ex in enumerate((ex1, ex2)):
+            if kirp:
+                d.line([P(ex - 15, ey + 4), P(ex + 15, ey + 4)], fill=NAVY, width=6 * Z)
+                continue
+            acik = ifade == "sasir"
+            hh = 22 if acik else 17
+            d.ellipse([(ex - 18) * Z, (ey - hh) * Z, (ex + 18) * Z, (ey + hh) * Z], fill=WHITE, outline=NAVY, width=4 * Z)
+            d.ellipse([(ex - 9 + px) * Z, (ey - 8) * Z, (ex + 9 + px) * Z, (ey + 10) * Z], fill=(30, 22, 10))
+            d.ellipse([(ex - 4 + px) * Z, (ey - 5) * Z, (ex + 1 + px) * Z, (ey) * Z], fill=WHITE)
+            if not acik:  # yari kapali goz kapagi: umursamaz bakis
+                kapak = 0.45 if ifade in ("havali", "bikkin") else 0.25
+                d.chord([(ex - 19) * Z, (ey - hh - 1) * Z, (ex + 19) * Z, (ey + hh + 1) * Z], 180, 360, fill=(240, 190, 56))
+                d.rectangle([(ex - 19) * Z, (ey - hh - 1) * Z, (ex + 19) * Z, (ey - hh + 2 * hh * kapak) * Z], fill=(240, 190, 56))
+                d.line([P(ex - 18, ey - hh + 2 * hh * kapak), P(ex + 18, ey - hh + 2 * hh * kapak)], fill=NAVY, width=4 * Z)
+        # kaslar: biri kalkik (alayci)
+        kalk = 10 if ifade in ("havali", "alayci") else 16 if ifade == "sasir" else 2
+        d.line([P(ex1 - 18, ey - 30), P(ex1 + 16, ey - 34)], fill=NAVY, width=6 * Z)
+        d.line([P(ex2 - 16, ey - 34 - kalk), P(ex2 + 18, ey - 28 - kalk)], fill=NAVY, width=6 * Z)
+    if gozluk > 0.01:  # gunes gozlugu yukaridan iner
+        gy = ey - 160 * (1 - ease_out(gozluk))
+        for ex in (ex1, ex2):
+            d.rounded_rectangle([(ex - 26) * Z, (gy - 15) * Z, (ex + 26) * Z, (gy + 17) * Z], radius=9 * Z, fill=(14, 16, 22), outline=NAVY, width=3 * Z)
+            d.line([P(ex - 16, gy - 8), P(ex - 4, gy - 8)], fill=(120, 130, 150), width=3 * Z)
+        d.line([P(ex1 + 26, gy - 6), P(ex2 - 26, gy - 6)], fill=(14, 16, 22), width=5 * Z)
+    # agiz: yan gulus / konusurken dis ve dil
+    my = cy + 30
+    if konus > 0.05:
+        h = 8 + 22 * konus
+        d.chord([(cx - 24) * Z, (my - h * 0.4) * Z, (cx + 18) * Z, (my + h) * Z], 0, 180, fill=(70, 18, 18), outline=NAVY, width=4 * Z)
+        d.rectangle([(cx - 16) * Z, (my + h * 0.3 - 1) * Z, (cx + 10) * Z, (my + h * 0.3 + 6) * Z], fill=WHITE)
+        d.ellipse([(cx - 10) * Z, (my + h * 0.55) * Z, (cx + 8) * Z, (my + h) * Z], fill=(220, 90, 100))
+    elif ifade == "sasir":
+        el(cx - 2, my + 10, 9, (70, 18, 18), NAVY, 4)
+    else:
+        # yan gulus: sag kose yukari
+        d.line([P(cx - 30, my + 6), P(cx - 6, my + 12), P(cx + 16, my + 8), P(cx + 30, my - 6)], fill=NAVY, width=7 * Z, joint="curve")
+        d.line([P(cx + 26, my - 10), P(cx + 34, my - 2)], fill=NAVY, width=5 * Z)
+    # kollar bagli (havali bekleme pozu): govdenin onunde
+    if kol == "bagli":
+        ln([(cx - r + 2, cy + 18), (cx - 26, cy + 64), (cx + 40, cy + 54)], NAVY, 14)
+        ln([(cx + r - 2, cy + 18), (cx + 26, cy + 70), (cx - 40, cy + 60)], NAVY, 14)
+        el(cx + 44, cy + 52, 15, (40, 44, 58), NAVY, 3)
+        el(cx - 44, cy + 58, 15, (40, 44, 58), NAVY, 3)
+    return im.resize((S, S + 70), Image.LANCZOS)
 
 
 def balon_ciz(metin, olcek=1.0):
@@ -1583,11 +1670,14 @@ class Cizer:
     def _maskot(self, img, tt, b, si):
         ls = tt - b["start"]
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
+        if tur in ("taktik", "dizilis"):  # sahadaki oyuncularin ustune binmesin
+            return
         ev_x, ev_y = W - 150, 1410  # ayaklarin yeri
-        x, y, kosu, kol, bak = ev_x, ev_y, False, "normal", -0.6
-        balon = str(b.get("maskot") or "").strip().upper()[:28]
+        x, y, kosu, kol, bak = ev_x, ev_y, False, "bagli", -0.6
+        gozluk, ifade = 0.0, "havali"
+        balon = tr_upper(str(b.get("maskot") or "").strip())[:28]
         if tur == "oyuncu" and not balon:
-            balon = ["BU KART BENİM!", "HEMEN KAPTIM!", "SEPETE ATTIM!"][si % 3]
+            balon = ["CÜZDAN İZİN VERDİ", "TARTIŞMA YOK, BENİM", "BU FİYATA ALINIR"][si % 3]
         if ls < 0.6:  # kosarak gelir
             k = ease_out(clamp(ls / 0.6))
             x, kosu, bak = W + 170 + (ev_x - W - 170) * k, True, -1
@@ -1598,27 +1688,35 @@ class Cizer:
             elif ls < 1.5:  # ziplar ve kapar
                 u = (ls - 1.0) / 0.5
                 x, y, kol, bak = hedef, ev_y - 190 * math.sin(math.pi * u), "yukari", -1
-            else:  # geri doner
-                x, kosu, bak = hedef + (ev_x - hedef) * ease_io((ls - 1.5) / 0.6), True, 1
+                ifade = "sasir" if ls < 1.2 else "havali"
+                gozluk = clamp((ls - 1.2) / 0.35)
+            else:  # geri doner, gozluk takili
+                x, kosu, bak, gozluk = hedef + (ev_x - hedef) * ease_io((ls - 1.5) / 0.6), True, 1, 1.0
         else:
-            kol = {"liste": "isaret", "kapanis": "salla", "taktik": "isaret"}.get(tur, "normal")
-            if tur == "buyuk" and si == 0:
-                y = ev_y - 46 * abs(math.sin(ls * 6))
-                kol = "yukari"
-            else:
-                y = ev_y - 8 * abs(math.sin(ls * 4))
+            kol = {"liste": "isaret", "kapanis": "salla", "taktik": "isaret"}.get(tur, "bagli")
+            ifade = "alayci" if tur in ("liste", "taktik") else "havali"
+            if tur in ("oyuncu", "kapanis") or (tur == "buyuk" and si == 0):
+                gozluk = 1.0 if tur != "buyuk" else clamp((ls - 0.7) / 0.35)
+            # ritme gore kafa sallar (118 BPM)
+            y = ev_y - 7 * abs(math.sin(math.pi * tt * 118 / 60))
         konus = (0.5 + 0.5 * math.sin(tt * 26)) if self._konusuyor(tt) else 0.0
         kirp = (tt % 3.1) < 0.12
-        m = maskot_ciz(tt, kosu, konus, bak, kol, kirp)
-        if x > ev_x + 5 and kosu:  # saga bakarak kosarken aynala
-            pass
+        m = maskot_ciz(tt, kosu, konus, bak, "normal" if kosu else kol, kirp, gozluk, ifade)
         sc = 0.95
         m = m.resize((int(m.width * sc), int(m.height * sc)), Image.BILINEAR)
         # golge
         gl = Image.new("RGBA", (180, 40), (0, 0, 0, 0))
         ImageDraw.Draw(gl).ellipse([0, 0, 180, 40], fill=(0, 0, 0, 90))
         img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(6)), (int(x - 90), int(ev_y - 14)))
-        img.alpha_composite(m, (int(x - m.width / 2), int(y - m.height + 6)))
+        ayak = 304 * sc  # cizimde ayak tabaninin yuksekligi
+        img.alpha_composite(m, (int(x - m.width / 2), int(y - ayak)))
+        if kosu:  # hiz cizgileri
+            dh = ImageDraw.Draw(img)
+            yon = 1 if bak < 0 else -1
+            for j in range(3):
+                lx = x + yon * (m.width * 0.45 + 20 + 14 * j)
+                ly = y - ayak * (0.35 + 0.18 * j)
+                dh.line([(lx, ly), (lx + yon * (70 - 15 * j), ly)], fill=(235, 240, 255), width=5)
         # +1 (kart kapildi)
         if tur == "oyuncu" and 1.25 < ls < 2.1:
             u = (ls - 1.25) / 0.85
@@ -1633,11 +1731,11 @@ class Cizer:
             if k < 0.98 or k > 1.02:
                 bl = bl.resize((max(1, int(bl.width * k)), max(1, int(bl.height * k))), Image.BILINEAR)
             bx = min(W - 24 - bl.width, x + 40 - bl.width)
-            by = y - m.height - bl.height + 10
+            by = y - ayak + 30 * sc - bl.height
             if tur == "kapanis":  # butonlarin ustune binmesin: panelin ustune
                 bx, by = W - 40 - bl.width, BY + 30
             elif tur == "buyuk":  # buyuk yazinin altina, maskotun soluna
-                bx, by = x - m.width / 2 - bl.width + 30, y - m.height * 0.62
+                bx, by = x - m.width / 2 - bl.width + 30, y - ayak * 0.75
             img.alpha_composite(bl, (int(max(24, bx)), int(by)))
 
     def _kamera(self, img, tt, b):
