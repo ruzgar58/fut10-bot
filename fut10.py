@@ -1619,6 +1619,11 @@ class Cizer:
         key = json.dumps(g, sort_keys=True, ensure_ascii=False)
         if key not in self.kartlar:
             yol = g.get("resim")
+            if not (yol and os.path.exists(yol)):
+                # resim gelmediyse gercek karti FUT.GG'den dene; olmazsa kendi cizimimiz
+                yol = futgg_kart(g.get("ad", ""), g.get("reyting", ""), g.get("kart", ""))
+                if yol:
+                    g["resim"] = yol
             if yol and os.path.exists(yol):
                 # kullanicinin gonderdigi kart ekran goruntusu
                 k = Image.open(yol).convert("RGBA")
@@ -1626,9 +1631,11 @@ class Cizer:
                 olcek = min(600 / k.height, 520 / k.width)
                 k = k.resize((int(k.width * olcek), int(k.height * olcek)), Image.LANCZOS)
                 k = k.filter(ImageFilter.UnsharpMask(radius=2, percent=120, threshold=2))
-                m = Image.new("L", k.size, 0)
-                ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
-                k.putalpha(m)
+                if k.getchannel("A").getextrema()[0] > 250:
+                    # ekran goruntusu: koseleri yuvarla (FUT.GG karti zaten seffaf kenarli)
+                    m = Image.new("L", k.size, 0)
+                    ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
+                    k.putalpha(m)
             else:
                 k = kart_ciz(g, kart_temasi(g.get("kart")))
                 k = k.resize((int(k.width * 0.9), int(k.height * 0.9)), Image.LANCZOS)
@@ -1661,7 +1668,8 @@ class Cizer:
             while d.textlength(ad, font=f_ad) > W - 160 and f_ad.size > 40:
                 f_ad = anton(f_ad.size - 4)
             alt = " · ".join(x for x in [f"{g.get('reyting', '')} {tr_upper(str(g.get('mevki', '')))}".strip(),
-                                         tr_upper(str(g.get("kart", "")))[:26]] if x)
+                                         (str(g.get("kart", "")).upper() if str(g.get("kart", "")).isascii()
+                                          else tr_upper(str(g.get("kart", ""))))[:26]] if x)
             fiyat = tr_upper(str(g.get("fiyat", "")))
             d.text((W / 2, y0 + 36), ad, font=f_ad, fill=WHITE, anchor="mm", stroke_width=4, stroke_fill=NAVY)
             if alt:
@@ -2313,6 +2321,17 @@ def resim_topla(d, oyuncular, bekle_sn=900):
         if len(resimler) < n:
             ekle(fid, cap)
     elemeyle_ata()
+    if not bilinmeyen:
+        # Eksik kartlarin gercek gorselini FUT.GG'den otomatik al (kullaniciya sormadan)
+        bulunan_gg = []
+        for j, o in enumerate(oyuncular):
+            if j not in resimler:
+                yol = futgg_kart(o.get("ad", ""), o.get("reyting", ""), o.get("kart", ""))
+                if yol:
+                    resimler[j] = yol
+                    bulunan_gg.append(str(o.get("ad")))
+        if bulunan_gg:
+            mesaj(f"FUT.GG'den gercek kart bulundu ({len(bulunan_gg)}): " + ", ".join(bulunan_gg))
     durum_yaz(d)
     if len(resimler) >= n:
         mesaj("Tum kart resimleri hazir, video hazirlaniyor...")
@@ -2399,6 +2418,70 @@ def _ad_eslesir(a, b):
             return True
     import difflib
     return difflib.SequenceMatcher(None, a, b).ratio() >= 0.72
+
+
+def futgg_kart(ad, reyting, kart=""):
+    """Oyuncunun gercek kart gorselini FUT.GG'den bulur, indirir; dosya yolunu dondurur (bulamazsa None).
+    Isimle arama yok: ayni reytingdeki kartlar taranir, isim ve kart turu (TOTW, Hero...) ile eslesir."""
+    try:
+        r = int(re.sub(r"\D", "", str(reyting))[:2])
+    except ValueError:
+        return None
+    hedef = _sade(ad) if ad else ""
+    if not hedef or r < 40:
+        return None
+    kt = _sade(kart) if kart else ""
+    en_iyi, en_puan = None, 0
+    # once isimle ara (tam isim, sonra soyisim), bulamazsa ayni reytingdeki kartlari tara
+    sorgular = [f"name={requests.utils.quote(str(ad))}"]
+    if len(hedef.split()) > 1:
+        sorgular.append(f"name={requests.utils.quote(hedef.split()[-1])}")
+    sorgular += [f"overall__gte={r}&overall__lte={r}&page={sy}" for sy in range(1, 6)]
+    for q in sorgular:
+        try:
+            resp = requests.get(f"https://www.fut.gg/api/fut/players/v2/27/?{q}",
+                                headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (fut10 bot)"}, timeout=20)
+            veri = (resp.json().get("data") or []) if resp.status_code == 200 else []
+        except Exception as e:
+            print("futgg:", e)
+            break
+        if not veri and "page=" in q:
+            break
+        for p in veri:
+            if p.get("overall") != r:
+                continue
+            adlar = [p.get("commonName"), p.get("cardName"), p.get("nickname"),
+                     f"{p.get('firstName') or ''} {p.get('lastName') or ''}", p.get("lastName")]
+            adlar = [_sade(x) for x in adlar if x]
+            if hedef in adlar:
+                puan = 3
+            elif any(_ad_eslesir(hedef, x) for x in adlar):
+                puan = 1
+            else:
+                continue
+            nadir = _sade(p.get("rarityName"))
+            if kt and nadir and (kt in nadir or nadir in kt or set(kt.split()) & set(nadir.split())):
+                puan += 3
+            elif not kt and nadir in ("rare", "common"):
+                puan += 1
+            if puan > en_puan and p.get("cardImageUrl"):
+                en_iyi, en_puan = p, puan
+        if en_puan >= 6:
+            break
+    if not en_iyi or en_puan < 3:
+        return None
+    url = en_iyi["cardImageUrl"].replace("width=300", "width=600")
+    try:
+        os.makedirs(CIKTI, exist_ok=True)
+        resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0 (fut10 bot)"}, timeout=30)
+        resp.raise_for_status()
+        yol = os.path.join(CIKTI, f"futgg_{hedef.replace(' ', '_')[:40]}_{r}.png")
+        Image.open(io.BytesIO(resp.content)).convert("RGBA").save(yol)
+        print("futgg karti:", ad, r, en_iyi.get("rarityName"))
+        return yol
+    except Exception as e:
+        print("futgg karti indirilemedi:", ad, e)
+        return None
 
 
 def arastirma_taslak(d, konu):
