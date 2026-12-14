@@ -1376,8 +1376,54 @@ class Cizer:
         self.sp_ball = self._dot((255, 255, 255), 11)
         self._kelimeleri_hazirla()
         self.kartlar = {}
+        self.isin = self._isin()
+        self.yabanci = set()
+        for b in self.B:
+            g = b.get("gorsel") or {}
+            for alan in ("ad", "kart"):
+                for w in re.findall(r"[A-Za-zÀ-ÿ']+", str(g.get(alan, ""))):
+                    if w.isascii():
+                        self.yabanci.add(w.lower())
 
     # ---------- sabit katmanlar
+    def _isin(self):
+        """Arkada donen isik huzmeleri (bir kez cizilir, her karede dondurulur)."""
+        S = 700
+        im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for i in range(14):
+            a0 = i * 360 / 14
+            d.pieslice([0, 0, S, S], a0, a0 + 9, fill=(120, 255, 180, 34))
+        m = Image.new("L", (S, S), 0)
+        ImageDraw.Draw(m).ellipse([0, 0, S, S], fill=255)
+        m = m.filter(ImageFilter.GaussianBlur(S // 6))
+        im.putalpha(ImageChops.multiply(im.getchannel("A"), m))
+        return im.filter(ImageFilter.GaussianBlur(4))
+
+    def _isin_ciz(self, img, tt, cx, cy, boy, guc=1.0):
+        r = self.isin.rotate(tt * 14 % 360, resample=Image.BILINEAR)
+        r = r.resize((boy, boy), Image.BILINEAR)
+        if guc < 1:
+            r.putalpha(r.getchannel("A").point(lambda v: int(v * guc)))
+        img.alpha_composite(r, (int(cx - boy / 2), int(cy - boy / 2)))
+
+    def _kamera(self, img, tt, b):
+        """Bolum basinda vurus (zoom + sarsinti), bolum boyunca yavas yaklasma."""
+        ls = tt - b["start"]
+        dur = max(1.0, b["end"] - b["start"])
+        s = 1 + 0.035 * ease_io(clamp(ls / dur)) + 0.08 * (1 - ease_out(clamp((ls + 0.05) / 0.45)))
+        amp = 12 * clamp(1 - ls / 0.35) if ls >= 0 else 0
+        dx, dy = amp * math.sin(tt * 95), amp * math.cos(tt * 71)
+        if s < 1.002 and amp < 0.5:
+            return img
+        nw, nh = int(W * s), int(H * s)
+        big = img.resize((nw, nh), Image.BILINEAR)
+        x0 = int((nw - W) / 2 + dx)
+        y0 = int((nh - H) / 2 + dy)
+        x0 = max(0, min(nw - W, x0))
+        y0 = max(0, min(nh - H, y0))
+        return big.crop((x0, y0, x0 + W, y0 + H))
+
     def _bg(self):
         bg = Image.new("RGB", (W, H))
         d = ImageDraw.Draw(bg)
@@ -1543,9 +1589,10 @@ class Cizer:
         if len(satirlar) > 2:
             satirlar = satir_bol(d0, metin, anton(150), W - 160)
         boy = 230 if len(satirlar) <= 2 and all(d0.textlength(s, font=anton(230)) <= W - 160 for s in satirlar) else 150
-        sc = 1 + 0.45 * (1 - ease_out(k))
+        sc = 1 + 0.45 * (1 - ease_out(k)) + (0.025 * math.sin((tt - b["start"]) * 7) if k > 1 else 0)
         f = anton(int(boy * sc))
         cx, cy = W / 2, BY + BH / 2
+        self._isin_ciz(img, tt, cx, cy, 1300, clamp(k))
         lh = int(boy * 1.08 * sc)
         y0 = cy - lh * len(satirlar) / 2 + lh / 2
         for i, s in enumerate(satirlar):
@@ -1565,14 +1612,22 @@ class Cizer:
         n = len(maddeler)
         sure = b["end"] - b["start"]
         bloc_h = (BH - 80) / n
+        t0lar = [b["start"] + 0.25 + i * sure * 0.75 / n for i in range(n)]
         for i, m in enumerate(maddeler):
-            t0 = b["start"] + 0.25 + i * sure * 0.75 / n
+            t0 = t0lar[i]
             k = ease_out((tt - t0) / 0.35)
             if k <= 0:
                 continue
             y = BY + 40 + i * bloc_h + bloc_h / 2
             x = BX + 70 + (1 - k) * 80
-            r = 40 * back_out((tt - t0) / 0.35)
+            aktif = i == n - 1 or tt < t0lar[i + 1]
+            if aktif:
+                hl = Image.new("RGBA", (BW - 60, int(min(bloc_h - 16, 150))), (0, 0, 0, 0))
+                ImageDraw.Draw(hl).rounded_rectangle([0, 0, hl.width - 1, hl.height - 1], radius=26,
+                                                     fill=(57, 255, 136, int(38 * k)), outline=(57, 255, 136, int(160 * k)), width=3)
+                img.alpha_composite(hl, (int(BX + 30 + (1 - k) * 80), int(y - hl.height / 2)))
+                d = ImageDraw.Draw(img)
+            r = 40 * back_out((tt - t0) / 0.35) * (1 + (0.08 * math.sin((tt - t0) * 8) if aktif and k >= 1 else 0))
             d.ellipse([x - r, y - r, x + r, y + r], fill=GREEN)
             d.text((x, y), str(i + 1), font=anton(int(max(1, 54 * r / 40))), fill=NAVY, anchor="mm")
             f = mont(46, 800)
@@ -1582,7 +1637,7 @@ class Cizer:
             lh = 58
             ty = y - lh * len(satirlar) / 2
             for j, s in enumerate(satirlar):
-                d.text((x + 70, ty + j * lh), s, font=f, fill=WHITE)
+                d.text((x + 70, ty + j * lh), s, font=f, fill=WHITE if aktif else (150, 162, 192))
 
     def g_taktik(self, img, tt, b):
         self._panel_ciz(img, tt, b, self.saha)
@@ -1628,7 +1683,7 @@ class Cizer:
                 # kullanicinin gonderdigi kart ekran goruntusu
                 k = Image.open(yol).convert("RGBA")
                 # kucuk ekran goruntusunu buyut (kart ekranda net ve buyuk gorunsun)
-                olcek = min(600 / k.height, 520 / k.width)
+                olcek = min(640 / k.height, 560 / k.width)
                 k = k.resize((int(k.width * olcek), int(k.height * olcek)), Image.LANCZOS)
                 k = k.filter(ImageFilter.UnsharpMask(radius=2, percent=120, threshold=2))
                 if k.getchannel("A").getextrema()[0] > 250:
@@ -1648,6 +1703,22 @@ class Cizer:
             return self.g_buyuk(img, tt, {**b, "gorsel": {"metin": b.get("baslik", "")}}, False)
         p = ease_out((tt - b["start"] - 0.1) / 0.45)
         card = self._kart(g)
+        ls = tt - b["start"]
+        # donerek giris (kart yandan acilir)
+        kf = (ls - 0.1) / 0.55
+        if kf < 1:
+            sx = max(0.02, abs(back_out(clamp(kf))))
+            card = card.resize((max(2, int(card.width * sx)), card.height), Image.BILINEAR)
+        # parlama: kartin uzerinden capraz isik gecer
+        ph = ((ls - 0.75) % 2.8) / 0.55 if ls > 0.75 else -1
+        if 0 <= ph <= 1:
+            card = card.copy()
+            band = Image.new("L", card.size, 0)
+            bx = int(-card.width * 0.6 + ph * card.width * 2.0)
+            ImageDraw.Draw(band).polygon([(bx, 0), (bx + 90, 0), (bx - 160, card.height), (bx - 250, card.height)], fill=150)
+            band = band.filter(ImageFilter.GaussianBlur(18))
+            band = ImageChops.multiply(band, card.getchannel("A"))
+            card.alpha_composite(Image.merge("RGBA", (band.point(lambda v: 255),) * 3 + (band,)))
         rc = card.rotate(math.sin(tt * 2.2) * 2.5, resample=Image.BICUBIC, expand=True)
         PAD = 90
         a = Image.new("L", (rc.width + 2 * PAD, rc.height + 2 * PAD), 0)
@@ -1656,10 +1727,14 @@ class Cizer:
         glow.putalpha(a.filter(ImageFilter.GaussianBlur(30)))
         cx = (W - rc.width) // 2
         bilgi_h = 190 if g.get("resim") else 0
-        cy = int(BY + (BH - rc.height - bilgi_h) / 2 + (1 - p) * 700)
+        cy = int(BY + (BH - rc.height - bilgi_h) / 2 + (1 - p) * 700 + 8 * math.sin(tt * 2.6))
+        self._isin_ciz(img, tt, W / 2, cy + rc.height / 2, 1350, clamp(p))
+        nabiz = 0.75 + 0.25 * math.sin(tt * 5)
+        if nabiz < 0.99:
+            glow.putalpha(glow.getchannel("A").point(lambda v: int(v * nabiz)))
         img.alpha_composite(glow, (cx - PAD, cy - PAD))
         img.alpha_composite(rc, (cx, cy))
-        if bilgi_h and p > 0.5:
+        if bilgi_h and p > 0.5 and ls > 0.5:
             # gercek kart resminin altina: isim, reyting/mevki/surum ve fiyat
             d = ImageDraw.Draw(img)
             y0 = cy + rc.height + 24
@@ -1671,6 +1746,11 @@ class Cizer:
                                          (str(g.get("kart", "")).upper() if str(g.get("kart", "")).isascii()
                                           else tr_upper(str(g.get("kart", ""))))[:26]] if x)
             fiyat = tr_upper(str(g.get("fiyat", "")))
+            rakam = re.sub(r"\D", "", fiyat)
+            if re.fullmatch(r"[\d.,]+", fiyat.strip()) and rakam and len(rakam) <= 9:
+                # fiyat sifirdan sayarak yukselir
+                kc = ease_out(clamp((ls - 0.55) / 0.9))
+                fiyat = f"{int(int(rakam) * kc):,}".replace(",", ".")
             d.text((W / 2, y0 + 36), ad, font=f_ad, fill=WHITE, anchor="mm", stroke_width=4, stroke_fill=NAVY)
             if alt:
                 d.text((W / 2, y0 + 92), alt, font=mont(32, 800), fill=(190, 205, 235), anchor="mm")
@@ -1982,21 +2062,11 @@ class Cizer:
         img.alpha_composite(self.bokeh.crop((ox, oy, ox + W, oy + H)))
         sx = int((tt * 180) % W)
         img.alpha_composite(self.streaks.crop((sx, 0, sx + W, H)))
-        img.alpha_composite(self.topbar, (0, 0))
         d = ImageDraw.Draw(img)
         si = self.bolum(tt)
         b = self.B[si]
         s0 = b["start"]
-
-        # ilerleme
         n = len(self.B)
-        sw = min(72, (W - 600) / n - 12)
-        for i in range(n):
-            x = W - 60 - (n - i) * (sw + 14) + 14
-            d.rounded_rectangle([x, 104, x + sw, 116], radius=6, fill=(40, 56, 96))
-            p = clamp((tt - self.B[i]["start"]) / max(0.1, self.B[i]["end"] - self.B[i]["start"]))
-            if p > 0:
-                d.rounded_rectangle([x, 104, x + max(12, sw * p), 116], radius=6, fill=GREEN)
 
         # baslik
         k = ease_out((tt - s0 + 0.1) / 0.45)
@@ -2040,7 +2110,22 @@ class Cizer:
                 self.g_buyuk(img, tt, b, si == 0)
         except Exception as e:
             print("gorsel hatasi:", e)
+        img = self._kamera(img, tt, b)
+        img.alpha_composite(self.topbar, (0, 0))
         d = ImageDraw.Draw(img)
+
+        # ilerleme
+        sw = min(72, (W - 600) / n - 12)
+        for i in range(n):
+            x = W - 60 - (n - i) * (sw + 14) + 14
+            d.rounded_rectangle([x, 104, x + sw, 116], radius=6, fill=(40, 56, 96))
+            p = clamp((tt - self.B[i]["start"]) / max(0.1, self.B[i]["end"] - self.B[i]["start"]))
+            if p > 0:
+                d.rounded_rectangle([x, 104, x + max(12, sw * p), 116], radius=6, fill=GREEN)
+
+        # bolum basinda kisa parlama
+        if si > 0 and 0 <= tt - s0 < 0.16:
+            img.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, int(85 * (1 - (tt - s0) / 0.16)))))
 
         # altyazi
         aktif = None
@@ -2049,7 +2134,8 @@ class Cizer:
                 aktif = wd
         if aktif is not None:
             grp = self.chunks[aktif[4]]
-            texts = [tr_upper(w[2]) for w in grp]
+            texts = [w[2].upper() if re.sub(r"[^A-Za-z']", "", w[2]).lower() in self.yabanci else tr_upper(w[2])
+                     for w in grp]
             size, space, maxw = 84, 22, W - 100
             while size > 48 and max(d.textlength(s_, font=mont(size, 900)) for s_ in texts) > maxw - 40:
                 size -= 4
@@ -2107,11 +2193,64 @@ def ffmpeg_hazirla():
     subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg", shell=True, check=True)
 
 
+def sfx_ekle(pcm, hiz, bolumler):
+    """Anlatimin altina kisa efektler ekler: bolum gecisinde 'vuus', kart girisinde 'gum', basta vurus."""
+    from array import array
+    ses = array("h")
+    ses.frombytes(pcm[: len(pcm) // 2 * 2])
+    rnd = random.Random(27)
+
+    def ekle(t, ornekler):
+        i0 = int(t * hiz)
+        for j, v in enumerate(ornekler):
+            i = i0 + j
+            if 0 <= i < len(ses):
+                ses[i] = max(-32000, min(32000, ses[i] + int(v)))
+
+    def vuus(sure=0.42, guc=2600):
+        n = int(sure * hiz)
+        out, a, b2 = [], 0.0, 0.0
+        for j in range(n):
+            x = j / n
+            k = 0.04 + 0.5 * x  # filtre acildikca ses tizlesir
+            a += k * (rnd.uniform(-1, 1) - a)
+            b2 += k * (a - b2)
+            env = math.sin(math.pi * x) ** 2
+            out.append(b2 * env * guc * 2.2)
+        return out
+
+    def gum(sure=0.32, guc=7000):
+        n = int(sure * hiz)
+        out = []
+        for j in range(n):
+            t = j / hiz
+            f = 95 * (1 - 0.5 * j / n)
+            out.append(math.sin(2 * math.pi * f * t) * math.exp(-t * 14) * guc
+                       + (rnd.uniform(-1, 1) * 2500 * math.exp(-t * 90)))
+        return out
+
+    w, g = vuus(), gum()
+    for i, b in enumerate(bolumler):
+        if "start" not in b:
+            continue
+        if i == 0:
+            ekle(max(0.0, b["start"] - 0.2), g)
+        else:
+            ekle(max(0.0, b["start"] - 0.42), w)
+        if (b.get("gorsel") or {}).get("tur") == "oyuncu":
+            ekle(b["start"] + 0.45, g)
+    return ses.tobytes()
+
+
 def video_yap(veri, ses_adi, yol, sahte=False):
     fontlari_hazirla()
     ffmpeg_hazirla()
     os.makedirs(CIKTI, exist_ok=True)
     pcm, hiz, toplam = sesleri_hazirla(veri, ses_adi, sahte)
+    try:
+        pcm = sfx_ekle(pcm, hiz, veri["bolumler"])
+    except Exception as e:
+        print("ses efekti eklenemedi:", e)
     wav = os.path.join(CIKTI, "ses.wav")
     wav_yaz(wav, pcm, hiz)
     c = Cizer(veri, toplam)
@@ -2728,8 +2867,73 @@ def onayli_yukle(d):
     mesaj(f"Onaylanan video YouTube'a yuklendi:\nhttps://youtube.com/shorts/{vid}")
 
 
+GUNCEL_TALIMAT = """Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce YouTube Shorts kanali icin icerik arastirmacisisin.
+Google aramasini kullanarak SON 3 GUNDE FC 27 Ultimate Team'de olan GUNCEL gelismeleri bul: yeni promo/kampanya, yeni SBC'ler,
+TOTW, yeni Evolution'lar, hedefler (objectives), resmi EA duyurulari, oyun guncellemeleri, transfer pazarindaki belirgin hareketler.
+Resmi olmayan sizinti/leak bilgilerini kullanma.
+
+Kanalin son videolarinin basliklari (bunlarla AYNI konuyu ya da ayni oyuncuyu tekrar SECME):
+{gecmis}
+
+Bu gelismelerden izleyicinin en cok merak edecegi, son videolarda islenmemis TEK bir konu sec ve onu arastir.
+Kurallar:
+- Sadece arama sonuclarinda gercekten gecen bilgileri kullan. Emin olmadigin reyting, fiyat, tarih veya oyuncu YAZMA.
+- Oyuncu kartlari icin: ad, kart turu, reyting, mevki, varsa yaklasik fiyat ve kaynakta yaziyorsa 6 ana istatistik.
+- En fazla 4 oyuncu, en fazla 4 gelisme maddesi (her madde tarihli).
+- Son 3 gunde kayda deger yeni bir sey yoksa "bulunamadi": true dondur.
+
+Sadece su JSON'u yaz, baska hicbir sey yazma:
+{{"konu":"secilen konu, kisa","ozet":"2-3 cumlelik Turkce ozet","bulunamadi":false,
+ "haberler":["kisa Turkce madde"],
+ "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","statlar":[],"not":"..."}}]}}"""
+
+
+def guncel_is(d):
+    """Gunun guncel FC 27 gelismesini Google aramasiyla bulur, son videolarla cakismayan bir is dondurur.
+    Bulamazsa None (o zaman sabit konu listesi kullanilir)."""
+    try:
+        tarih = tr_simdi().strftime("%d.%m.%Y")
+        gecmis = "\n".join(f"- {b}" for b in (d.get("gecmis") or [])[-30:]) or "- (yok)"
+        govde = {
+            "contents": [{"role": "user", "parts": [{"text": GUNCEL_TALIMAT.format(tarih=tarih, gecmis=gecmis)}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {"temperature": 0.4},
+        }
+        r = gemini_istek(model_sec("text"), govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+        m = re.search(r"\{.*\}", yazi, re.S)
+        sonuc = json.loads(m.group(0)) if m else {}
+    except Exception as e:
+        if "GEMINI_YOGUN" in str(e):
+            raise
+        print("guncel konu bulunamadi:", e)
+        return None
+    if sonuc.get("bulunamadi") or not (sonuc.get("haberler") or sonuc.get("oyuncular")) or not sonuc.get("konu"):
+        return None
+    konu = str(sonuc["konu"])[:120]
+    if any(_ad_eslesir(konu, g) and len(_sade(konu)) > 8 and _sade(konu) in _sade(g) for g in d.get("gecmis") or []):
+        return None
+    not_ = str(sonuc.get("ozet", ""))
+    if sonuc.get("haberler"):
+        not_ += "\nGelismeler:\n" + "\n".join(f"- {h}" for h in sonuc["haberler"][:4])
+    oyuncular = (sonuc.get("oyuncular") or [])[:4]
+    if oyuncular:
+        not_ += "\nOyuncular:\n" + "\n".join(
+            f"- {o.get('ad')} | {o.get('kart', '')} | {o.get('reyting', '')} {o.get('mevki', '')} | {o.get('fiyat', '')} | statlar: {o.get('statlar') or '-'}"
+            for o in oyuncular)
+    not_ = fiyat_sade(not_)
+    return {"tur": "arastirma", "not": f"GÜNCEL KONU: {konu}\n{not_}\n\nBu bir güncel haber videosu: "
+            "yalnızca yukarıdaki bilgileri kullan, eski genel ipuçlarını tekrarlama. Oyuncu varsa her birine 'oyuncu' görselli bölüm aç.",
+            "_guncel": konu}
+
+
 def uret(d, yukle):
     is_ = siradaki_is(d, tuket=False)
+    if is_.get("tur") == "konu":
+        # Kullanicinin siraya koydugu is yoksa: once gunun guncel gelismesini ara, sabit liste sadece yedek
+        g = guncel_is(d)
+        if g:
+            is_ = g
     is_["gecmis"] = d["gecmis"]
     mesaj(f"Video hazirlaniyor ({'yayin' if yukle else 'deneme'})... Konu: {is_['not'][:120]}")
     veri = metin_uret(is_)
@@ -2742,7 +2946,8 @@ def uret(d, yukle):
             raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
         d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol), "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
         d["bekleyen_yayin"] = False
-        siradaki_is(d, tuket=True)
+        if not is_.get("_guncel"):
+            siradaki_is(d, tuket=True)
         d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
         durum_yaz(d)
         mesaj(taslak_kontrol(veri) + "\n\nBegendiysen: onayla\nBegenmediysen: reddet")
@@ -2750,7 +2955,8 @@ def uret(d, yukle):
     if yukle:
         vid = yt_yukle(yol, veri, d["gizlilik"])
         d["bekleyen_yayin"] = False
-        siradaki_is(d, tuket=True)  # konu sadece basarili yuklemeden sonra kullanildi sayilir
+        if not is_.get("_guncel"):
+            siradaki_is(d, tuket=True)  # konu sadece basarili yuklemeden sonra kullanildi sayilir
         d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
         d["gecmis"] = (d["gecmis"] + [veri.get("baslik", "")])[-30:]
         durum_yaz(d)
