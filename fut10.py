@@ -726,7 +726,10 @@ def metin_uret(is_):
         except Exception:
             continue
         if veri.get("bolumler") and turkce_mi(veri):
-            return turkce_duzelt(veri)
+            veri = turkce_duzelt(veri)
+            # cesitlilik: videolarin yaklasik ucte biri cizgi (kara tahta / tebesir) tarzinda
+            veri.setdefault("stil", "cizgi" if random.random() < 0.35 else "normal")
+            return veri
         print("Metin Türkçe karakter kontrolünden geçmedi, yeniden yazdırılıyor...")
     assert veri and veri.get("bolumler"), "Metin üretilemedi"
     return veri
@@ -1357,11 +1360,78 @@ def kapak_ciz(veri, arka, kart_resmi=None):
     return img
 
 
+# ---------- cizgi (kara tahta / tebesir) tarzi yardimcilari
+TEBESIR = (238, 242, 230)
+TEBESIR_SARI = (255, 226, 110)
+TAHTA = (30, 47, 41)
+
+
+def _tebesir_doku(im):
+    """Cizimi tebesir gibi puruzlu yapar (alfa kanalina gurultu)."""
+    g = Image.effect_noise(im.size, 70).point(lambda v: 255 if v > 95 else int(v * 2))
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), g))
+    return im
+
+
+def tebesir_cizgi(d, pts, rnd, w=5, col=TEBESIR, jit=3.0, alfa=230):
+    """El cizimi gibi titrek cizgi: her nokta biraz oynatilir, iki gecis yapilir."""
+    for gecis in range(2):
+        q = [(x + rnd.uniform(-jit, jit), y + rnd.uniform(-jit, jit)) for x, y in pts]
+        d.line(q, fill=col + ((alfa if gecis == 0 else alfa // 2),), width=w if gecis == 0 else max(2, w - 2), joint="curve")
+
+
+def _bol(p0, p1, n):
+    return [(p0[0] + (p1[0] - p0[0]) * i / n, p0[1] + (p1[1] - p0[1]) * i / n) for i in range(n + 1)]
+
+
+def tebesir_kutu(d, x0, y0, x1, y1, rnd, w=5, col=TEBESIR):
+    for a, b in (((x0 - 8, y0), (x1 + 6, y0)), ((x1, y0 - 6), (x1, y1 + 8)),
+                 ((x1 + 8, y1), (x0 - 6, y1)), ((x0, y1 + 6), (x0, y0 - 8))):
+        n = max(2, int(math.hypot(b[0] - a[0], b[1] - a[1]) / 60))
+        tebesir_cizgi(d, _bol(a, b, n), rnd, w, col)
+
+
+def tebesir_daire(d, cx, cy, r, rnd, w=5, col=TEBESIR):
+    n = max(12, int(r / 6))
+    pts = [(cx + r * math.cos(2 * math.pi * i / n), cy + r * math.sin(2 * math.pi * i / n)) for i in range(n + 2)]
+    tebesir_cizgi(d, pts, rnd, w, col)
+
+
+def tebesir_karalama(boy, tur, rnd):
+    """Kucuk karalamalar: yildiz, ok, top, unlem."""
+    im = Image.new("RGBA", (boy, boy), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    c = boy / 2
+    if tur == "yildiz":
+        pts = []
+        for i in range(11):
+            r = c * (0.85 if i % 2 == 0 else 0.38)
+            a = -math.pi / 2 + i * math.pi / 5
+            pts.append((c + r * math.cos(a), c + r * math.sin(a)))
+        tebesir_cizgi(d, pts, rnd, 5, TEBESIR_SARI)
+    elif tur == "ok":
+        pts = [(boy * 0.08, boy * 0.7), (boy * 0.35, boy * 0.45), (boy * 0.6, boy * 0.6), (boy * 0.9, boy * 0.28)]
+        tebesir_cizgi(d, pts, rnd, 5)
+        tebesir_cizgi(d, [(boy * 0.68, boy * 0.24), (boy * 0.9, boy * 0.28), (boy * 0.84, boy * 0.5)], rnd, 5)
+    elif tur == "top":
+        tebesir_daire(d, c, c, c * 0.8, rnd, 5)
+        pent = [(c + c * 0.3 * math.cos(-math.pi / 2 + i * 2 * math.pi / 5), c + c * 0.3 * math.sin(-math.pi / 2 + i * 2 * math.pi / 5)) for i in range(6)]
+        tebesir_cizgi(d, pent, rnd, 4)
+        for i in range(5):
+            a = -math.pi / 2 + i * 2 * math.pi / 5
+            tebesir_cizgi(d, [(c + c * 0.3 * math.cos(a), c + c * 0.3 * math.sin(a)), (c + c * 0.78 * math.cos(a), c + c * 0.78 * math.sin(a))], rnd, 4)
+    else:  # unlem
+        tebesir_cizgi(d, _bol((c, boy * 0.1), (c, boy * 0.62), 4), rnd, 9, TEBESIR_SARI)
+        tebesir_daire(d, c, boy * 0.82, boy * 0.06, rnd, 8, TEBESIR_SARI)
+    return _tebesir_doku(im)
+
+
 class Cizer:
     def __init__(self, veri, toplam):
         random.seed(7)
         self.v = veri
         self.B = veri["bolumler"]
+        self.cizgi = veri.get("stil") == "cizgi"
         self.toplam = toplam
         self.N = int(toplam * FPS)
         self.bg = self._bg()
@@ -1377,6 +1447,16 @@ class Cizer:
         self._kelimeleri_hazirla()
         self.kartlar = {}
         self.isin = self._isin()
+        if self.cizgi:
+            self.panel_v = [self._panel_tahta(k) for k in range(3)]
+            self.saha_v = [self._saha_tahta(k) for k in range(3)]
+            self.panel, self.saha = self.panel_v[0], self.saha_v[0]
+            self.karalama_v = []
+            for k in range(3):
+                rnd = random.Random(100 + k)
+                self.karalama_v.append([(tebesir_karalama(130, t, random.Random(hash(t) % 97 + k)), xy)
+                                        for t, xy in (("top", (W - 200, 150)), ("yildiz", (70, 1690)),
+                                                      ("ok", (W - 210, 1680)), ("unlem", (440, 160)))])
         self.yabanci = set()
         for b in self.B:
             g = b.get("gorsel") or {}
@@ -1389,6 +1469,17 @@ class Cizer:
     def _isin(self):
         """Arkada donen isik huzmeleri (bir kez cizilir, her karede dondurulur)."""
         S = 700
+        if getattr(self, "cizgi", False):
+            im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+            d = ImageDraw.Draw(im)
+            rnd = random.Random(3)
+            for i in range(18):
+                a = 2 * math.pi * i / 18
+                r0, r1 = S * 0.3, S * (0.43 + 0.05 * (i % 2))
+                tebesir_cizgi(d, [(S / 2 + r0 * math.cos(a), S / 2 + r0 * math.sin(a)),
+                                  (S / 2 + r1 * math.cos(a), S / 2 + r1 * math.sin(a))], rnd, 7,
+                              TEBESIR_SARI if i % 2 else TEBESIR, alfa=170)
+            return _tebesir_doku(im)
         im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         for i in range(14):
@@ -1425,6 +1516,8 @@ class Cizer:
         return big.crop((x0, y0, x0 + W, y0 + H))
 
     def _bg(self):
+        if getattr(self, "cizgi", False):
+            return self._bg_tahta()
         bg = Image.new("RGB", (W, H))
         d = ImageDraw.Draw(bg)
         for y in range(H):
@@ -1466,6 +1559,47 @@ class Cizer:
             kar.putpixel((0, y), int(150 * clamp(1 - y / 420) + 170 * clamp((y - 1380) / 380)))
         bg.alpha_composite(Image.merge("RGBA", [Image.new("L", (W, H), 4)] * 3 + [kar.resize((W, H))]))
         return bg
+
+    def _bg_tahta(self):
+        bg = Image.new("RGB", (W, H))
+        d = ImageDraw.Draw(bg)
+        for y in range(H):
+            k = y / H
+            d.line([(0, y), (W, y)], fill=(int(TAHTA[0] - 10 * k), int(TAHTA[1] - 14 * k), int(TAHTA[2] - 12 * k)))
+        bg = bg.convert("RGBA")
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        dl = ImageDraw.Draw(lay)
+        rnd = random.Random(5)
+        for _ in range(9):  # silinmis tebesir izleri
+            x, y = rnd.uniform(-200, W), rnd.uniform(0, H)
+            dl.rounded_rectangle([x, y, x + rnd.uniform(300, 700), y + rnd.uniform(60, 140)], radius=60,
+                                 fill=(230, 240, 230, rnd.randint(6, 13)))
+        bg.alpha_composite(lay.filter(ImageFilter.GaussianBlur(30)))
+        toz = Image.effect_noise((W // 2, H // 2), 30).resize((W, H))
+        tl = Image.new("RGBA", (W, H), (235, 240, 230, 0))
+        tl.putalpha(toz.point(lambda v: max(0, v - 150) // 3))
+        bg.alpha_composite(tl)
+        # ahsap cerceve
+        dc = ImageDraw.Draw(bg)
+        dc.rectangle([0, 0, W - 1, H - 1], outline=(92, 62, 38), width=16)
+        dc.rectangle([16, 16, W - 17, H - 17], outline=(60, 40, 24), width=4)
+        return bg
+
+    def _panel_tahta(self, k):
+        b = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+        tebesir_kutu(ImageDraw.Draw(b), 14, 14, BW - 14, BH - 14, random.Random(k), 6)
+        return _tebesir_doku(b)
+
+    def _saha_tahta(self, k):
+        b = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+        d = ImageDraw.Draw(b)
+        rnd = random.Random(50 + k)
+        tebesir_kutu(d, 30, 30, BW - 30, BH - 30, rnd, 5)
+        tebesir_cizgi(d, _bol((BW / 2, 30), (BW / 2, BH - 30), 10), rnd, 4)
+        tebesir_daire(d, BW / 2, BH / 2, 90, rnd, 4)
+        for x0, x1 in ((30, 180), (BW - 180, BW - 30)):
+            tebesir_kutu(d, x0, 170, x1, BH - 170, rnd, 4)
+        return _tebesir_doku(b)
 
     def _bokeh(self):
         lay = Image.new("RGBA", (W + 400, H + 400), (0, 0, 0, 0))
@@ -1669,6 +1803,32 @@ class Cizer:
                 s = max(1, int(sp.width * k))
                 sp = sp.resize((s, s))
             img.alpha_composite(sp, (int(BX + x - sp.width / 2), int(BY + y - sp.height / 2)))
+        # pas zinciri: kaleciden hucuma top dolasir
+        t_pas = b["start"] + 0.3 + len(noktalar) * 0.07 + 0.2
+        if tt > t_pas and len(hatlar) >= 2:
+            yol = [noktalar[0]]
+            for li in range(len(hatlar)):
+                adaylar = [q for q in noktalar if q[2] == li]
+                yol.append(adaylar[(li * 2 + 1) % len(adaylar)])
+            seg_sure = 0.55
+            u = (tt - t_pas) / seg_sure
+            tur = len(yol) - 1
+            u = u % (tur + 1.2)
+            if u < tur:
+                si_ = int(u)
+                fr = ease_io(u - si_)
+                lay = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+                ld = ImageDraw.Draw(lay)
+                for j in range(si_ + 1):
+                    a_, b_ = yol[j], yol[j + 1]
+                    son = fr if j == si_ else 1
+                    ex, ey = a_[0] + (b_[0] - a_[0]) * son, a_[1] + (b_[1] - a_[1]) * son
+                    ld.line([(a_[0], a_[1]), (ex, ey)], fill=(255, 255, 255, 150), width=6)
+                img.alpha_composite(lay, (BX, BY))
+                a_, b_ = yol[si_], yol[si_ + 1]
+                bx_ = BX + a_[0] + (b_[0] - a_[0]) * fr
+                by_ = BY + a_[1] + (b_[1] - a_[1]) * fr - 30 * math.sin(math.pi * fr)
+                img.alpha_composite(self.sp_ball, (int(bx_ - self.sp_ball.width / 2), int(by_ - self.sp_ball.height / 2)))
 
     def _kart(self, g):
         key = json.dumps(g, sort_keys=True, ensure_ascii=False)
@@ -2010,11 +2170,28 @@ class Cizer:
             d.text((x + wd / 2, y + 50), str(i + 1), font=anton(64), fill=GREEN, anchor="mm")
             f = sigdir(d, tr_upper(lab), lambda s: mont(s, 800), wd - 24, 28, 16)
             d.text((x + wd / 2, y + 112), tr_upper(lab), font=f, fill=WHITE, anchor="mm")
+        ls = tt - b["start"]
+        t_bas = 1.1
+        basildi = ls >= t_bas
         pulse = 1 + 0.04 * math.sin(tt * 8)
-        bw, bh = 520 * pulse, 110 * pulse
+        if t_bas <= ls < t_bas + 0.18:
+            pulse = 0.9
+        bw, bh = 540 * pulse, 110 * pulse
         by = cy + (60 if n else -55) + (1 - k) * 100
-        d.rounded_rectangle([cx - bw / 2, by, cx + bw / 2, by + bh], radius=bh / 2, fill=GREEN)
-        d.text((cx, by + bh / 2), "TAKİP ET", font=anton(int(62 * pulse)), fill=NAVY, anchor="mm")
+        if basildi:
+            hk = clamp((ls - t_bas) / 0.5)
+            rr = 60 + 260 * hk
+            d.ellipse([cx - rr, by + bh / 2 - rr * 0.45, cx + rr, by + bh / 2 + rr * 0.45], outline=GREEN, width=max(1, int(8 * (1 - hk))))
+        d.rounded_rectangle([cx - bw / 2, by, cx + bw / 2, by + bh], radius=bh / 2,
+                            fill=WHITE if basildi else GREEN, outline=GREEN, width=5)
+        d.text((cx, by + bh / 2), "TAKİP EDİLDİ" if basildi else "TAKİP ET", font=anton(int(58 * pulse)), fill=NAVY, anchor="mm")
+        # parmak (dokunma imleci)
+        if 0.45 < ls < t_bas + 0.6:
+            yk = ease_out(clamp((ls - 0.45) / 0.55))
+            fx = cx + 120 + (1 - yk) * 260
+            fy = by + bh / 2 + 30 + (1 - yk) * 300 + (10 if t_bas <= ls < t_bas + 0.18 else 0)
+            d.ellipse([fx - 34, fy - 34, fx + 34, fy + 34], fill=(245, 248, 255), outline=NAVY, width=5)
+            d.ellipse([fx - 12, fy - 12, fx + 12, fy + 12], fill=GREEN)
         # site reklami
         sk = ease_out((tt - b["start"] - 0.5) / 0.4)
         if sk > 0:
@@ -2027,6 +2204,10 @@ class Cizer:
             d.text((cx, sy + 112), alt, font=fa, fill=NAVY, anchor="mm")
 
     def _panel_ciz(self, img, tt, b, panel):
+        if self.cizgi:
+            v = self.panel_v if panel is self.panel else self.saha_v if panel is self.saha else None
+            if v:
+                panel = v[int(tt * FPS) // 4 % 3]
         bk = ease_out((tt - b["start"] + 0.1) / 0.5)
         if bk < 1:
             p = panel.copy()
@@ -2057,12 +2238,28 @@ class Cizer:
     def _kare(self, fi):
         tt = fi / FPS
         img = self.bg.copy()
-        ox = int(200 + 120 * math.sin(tt * 0.5))
-        oy = int(200 + 140 * math.cos(tt * 0.4))
-        img.alpha_composite(self.bokeh.crop((ox, oy, ox + W, oy + H)))
-        sx = int((tt * 180) % W)
-        img.alpha_composite(self.streaks.crop((sx, 0, sx + W, H)))
+        if self.cizgi:
+            for ki, (kim, (kx, ky)) in enumerate(self.karalama_v[int(tt * FPS) // 4 % 3]):
+                kk = clamp((tt - 0.2 - ki * 0.25) / 0.5)
+                if kk > 0:
+                    if kk < 1:  # soldan saga cizilerek belirir
+                        kim = kim.crop((0, 0, max(1, int(kim.width * kk)), kim.height))
+                    img.alpha_composite(kim, (int(kx), int(ky + 6 * math.sin(tt * 2 + ki))))
+        else:
+            ox = int(200 + 120 * math.sin(tt * 0.5))
+            oy = int(200 + 140 * math.cos(tt * 0.4))
+            img.alpha_composite(self.bokeh.crop((ox, oy, ox + W, oy + H)))
+            sx = int((tt * 180) % W)
+            img.alpha_composite(self.streaks.crop((sx, 0, sx + W, H)))
         d = ImageDraw.Draw(img)
+        for pi in range(0 if self.cizgi else 22):
+            hz = 60 + (pi * 37) % 90
+            py = H + 40 - ((tt * hz + pi * 263) % (H + 80))
+            px = (pi * 211) % W + 26 * math.sin(tt * 1.3 + pi)
+            pr = 2 + pi % 4
+            pc = (90, 255, 160) if pi % 3 else (220, 235, 255)
+            sol = 0.35 + 0.25 * math.sin(tt * 3 + pi)
+            d.ellipse([px - pr, py - pr, px + pr, py + pr], fill=tuple(int(c * sol) + 10 for c in pc))
         si = self.bolum(tt)
         b = self.B[si]
         s0 = b["start"]
@@ -2162,7 +2359,7 @@ class Cizer:
                         pk = back_out((tt - wd[0]) / 0.18)
                         padx, pady = 14 * pk, 8 * pk
                         d.rounded_rectangle([x + 14 - padx, y - pady + 6, x + 14 + wid[i] + padx, y + size * 1.18 + pady],
-                                            radius=16, fill=GREEN)
+                                            radius=16, fill=TEBESIR_SARI if self.cizgi else GREEN)
                         d.text((x + 14, y), texts[i], font=f, fill=NAVY)
                     else:
                         col = WHITE if wd[0] < tt else (175, 186, 214)
@@ -2177,7 +2374,8 @@ class Cizer:
                 ld = ImageDraw.Draw(lay)
                 for j, (wdt, al) in enumerate([(260, 230), (120, 160), (60, 120)]):
                     x = -700 + (W + 1400) * ease_io(p - j * 0.06)
-                    ld.polygon([(x, 0), (x + wdt, 0), (x + wdt - 500, H), (x - 500, H)], fill=GREEN + (al,))
+                    ld.polygon([(x, 0), (x + wdt, 0), (x + wdt - 500, H), (x - 500, H)],
+                               fill=((60, 84, 74) if self.cizgi and j == 0 else (236, 242, 230) if self.cizgi else GREEN) + (al,))
                 img.alpha_composite(lay)
 
         img.alpha_composite(self.vig)
@@ -2228,6 +2426,32 @@ def sfx_ekle(pcm, hiz, bolumler):
             out.append(math.sin(2 * math.pi * f * t) * math.exp(-t * 14) * guc
                        + (rnd.uniform(-1, 1) * 2500 * math.exp(-t * 90)))
         return out
+
+    # arka planda hafif ritim (118 BPM): kick + hi-hat, sonda yavasca kisilir
+    def kick():
+        n = int(0.16 * hiz)
+        return [math.sin(2 * math.pi * (55 + 90 * math.exp(-j / hiz * 30)) * j / hiz) * math.exp(-j / hiz * 18) * 1500
+                for j in range(n)]
+
+    def hat():
+        n = int(0.05 * hiz)
+        out, prev = [], 0.0
+        for j in range(n):
+            x = rnd.uniform(-1, 1)
+            out.append((x - prev) * math.exp(-j / hiz * 70) * 420)
+            prev = x
+        return out
+
+    kk, hh = kick(), hat()
+    sure = len(ses) / hiz
+    vurus = 60 / 118
+    t = 0.3
+    bitis = max(0.5, sure - 0.6)
+    while t < bitis:
+        sol = clamp((bitis - t) / 1.5)
+        ekle(t, [v * sol for v in kk])
+        ekle(t + vurus / 2, [v * sol for v in hh])
+        t += vurus
 
     w, g = vuus(), gum()
     for i, b in enumerate(bolumler):
