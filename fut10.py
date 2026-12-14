@@ -3732,6 +3732,21 @@ def uret(d, yukle):
         mesaj(taslak_kontrol(veri) + "\n\nBegendiysen: onayla\nBegenmediysen: reddet")
         return
     if yukle:
+        try:
+            yt_token()
+        except RuntimeError as e:
+            # YouTube izni bitmis: videoyu bosa harcama, Telegram'a gonder ve bugun icin tekrar deneme
+            video_gonder(yol, "YouTube'a yuklenemedi (izin bitmis), video burada:\n" + ozet)
+            d["bekleyen_yayin"] = False
+            if not is_.get("_guncel"):
+                siradaki_is(d, tuket=True)
+            d["son_yayin"] = tr_simdi().strftime("%Y-%m-%d")
+            d["gecmis"] = (d["gecmis"] + [veri.get("baslik", "")])[-30:]
+            durum_yaz(d)
+            mesaj("YouTube izni bitmis, bu yuzden video yuklenmedi ama yukarida. Elle yukleyebilirsin. "
+                  "Izin yenilenene kadar bot her gun videoyu sana buradan gonderecek.")
+            print("YouTube izni yok:", str(e)[:120])
+            return
         vid = yt_yukle(yol, veri, d["gizlilik"])
         d["bekleyen_yayin"] = False
         if not is_.get("_guncel"):
