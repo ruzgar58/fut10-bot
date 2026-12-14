@@ -438,7 +438,13 @@ def model_sec(tur):
                   reverse=True)
     if not aday:
         raise RuntimeError(f"Uygun Gemini modeli bulunamadi ({tur}).")
-    return aday[:4]
+    if tur == "tts":
+        return aday[:4]
+    # kota dolarsa diye: en iyi 3 flash + en iyi 2 lite (lite'in gunluk kotasi daha genis) + 1 pro
+    flash = [m for m in aday if "flash" in m and "lite" not in m][:3]
+    lite = [m for m in aday if "lite" in m][:2]
+    pro = [m for m in aday if "pro" in m][:1]
+    return (flash + lite + pro) or aday[:4]
 
 
 def gemini_istek(modeller, govde):
@@ -466,6 +472,14 @@ def gemini_istek(modeller, govde):
             if r.status_code in (404, 400) and "not found" in r.text.lower():
                 break
             if r.status_code == 429:
+                try:  # hangi kota doldu, kayda yaz
+                    for det in r.json()["error"].get("details", []):
+                        for v in det.get("violations", []):
+                            print("  kota:", v.get("quotaId"), v.get("quotaValue"), v.get("quotaMetric"))
+                        if det.get("retryDelay"):
+                            print("  tekrar:", det["retryDelay"])
+                except Exception:
+                    print("  ", r.text[160:600].replace("\n", " "))
                 time.sleep(20)
                 break  # bu modelin kotasi dolu olabilir, siradakini dene
             raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
