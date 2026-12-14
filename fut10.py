@@ -469,7 +469,7 @@ def gemini_istek(modeller, govde):
             if r.status_code in (500, 503):
                 time.sleep(15 * (deneme + 1))
                 continue
-            if r.status_code in (404, 400) and "not found" in r.text.lower():
+            if r.status_code in (404, 400) and ("not found" in r.text.lower() or "no longer available" in r.text.lower()):
                 break
             if r.status_code == 429:
                 try:  # hangi kota doldu, kayda yaz
@@ -3682,8 +3682,9 @@ def guncel_is(d):
         m = re.search(r"\{.*\}", yazi, re.S)
         sonuc = json.loads(m.group(0)) if m else {}
     except Exception as e:
-        if "GEMINI_YOGUN" in str(e):
-            raise
+        if "GEMINI_YOGUN" in str(e):  # arama kotasi dolu: guncel konu yerine hazir konuyla devam
+            print("guncel konu atlandi (Google arama kotasi dolu)")
+            return None
         print("guncel konu bulunamadi:", e)
         return None
     if sonuc.get("bulunamadi") or not (sonuc.get("haberler") or sonuc.get("oyuncular")) or not sonuc.get("konu"):
