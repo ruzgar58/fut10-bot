@@ -41,6 +41,10 @@ VARSAYILAN_DURUM = {
 # =====================================================================
 # Durum
 # =====================================================================
+# Telegram'dan degistirilebilen video ayarlari (durum.json -> video_ayar)
+VIDEO_AYAR = {"maskot": True, "stil": "karisik", "ritim": True, "balon": ""}
+
+
 def durum_oku():
     d = dict(VARSAYILAN_DURUM)
     if os.path.exists(DURUM_DOSYA):
@@ -177,13 +181,18 @@ gizli / acik -> videolar gizli mi herkese acik mi yuklensin
 durum -> ayarlari gosterir
 sil -> bekleyen notlari siler
 taslak ac / taslak kapat -> gunluk videolar once onayina gelsin / dogrudan yuklensin
+maskot ac / maskot kapat -> videolardaki maskot Jeton
+stil cizgi / stil normal / stil karisik -> video tarzi (karisik: arada bir tahta tarzi)
+ritim ac / ritim kapat -> arka plandaki hafif ritim
+balon <soz> -> Jeton bir sonraki videoda bu sozu soyler (ornek: balon WALKOUT GELDI)
 
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
 
 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
-                    "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak"}
+                    "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
+                    "maskot", "stil", "ritim", "balon"}
 
 
 def durum_ozeti(d):
@@ -199,6 +208,9 @@ def durum_ozeti(d):
     if d.get("kuyruk"):
         satir.append(f"Bekleyen not/resim/klip: {len(d['kuyruk'])}")
     satir.append(f"Günlük video saati: {d.get('saat')}:00 · Son yayın: {d.get('son_yayin') or '-'}")
+    va = {**VIDEO_AYAR, **(d.get("video_ayar") or {})}
+    satir.append(f"Maskot: {'açık' if va.get('maskot', True) else 'kapalı'} · Stil: {va.get('stil', 'karisik')} · "
+                 f"Ritim: {'açık' if va.get('ritim', True) else 'kapalı'}" + (f" · Sıradaki balon: {va['balon']}" if va.get("balon") else ""))
     satir.append("Bot her 30 dakikada bir mesajlarını kontrol ediyor.")
     return "\n".join(satir)
 
@@ -212,7 +224,8 @@ def niyet_anla(metin, d):
                 "Mesajı şu komutlardan birine çevir ya da kısa cevap ver. Komutlar: onayla (taslağı YouTube'a yükle), "
                 "reddet (taslağı sil), yenile (son videoyu baştan yap), haber <not> (not ile video), arastir <konu> "
                 "(internetten araştırıp video), deneme (deneme videosu), yayinla (hemen video yükle), saat <0-23>, "
-                "durdur, baslat, taslak ac, taslak kapat, durum (durumu sor), yardim. "
+                "durdur, baslat, taslak ac, taslak kapat, maskot ac/kapat, stil cizgi/normal/karisik, ritim ac/kapat, "
+                "balon <maskotun söyleyeceği söz>, durum (durumu sor), yardim. "
                 "Kurallar: Kullanıcı açıkça yükle/onaylıyorum/olmuş yükle derse onayla. 'tamam', 'ok' gibi belirsiz "
                 "tek kelimeyi ONAY SAYMA; cevap ile ne yapmak istediğini sor. Yeni video konusu istiyorsa arastir <konu>. "
                 "Soru soruyorsa ya da sohbet ediyorsa komut boş, cevap alanına durumdan yararlanarak 1-2 cümle Türkçe "
@@ -311,6 +324,28 @@ def komutlari_isle(d):
                 mesaj(f"Gunluk yayin saati {s}:00 olarak ayarlandi.")
             except Exception:
                 mesaj("Ornek: saat 19")
+        elif kelime in ("maskot", "stil", "ritim", "balon"):
+            va = d.setdefault("video_ayar", {})
+            arg = geri.lower().replace("ı", "i").replace("ç", "c").replace("ş", "s").replace("ğ", "g").replace("ü", "u").replace("ö", "o")
+            if kelime == "balon":
+                if not geri:
+                    mesaj("Ornek: balon WALKOUT GELDİ (en fazla 4-5 kelime)")
+                else:
+                    va["balon"] = tr_upper(geri)[:28]
+                    mesaj(f"Tamam, Jeton bir sonraki videoda \"{va['balon']}\" diyecek.")
+            elif kelime == "stil":
+                st = "cizgi" if "ciz" in arg or "tahta" in arg else "normal" if "normal" in arg or "klasik" in arg else "karisik" if "kar" in arg else ""
+                if not st:
+                    mesaj("Ornek: stil cizgi / stil normal / stil karisik")
+                else:
+                    va["stil"] = st
+                    mesaj({"cizgi": "Videolar tahta (cizgi animasyon) tarzinda olacak.",
+                           "normal": "Videolar normal stadyum tarzinda olacak.",
+                           "karisik": "Videolar karisik: yaklasik ucte biri tahta tarzinda."}[st])
+            else:
+                ac = not any(k in arg for k in ("kapa", "kapat", "kaldir", "istemiyorum", "yok"))
+                va[kelime] = ac
+                mesaj(("Maskot Jeton " if kelime == "maskot" else "Arka plan ritmi ") + ("acik." if ac else "kapali."))
         elif kelime == "durdur":
             d["aktif"] = False
             mesaj("Gunluk yayin durduruldu. Tekrar baslatmak icin: baslat")
@@ -739,7 +774,11 @@ def metin_uret(is_):
         if veri.get("bolumler") and turkce_mi(veri):
             veri = turkce_duzelt(veri)
             # cesitlilik: videolarin yaklasik ucte biri cizgi (kara tahta / tebesir) tarzinda
-            veri.setdefault("stil", "cizgi" if random.random() < 0.35 else "normal")
+            st = VIDEO_AYAR.get("stil", "karisik")
+            veri.setdefault("stil", st if st in ("cizgi", "normal") else ("cizgi" if random.random() < 0.35 else "normal"))
+            if VIDEO_AYAR.get("balon"):
+                veri["maskot_balon"] = VIDEO_AYAR["balon"]
+                VIDEO_AYAR["_balon_kullanildi"] = True
             return veri
         print("Metin Türkçe karakter kontrolünden geçmedi, yeniden yazdırılıyor...")
     assert veri and veri.get("bolumler"), "Metin üretilemedi"
@@ -1769,19 +1808,42 @@ class Cizer:
         t = self._toplar[boy].rotate((x * 1.7) % 360, resample=Image.BICUBIC)
         img.alpha_composite(t, (int(x - boy / 2), int(y - boy / 2)))
 
+    def _coin_yagmuru(self, img, u, tohum):
+        """Kart kapilinca ustune FUT coin'leri yagar."""
+        rnd = random.Random(70 + tohum)
+        d = ImageDraw.Draw(img)
+        for i in range(22):
+            gecikme = rnd.uniform(0, 0.8)
+            t = u - gecikme
+            if t < 0:
+                continue
+            x = rnd.uniform(BX + 40, W - 40)
+            y = BY - 40 + 1500 * t * t + 260 * t
+            if y > 1460:
+                continue
+            r = rnd.uniform(16, 26)
+            w = abs(math.cos(t * rnd.uniform(6, 12) + i)) * r
+            d.ellipse([x - w - 2, y - r - 2, x + w + 2, y + r + 2], fill=NAVY)
+            d.ellipse([x - w, y - r, x + w, y + r], fill=ALTIN)
+            if w > 8:
+                d.ellipse([x - w * 0.6, y - r * 0.6, x + w * 0.6, y + r * 0.6], outline=ALTIN_KOYU, width=3)
+
     def _maskot(self, img, tt, b, si):
         """Jeton: paket acar (walkout), top sektirir, listede maddelere sut atar, karti kapar, TAKIP ET'e sutla basar.
         Hic durmaz: konusurken el kol hareketi, susunca top sektirir; ziplarken uzar, inince basilir."""
         ls = tt - b["start"]
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
-        if tur in ("taktik", "dizilis"):  # sahadaki oyuncularin ustune binmesin
+        if tur in ("taktik", "dizilis") or not VIDEO_AYAR.get("maskot", True):
             return
         ev_x, ev_y = W - 150, 1410  # ayaklarin yeri
         x, y, kosu, kol, bak = ev_x, ev_y, False, None, -0.6
+        don = 0.0
         gozluk, ifade, tekme = 0.0, "havali", 0.0
         egim, ziplama, flip = 0.0, None, 1.0
         sonra = []  # maskottan sonra cizilecek efektler
         balon = tr_upper(str(b.get("maskot") or "").strip())[:28]
+        if si == 0 and self.v.get("maskot_balon"):  # Telegram'dan verilen soz
+            balon = tr_upper(str(self.v["maskot_balon"]))[:28]
         if tur == "oyuncu" and not balon:
             balon = ["WALKOUT GELDİ", "BU KART SBC'YE GİTMEZ", "TOTW KAÇMAZ"][si % 3]
         konusuyor = self._konusuyor(tt)
@@ -1827,7 +1889,9 @@ class Cizer:
             else:
                 x, kosu, bak, gozluk, egim = kos(hedef, ev_x, 1.5, 2.2), True, 1, 1.0, -9
             sonra.append(lambda im: konfeti_ciz(im, ls - 1.25, W / 2 + 180, 900, 21 + si, 40))
-        elif tur == "kapanis" and ls < 1.7 and getattr(self, "_buton", None):  # TAKIP ET'E SUT
+        if tur == "oyuncu" and 1.3 < ls < 3.4:  # coin yagmuru
+            sonra.append(lambda im, u=ls - 1.3: self._coin_yagmuru(im, u, si))
+        elif tur == "kapanis" and ls < 2.1 and getattr(self, "_buton", None):  # TAKIP ET'E SUT
             bxc, byc = self._buton
             bxc -= 60
             gozluk, bak = 1.0, -1
@@ -1843,7 +1907,12 @@ class Cizer:
                 sonra.append(lambda im, tx=tx, ty=ty: self._top(im, tx, ty))
             else:
                 u = ls - 1.1
-                kol = "yukari"
+                kol, ifade = "yukari", "havali"
+                if 0.35 < u < 0.9:  # gol sevinci: geriye takla
+                    v = (u - 0.35) / 0.55
+                    y = ev_y - 230 * math.sin(math.pi * v)
+                    don = 360 * ease_io(v)
+                    ziplama = (1.45, 0.55)
                 tx, ty = bxc + 260 * u, byc - 300 * u + 1400 * u * u
                 sonra.append(lambda im, tx=tx, ty=ty: self._top(im, tx, ty))
                 sonra.append(lambda im, u=u: konfeti_ciz(im, u, bxc, byc, 31, 50))
@@ -1871,6 +1940,20 @@ class Cizer:
                     sonra.append(lambda im, tx=tx, ty=ty: self._top(im, tx, ty, 56))
                 if 0.25 < dt < 0.9:
                     sonra.append(lambda im, dt=dt, a=aktif: konfeti_ciz(im, dt - 0.25, BX + 70, BY + 40 + a * bloc_h + bloc_h / 2, 40 + a, 16, 0.5))
+            elif tur == "buyuk" and si > 0 and 0.6 <= ls < 1.6:  # ROVASATA
+                v = clamp((ls - 0.6) / 0.6)
+                y = ev_y - 240 * math.sin(math.pi * v)
+                don = -300 * ease_io(v) if v < 1 else 0
+                tekme, kol, ifade, bak = (1.0 if 0.35 < v < 0.75 else 0.0), "yukari", "sasir" if v < 0.4 else "havali", -1
+                ziplama = (0.6, 0.6)
+                if ls >= 0.95:  # top yaziya gider
+                    u = clamp((ls - 0.95) / 0.3)
+                    hx, hy_ = W / 2 + 120, BY + BH / 2
+                    tx, ty = x - 40 + (hx - x + 40) * u, ev_y - 260 + (hy_ - ev_y + 260) * u - 90 * math.sin(math.pi * u)
+                    if u < 1:
+                        sonra.append(lambda im, tx=tx, ty=ty: self._top(im, tx, ty))
+                    else:
+                        sonra.append(lambda im: konfeti_ciz(im, ls - 1.25, W / 2 + 120, BY + BH / 2, 51 + si, 30))
             elif tur == "buyuk":
                 kol, ifade = "isaret", "havali"
                 y = ev_y - 30 * abs(math.sin(vurus))
@@ -1907,7 +1990,11 @@ class Cizer:
         sx_ *= max(0.12, flip)
         m = m.resize((max(2, int(mw * sx_)), max(2, int(mh * sy_))), Image.BILINEAR)
         ayak = 304 * sc * sy_
-        if abs(egim) > 0.5:
+        if abs(don) > 0.5:  # takla: govdenin ortasi etrafinda doner
+            m2 = m.rotate(don, resample=Image.BICUBIC, expand=True)
+            ayak = ayak + (m2.height - m.height) / 2
+            m = m2
+        elif abs(egim) > 0.5:
             m2 = m.rotate(egim, resample=Image.BICUBIC, expand=True, center=(m.width / 2, ayak))
             ayak += (m2.height - m.height) / 2
             m = m2
@@ -1931,7 +2018,8 @@ class Cizer:
             f = anton(int(90 + 20 * back_out(clamp(u / 0.3))))
             ImageDraw.Draw(img).text((W / 2 + 60, 1010 - 150 * u), "+1", font=f, fill=ALTIN, anchor="mm",
                                      stroke_width=6, stroke_fill=NAVY)
-        b0 = 2.25 if tur == "oyuncu" else 1.75 if tur == "kapanis" else 2.6 if (tur == "buyuk" and si == 0) else 0.75
+        b0 = (2.25 if tur == "oyuncu" else 2.2 if tur == "kapanis" else 2.6 if (tur == "buyuk" and si == 0)
+              else 1.7 if tur == "buyuk" else 0.75)
         if balon and b0 < ls < b0 + 2.6:
             k = back_out(clamp((ls - b0) / 0.3))
             bl = balon_ciz(balon)
@@ -2173,6 +2261,11 @@ class Cizer:
         sc = 1 + 0.45 * (1 - ease_out(k)) + (0.025 * math.sin((tt - b["start"]) * 7) if k > 1 else 0)
         f = anton(int(boy * sc))
         cx, cy = W / 2, BY + BH / 2
+        vur = tt - b["start"] - 1.25
+        if not ilk and VIDEO_AYAR.get("maskot", True) and 0 < vur < 0.4:  # rovasata topu carpti
+            cx += 22 * math.sin(vur * 90) * (1 - vur / 0.4)
+            sc *= 1 + 0.08 * (1 - vur / 0.4)
+            f = anton(int(boy * sc))
         self._isin_ciz(img, tt, cx, cy, 1300, clamp(k))
         lh = int(boy * 1.08 * sc)
         y0 = cy - lh * len(satirlar) / 2 + lh / 2
@@ -2892,7 +2985,7 @@ def sfx_ekle(pcm, hiz, bolumler):
     vurus = 60 / 118
     t = 0.3
     bitis = max(0.5, sure - 0.6)
-    while t < bitis:
+    while t < bitis and VIDEO_AYAR.get("ritim", True):
         sol = clamp((bitis - t) / 1.5)
         ekle(t, [v * sol for v in kk])
         ekle(t + vurus / 2, [v * sol for v in hh])
@@ -3640,6 +3733,7 @@ def uret(d, yukle):
 
 def calistir(mod):
     d = durum_oku()
+    VIDEO_AYAR.update(d.get("video_ayar") or {})
     try:
         isler = komutlari_isle(d) if mod == "tick" else [mod]
         durum_yaz(d)
@@ -3707,6 +3801,8 @@ def calistir(mod):
         mesaj(f"HATA: {str(e)[:900]}")
         raise
     finally:
+        if VIDEO_AYAR.pop("_balon_kullanildi", False):
+            d.setdefault("video_ayar", {})["balon"] = ""
         durum_yaz(d)
 
 
