@@ -474,6 +474,13 @@ DİL KURALLARI (çok önemli):
 - PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
   "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
   Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
+- MİZAH (öğretici + eğlenceli): Kanalın maskotu "Jeton": altın bir coin'den çıkmış, kollu bacaklı küçük bir çizgi karakter;
+  videoda ekranda koşturup kartları kapmaya çalışıyor. Her videoda bilgiyi bozmadan TEK bir zekice, hafif espri yap:
+  FC oyuncularının bildiği durumlar üzerine (paket şansı, cüzdanın boşalması, yem kartlar, son dakika golü, transfer
+  piyasasında fiyatın uçması gibi). Hakaret, argo, laubali hitap yok; espri kısa olsun, bilgiye yer açsın.
+- Her bölüme "maskot" alanı ekle: Jeton'un konuşma balonunda çıkacak, en fazla 4 kelimelik komik tepki, BÜYÜK HARF ve doğru
+  Türkçe karakterli (örnek: "BU KART BENİM!", "CÜZDANIM AĞLIYOR", "YEM KART MI? BEN Mİ?", "PAS VER BANA!", "HEMEN KAPTIM!").
+  Oyuncu kartı bölümlerinde mutlaka olsun; konuşmada söylenen şeyle ilgili olsun, her bölümde farklı olsun.
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
@@ -541,7 +548,7 @@ Sadece şu JSON'u döndür:
  "kapak":{"ust":"...","ana":"...","vurgu":"..."},
  "aciklama":"2-3 cümlelik video açıklaması",
  "etiketler":["fc27","ultimate team", "..."],
- "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","gorsel":{...}}]}"""
+ "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","maskot":"EN FAZLA 4 KELİME","gorsel":{...}}]}"""
 
 TR_HARF = set("çğıöşüÇĞİÖŞÜ")
 
@@ -1426,6 +1433,78 @@ def tebesir_karalama(boy, tur, rnd):
     return _tebesir_doku(im)
 
 
+# ---------- maskot: "Jeton" (altin coin'den cikmis cizgi karakter, kanala ozel tasarim)
+ALTIN, ALTIN_KOYU = (255, 197, 49), (176, 125, 0)
+
+
+def maskot_ciz(t, kosu=False, konus=0.0, bak=0.0, kol="normal", kirp=False):
+    S = 280
+    im = Image.new("RGBA", (S, S + 56), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy, r = S / 2, 120, 86
+    sal = math.sin(t * 18) if kosu else 0.0
+    # bacaklar
+    for i, bx in enumerate((cx - 26, cx + 26)):
+        a = (sal if i == 0 else -sal) * 0.6
+        ex, ey = bx + 50 * math.sin(a), cy + r + 66 * math.cos(a)
+        d.line([(bx, cy + r - 8), (ex, ey)], fill=NAVY, width=12)
+        d.ellipse([ex - 22 + (6 if bak >= 0 else -6), ey - 9, ex + 22 + (6 if bak >= 0 else -6), ey + 11], fill=(235, 60, 60), outline=NAVY, width=4)
+    # kollar
+    def kol_ciz(sx, sy, ex, ey):
+        d.line([(sx, sy), (ex, ey)], fill=NAVY, width=11)
+        d.ellipse([ex - 15, ey - 15, ex + 15, ey + 15], fill=WHITE, outline=NAVY, width=4)
+    if kol == "salla":
+        kol_ciz(cx - r + 6, cy + 10, cx - r - 40, cy + 60)
+        w = math.sin(t * 12) * 0.6
+        kol_ciz(cx + r - 6, cy + 10, cx + r + 50 * math.cos(-1.1 + w), cy + 10 + 70 * math.sin(-1.1 + w))
+    elif kol == "isaret":
+        kol_ciz(cx - r + 6, cy + 5, cx - r - 72, cy - 30)
+        kol_ciz(cx + r - 6, cy + 10, cx + r + 30, cy + 64)
+    elif kol == "yukari":
+        kol_ciz(cx - r + 6, cy, cx - r - 30, cy - 80)
+        kol_ciz(cx + r - 6, cy, cx + r + 30, cy - 80)
+    else:
+        kol_ciz(cx - r + 6, cy + 10, cx - r - 34 - 14 * sal, cy + 64)
+        kol_ciz(cx + r - 6, cy + 10, cx + r + 34 + 14 * sal, cy + 64)
+    # govde (coin)
+    d.ellipse([cx - r - 5, cy - r - 5, cx + r + 5, cy + r + 5], fill=NAVY)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ALTIN)
+    d.ellipse([cx - r + 12, cy - r + 12, cx + r - 12, cy + r - 12], outline=ALTIN_KOYU, width=6)
+    d.ellipse([cx - r + 22, cy - r + 16, cx - 10, cy - 22], fill=(255, 232, 150))  # parlama
+    # yuz
+    px = 7 * bak
+    for ex in (cx - 30, cx + 30):
+        if kirp:
+            d.line([(ex - 14, cy - 12), (ex + 14, cy - 12)], fill=NAVY, width=6)
+        else:
+            d.ellipse([ex - 17, cy - 38, ex + 17, cy + 10], fill=WHITE, outline=NAVY, width=4)
+            d.ellipse([ex - 8 + px, cy - 22, ex + 8 + px, cy - 2], fill=NAVY)
+            d.ellipse([ex - 3 + px, cy - 19, ex + 2 + px, cy - 13], fill=WHITE)
+    for ex in (cx - 52, cx + 52):
+        d.ellipse([ex - 12, cy + 8, ex + 12, cy + 22], fill=(255, 140, 120))
+    if konus > 0.05:
+        h = 8 + 26 * konus
+        d.ellipse([cx - 20, cy + 22, cx + 20, cy + 22 + h], fill=(110, 30, 30), outline=NAVY, width=4)
+        d.ellipse([cx - 9, cy + 20 + h * 0.6, cx + 9, cy + 22 + h], fill=(240, 100, 110))
+    else:
+        d.arc([cx - 26, cy + 4, cx + 26, cy + 44], 20, 160, fill=NAVY, width=6)
+    return im
+
+
+def balon_ciz(metin, olcek=1.0):
+    f = mont(int(36 * olcek) or 1, 900)
+    tmp = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
+    tw = tmp.textlength(metin, font=f)
+    w, h = int(tw + 56 * olcek), int(84 * olcek)
+    im = Image.new("RGBA", (w + 10, h + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([4, 4, w + 4, h + 4], radius=int(30 * olcek), fill=WHITE, outline=NAVY, width=5)
+    d.polygon([(w - 70 * olcek, h), (w - 30 * olcek, h), (w - 20 * olcek, h + 34)], fill=WHITE)
+    d.line([(w - 70 * olcek, h + 3), (w - 20 * olcek, h + 34), (w - 30 * olcek, h + 3)], fill=NAVY, width=5)
+    d.text((w / 2 + 4, h / 2 + 4), metin, font=f, fill=NAVY, anchor="mm")
+    return im
+
+
 class Cizer:
     def __init__(self, veri, toplam):
         random.seed(7)
@@ -1497,6 +1576,69 @@ class Cizer:
         if guc < 1:
             r.putalpha(r.getchannel("A").point(lambda v: int(v * guc)))
         img.alpha_composite(r, (int(cx - boy / 2), int(cy - boy / 2)))
+
+    def _konusuyor(self, tt):
+        return any(w[0] <= tt < w[1] for w in self.kel)
+
+    def _maskot(self, img, tt, b, si):
+        ls = tt - b["start"]
+        tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
+        ev_x, ev_y = W - 150, 1410  # ayaklarin yeri
+        x, y, kosu, kol, bak = ev_x, ev_y, False, "normal", -0.6
+        balon = str(b.get("maskot") or "").strip().upper()[:28]
+        if tur == "oyuncu" and not balon:
+            balon = ["BU KART BENİM!", "HEMEN KAPTIM!", "SEPETE ATTIM!"][si % 3]
+        if ls < 0.6:  # kosarak gelir
+            k = ease_out(clamp(ls / 0.6))
+            x, kosu, bak = W + 170 + (ev_x - W - 170) * k, True, -1
+        elif tur == "oyuncu" and ls < 2.1:
+            hedef = W / 2 + 250
+            if ls < 1.0:  # karta kosar
+                x, kosu, bak = ev_x + (hedef - ev_x) * ease_io((ls - 0.6) / 0.4), True, -1
+            elif ls < 1.5:  # ziplar ve kapar
+                u = (ls - 1.0) / 0.5
+                x, y, kol, bak = hedef, ev_y - 190 * math.sin(math.pi * u), "yukari", -1
+            else:  # geri doner
+                x, kosu, bak = hedef + (ev_x - hedef) * ease_io((ls - 1.5) / 0.6), True, 1
+        else:
+            kol = {"liste": "isaret", "kapanis": "salla", "taktik": "isaret"}.get(tur, "normal")
+            if tur == "buyuk" and si == 0:
+                y = ev_y - 46 * abs(math.sin(ls * 6))
+                kol = "yukari"
+            else:
+                y = ev_y - 8 * abs(math.sin(ls * 4))
+        konus = (0.5 + 0.5 * math.sin(tt * 26)) if self._konusuyor(tt) else 0.0
+        kirp = (tt % 3.1) < 0.12
+        m = maskot_ciz(tt, kosu, konus, bak, kol, kirp)
+        if x > ev_x + 5 and kosu:  # saga bakarak kosarken aynala
+            pass
+        sc = 0.95
+        m = m.resize((int(m.width * sc), int(m.height * sc)), Image.BILINEAR)
+        # golge
+        gl = Image.new("RGBA", (180, 40), (0, 0, 0, 0))
+        ImageDraw.Draw(gl).ellipse([0, 0, 180, 40], fill=(0, 0, 0, 90))
+        img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(6)), (int(x - 90), int(ev_y - 14)))
+        img.alpha_composite(m, (int(x - m.width / 2), int(y - m.height + 6)))
+        # +1 (kart kapildi)
+        if tur == "oyuncu" and 1.25 < ls < 2.1:
+            u = (ls - 1.25) / 0.85
+            f = anton(int(90 + 20 * back_out(clamp(u / 0.3))))
+            ImageDraw.Draw(img).text((W / 2 + 60, 1010 - 150 * u), "+1", font=f, fill=ALTIN, anchor="mm",
+                                     stroke_width=6, stroke_fill=NAVY)
+        # konusma balonu
+        b0 = 2.15 if tur == "oyuncu" else 0.75
+        if balon and b0 < ls < b0 + 2.6:
+            k = back_out(clamp((ls - b0) / 0.3))
+            bl = balon_ciz(balon)
+            if k < 0.98 or k > 1.02:
+                bl = bl.resize((max(1, int(bl.width * k)), max(1, int(bl.height * k))), Image.BILINEAR)
+            bx = min(W - 24 - bl.width, x + 40 - bl.width)
+            by = y - m.height - bl.height + 10
+            if tur == "kapanis":  # butonlarin ustune binmesin: panelin ustune
+                bx, by = W - 40 - bl.width, BY + 30
+            elif tur == "buyuk":  # buyuk yazinin altina, maskotun soluna
+                bx, by = x - m.width / 2 - bl.width + 30, y - m.height * 0.62
+            img.alpha_composite(bl, (int(max(24, bx)), int(by)))
 
     def _kamera(self, img, tt, b):
         """Bolum basinda vurus (zoom + sarsinti), bolum boyunca yavas yaklasma."""
@@ -1765,8 +1907,8 @@ class Cizer:
             d.ellipse([x - r, y - r, x + r, y + r], fill=GREEN)
             d.text((x, y), str(i + 1), font=anton(int(max(1, 54 * r / 40))), fill=NAVY, anchor="mm")
             f = mont(46, 800)
-            satirlar = satir_bol(d, tr_upper(m), f, BW - 200)[:2]
-            if len(satirlar) == 2 and d.textlength(satirlar[1], font=f) > BW - 200:
+            satirlar = satir_bol(d, tr_upper(m), f, BW - 360)[:2]
+            if len(satirlar) == 2 and d.textlength(satirlar[1], font=f) > BW - 360:
                 f = mont(38, 800)
             lh = 58
             ty = y - lh * len(satirlar) / 2
@@ -1885,7 +2027,7 @@ class Cizer:
         a.paste(rc.getchannel("A").point(lambda v: v * 110 // 255), (PAD, PAD))
         glow = Image.new("RGBA", a.size, TEMALAR[kart_temasi(g.get("kart"))][2] + (0,))
         glow.putalpha(a.filter(ImageFilter.GaussianBlur(30)))
-        cx = (W - rc.width) // 2
+        cx = (W - rc.width) // 2 + (int(14 * math.sin(tt * 70)) if 1.3 < ls < 1.55 else 0)
         bilgi_h = 190 if g.get("resim") else 0
         cy = int(BY + (BH - rc.height - bilgi_h) / 2 + (1 - p) * 700 + 8 * math.sin(tt * 2.6))
         self._isin_ciz(img, tt, W / 2, cy + rc.height / 2, 1350, clamp(p))
@@ -2307,6 +2449,10 @@ class Cizer:
                 self.g_buyuk(img, tt, b, si == 0)
         except Exception as e:
             print("gorsel hatasi:", e)
+        try:
+            self._maskot(img, tt, b, si)
+        except Exception as e:
+            print("maskot hatasi:", e)
         img = self._kamera(img, tt, b)
         img.alpha_composite(self.topbar, (0, 0))
         d = ImageDraw.Draw(img)
@@ -2463,6 +2609,8 @@ def sfx_ekle(pcm, hiz, bolumler):
             ekle(max(0.0, b["start"] - 0.42), w)
         if (b.get("gorsel") or {}).get("tur") == "oyuncu":
             ekle(b["start"] + 0.45, g)
+            ekle(b["start"] + 1.3, [math.sin(2 * math.pi * (700 + 900 * j / (0.09 * hiz)) * j / hiz) * 3200 * (1 - j / (0.09 * hiz))
+                                    for j in range(int(0.09 * hiz))])
     return ses.tobytes()
 
 
