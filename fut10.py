@@ -3472,11 +3472,78 @@ PEXELS_SORGU = {
 }
 
 
+MIXKIT_ANAHTAR = {
+    "gol": ["goal", "scor"], "sut": ["shoot", "shot", "penalty", "kick"], "pas": ["pass", "match", "play"],
+    "dripling": ["dribbl", "one on one", "skill"], "kaleci": ["goalkeeper", "save", "penalty"],
+    "savunma": ["one on one", "defen", "tackle", "match"], "korner": ["corner", "match", "play"],
+    "serbest_vurus": ["free kick", "kick"], "taraftar": ["fan", "cheer", "stadium"], "stadyum": ["stadium", "field"],
+    "antrenman": ["training", "juggl"], "sevinc": ["celebrat", "cheer", "goal"],
+}
+_MIXKIT_LISTE = None
+
+
+def _video_kes(kaynak, b, si):
+    sure = max(1.0, b["end"] - b["start"]) + 0.6
+    dizin = os.path.join(CIKTI, f"px_{si}")
+    shutil.rmtree(dizin, ignore_errors=True)
+    os.makedirs(dizin)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", kaynak, "-t", f"{sure:.2f}",
+                    "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
+                    "-q:v", "3", os.path.join(dizin, "%04d.jpg")], check=True, timeout=240)
+    return sorted(os.path.join(dizin, x) for x in os.listdir(dizin))
+
+
+def mixkit_hazirla(veri):
+    """Anahtar gerektirmeyen yedek: Mixkit'in ucretsiz futbol videolari (lisansi videolarda kullanima izin verir)."""
+    global _MIXKIT_LISTE
+    ffmpeg_hazirla()
+    ua = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
+    if _MIXKIT_LISTE is None:
+        _MIXKIT_LISTE = []
+        for sayfa in ("", "?page=2", "?page=3"):
+            try:
+                html = requests.get("https://mixkit.co/free-stock-video/soccer/" + sayfa, headers=ua, timeout=20).text
+                for slug, vid in re.findall(r'href="/free-stock-video/([a-z0-9\-]+)-(\d{4,6})/"', html):
+                    if vid not in [x[1] for x in _MIXKIT_LISTE] and not any(k in slug for k in ("american", "rugby", "table")):
+                        _MIXKIT_LISTE.append((slug.replace("-", " "), vid))
+            except Exception as e:
+                print("mixkit okunamadi:", str(e)[:120])
+    if not _MIXKIT_LISTE:
+        return
+    kul = set()
+    for si, b in enumerate(veri["bolumler"]):
+        tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
+        if tur in ("oyuncu", "kapanis", "klip", "ekran") or b.get("_vid_kareler"):
+            continue
+        anah = MIXKIT_ANAHTAR.get(str(b.get("sahne", "")).lower().strip(), ["match", "game", "play"])
+        aday = [x for x in _MIXKIT_LISTE if x[1] not in kul and any(a in x[0] for a in anah)] or \
+               [x for x in _MIXKIT_LISTE if x[1] not in kul and ("match" in x[0] or "game" in x[0])]
+        if not aday:
+            continue
+        ad, vid = random.choice(aday[:8])
+        kul.add(vid)
+        try:
+            kaynak = os.path.join(CIKTI, f"mx_{si}.mp4")
+            for boy in ("1080", "720", "360"):
+                r = requests.get(f"https://assets.mixkit.co/videos/{vid}/{vid}-{boy}.mp4", headers=ua, timeout=60)
+                if r.status_code == 200 and len(r.content) > 100000:
+                    open(kaynak, "wb").write(r.content)
+                    break
+            else:
+                continue
+            kareler = _video_kes(kaynak, b, si)
+            if kareler:
+                b["_vid_kareler"] = kareler
+                print(f"mixkit: bolum {si} '{ad}' ({len(kareler)} kare)")
+        except Exception as e:
+            print("mixkit videosu alinamadi:", str(e)[:150])
+
+
 def pexels_hazirla(veri):
     """Bolumlerin arkasina gercek futbol videosu (Pexels, ucretsiz) koyar: her bolum icin uygun video bulunur,
     bolum suresi kadar kesilip dikey kareye cevrilir. Anahtar yoksa ya da hata olursa sessizce atlanir."""
     if not PEXELS_KEY:
-        return
+        return mixkit_hazirla(veri)
     ffmpeg_hazirla()
     kul = set()
     for si, b in enumerate(veri["bolumler"]):
@@ -3510,20 +3577,14 @@ def pexels_hazirla(veri):
                 with open(kaynak, "wb") as fh:
                     for parca in rr.iter_content(1 << 20):
                         fh.write(parca)
-            sure = max(1.0, b["end"] - b["start"]) + 0.6
-            dizin = os.path.join(CIKTI, f"px_{si}")
-            shutil.rmtree(dizin, ignore_errors=True)
-            os.makedirs(dizin)
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", kaynak, "-t", f"{sure:.2f}",
-                            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
-                            "-q:v", "3", os.path.join(dizin, "%04d.jpg")], check=True, timeout=240)
-            kareler = sorted(os.path.join(dizin, x) for x in os.listdir(dizin))
+            kareler = _video_kes(kaynak, b, si)
             if kareler:
                 b["_vid_kareler"] = kareler
                 veri["_pexels"] = True
                 print(f"pexels: bolum {si} '{sorgu}' -> {v['id']} ({len(kareler)} kare)")
         except Exception as e:
             print("pexels videosu alinamadi:", str(e)[:150])
+    mixkit_hazirla(veri)
 
 
 EA_SAYFALAR = ["https://www.ea.com/games/ea-sports-fc/fc-27",
