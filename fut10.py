@@ -555,8 +555,11 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
   {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
-  Her bölüme ayrıca "sahne" alanı ekle: arkada oynayacak GERÇEK maç görüntüsünün türü, konuşmaya uygun olanı seç:
-  gol | sut | pas | dripling | kaleci | savunma | korner | serbest_vurus | taraftar | stadyum | antrenman | sevinc
+  Her bölüme ayrıca "sahne" alanı ekle: arkada oynayacak GERÇEK maç görüntüsünün türü. Konuşmada anlatılan hareketle
+  BİREBİR aynı olsun (korner anlatılıyorsa korner, kaleci anlatılıyorsa kaleci, şut anlatılıyorsa sut):
+  gol | sut | pas | dripling | kaleci | savunma | korner | serbest_vurus | penalti | taraftar | stadyum | sevinc | yok
+  Tuş/menü/kadro/SBC/fiyat anlatılıyorsa ya da birebir uyan bir sahne yoksa "yok" yaz (o zaman arkada FC 27 görseli
+  çıkar). Emin değilsen "yok" seç; alakasız görüntü göstermekten iyidir.
   Videonun arka planında gerçek FC 27 oyun görüntüleri olacak; çizim/animasyon saha görseli YOK. Durumu konuşmayla net
   anlat, ekranda "buyuk" (kısa vurucu yazı), "liste" (adımlar) ve "kumanda" (tuş) görselleriyle destekle.
   TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
@@ -3512,16 +3515,16 @@ PEXELS_SORGU = {
     "gol": "soccer goal", "sut": "soccer shot on goal", "pas": "soccer passing ball", "dripling": "soccer dribbling",
     "kaleci": "goalkeeper save", "savunma": "soccer tackle defender", "korner": "soccer corner kick",
     "serbest_vurus": "soccer free kick", "taraftar": "football fans stadium", "stadyum": "football stadium",
-    "antrenman": "soccer training", "sevinc": "soccer goal celebration",
+    "antrenman": "soccer training", "sevinc": "soccer goal celebration", "penalti": "soccer penalty kick",
 }
 
 
 MIXKIT_ANAHTAR = {
-    "gol": ["goal", "scor"], "sut": ["shoot", "shot", "penalty", "kick"], "pas": ["pass", "match", "play"],
-    "dripling": ["dribbl", "one on one", "skill"], "kaleci": ["goalkeeper", "save", "penalty"],
-    "savunma": ["one on one", "defen", "tackle", "match"], "korner": ["corner", "match", "play"],
-    "serbest_vurus": ["free kick", "kick"], "taraftar": ["fan", "cheer", "stadium"], "stadyum": ["stadium", "field"],
-    "antrenman": ["training", "juggl"], "sevinc": ["celebrat", "cheer", "goal"],
+    "gol": ["goal", "scor"], "sut": ["shoot", "shot", "strike"], "pas": ["pass"],
+    "dripling": ["dribbl", "one on one"], "kaleci": ["goalkeeper", "save"],
+    "savunma": ["one on one", "defen", "tackle"], "korner": ["corner"],
+    "serbest_vurus": ["free kick"], "taraftar": ["fan", "cheer", "crowd"], "stadyum": ["stadium"],
+    "antrenman": ["training", "juggl"], "sevinc": ["celebrat"], "penalti": ["penalty"],
 }
 _MIXKIT_LISTE = None
 
@@ -3559,7 +3562,10 @@ def mixkit_hazirla(veri):
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
         if tur in ("oyuncu", "kapanis", "klip", "ekran") or b.get("_vid_kareler"):
             continue
-        anah = MIXKIT_ANAHTAR.get(str(b.get("sahne", "")).lower().strip(), ["match", "game", "play"])
+        sahne = str(b.get("sahne", "")).lower().strip()
+        anah = MIXKIT_ANAHTAR.get(sahne)
+        if not anah:  # "yok" ya da bilinmeyen: alakasiz video yerine FC 27 gorseli kalsin
+            continue
         amator = ("training", "park", "boy", "girl", "kid", "child", "street", "freestyle", "juggl", "beach",
                   "turf", "spinning", "helmet", "teen", "family", "sofa", "urban")
         istisna = str(b.get("sahne", "")).lower() == "antrenman"
@@ -3572,7 +3578,8 @@ def mixkit_hazirla(veri):
                 p_ -= sum(6 for a in amator if a in ad_)
             return p_
         aday = sorted([x for x in _MIXKIT_LISTE if x[1] not in kul], key=puan, reverse=True)
-        aday = [x for x in aday if puan(x) > 0][:6] or aday[:3]
+        # sadece basligi sahneyle birebir eslesen videolar (yoksa bu bolumde video yok, FC 27 gorseli kalir)
+        aday = [x for x in aday if any(a in x[0] for a in anah) and puan(x) > 0][:6]
         if not aday:
             continue
         ad, vid = random.choice(aday)
@@ -3605,7 +3612,9 @@ def pexels_hazirla(veri):
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
         if tur in ("oyuncu", "kapanis", "klip", "ekran"):
             continue
-        sorgu = PEXELS_SORGU.get(str(b.get("sahne", "")).lower().strip(), "soccer match")
+        sorgu = PEXELS_SORGU.get(str(b.get("sahne", "")).lower().strip())
+        if not sorgu:
+            continue
         try:
             vids = []
             for yon in ("portrait", "landscape"):
