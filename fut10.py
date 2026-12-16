@@ -1931,6 +1931,28 @@ class Cizer:
                 self.karalama_v.append([(tebesir_karalama(130, t, random.Random(hash(t) % 97 + k)), xy)
                                         for t, xy in (("top", (W - 200, 150)), ("yildiz", (70, 1690)),
                                                       ("ok", (W - 210, 1680)), ("unlem", (440, 160)))])
+        # gercek oyun goruntuleri (EA resmi): varsa animasyonlu arka planin yerine gecer
+        self.ea = []
+        for yol in (veri.get("_ea_resimler") or [])[:6]:
+            try:
+                im = Image.open(yol).convert("RGB")
+                hs = int(H * 1.12)
+                self.ea.append(im.resize((int(im.width * hs / im.height), hs), Image.LANCZOS))
+            except Exception as e:
+                print("ea gorsel acilamadi:", e)
+        if self.ea:
+            self.cizgi = False
+            ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            od = ImageDraw.Draw(ov)
+            for y in range(H):  # ust ve alt koyu (yazilar okunsun), orta acik
+                if y < 620:
+                    a = 0.82 - 0.5 * (y / 620)
+                elif y > 1250:
+                    a = 0.3 + 0.62 * clamp((y - 1250) / 420)
+                else:
+                    a = 0.3
+                od.line([(0, y), (W, y)], fill=(4, 8, 18, int(255 * a)))
+            self.ea_ust = ov
         self.yabanci = set()
         for b in self.B:
             g = b.get("gorsel") or {}
@@ -2441,7 +2463,8 @@ class Cizer:
             cx += 22 * math.sin(vur * 90) * (1 - vur / 0.4)
             sc *= 1 + 0.08 * (1 - vur / 0.4)
             f = anton(int(boy * sc))
-        self._isin_ciz(img, tt, cx, cy, 1300, clamp(k))
+        if not self.ea:
+            self._isin_ciz(img, tt, cx, cy, 1300, clamp(k))
         lh = int(boy * 1.08 * sc)
         y0 = cy - lh * len(satirlar) / 2 + lh / 2
         for i, s in enumerate(satirlar):
@@ -3109,6 +3132,21 @@ class Cizer:
         else:
             img.alpha_composite(panel, (BX, BY))
 
+    def _ea_arka(self, si, tt, b):
+        """Gercek oyun goruntusu: yavas kaydirma + yaklasma (belgesel/yayin hissi)."""
+        im = self.ea[si % len(self.ea)]
+        dur = max(1.0, b["end"] - b["start"])
+        p = clamp((tt - b["start"] + 0.3) / (dur + 0.3))
+        ch = im.height / (1 + 0.12 * ease_io(p))
+        cw = ch * W / H
+        bas, son = (0.3, 0.7) if si % 2 == 0 else (0.7, 0.3)
+        mx = (bas + (son - bas) * ease_io(p)) * im.width
+        x0 = max(0, min(im.width - cw, mx - cw / 2))
+        y0 = (im.height - ch) / 2
+        kare = im.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((W, H), Image.BILINEAR).convert("RGBA")
+        kare.alpha_composite(self.ea_ust)
+        return kare
+
     # ---------- kare
     def kapak(self):
         if "_kapak" not in self.kartlar:
@@ -3130,8 +3168,13 @@ class Cizer:
 
     def _kare(self, fi):
         tt = fi / FPS
-        img = self.bg.copy()
-        if self.cizgi:
+        si_ = self.bolum(tt)
+        tur_ = str(self.B[si_].get("gorsel", {}).get("tur", "buyuk"))
+        gercek = bool(self.ea) and tur_ not in ("mac", "klip", "ekran")
+        img = self._ea_arka(si_, tt, self.B[si_]) if gercek else self.bg.copy()
+        if gercek:
+            pass
+        elif self.cizgi:
             for ki, (kim, (kx, ky)) in enumerate(self.karalama_v[int(tt * FPS) // 4 % 3]):
                 kk = clamp((tt - 0.2 - ki * 0.25) / 0.5)
                 if kk > 0:
@@ -3145,7 +3188,7 @@ class Cizer:
             sx = int((tt * 180) % W)
             img.alpha_composite(self.streaks.crop((sx, 0, sx + W, H)))
         d = ImageDraw.Draw(img)
-        for pi in range(0 if self.cizgi else 22):
+        for pi in range(0 if (self.cizgi or gercek) else 22):
             hz = 60 + (pi * 37) % 90
             py = H + 40 - ((tt * hz + pi * 263) % (H + 80))
             px = (pi * 211) % W + 26 * math.sin(tt * 1.3 + pi)
@@ -3363,6 +3406,63 @@ def sfx_ekle(pcm, hiz, bolumler):
             ekle(b["start"] + 1.3, [math.sin(2 * math.pi * (700 + 900 * j / (0.09 * hiz)) * j / hiz) * 3200 * (1 - j / (0.09 * hiz))
                                     for j in range(int(0.09 * hiz))])
     return ses.tobytes()
+
+
+EA_SAYFALAR = ["https://www.ea.com/games/ea-sports-fc/fc-27",
+               "https://www.ea.com/games/ea-sports-fc/fc-27/news"]
+
+
+def ea_gorsel_topla(adet=6):
+    """EA'nin resmi FC 27 sayfalarindaki gercek oyun ekran goruntulerini indirir (en yenileri once).
+    Logo, ikon ve yazili grafikler alinmaz. Hata olursa bos liste: video animasyonlu arka planla devam eder."""
+    ua = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
+    bulunan, gorulen = [], set()
+
+    def tara(html):
+        for u in re.findall(r"https://drop-assets\.ea\.com/images/[A-Za-z0-9/_\-%.]+?\.(?:png|jpg|jpeg)", html):
+            ad = u.rsplit("/", 1)[-1].lower()
+            if u in gorulen or any(x in ad for x in ("logo", "esrb", "icon", "devnotes", "nested", "badge", "rating")):
+                continue
+            gorulen.add(u)
+            # gercek mac goruntusu ("clean"/"hires") once, key art sonra
+            oncelik = 0 if ("clean" in ad or "hires" in ad or "gameplay" in ad) else 1 if "key" in ad else 2
+            bulunan.append((oncelik, len(bulunan), u))
+
+    try:
+        ana = requests.get(EA_SAYFALAR[0], headers=ua, timeout=20).text
+        tara(ana)
+        haber = requests.get(EA_SAYFALAR[1], headers=ua, timeout=20).text
+        tara(haber)
+        linkler = []
+        for l in re.findall(r'href="(/games/ea-sports-fc/fc-27/news/[a-z0-9\-]+)"', haber):
+            if l not in linkler:
+                linkler.append(l)
+        for l in linkler[:4]:
+            try:
+                tara(requests.get("https://www.ea.com" + l, headers=ua, timeout=20).text)
+            except Exception:
+                pass
+    except Exception as e:
+        print("EA sayfalari okunamadi:", str(e)[:150])
+    os.makedirs(CIKTI, exist_ok=True)
+    yollar = []
+    for _, _, u in sorted(bulunan)[:adet * 2]:
+        try:
+            r = requests.get(u + "?im=AspectCrop=(16,9),xPosition=0.5,yPosition=0.5&w=1920", headers=ua, timeout=25)
+            if r.status_code != 200 or len(r.content) < 30000:
+                continue
+            yol = os.path.join(CIKTI, f"ea_{len(yollar)}.jpg")
+            im = Image.open(io.BytesIO(r.content)).convert("RGB")
+            if im.width < 900 or im.width / max(1, im.height) < 1.3:
+                continue
+            im.save(yol, quality=92)
+            yollar.append(yol)
+        except Exception as e:
+            print("EA gorseli indirilemedi:", str(e)[:120])
+        if len(yollar) >= adet:
+            break
+    print("EA gercek gorsel:", len(yollar))
+    return yollar
 
 
 def video_yap(veri, ses_adi, yol, sahte=False):
@@ -4118,6 +4218,10 @@ def uret(d, yukle):
     is_["gecmis"] = d["gecmis"]
     mesaj(f"Video hazirlaniyor ({'yayin' if yukle else 'deneme'})... Konu: {is_['not'][:120]}")
     veri = metin_uret(is_)
+    try:
+        veri["_ea_resimler"] = ea_gorsel_topla()
+    except Exception as e:
+        print("EA gorselleri alinamadi:", e)
     yol = os.path.join(CIKTI, "video.mp4")
     sure = video_yap(veri, d.get("ses", SES_ADI), yol)
     ozet = f"{veri.get('baslik', '')}\nSure: {sure:.0f} sn"
