@@ -42,7 +42,7 @@ VARSAYILAN_DURUM = {
 # Durum
 # =====================================================================
 # Telegram'dan degistirilebilen video ayarlari (durum.json -> video_ayar)
-VIDEO_AYAR = {"maskot": True, "stil": "karisik", "ritim": True, "balon": ""}
+VIDEO_AYAR = {"maskot": False, "stil": "karisik", "ritim": True, "balon": ""}
 
 
 def durum_oku():
@@ -523,17 +523,9 @@ DİL KURALLARI (çok önemli):
 - PROFESYONEL bir spor/oyun spikeri gibi konuş: net, bilgili, güven veren. Laubali hitap YOK ("kanka", "arkadaşlar",
   "dostlar", "yaa", "abi" gibi). Abartılı ünlem, "inanılmaz!", "efsane!" gibi boş heyecan yok. Kısa ve dolu cümleler.
   Her cümle izleyiciye bilgi versin; dolgu cümlesi kurma. Kapanış çağrısı da sade olsun ("Yorumlarda yaz", "Takipte kal").
-- MİZAH (öğretici + eğlenceli): İzleyici kitlesi 25-30 yaş arası yetişkin oyuncular; çocukça espri YAPMA. Kanalın maskotu
-  "Jeton": güneş gözlüklü, boynunda kulaklıkla gezen, kendinden emin ve hafif alaycı bir altın coin karakteri; ekranda
-  koşup kartları kapıyor. Mizah kuru, zekice ve oyuncu kültürüne dayalı olsun. Her videoda bilgiyi bozmadan TEK bir zekice, hafif espri yap:
-  FC oyuncularının bildiği durumlar üzerine (paket şansı, cüzdanın boşalması, yem kartlar, son dakika golü, transfer
-  piyasasında fiyatın uçması gibi). Hakaret, argo, laubali hitap yok; espri kısa olsun, bilgiye yer açsın.
-- Her bölüme "maskot" alanı ekle: Jeton'un konuşma balonunda çıkacak, en fazla 4 kelimelik komik tepki, BÜYÜK HARF ve doğru
-  Türkçe karakterli; ton alaycı ve yetişkin, çocuksu değil. Balonlar MUTLAKA oyunun ve FUT topluluğunun diliyle olsun
-  (paket, walkout, yem kart, SBC, TOTW, evo, WL, Rivals, div, script, delay, son dakika golü, transfer piyasası, kimya);
-  para/cüzdan gibi oyun dışı ifadeler kullanma. Örnekler: "WALKOUT GELDİ", "YİNE 83 RARE", "YEM KARTA GİDER",
-  "SCRIPT DEVREDE", "90+5'TE GOL YEDİM", "PİYASA ÇÖKTÜ", "TOTW KAÇMAZ", "EVO'YA BAĞLA", "DİV ATLADIK", "KİMYA 33/33".
-  Oyuncu kartı bölümlerinde mutlaka olsun; konuşmada söylenen şeyle ilgili olsun, her bölümde farklı olsun.
+- TON: İzleyici kitlesi 25-30 yaş arası yetişkin oyuncular. Çocukça espri, maskot, karikatür dili YOK. Bir FC içerik
+  üreticisi gibi konuş: oyunu bilen, net, öğretici. En fazla tek bir kuru, oyuncu kültürüne dayalı espri (yem kart,
+  son dakika golü, script, delay gibi) yapılabilir; bilgiyi bozmasın.
 - Toplam konuşma metni 95-135 kelime (yaklaşık 40-55 saniye).
 - 4 ya da 5 bölüm: ilk bölüm güçlü bir kanca (ilk 2 saniyede merak uyandır), ortadakiler içerik, son bölüm kısa kapanış + yorum/takip çağrısı.
 - Her videoda açılış ve kapanış cümleleri FARKLI olsun. Aşağıdaki son başlıklara benzeme.
@@ -562,9 +554,12 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"taktik","dizilis":"4-2-3-1 gibi","vurgu":"defans|orta|hucum"}
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
   {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
-  {"tur":"mac","senaryo":"sut|pas|savunma|kontra","tuslar":["DAIRE"],"yazi":"en fazla 3 kelime"}  (gerçekçi sahada
-   oyuncuların hareket ettiği kısa animasyon: sut=ceza sahası önünden şut ve gol, pas=paslaşıp ara pasla koşu,
-   savunma=rakibin önünde kalıp topu kapma, kontra=uzun pasla hızlı atak. Maç içi bir durumu anlatırken bunu kullan.)
+  {"tur":"mac","senaryo":"sut|pas|savunma|kontra|pres|kanat|duvar","tuslar":["DAIRE"],"yazi":"en fazla 3 kelime"}
+   (sahada oyuncuların koştuğu, topun havalandığı, kameranın takip ettiği sinematik maç animasyonu:
+   sut=ceza sahası önünden şut ve gol, pas=paslaşıp ara pasla koşu, savunma=rakibin önünde kalıp topu kapma,
+   kontra=uzun pasla hızlı atak, pres=önde baskıyla rakipten top kapıp gol, kanat=çizgiye inip orta ve kafa golü,
+   duvar=ver-kaç ile defansı geçip gol. Maç içi bir durumu, taktiği ya da hareketi anlatırken bunu tercih et;
+   videoyu en hareketli yapan görsel budur. Her videoda en az 1, teknik/taktik videolarında en az 2 "mac" bölümü olsun.)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
   Teknik videolarda görselleri karıştır: önce "mac" ile durumu göster, sonra "kumanda" ile tuşu göster.
   TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
@@ -601,7 +596,7 @@ Sadece şu JSON'u döndür:
  "kapak":{"ust":"...","ana":"...","vurgu":"..."},
  "aciklama":"2-3 cümlelik video açıklaması",
  "etiketler":["fc27","ultimate team", "..."],
- "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","maskot":"EN FAZLA 4 KELİME","gorsel":{...}}]}"""
+ "bolumler":[{"etiket":"...","baslik":"...","metin":"bu bölümde söylenecek konuşma","gorsel":{...}}]}"""
 
 TR_HARF = set("çğıöşüÇĞİÖŞÜ")
 
@@ -1195,7 +1190,7 @@ def kart_temasi(kart_turu):
 # Gercekci saha animasyonu (perspektifli yarim saha)
 # =====================================================================
 SAHA_EN, SAHA_BOY, SAHA_PX = 68.0, 57.0, 16  # metre; y=52.5 kale cizgisi
-SAHA_EKRAN = [(-160, 1400), (1240, 1400), (960, 600), (120, 600)]
+SAHA_EKRAN = [(150, 640), (-300, 1420), (1380, 1420), (930, 640)]  # yandan TV kamerasi: uzak-sol, yakin-sol, yakin-sag, uzak-sag
 SAHA_Y0 = 14.0  # ekranda gorunen en yakin cizgi (metre)  # yakin-sol, yakin-sag, uzak-sag, uzak-sol
 
 
@@ -1233,13 +1228,16 @@ def saha_noktasi(x, y):
 
 def saha_olcek(x, y):
     """O noktadaki 1 metrenin ekrandaki piksel karsiligi."""
-    a = saha_noktasi(x - 0.5, y)
-    b = saha_noktasi(x + 0.5, y)
-    return abs(b[0] - a[0])
+    a = saha_noktasi(x, y - 0.5)  # yandan kamera: saha boyu ekranda yatay
+    b = saha_noktasi(x, y + 0.5)
+    return math.hypot(b[0] - a[0], b[1] - a[1])
 
 
-def saha_resmi():
-    """Ustten cimen dokusu ciz, perspektifle ekrana yatir."""
+def saha_resmi(olc=1):
+    """Ustten cimen dokusu ciz, perspektifle ekrana yatir. olc=2: kamera yaklasinca net kalsin diye cift cozunurluk."""
+    SAHA_PX = globals()["SAHA_PX"] * olc
+    W, H = globals()["W"] * olc, globals()["H"] * olc
+    SAHA_EKRAN = [(x * olc, y * olc) for x, y in globals()["SAHA_EKRAN"]]
     pw, ph = int(SAHA_EN * SAHA_PX), int(SAHA_BOY * SAHA_PX)
     T = Image.new("RGBA", (pw, ph), (24, 92, 44, 255))
     d = ImageDraw.Draw(T)
@@ -1252,11 +1250,11 @@ def saha_resmi():
         renk = (30, 112, 52, 255) if i % 2 else (25, 98, 46, 255)
         d.rectangle([*P(0, y1), *P(SAHA_EN, y0)], fill=renk)
     rnd = random.Random(3)
-    for _ in range(9000):  # cim dokusu
+    for _ in range(9000 * olc * olc):  # cim dokusu
         x, y = rnd.uniform(0, pw), rnd.uniform(0, ph)
         c = rnd.randint(-14, 14)
         d.point((x, y), fill=(28 + c, 105 + c, 50 + c, 255))
-    beyaz, k = (235, 245, 235, 255), 3
+    beyaz, k = (235, 245, 235, 255), 3 * olc
     d.line([*P(0, 0), *P(SAHA_EN, 0)], fill=beyaz, width=k)                     # orta cizgi
     d.line([*P(0, 52.5), *P(SAHA_EN, 52.5)], fill=beyaz, width=k)               # kale cizgisi
     d.line([*P(0.4, 0), *P(0.4, 52.5)], fill=beyaz, width=k)
@@ -1265,7 +1263,7 @@ def saha_resmi():
     d.rectangle([*P(m - 20.15, 52.5), *P(m + 20.15, 36)], outline=beyaz, width=k)   # ceza sahasi
     d.rectangle([*P(m - 9.16, 52.5), *P(m + 9.16, 47)], outline=beyaz, width=k)     # kale alani
     sx, sy = P(m, 41.5)
-    d.ellipse([sx - 5, sy - 5, sx + 5, sy + 5], fill=beyaz)                        # penalti noktasi
+    d.ellipse([sx - 5 * olc, sy - 5 * olc, sx + 5 * olc, sy + 5 * olc], fill=beyaz)                        # penalti noktasi
     r = 9.15 * SAHA_PX
     d.arc([sx - r, sy - r, sx + r, sy + r], 37, 143, fill=beyaz, width=k)          # yay
     cx, cy = P(m, 0)
@@ -1285,12 +1283,52 @@ def saha_resmi():
     # isik: uzak taraf karanlik, yakin taraf parlak
     isik = Image.new("L", (1, H))
     for y in range(H):
-        isik.putpixel((0, y), int(clamp((y - 600) / 900) * 70 + 140))
+        isik.putpixel((0, y), int(clamp((y / olc - 600) / 900) * 70 + 140))
     isik = isik.resize((W, H))
     ekran.putalpha(ImageChops.multiply(ekran.getchannel("A"), isik.point(lambda v: min(255, v + 60))))
     golge = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(golge).rectangle([0, 0, W, H], fill=(0, 0, 0, 0))
     return ekran
+
+
+def stadyum_resmi():
+    """Yayin goruntusu gibi: tribun + seyirci, reklam panolari, saha disi cim, saha (2x cozunurluk)."""
+    olc = 2
+    w2, h2 = W * olc, H * olc
+    img = Image.new("RGBA", (w2, h2), (16, 64, 32, 255))  # saha disi cim
+    d = ImageDraw.Draw(img)
+    fy = SAHA_EKRAN[0][1] * olc  # uzak taccizgisi
+    # tribun: koyu, katmanli, seyirci noktalari
+    for i in range(int(fy) - 60 * olc):
+        a = i / max(1, fy)
+        d.line([(0, i), (w2, i)], fill=(int(14 + 20 * a), int(18 + 22 * a), int(30 + 30 * a), 255))
+    rnd = random.Random(11)
+    renkler = [(220, 60, 60), (240, 240, 240), (60, 200, 110), (40, 40, 60), (230, 200, 70), (70, 110, 220)]
+    for _ in range(26000):
+        x = rnd.uniform(0, w2)
+        y = rnd.uniform(0, fy - 70 * olc)
+        rr = 1.2 + (y / fy) * 3.2
+        c = rnd.choice(renkler)
+        k = 0.35 + 0.5 * (y / fy)
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=tuple(int(v * k) for v in c) + (255,))
+    for i in range(7):  # tribun basamak cizgileri
+        y = (fy - 70 * olc) * (i + 1) / 8
+        d.line([(0, y), (w2, y)], fill=(0, 0, 0, 120), width=2 * olc)
+    # reklam panolari (uzak taccizginin hemen arkasi)
+    py0, py1 = fy - 64 * olc, fy - 22 * olc
+    d.rectangle([0, py0, w2, py1], fill=(8, 12, 24, 255))
+    yazilar = ["FUT10", "TAKİP ET", "FUT10", "YORUMLARA YAZ"]
+    x, i = 10 * olc, 0
+    while x < w2:
+        y_ = yazilar[i % len(yazilar)]
+        f = mont(26 * olc, 900)
+        tw = d.textlength(y_, font=f)
+        d.rectangle([x, py0 + 4 * olc, x + tw + 50 * olc, py1 - 4 * olc], fill=(57, 255, 136, 255) if i % 2 else (14, 22, 44, 255))
+        d.text((x + 25 * olc, (py0 + py1) / 2), y_, font=f, fill=(5, 10, 20, 255) if i % 2 else (230, 240, 255, 255), anchor="lm")
+        x += tw + 70 * olc
+        i += 1
+    img.alpha_composite(saha_resmi(olc))
+    return img
 
 
 # Senaryolar: (zaman 0-1, {oyuncu: (x,y)}, top_kimde_ya_da_konum)
@@ -1321,6 +1359,129 @@ SENARYO = {
         (1.00, {"D": (30, 19), "A1": (46, 46), "A2": (30, 43), "R1": (49, 38), "R2": (35, 37), "K": (36, 51)}, "A1"),
     ],
 }
+
+
+SENARYO.update({
+    # yuksek pres: rakip geriden kurarken uc oyuncu birden basar, top kapilir, gol
+    "pres": [
+        (0.00, {"R1": (30, 46), "R2": (49, 43.5), "R3": (17, 41), "K": (34, 51.6),
+                "A1": (32, 33), "A2": (45, 32), "A3": (22, 31)}, "R1"),
+        (0.18, {"R1": (30.5, 46.3), "R2": (49, 43.5), "R3": (17.5, 41), "K": (34, 51.6),
+                "A1": (34, 37), "A2": (46, 35), "A3": (21, 34)}, "R1"),
+        (0.32, {"R1": (31, 46.5), "R2": (48.5, 43.8), "R3": (18, 41), "K": (34, 51.6),
+                "A1": (39, 43.5), "A2": (47, 39.5), "A3": (20, 38.5)}, "R2"),
+        (0.52, {"R1": (31, 46.5), "R2": (48.8, 44.2), "R3": (18, 41.5), "K": (34.5, 51.5),
+                "A1": (42, 45.5), "A2": (48, 42.6), "A3": (21, 40)}, "R2"),
+        (0.60, {"R1": (31.5, 46.4), "R2": (49.5, 44.8), "R3": (18.5, 41.5), "K": (35, 51.4),
+                "A1": (41.5, 46.2), "A2": (47.6, 43.6), "A3": (22, 40.5)}, "A2"),
+        (0.80, {"R1": (36, 47.5), "R2": (50.5, 45.5), "R3": (21, 43), "K": (36, 51.2),
+                "A1": (39, 48), "A2": (43, 46.2), "A3": (26, 44)}, "A2"),
+        (0.90, {"R1": (37, 48), "R2": (50.5, 46), "R3": (22, 44), "K": (36.6, 51.2),
+                "A1": (38.5, 48.5), "A2": (42.5, 46.8), "A3": (27, 45)}, (31.2, 53.3)),
+        (1.00, {"R1": (37.5, 48.2), "R2": (50.5, 46), "R3": (22.5, 44.5), "K": (35.5, 51.6),
+                "A1": (38, 49), "A2": (42, 47.5), "A3": (28, 46)}, (31.2, 53.5)),
+    ],
+    # kanat: aciktaki oyuncu cizgiye iner, ortalar, forvet kafayla bitirir
+    "kanat": [
+        (0.00, {"A1": (8, 29), "A2": (30, 32), "A3": (45, 31), "R1": (13, 35), "R2": (29, 40),
+                "R3": (40, 41), "K": (34, 51.6)}, "A1"),
+        (0.42, {"A1": (7, 44.5), "A2": (31, 41.5), "A3": (43, 41), "R1": (10, 44), "R2": (30.5, 44),
+                "R3": (39, 44.5), "K": (32, 51.4)}, "A1"),
+        (0.50, {"A1": (7.5, 45.5), "A2": (31.5, 43.5), "A3": (42, 43), "R1": (9.5, 45), "R2": (30.5, 45),
+                "R3": (38.5, 45.5), "K": (31.5, 51.3)}, "A1"),
+        (0.68, {"A1": (8, 46), "A2": (33.5, 47.2), "A3": (40, 45), "R1": (9.5, 45.5), "R2": (31.5, 46.8),
+                "R3": (38, 46), "K": (32.5, 51.4)}, "A2"),
+        (0.80, {"A1": (8.5, 46.2), "A2": (34, 47.8), "A3": (39.5, 46), "R1": (10, 45.8), "R2": (32, 47.2),
+                "R3": (37.5, 46.5), "K": (33.8, 51.6)}, (37.0, 53.3)),
+        (1.00, {"A1": (9, 46.5), "A2": (34.5, 48.4), "A3": (39, 46.5), "R1": (10.5, 46), "R2": (32.5, 47.6),
+                "R3": (37, 47), "K": (34.5, 51.8)}, (37.0, 53.5)),
+    ],
+    # duvar pasi (ver-kac): pas ver, defansin arkasina kos, topu geri al, sut
+    "duvar": [
+        (0.00, {"A1": (30, 30), "A2": (40, 36.5), "R1": (32, 37.5), "R2": (45, 42), "K": (34, 51.6)}, "A1"),
+        (0.18, {"A1": (31, 32.5), "A2": (40, 36.8), "R1": (32, 37.5), "R2": (45, 42), "K": (34, 51.6)}, "A1"),
+        (0.32, {"A1": (32.5, 35), "A2": (40, 37), "R1": (33, 37.3), "R2": (44.5, 42), "K": (34, 51.6)}, "A2"),
+        (0.48, {"A1": (35, 40.5), "A2": (40.2, 37.3), "R1": (34, 37.8), "R2": (44, 42.5), "K": (34.2, 51.5)}, "A2"),
+        (0.60, {"A1": (36, 43), "A2": (40.5, 38), "R1": (34.5, 39), "R2": (43, 43.5), "K": (34.5, 51.4)}, "A1"),
+        (0.80, {"A1": (36.5, 46), "A2": (41, 40), "R1": (35.5, 41.5), "R2": (42, 45), "K": (35.5, 51.2)}, "A1"),
+        (0.88, {"A1": (36.5, 46.5), "A2": (41, 40.5), "R1": (35.8, 42), "R2": (41.8, 45.4), "K": (36, 51.2)},
+         (31.4, 53.3)),
+        (1.00, {"A1": (36.6, 47), "A2": (41, 41), "R1": (36, 42.5), "R2": (41.5, 45.8), "K": (35, 51.6)},
+         (31.4, 53.5)),
+    ],
+})
+# kritik anlar (agir cekim): senaryo -> zaman noktalari
+SENARYO_AGIR = {"sut": [0.62], "pres": [0.58, 0.9], "kanat": [0.62, 0.8], "duvar": [0.6, 0.88],
+                "savunma": [0.72], "kontra": [0.5], "pas": [0.75]}
+_AGIR_CACHE = {}
+
+
+def senaryo_zaman(ad, t):
+    """Duz zamani kritik anlarda yavaslayan zamana cevir (agir cekim)."""
+    if ad not in _AGIR_CACHE:
+        mer = SENARYO_AGIR.get(ad, [])
+        n = 400
+        topl, acc = [0.0], 0.0
+        for i in range(n):
+            u = (i + 0.5) / n
+            hiz = 1 - sum(0.62 * math.exp(-((u - c) / 0.05) ** 2) for c in mer)
+            acc += max(0.25, hiz) / n
+            topl.append(acc)
+        # ters cevir: gercek zaman orani -> senaryo zamani
+        _AGIR_CACHE[ad] = (topl, acc)
+    topl, acc = _AGIR_CACHE[ad]
+    hedef = clamp(t) * acc
+    lo, hi = 0, len(topl) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if topl[mid] < hedef:
+            lo = mid
+        else:
+            hi = mid
+    n = len(topl) - 1
+    k = (hedef - topl[lo]) / max(1e-9, topl[hi] - topl[lo])
+    return (lo + k) / n
+
+
+def ham_from(ad, t):
+    """senaryo_zaman'in tersi: senaryo zamani -> duz zaman orani."""
+    senaryo_zaman(ad, 0.5)
+    topl, acc = _AGIR_CACHE[ad]
+    n = len(topl) - 1
+    f = clamp(t) * n
+    i = min(n - 1, int(f))
+    return (topl[i] + (topl[i + 1] - topl[i]) * (f - i)) / acc
+
+
+def senaryo_detay(ad, t):
+    """Top yuksekligi ve siradaki hedefler: (pos, top, ucuyor, z, sonraki_pos, gol_t)."""
+    kf = SENARYO.get(ad) or SENARYO["pas"]
+    t = clamp(t)
+    pos, top, ucuyor = _senaryo_an(ad, t)
+    z, sonraki = 0.0, {}
+    for i in range(len(kf) - 1):
+        t0, p0, b0 = kf[i]
+        t1, p1, b1 = kf[i + 1]
+        if t0 <= t <= t1:
+            k = (t - t0) / max(1e-6, t1 - t0)
+            if b0 != b1:
+                a = p0[b0] if isinstance(b0, str) else b0
+                c = p1[b1] if isinstance(b1, str) else b1
+                mes = math.hypot(c[0] - a[0], c[1] - a[1])
+                kale = not isinstance(b1, str) and b1[1] > 52
+                yuk = 1.1 if kale else (5.5 if mes > 20 else 1.6 + mes * 0.08)
+                if kale and ad == "kanat":
+                    yuk = 0.6  # kafa vurusu: alcak
+                k2 = k * k * (3 - 2 * k)
+                z = 4 * yuk * k2 * (1 - k2)
+            sonraki = p1
+            break
+    gol_t = None
+    for t0, p0, b0 in kf:
+        if not isinstance(b0, str) and b0[1] > 53.2:
+            gol_t = t0
+            break
+    return pos, top, ucuyor, z, sonraki, gol_t
 
 
 def _senaryo_an(ad, t):
@@ -1847,7 +2008,7 @@ class Cizer:
         Hic durmaz: konusurken el kol hareketi, susunca top sektirir; ziplarken uzar, inince basilir."""
         ls = tt - b["start"]
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
-        if tur in ("taktik", "dizilis") or not VIDEO_AYAR.get("maskot", True):
+        if tur in ("taktik", "dizilis", "mac") or not VIDEO_AYAR.get("maskot", True):
             return
         ev_x, ev_y = W - 150, 1410  # ayaklarin yeri
         x, y, kosu, kol, bak = ev_x, ev_y, False, None, -0.6
@@ -2627,57 +2788,238 @@ class Cizer:
 
     KLIP_Y, KLIP_H = 590, 700
 
+    def _oyuncu_figur(self, d, sx, sy, r, renk, faz, hiz, no, topta, takim="A", cilt=0, yon=1):
+        """Yayin goruntusundeki gibi futbolcu: forma, sort, cizme, kosu animasyonu, isik-golge;
+        kontrol edilen oyuncunun basinda FC'deki gibi isaret."""
+        kos = clamp(hiz / 4.5)
+        sal = math.sin(faz) * kos
+        zip_ = abs(math.cos(faz)) * r * 0.16 * kos
+        koyu = (10, 14, 24)
+        cilt_r = [(236, 200, 168), (205, 160, 120), (150, 104, 72), (96, 64, 44)][cilt]
+        sac = [(40, 28, 20), (20, 16, 14), (120, 80, 40), (16, 12, 10)][cilt]
+        if takim == "A":
+            forma, forma2, sort, corap = (40, 200, 110), (24, 150, 80), (245, 248, 250), (40, 200, 110)
+        elif takim == "R":
+            forma, forma2, sort, corap = (210, 46, 56), (160, 30, 40), (24, 26, 34), (210, 46, 56)
+        else:
+            forma, forma2, sort, corap = (250, 200, 50), (200, 150, 20), (30, 30, 30), (250, 200, 50)
+        d.ellipse([sx - r * 1.3, sy - r * 0.22, sx + r * 1.5, sy + r * 0.3], fill=(0, 0, 0, 90))  # golge
+        if topta:  # kontrol edilen oyuncu: ayak alti halka
+            d.ellipse([sx - r * 1.5, sy - r * 0.42, sx + r * 1.5, sy + r * 0.42], outline=(255, 255, 255, 220),
+                      width=max(2, int(r / 5)))
+        kalca_y = sy - r * 1.55 - zip_
+        lw = max(3, int(r * 0.4))
+        for s_ in (-1, 1):  # bacaklar: arkadaki once
+            ac = sal * s_
+            diz = (sx + ac * r * 0.45 * yon, sy - r * 0.8 - zip_ * 0.5)
+            ayak = (sx + ac * r * 0.9 * yon, sy - (r * 0.18 if ac < 0 else 0))
+            ten = tuple(int(c * (0.85 if s_ < 0 else 1)) for c in cilt_r)
+            d.line([(sx + s_ * r * 0.18, kalca_y), diz], fill=ten, width=lw)
+            d.line([diz, ayak], fill=corap, width=lw)
+            d.ellipse([ayak[0] - lw * 0.4 + yon * lw * 0.2, ayak[1] - lw * 0.55, ayak[0] + lw * 0.9 * yon + lw * 0.4,
+                       ayak[1] + lw * 0.3], fill=koyu)
+        # sort
+        d.rounded_rectangle([sx - r * 0.62, kalca_y - r * 0.35, sx + r * 0.62, kalca_y + r * 0.32], radius=r * 0.18,
+                            fill=sort)
+        g0 = kalca_y - r * 1.55
+        omuz = g0 + r * 0.28
+        for s_ in (-1, 1):  # kollar
+            el = (sx + s_ * r * 0.78 - sal * s_ * r * 0.5 * yon, omuz + r * 1.05)
+            d.line([(sx + s_ * r * 0.58, omuz), el], fill=forma2 if s_ < 0 else forma, width=max(3, int(r * 0.32)))
+            d.ellipse([el[0] - r * 0.16, el[1] - r * 0.16, el[0] + r * 0.16, el[1] + r * 0.16], fill=cilt_r)
+        d.rounded_rectangle([sx - r * 0.66, g0, sx + r * 0.66, kalca_y - r * 0.2], radius=r * 0.3, fill=forma)
+        d.rounded_rectangle([sx - r * 0.66, g0, sx - r * 0.1, kalca_y - r * 0.2], radius=r * 0.3, fill=forma2)  # golge yarisi
+        if r > 14 and no:
+            d.text((sx + r * 0.05, (g0 + kalca_y) / 2 - r * 0.05), str(no), font=anton(int(r * 0.9)), fill=sort,
+                   anchor="mm")
+        bas = g0 - r * 0.5
+        d.rectangle([sx - r * 0.16, bas + r * 0.25, sx + r * 0.16, g0 + r * 0.05], fill=cilt_r)  # boyun
+        d.ellipse([sx - r * 0.42, bas - r * 0.46, sx + r * 0.42, bas + r * 0.42], fill=cilt_r)
+        d.chord([sx - r * 0.44, bas - r * 0.5, sx + r * 0.44, bas + r * 0.2], 180, 360, fill=sac)
+        if topta:  # FC'deki gibi kontrol isareti
+            ty = bas - r * 1.1
+            d.polygon([(sx - r * 0.38, ty - r * 0.42), (sx + r * 0.38, ty - r * 0.42), (sx, ty)], fill=(255, 255, 255, 235))
+
+    def _ok_kesik(self, d, a, b, renk, w):
+        """Kesik cizgili, uclu kosu oku (antrenor tahtasi gibi)."""
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        L = math.hypot(dx, dy)
+        if L < 25:
+            return
+        ux, uy = dx / L, dy / L
+        p = 0.0
+        while p < L - 26:
+            q = min(p + 18, L - 26)
+            d.line([(a[0] + ux * p, a[1] + uy * p), (a[0] + ux * q, a[1] + uy * q)], fill=renk, width=w)
+            p += 30
+        ux2, uy2 = -uy, ux
+        uc = (b[0], b[1])
+        d.polygon([uc, (b[0] - ux * 28 + ux2 * 14, b[1] - uy * 28 + uy2 * 14),
+                   (b[0] - ux * 28 - ux2 * 14, b[1] - uy * 28 - uy2 * 14)], fill=renk)
+
     def g_mac(self, img, tt, b):
+        """Sinematik mac sahnesi: once genis aci, sonra kamera topa yaklasip takip eder; oyuncular kosar,
+        top havalanir, kritik anda agir cekim ve daha da yakin cekim, golde ag sallanir."""
         g = b.get("gorsel", {})
-        if "_saha3d" not in self.kartlar:
-            self.kartlar["_saha3d"] = saha_resmi()
-        k = ease_out((tt - b["start"] + 0.1) / 0.5)
-        saha = self.kartlar["_saha3d"]
-        if k < 1:
-            saha = saha.copy()
-            saha.putalpha(saha.getchannel("A").point(lambda a: int(a * k)))
-        img.alpha_composite(saha)
+        if "_stadyum" not in self.kartlar:
+            self.kartlar["_stadyum"] = stadyum_resmi()
+        big = self.kartlar["_stadyum"]
         sen = str(g.get("senaryo", "pas")).lower()
+        if sen not in SENARYO:
+            sen = "pas"
         sure = max(1.0, b["end"] - b["start"])
-        t = (tt - b["start"] - 0.3) / (sure - 0.5)
-        pos, top, ucuyor = _senaryo_an(sen, t)
-        d = ImageDraw.Draw(img)
+        ham = (tt - b["start"] - 0.25) / max(0.5, sure - 0.6)
+        t = senaryo_zaman(sen, ham)
+        pos, top, ucuyor, z, sonraki, gol_t = senaryo_detay(sen, t)
+        dt = 0.012
+        pos_o = _senaryo_an(sen, max(0.0, t - dt))[0]
+        gol_an = gol_t is not None and t >= gol_t + 0.02
+        # --- kamera
+        fx = fy = 0.0
+        for k_ in range(6):
+            _, tp, _, _, _, _ = senaryo_detay(sen, t - k_ * 0.025)
+            px_, py_ = saha_noktasi(*tp)
+            fx += px_ / 6
+            fy += py_ / 6
+        yakin = max([math.exp(-((t - c) / 0.07) ** 2) for c in SENARYO_AGIR.get(sen, [])] + [0])
+        giris = ease_io(clamp((tt - b["start"] - 0.15) / 0.9))
+        zoom = 1.0 + 1.05 * giris + 0.5 * yakin * giris
+        if gol_an:
+            zoom += 0.25 * (1 - ease_out(clamp((t - gol_t) / 0.1)))
+        VY0, VY1 = 560, 1450
+        VH = VY1 - VY0
+        vw, vh = W / zoom, VH / zoom
+        cx = fx * giris + (W / 2) * (1 - giris)
+        cy = (fy - 30) * giris + ((VY0 + VY1) / 2) * (1 - giris)
+        x0 = max(0, min(W - vw, cx - vw / 2))
+        y0 = max(SAHA_EKRAN[0][1] - 240, min(H - vh, cy - vh / 2))
+        if gol_an:
+            amp = 9 * (1 - clamp((t - gol_t) / 0.06))
+            x0 += amp * math.sin(tt * 90) / zoom
+            y0 += amp * math.cos(tt * 70) / zoom
+        win = big.crop((int(x0 * 2), int(y0 * 2), int((x0 + vw) * 2), int((y0 + vh) * 2))).resize((W, VH), Image.BILINEAR)
+        d = ImageDraw.Draw(win, "RGBA")
+
+        def M(p):
+            return ((p[0] - x0) * zoom, (p[1] - y0) * zoom)
+
+        # kosu oklari (antrenor cizimi): bizim oyuncular nereye kosacak
+        for ad, (x, y) in pos.items():
+            if ad.startswith(("R", "K")) or ad not in sonraki:
+                continue
+            nx, ny = sonraki[ad]
+            if math.hypot(nx - x, ny - y) > 3.0:
+                self._ok_kesik(d, M(saha_noktasi(x, y)), M(saha_noktasi(nx, ny)), (255, 255, 255, 135), 5)
         # top izi
         if ucuyor:
-            kf = SENARYO.get(sen) or SENARYO["pas"]
             onceki = None
-            for i in range(14):
-                pp, tp, u2 = _senaryo_an(sen, t - i * 0.012)
+            for i in range(12):
+                _, tp, u2, zz, _, _ = senaryo_detay(sen, t - i * 0.008)
                 if not u2:
                     break
+                o = saha_olcek(*tp)
                 x, y = saha_noktasi(*tp)
+                q = M((x, y - zz * o))
                 if onceki:
-                    d.line([onceki, (x, y)], fill=(255, 255, 255), width=max(1, 6 - i // 3))
-                onceki = (x, y)
-        # oyuncular (uzaktan yakina ciz)
-        for ad, (x, y) in sorted(pos.items(), key=lambda kv: -kv[1][1]):
-            sx, sy = saha_noktasi(x, y)
-            o = saha_olcek(x, y)
-            r = max(11, 1.05 * o)
-            d.ellipse([sx - r * 1.1, sy + r * 0.55, sx + r * 1.1, sy + r * 1.05], fill=(0, 0, 0, 90))  # golge
-            if ad.startswith("K"):
-                renk = (255, 200, 60)
-            elif ad.startswith("R"):
-                renk = (232, 64, 72)
-            else:
-                renk = GREEN
-            gov = (sx - r, sy - r * 2.4, sx + r, sy + r * 0.6)
-            d.rounded_rectangle(gov, radius=r, fill=renk, outline=(255, 255, 255), width=max(2, int(r / 5)))
-            d.ellipse([sx - r * 0.6, sy - r * 3.5, sx + r * 0.6, sy - r * 2.3], fill=(235, 210, 180))
-        # top
-        bx, by = saha_noktasi(*top)
-        br = max(6, 0.45 * saha_olcek(*top))
-        d.ellipse([bx - br, by - br, bx + br, by + br], fill=(255, 255, 255), outline=(20, 20, 20), width=2)
-        # gol anı
-        if sen == "sut" and t > 0.66:
-            p = clamp((t - 0.66) / 0.15)
-            d.text((W / 2, 700), "GOL", font=anton(int(120 + 60 * (1 - p))), fill=WHITE, anchor="mm",
-                   stroke_width=6, stroke_fill=GREEN)
+                    d.line([onceki, q], fill=(255, 255, 255, 210 - i * 16), width=max(2, 10 - i // 2))
+                onceki = q
+        # kale: direkler, ust direk, ag (yandan)
+        o_k = saha_olcek(SAHA_EN / 2, 52.5) * zoom
+        dk = [M(saha_noktasi(SAHA_EN / 2 + s_ * 3.66, 52.5)) for s_ in (-1, 1)]
+        ak = [M(saha_noktasi(SAHA_EN / 2 + s_ * 3.66, 54.3)) for s_ in (-1, 1)]
+        yk = 2.44 * o_k
+        for i in range(10):  # ag
+            u = i / 9
+            a = (dk[0][0] + (dk[1][0] - dk[0][0]) * u, dk[0][1] + (dk[1][1] - dk[0][1]) * u - yk)
+            c = (ak[0][0] + (ak[1][0] - ak[0][0]) * u, ak[0][1] + (ak[1][1] - ak[0][1]) * u)
+            d.line([a, c], fill=(235, 240, 245, 120), width=2)
+        for i in range(5):
+            u = i / 4
+            d.line([(dk[0][0] + (ak[0][0] - dk[0][0]) * u, dk[0][1] - yk * (1 - u) + (ak[0][1] - dk[0][1]) * u),
+                    (dk[1][0] + (ak[1][0] - dk[1][0]) * u, dk[1][1] - yk * (1 - u) + (ak[1][1] - dk[1][1]) * u)],
+                   fill=(235, 240, 245, 110), width=2)
+        for p_ in dk:
+            d.line([p_, (p_[0], p_[1] - yk)], fill=(250, 250, 250, 255), width=max(3, int(o_k * 0.16)))
+        d.line([(dk[0][0], dk[0][1] - yk), (dk[1][0], dk[1][1] - yk)], fill=(250, 250, 250, 255), width=max(3, int(o_k * 0.16)))
+        # oyuncular: uzaktan yakina
+        tasiyan = None
+        for t0, p0, b0 in SENARYO[sen]:
+            if t0 <= t:
+                tasiyan = b0 if isinstance(b0, str) else None
+        for n_, (ad, (x, y)) in enumerate(sorted(pos.items(), key=lambda kv: -kv[1][1])):
+            sx, sy = M(saha_noktasi(x, y))
+            r = max(8, 0.55 * saha_olcek(x, y) * zoom)
+            ox, oy = pos_o.get(ad, (x, y))
+            hiz = math.hypot(x - ox, y - oy) / dt * 0.06
+            renk = (255, 200, 60) if ad.startswith("K") else (232, 64, 72) if ad.startswith("R") else GREEN
+            no = {"K": 1, "A1": 10, "A2": 9, "A3": 7, "D": 4, "D1": 5, "D2": 6, "R1": 4, "R2": 3, "R3": 2}.get(ad, "")
+            self._oyuncu_figur(d, sx, sy, r, renk, tt * 13 + (sum(map(ord, ad)) % 7), hiz, no,
+                               topta=(ad == tasiyan and not ad.startswith(("R", "K")) and not ucuyor),
+                               takim=("K" if ad.startswith("K") else "R" if ad.startswith("R") else "A"), cilt=sum(map(ord, ad)) % 4,
+                               yon=(-1 if ad.startswith(("R", "K")) else 1))
+        # top: golge + yukseklik
+        o = saha_olcek(*top) * zoom
+        bx, by = M(saha_noktasi(*top))
+        br = max(7, 0.42 * o)
+        d.ellipse([bx - br, by - br * 0.35, bx + br, by + br * 0.35], fill=(0, 0, 0, 110))
+        self._top(win, bx, by - z * o - br * 0.7, int(br * 2.2))
+        # gol: ag sallanir
+        if gol_an:
+            p = clamp((t - gol_t) / 0.08)
+            m = SAHA_EN / 2
+            for i in range(9):
+                xx = m - 3.66 + i * 7.32 / 8
+                a = M(saha_noktasi(xx, 54.5))
+                c = M(saha_noktasi(xx, 52.5))
+                sal = 7 * math.sin(tt * 40 + i) * (1 - p * 0.6) * zoom / 2
+                d.line([a, (c[0] + sal, c[1] - 3)], fill=(255, 255, 255, 235), width=3)
+        # yayin grafikleri: skor tabelasi ve radar
+        gol_oldu = 1 if gol_an else 0
+        dak = 67 + int((tt - b["start"]) * 2) // 60
+        sn = int((tt - b["start"]) * 2 * 60 / 2) % 60
+        sx0, sy0 = 40, 92
+        d.rounded_rectangle([sx0, sy0, sx0 + 360, sy0 + 50], radius=10, fill=(8, 12, 24, 225))
+        d.rectangle([sx0 + 8, sy0 + 10, sx0 + 16, sy0 + 40], fill=GREEN)
+        d.text((sx0 + 28, sy0 + 25), "FUT", font=mont(26, 900), fill=WHITE, anchor="lm")
+        d.rounded_rectangle([sx0 + 100, sy0 + 7, sx0 + 196, sy0 + 43], radius=6, fill=(235, 240, 250, 255))
+        d.text((sx0 + 148, sy0 + 25), f"{gol_oldu} - 0", font=mont(26, 900), fill=NAVY, anchor="mm")
+        d.text((sx0 + 210, sy0 + 25), "RAK", font=mont(26, 900), fill=WHITE, anchor="lm")
+        d.rectangle([sx0 + 272, sy0 + 10, sx0 + 280, sy0 + 40], fill=(232, 64, 72))
+        d.text((sx0 + 292, sy0 + 25), f"{dak}:{sn:02d}", font=mont(22, 800), fill=(200, 210, 230), anchor="lm")
+        rw, rh = 210, 136
+        rx0, ry0 = W - rw - 40, VH - rh - 70
+        d.rounded_rectangle([rx0, ry0, rx0 + rw, ry0 + rh], radius=10, fill=(10, 40, 22, 200), outline=(200, 230, 210, 160), width=2)
+        d.line([(rx0 + rw / 2, ry0), (rx0 + rw / 2, ry0 + rh)], fill=(200, 230, 210, 110), width=2)
+        d.rectangle([rx0 + rw - 30, ry0 + rh / 2 - 34, rx0 + rw, ry0 + rh / 2 + 34], outline=(200, 230, 210, 110), width=2)
+        for ad, (x, y) in pos.items():  # radar: uzunluk -> yatay, genislik -> dikey
+            px_ = rx0 + rw * clamp(y / 57.0 * 0.5 + 0.5) - 2
+            py_ = ry0 + rh * clamp(x / SAHA_EN)
+            rc = (255, 200, 60) if ad.startswith("K") else (232, 64, 72) if ad.startswith("R") else GREEN
+            d.ellipse([px_ - 6, py_ - 6, px_ + 6, py_ + 6], fill=rc, outline=(0, 0, 0), width=1)
+        tpx = rx0 + rw * clamp(top[1] / 57.0 * 0.5 + 0.5) - 2
+        tpy = ry0 + rh * clamp(top[0] / SAHA_EN)
+        d.ellipse([tpx - 4, tpy - 4, tpx + 4, tpy + 4], fill=WHITE)
+        # pencere: ust-alt kenar yumusak gecis, giriste belirme
+        if not hasattr(self, "_mac_maske"):
+            mk = Image.new("L", (1, VH), 255)
+            for yy in range(VH):
+                mk.putpixel((0, yy), int(255 * clamp(min(yy / 30, (VH - yy) / 70))))
+            self._mac_maske = mk.resize((W, VH))
+        k = ease_out((tt - b["start"] + 0.1) / 0.45)
+        mk = self._mac_maske if k >= 1 else self._mac_maske.point(lambda a: int(a * k))
+        win.putalpha(ImageChops.multiply(win.getchannel("A"), mk))
+        img.alpha_composite(win, (0, VY0))
+        d = ImageDraw.Draw(img, "RGBA")
+        if yakin > 0.35 and not gol_an:
+            al = int(220 * clamp((yakin - 0.35) / 0.4))
+            d.ellipse([70, VY0 + 46, 94, VY0 + 70], fill=(255, 70, 70, al))
+            d.text((108, VY0 + 40), "AĞIR ÇEKİM", font=mont(30, 900), fill=(255, 255, 255, al))
+        if gol_an:
+            p = clamp((t - gol_t) / 0.12)
+            d.text((W / 2, 760), "GOL!", font=anton(int(150 + 70 * (1 - ease_out(p)))), fill=WHITE, anchor="mm",
+                   stroke_width=8, stroke_fill=GREEN)
+            gol_sn = b["start"] + 0.25 + ham_from(sen, gol_t) * max(0.5, sure - 0.6)
+            konfeti_ciz(img, tt - gol_sn, W / 2, 820, 17, 50)
         # alt etiket: hangi tus
         tuslar = [str(x).upper() for x in (g.get("tuslar") or [])][:2]
         yazi = "  +  ".join(self.TUS_AD.get(x, x) for x in tuslar)
@@ -2687,12 +3029,15 @@ class Cizer:
             ust = yazi or eylem
             alt = eylem if yazi else ""
             bw = max(d.textlength(ust, font=f), d.textlength(alt, font=mont(32, 800))) + 90
-            y0 = 1230
-            d.rounded_rectangle([W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + (112 if alt else 76)], radius=26,
-                                fill=(5, 10, 26), outline=GREEN, width=4)
-            d.text((W / 2, y0 + 38), ust, font=f, fill=WHITE, anchor="mm")
-            if alt:
-                d.text((W / 2, y0 + 86), alt, font=mont(32, 800), fill=GREEN, anchor="mm")
+            y0b = 1290
+            kk = back_out((tt - b["start"] - 0.4) / 0.35)
+            if kk > 0:
+                d.rounded_rectangle([W / 2 - bw / 2 * kk, y0b, W / 2 + bw / 2 * kk, y0b + (112 if alt else 76)],
+                                    radius=26, fill=(5, 10, 26, 235), outline=GREEN, width=4)
+                if kk > 0.8:
+                    d.text((W / 2, y0b + 38), ust, font=f, fill=WHITE, anchor="mm")
+                    if alt:
+                        d.text((W / 2, y0b + 86), alt, font=mont(32, 800), fill=GREEN, anchor="mm")
 
     def g_klip(self, img, tt, b):
         kareler = self.v.get("_klip_kareler") or []
@@ -3666,6 +4011,59 @@ Sadece su JSON'u yaz, baska hicbir sey yazma:
  "oyuncular":[{{"ad":"...","kart":"...","reyting":"...","mevki":"...","fiyat":"...","statlar":[],"not":"..."}}]}}"""
 
 
+FORUM_TALIMAT = """Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce ogretici YouTube Shorts
+kanali icin icerik arastirmacisisin. Google aramasini kullanarak SON 7 GUNDE oyuncu topluluklarinda en cok konusulan
+OYNANIS sorununu ya da sorusunu bul: Reddit (r/EASportsFC, r/fut, r/EASFC), EA resmi forumlari (answers.ea.com),
+FUT.GG ve FUTBIN forumlari, oyun icerik ureticilerinin rehberleri. Odak: savunma, hucum, pas, sut, yetenek hareketleri,
+ozel taktikler, dizilisler, meta, oyun ici kontroller (mac icinde oyuncunun ne yapacagi).
+
+Kanalin son videolarinin basliklari (bunlarla AYNI konuyu SECME):
+{gecmis}
+
+Kurallar:
+- Topluluktan gelen TEK bir somut soruyu sec (ornek: "Herkes kanattan ortayla gol atiyor, nasil durdurulur?").
+- Toplulugun ve deneyimli oyuncularin onerdigi en iyi 2-3 cozumu, oyunda hemen denenebilir adimlar halinde yaz:
+  hangi durumda, hangi tusa nasil basilir (PlayStation tus adlariyla), neden ise yarar.
+- Sadece arama sonuclarinda gercekten gecen bilgileri kullan, tus/ayar uydurma. Emin degilsen o adimi yazma.
+- Bu konuyu anlatmak icin hangi mac animasyonu uygun: pres, kanat, duvar, kontra, savunma, sut, pas (1-2 tane sec).
+- Uygun bir konu yoksa "bulunamadi": true dondur.
+
+Sadece su JSON'u yaz, baska hicbir sey yazma:
+{{"konu":"topluluk sorusu, kisa","kaynak":"nerede konusuluyor (or. Reddit r/EASportsFC)","bulunamadi":false,
+ "cozumler":["somut adim: durum -> tus -> sonuc"],"senaryolar":["kanat"]}}"""
+
+
+def forum_is(d):
+    """Forumlarda/Reddit'te son gunlerde en cok konusulan oynanis sorusunu bulup ogretici video isi dondurur."""
+    try:
+        tarih = tr_simdi().strftime("%d.%m.%Y")
+        gecmis = "\n".join(f"- {b}" for b in (d.get("gecmis") or [])[-30:]) or "- (yok)"
+        govde = {
+            "contents": [{"role": "user", "parts": [{"text": FORUM_TALIMAT.format(tarih=tarih, gecmis=gecmis)}]}],
+            "tools": [{"google_search": {}}],
+            "generationConfig": {"temperature": 0.4},
+        }
+        r = gemini_istek(model_sec("text")[:2], govde)
+        yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
+        m = re.search(r"\{.*\}", yazi, re.S)
+        sonuc = json.loads(m.group(0)) if m else {}
+    except Exception as e:
+        print("forum konusu bulunamadi:", str(e)[:200])
+        return None
+    if sonuc.get("bulunamadi") or not sonuc.get("konu") or not sonuc.get("cozumler"):
+        return None
+    konu = str(sonuc["konu"])[:120]
+    if any(_sade(konu)[:20] and _sade(konu)[:20] in _sade(g) for g in d.get("gecmis") or []):
+        return None
+    sen = [x for x in (sonuc.get("senaryolar") or []) if x in SENARYO][:2]
+    not_ = (f"FORUMDAN ÖĞRETİCİ KONU: {konu}\nTopluluğun konuştuğu yer: {sonuc.get('kaynak', '')}\n"
+            "Önerilen çözümler:\n" + "\n".join(f"- {c}" for c in sonuc["cozumler"][:3]) +
+            "\n\nBu bir öğretici video: ilk bölümde topluluğun sorununu söyle (\"Forumlarda herkes şunu soruyor...\" gibi), "
+            "sonra çözümleri sırayla anlat. Her çözüm bölümünde görsel 'mac' olsun" +
+            (f" (uygun senaryolar: {', '.join(sen)})" if sen else "") + ", tuşu 'tuslar' alanına yaz.")
+    return {"tur": "konu", "not": not_, "_guncel": konu}
+
+
 def guncel_is(d):
     """Gunun guncel FC 27 gelismesini Google aramasiyla bulur, son videolarla cakismayan bir is dondurur.
     Bulamazsa None (o zaman sabit konu listesi kullanilir)."""
@@ -3709,10 +4107,14 @@ def guncel_is(d):
 def uret(d, yukle):
     is_ = siradaki_is(d, tuket=False)
     if is_.get("tur") == "konu":
-        # Kullanicinin siraya koydugu is yoksa: once gunun guncel gelismesini ara, sabit liste sadece yedek
-        g = guncel_is(d)
-        if g:
-            is_ = g
+        # Kullanicinin siraya koydugu is yoksa: bir gun forumlardan ogretici konu, bir gun guncel haber;
+        # biri bulunamazsa digeri, ikisi de yoksa sabit konu listesi
+        sira = (forum_is, guncel_is) if tr_simdi().toordinal() % 2 == 0 else (guncel_is, forum_is)
+        for f_ in sira:
+            g = f_(d)
+            if g:
+                is_ = g
+                break
     is_["gecmis"] = d["gecmis"]
     mesaj(f"Video hazirlaniyor ({'yayin' if yukle else 'deneme'})... Konu: {is_['not'][:120]}")
     veri = metin_uret(is_)
