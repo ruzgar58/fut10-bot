@@ -480,8 +480,8 @@ def gemini_istek(modeller, govde):
                             print("  tekrar:", det["retryDelay"])
                 except Exception:
                     print("  ", r.text[160:600].replace("\n", " "))
-                time.sleep(20)
-                break  # bu modelin kotasi dolu olabilir, siradakini dene
+                time.sleep(3)
+                break  # bu modelin kotasi dolu, beklemeden siradakini dene
             raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
     raise RuntimeError("GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, "
                        f"bir sonraki calismada tekrar denenecek. ({son[:150]})")
@@ -3677,7 +3677,7 @@ def guncel_is(d):
             "tools": [{"google_search": {}}],
             "generationConfig": {"temperature": 0.4},
         }
-        r = gemini_istek(model_sec("text"), govde)
+        r = gemini_istek(model_sec("text")[:2], govde)  # arama kotasi doluysa vakit kaybetme
         yazi = "".join(p.get("text", "") for p in r["candidates"][0]["content"]["parts"])
         m = re.search(r"\{.*\}", yazi, re.S)
         sonuc = json.loads(m.group(0)) if m else {}
