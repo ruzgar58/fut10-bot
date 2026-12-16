@@ -46,6 +46,18 @@ jobs:
           path: cikti/video.mp4
           retention-days: 2
           if-no-files-found: ignore
+      - name: deneme kareleri (kontrol icin ayri dala)
+        if: always() && github.event.inputs.mod == 'deneme'
+        env:
+          GH: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -f cikti/video.mp4 ] || exit 0
+          D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 cikti/video.mp4)
+          mkdir -p /tmp/k
+          ffmpeg -loglevel error -y -i cikti/video.mp4 -vf "fps=18/${D},scale=360:640,tile=6x3" -frames:v 1 /tmp/k/kontrol.jpg
+          cd /tmp/k && git init -q && git add kontrol.jpg
+          git -c user.name=fut10-bot -c user.email=fut10-bot@users.noreply.github.com commit -qm kontrol
+          git push -fq "https://x-access-token:${GH}@github.com/${{ github.repository }}" HEAD:refs/heads/kontrol
       - name: durumu kaydet
         if: always()
         run: |
