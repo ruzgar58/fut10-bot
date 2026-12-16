@@ -2762,6 +2762,20 @@ class Cizer:
               "CARPI": "ÇARPI", "YON": "YÖN TUŞLARI"}
 
     def g_kumanda(self, img, tt, b):
+        if not b.get("_vid_kareler"):
+            return self._g_kumanda_ciz(img, tt, b)
+        # arkada gercek mac videosu varsa: kol kucuk ve altta, video gorunsun
+        lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        self._g_kumanda_ciz(lay, tt, b)
+        bb = lay.getbbox()
+        if not bb:
+            return
+        parca = lay.crop(bb)
+        o = 0.6
+        parca = parca.resize((int(parca.width * o), int(parca.height * o)), Image.LANCZOS)
+        img.alpha_composite(parca, (int(W / 2 - parca.width / 2), int(1395 - parca.height)))
+
+    def _g_kumanda_ciz(self, img, tt, b):
         g = b.get("gorsel", {})
         es = {"SAG": "SAG_ANALOG", "SOL": "SOL_ANALOG", "R3": "SAG_ANALOG", "L3": "SOL_ANALOG", "X": "CARPI",
               "LT": "L2", "RT": "R2", "LB": "L1", "RB": "R1", "Y": "UCGEN", "B": "DAIRE", "A": "CARPI"}
