@@ -3170,7 +3170,8 @@ class Cizer:
         tt = fi / FPS
         si_ = self.bolum(tt)
         tur_ = str(self.B[si_].get("gorsel", {}).get("tur", "buyuk"))
-        gercek = bool(self.ea) and tur_ not in ("mac", "klip", "ekran")
+        # kapanista futjeton tanitimi var: EA goruntusu ticari tanitimla ayni karede olmasin
+        gercek = bool(self.ea) and tur_ not in ("mac", "klip", "ekran", "kapanis")
         img = self._ea_arka(si_, tt, self.B[si_]) if gercek else self.bg.copy()
         if gercek:
             pass
@@ -3421,7 +3422,8 @@ def ea_gorsel_topla(adet=6):
     def tara(html):
         for u in re.findall(r"https://drop-assets\.ea\.com/images/[A-Za-z0-9/_\-%.]+?\.(?:png|jpg|jpeg)", html):
             ad = u.rsplit("/", 1)[-1].lower()
-            if u in gorulen or any(x in ad for x in ("logo", "esrb", "icon", "devnotes", "nested", "badge", "rating")):
+            if u in gorulen or any(x in ad for x in ("logo", "esrb", "icon", "devnotes", "nested", "badge", "rating",
+                                                       "grounds", "bucket", "gallery", "volta", "rush")):
                 continue
             gorulen.add(u)
             # gercek mac goruntusu ("clean"/"hires") once, key art sonra
