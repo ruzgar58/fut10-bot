@@ -2766,16 +2766,46 @@ class Cizer:
             return self._g_kumanda_ciz(img, tt, b)
         # arkada gercek mac videosu varsa: kol kucuk ve altta, video gorunsun
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        self._g_kumanda_ciz(lay, tt, b)
+        self._g_kumanda_ciz(lay, tt, b, etiket=False)
         bb = lay.getbbox()
         if not bb:
             return
         parca = lay.crop(bb)
         o = 0.6
         parca = parca.resize((int(parca.width * o), int(parca.height * o)), Image.LANCZOS)
-        img.alpha_composite(parca, (int(W / 2 - parca.width / 2), int(1395 - parca.height)))
+        img.alpha_composite(parca, (int(W / 2 - parca.width / 2), int(1270 - parca.height)))
+        self._kumanda_etiket(img, b, 1290)
 
-    def _g_kumanda_ciz(self, img, tt, b):
+    def _kumanda_tuslar(self, g):
+        es = {"SAG": "SAG_ANALOG", "SOL": "SOL_ANALOG", "R3": "SAG_ANALOG", "L3": "SOL_ANALOG", "X": "CARPI",
+              "LT": "L2", "RT": "R2", "LB": "L1", "RB": "R1", "Y": "UCGEN", "B": "DAIRE", "A": "CARPI"}
+        tuslar = []
+        for t in (g.get("tuslar") or [])[:2]:
+            t = tr_upper(str(t)).replace("İ", "I").replace("Ç", "C").replace("Ğ", "G").replace("Ü", "U").replace(" ", "_")
+            t = es.get(t, t)
+            if t in self.TUS_AD and t not in tuslar:
+                tuslar.append(t)
+        return tuslar
+
+    def _kumanda_etiket(self, img, b, y0):
+        g = b.get("gorsel", {})
+        tuslar = self._kumanda_tuslar(g)
+        if not tuslar:
+            return
+        d = ImageDraw.Draw(img, "RGBA")
+        yazi = "  +  ".join(self.TUS_AD[t] for t in tuslar)
+        eylem = tr_upper(str(g.get("eylem", "")))[:24]
+        f = mont(52, 900)
+        tw = d.textlength(yazi, font=f)
+        ew = d.textlength(eylem, font=mont(36, 800)) if eylem else 0
+        bw = max(tw, ew) + 100
+        d.rounded_rectangle([W / 2 - bw / 2, y0, W / 2 + bw / 2, y0 + (130 if eylem else 86)], radius=28,
+                            fill=(5, 10, 26, 235), outline=GREEN, width=4)
+        d.text((W / 2, y0 + 44), yazi, font=f, fill=WHITE, anchor="mm")
+        if eylem:
+            d.text((W / 2, y0 + 100), eylem, font=mont(36, 800), fill=GREEN, anchor="mm")
+
+    def _g_kumanda_ciz(self, img, tt, b, etiket=True):
         g = b.get("gorsel", {})
         es = {"SAG": "SAG_ANALOG", "SOL": "SOL_ANALOG", "R3": "SAG_ANALOG", "L3": "SOL_ANALOG", "X": "CARPI",
               "LT": "L2", "RT": "R2", "LB": "L1", "RB": "R1", "Y": "UCGEN", "B": "DAIRE", "A": "CARPI"}
@@ -2821,7 +2851,7 @@ class Cizer:
                 rr = r0 + 14 + 18 * nabiz
                 d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=GREEN, width=4)
         # alt etiket
-        if tuslar:
+        if tuslar and etiket:
             yazi = "  +  ".join(self.TUS_AD[t] for t in tuslar)
             eylem = tr_upper(str(g.get("eylem", "")))[:20]
             f = mont(46, 900)
@@ -3514,7 +3544,7 @@ def mixkit_hazirla(veri):
     ua = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}
     if _MIXKIT_LISTE is None:
         _MIXKIT_LISTE = []
-        for sayfa in ("", "?page=2", "?page=3"):
+        for sayfa in ("", "?page=2", "?page=3", "?page=4", "?page=5", "?page=6"):
             try:
                 html = requests.get("https://mixkit.co/free-stock-video/soccer/" + sayfa, headers=ua, timeout=20).text
                 for slug, vid in re.findall(r'href="/free-stock-video/([a-z0-9\-]+)-(\d{4,6})/"', html):
@@ -3530,11 +3560,22 @@ def mixkit_hazirla(veri):
         if tur in ("oyuncu", "kapanis", "klip", "ekran") or b.get("_vid_kareler"):
             continue
         anah = MIXKIT_ANAHTAR.get(str(b.get("sahne", "")).lower().strip(), ["match", "game", "play"])
-        aday = [x for x in _MIXKIT_LISTE if x[1] not in kul and any(a in x[0] for a in anah)] or \
-               [x for x in _MIXKIT_LISTE if x[1] not in kul and ("match" in x[0] or "game" in x[0])]
+        amator = ("training", "park", "boy", "girl", "kid", "child", "street", "freestyle", "juggl", "beach",
+                  "turf", "spinning", "helmet", "teen", "family", "sofa", "urban")
+        istisna = str(b.get("sahne", "")).lower() == "antrenman"
+
+        def puan(x):
+            ad_ = x[0]
+            p_ = sum(3 for a in anah if a in ad_)
+            p_ += sum(2 for a in ("match", "game", "professional", "stadium", "semi") if a in ad_)
+            if not istisna:
+                p_ -= sum(6 for a in amator if a in ad_)
+            return p_
+        aday = sorted([x for x in _MIXKIT_LISTE if x[1] not in kul], key=puan, reverse=True)
+        aday = [x for x in aday if puan(x) > 0][:6] or aday[:3]
         if not aday:
             continue
-        ad, vid = random.choice(aday[:8])
+        ad, vid = random.choice(aday)
         kul.add(vid)
         try:
             kaynak = os.path.join(CIKTI, f"mx_{si}.mp4")
