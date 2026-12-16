@@ -24,6 +24,7 @@ CIKTI = os.path.join(KOK, "cikti")
 TG_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 TG_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+PEXELS_KEY = os.environ.get("PEXELS_API_KEY", "").strip()
 YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
 YT_SECRET = os.environ.get("YT_CLIENT_SECRET", "").strip()
 YT_REFRESH = os.environ.get("YT_REFRESH_TOKEN", "").strip()
@@ -554,6 +555,8 @@ GÖRSELLER: Her bölüm için bir görsel seç:
   {"tur":"oyuncu","ad":"OYUNCU ADI","reyting":"91","mevki":"STP","kart":"TOTW","fiyat":"85K","statlar":[["HIZ","88"],["ŞUT","70"],["PAS","80"],["TOP","84"],["DEF","90"],["FİZ","85"]]}  (SADECE notta veri varsa; olmayan alanı boş bırak; "ad" notta yazdığı gibi olsun)
   {"tur":"kumanda","tuslar":["L2"],"eylem":"BASILI TUT"}  (kol üzerinde tuşu gösterir; tuslar şunlardan: L1,L2,R1,R2,SOL_ANALOG,SAG_ANALOG,KARE,UCGEN,DAIRE,CARPI,YON; en fazla 2 tuş; eylem en fazla 2 kelime: BASILI TUT / BAS / ÇEVİR / İKİ KERE BAS)
   {"tur":"kapanis","ozet":["en fazla 3 kısa kelime"]}
+  Her bölüme ayrıca "sahne" alanı ekle: arkada oynayacak GERÇEK maç görüntüsünün türü, konuşmaya uygun olanı seç:
+  gol | sut | pas | dripling | kaleci | savunma | korner | serbest_vurus | taraftar | stadyum | antrenman | sevinc
   Videonun arka planında gerçek FC 27 oyun görüntüleri olacak; çizim/animasyon saha görseli YOK. Durumu konuşmayla net
   anlat, ekranda "buyuk" (kısa vurucu yazı), "liste" (adımlar) ve "kumanda" (tuş) görselleriyle destekle.
   TEKNİK/KONTROL anlatan her bölümde (jockey, pas, şut, yetenek hareketi, savunma tuşları vb.) görsel MUTLAKA "kumanda" olsun
@@ -1941,7 +1944,7 @@ class Cizer:
                 self.ea.append(im.resize((int(im.width * hs / im.height), hs), Image.LANCZOS))
             except Exception as e:
                 print("ea gorsel acilamadi:", e)
-        if self.ea:
+        if self.ea or any(b.get("_vid_kareler") for b in self.B):
             self.cizgi = False
             ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             od = ImageDraw.Draw(ov)
@@ -3214,8 +3217,17 @@ class Cizer:
         si_ = self.bolum(tt)
         tur_ = str(self.B[si_].get("gorsel", {}).get("tur", "buyuk"))
         # kapanista futjeton tanitimi var: EA goruntusu ticari tanitimla ayni karede olmasin
-        gercek = bool(self.ea) and tur_ not in ("mac", "klip", "ekran", "kapanis")
-        img = self._ea_arka(si_, tt, self.B[si_]) if gercek else self.bg.copy()
+        vk = self.B[si_].get("_vid_kareler")
+        gercek = (bool(self.ea) or bool(vk)) and tur_ not in ("mac", "klip", "ekran", "kapanis")
+        if gercek and vk:  # gercek futbol videosu
+            i_ = int(max(0.0, tt - self.B[si_]["start"] + 0.3) * FPS)
+            img = Image.open(vk[min(len(vk) - 1, i_)]).convert("RGBA")
+            img.alpha_composite(self.ea_ust)
+        elif gercek and self.ea:
+            img = self._ea_arka(si_, tt, self.B[si_])
+        else:
+            img = self.bg.copy()
+            gercek = False
         if gercek:
             pass
         elif self.cizgi:
@@ -3452,6 +3464,68 @@ def sfx_ekle(pcm, hiz, bolumler):
     return ses.tobytes()
 
 
+PEXELS_SORGU = {
+    "gol": "soccer goal", "sut": "soccer shot on goal", "pas": "soccer passing ball", "dripling": "soccer dribbling",
+    "kaleci": "goalkeeper save", "savunma": "soccer tackle defender", "korner": "soccer corner kick",
+    "serbest_vurus": "soccer free kick", "taraftar": "football fans stadium", "stadyum": "football stadium",
+    "antrenman": "soccer training", "sevinc": "soccer goal celebration",
+}
+
+
+def pexels_hazirla(veri):
+    """Bolumlerin arkasina gercek futbol videosu (Pexels, ucretsiz) koyar: her bolum icin uygun video bulunur,
+    bolum suresi kadar kesilip dikey kareye cevrilir. Anahtar yoksa ya da hata olursa sessizce atlanir."""
+    if not PEXELS_KEY:
+        return
+    ffmpeg_hazirla()
+    kul = set()
+    for si, b in enumerate(veri["bolumler"]):
+        tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
+        if tur in ("oyuncu", "kapanis", "klip", "ekran"):
+            continue
+        sorgu = PEXELS_SORGU.get(str(b.get("sahne", "")).lower().strip(), "soccer match")
+        try:
+            vids = []
+            for yon in ("portrait", "landscape"):
+                r = requests.get("https://api.pexels.com/v1/videos/search",
+                                 params={"query": sorgu, "orientation": yon, "per_page": 30, "size": "medium"},
+                                 headers={"Authorization": PEXELS_KEY}, timeout=20)
+                vids += [v for v in r.json().get("videos", []) if v.get("id") not in kul and 4 <= v.get("duration", 0) <= 60]
+                if len(vids) >= 8:
+                    break
+            # amerikan futbolu ve alakasiz videolari ele (etiket/url'de 'american' gecenler)
+            vids = [v for v in vids if "american" not in str(v.get("url", "")).lower()
+                    and "rugby" not in str(v.get("url", "")).lower()]
+            if not vids:
+                continue
+            v = random.choice(vids[:15])
+            kul.add(v["id"])
+            dosyalar = sorted([f for f in v.get("video_files", []) if f.get("file_type") == "video/mp4"
+                               and min(f.get("width") or 0, f.get("height") or 0) >= 720],
+                              key=lambda f: (f.get("width") or 0) * (f.get("height") or 0))
+            if not dosyalar:
+                continue
+            kaynak = os.path.join(CIKTI, f"px_{si}.mp4")
+            with requests.get(dosyalar[0]["link"], stream=True, timeout=60) as rr:
+                with open(kaynak, "wb") as fh:
+                    for parca in rr.iter_content(1 << 20):
+                        fh.write(parca)
+            sure = max(1.0, b["end"] - b["start"]) + 0.6
+            dizin = os.path.join(CIKTI, f"px_{si}")
+            shutil.rmtree(dizin, ignore_errors=True)
+            os.makedirs(dizin)
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-stream_loop", "-1", "-i", kaynak, "-t", f"{sure:.2f}",
+                            "-vf", f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS}",
+                            "-q:v", "3", os.path.join(dizin, "%04d.jpg")], check=True, timeout=240)
+            kareler = sorted(os.path.join(dizin, x) for x in os.listdir(dizin))
+            if kareler:
+                b["_vid_kareler"] = kareler
+                veri["_pexels"] = True
+                print(f"pexels: bolum {si} '{sorgu}' -> {v['id']} ({len(kareler)} kare)")
+        except Exception as e:
+            print("pexels videosu alinamadi:", str(e)[:150])
+
+
 EA_SAYFALAR = ["https://www.ea.com/games/ea-sports-fc/fc-27",
                "https://www.ea.com/games/ea-sports-fc/fc-27/news"]
 
@@ -3521,6 +3595,8 @@ def video_yap(veri, ses_adi, yol, sahte=False):
         print("ses efekti eklenemedi:", e)
     wav = os.path.join(CIKTI, "ses.wav")
     wav_yaz(wav, pcm, hiz)
+    if not sahte:
+        pexels_hazirla(veri)
     c = Cizer(veri, toplam)
     ses_girdi, filtre = ["-i", wav], []
     klip_ses = veri.get("_klip_ses")
@@ -3622,7 +3698,8 @@ def yt_yukle(yol, veri, gizlilik):
     etiketler = [str(t)[:30] for t in (veri.get("etiketler") or [])][:15] + ["fut10", "fc27", "ultimate team"]
     aciklama = (str(veri.get("aciklama", "")) + "\n\n🛒 FC 27 coin: https://futjeton.net"
                 "\n\n#fc27 #ultimateteam #eafc #fut10 #shorts"
-                "\n\nBu kanal EA veya lisans verenleri tarafindan onaylanmamistir ve onlarla bagli degildir.")
+                "\n\nBu kanal EA veya lisans verenleri tarafindan onaylanmamistir ve onlarla bagli degildir."
+                + ("\nMaç görüntüleri: Pexels (https://www.pexels.com)" if veri.get("_pexels") else ""))
     meta = {
         "snippet": {"title": baslik, "description": aciklama[:4900], "tags": etiketler, "categoryId": "20",
                     "defaultLanguage": "tr", "defaultAudioLanguage": "tr"},
