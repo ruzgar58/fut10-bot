@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mod:
-        description: "tick, deneme, yayinla veya: arastir <konu>"
+        description: "tick, deneme, yayinla, tanitim veya: arastir <konu>"
         default: "tick"
 
 permissions:

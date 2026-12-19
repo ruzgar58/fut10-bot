@@ -186,6 +186,7 @@ maskot ac / maskot kapat -> videolardaki maskot Jeton
 stil cizgi / stil normal / stil karisik -> video tarzi (karisik: arada bir tahta tarzi)
 ritim ac / ritim kapat -> arka plandaki hafif ritim
 balon <soz> -> Jeton bir sonraki videoda bu sozu soyler (ornek: balon WALKOUT GELDI)
+tanitim -> futjeton.net tanitim videosu (sitenin gercek sayfalariyla) taslak olarak gelir
 
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
 
@@ -193,7 +194,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon"}
+                    "maskot", "stil", "ritim", "balon", "tanitim"}
 
 
 def durum_ozeti(d):
@@ -309,6 +310,10 @@ def komutlari_isle(d):
             mesaj(YARDIM)
         elif kelime == "deneme":
             isler.append("deneme")
+        elif kelime == "tanitim":
+            if not any(k.get("tur") == "tanitim" for k in d["kuyruk"]):
+                d["kuyruk"].append({"tur": "tanitim"})
+            mesaj("futjeton.net tanitim videosu hazirlanacak, taslak olarak buraya gelecek.")
         elif kelime in ("yayinla", "yukle"):
             isler.append("yayinla")
         elif kelime in ("haber", "tahmin", "konu"):
@@ -801,6 +806,7 @@ OKUNUS = [
     (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
     (r"\bTOTW\b", "haftanın takımı"), (r"\bICON\b", "ikon"), (r"\b[Jj]ockey\b", "cokey"),
     (r"\bL1\b", "El bir"), (r"\bL2\b", "El iki"), (r"\bR1\b", "Ar bir"), (r"\bR2\b", "Ar iki"),
+    (r"\bKKG\b", "Ka Ka Ge"), (r"\bPC\b", "Pi Si"),
     (r"\bLT\b", "El Ti"), (r"\bRT\b", "Ar Ti"), (r"\bLB\b", "El Bi"), (r"\bRB\b", "Ar Bi"),
 ]
 
@@ -2707,6 +2713,59 @@ class Cizer:
         img.alpha_composite(parca, (x, y))
         ImageDraw.Draw(img).rounded_rectangle([x, y, x + gw - 1, y + gh - 1], radius=30, outline=GREEN, width=4)
 
+    def _telefon(self):
+        """Telefon govdesi + arkasindaki yesil parilti (bir kez cizilir)."""
+        if "_telefon" in self.kartlar:
+            return self.kartlar["_telefon"]
+        PW, PH, PAD = 520, 960, 70
+        lay = Image.new("RGBA", (PW + 2 * PAD, PH + 2 * PAD), (0, 0, 0, 0))
+        a = Image.new("L", lay.size, 0)
+        ImageDraw.Draw(a).rounded_rectangle([PAD, PAD, PAD + PW, PAD + PH], radius=62, fill=150)
+        glow = Image.new("RGBA", lay.size, GREEN + (0,))
+        glow.putalpha(a.filter(ImageFilter.GaussianBlur(34)))
+        lay.alpha_composite(glow)
+        d = ImageDraw.Draw(lay)
+        d.rounded_rectangle([PAD, PAD, PAD + PW, PAD + PH], radius=62, fill=(10, 12, 18), outline=(78, 88, 110), width=4)
+        d.rounded_rectangle([PAD + 6, PAD + 6, PAD + PW - 6, PAD + PH - 6], radius=56, outline=(30, 34, 44), width=3)
+        self.kartlar["_telefon"] = lay
+        return lay
+
+    def g_site(self, img, tt, b):
+        """Sitenin gercek sayfasi telefon ekraninda, yavasca asagi kayarak."""
+        g = b.get("gorsel", {})
+        yol = g.get("resim")
+        if not yol or not os.path.exists(yol):
+            return self.g_buyuk(img, tt, b, False)
+        PW, PH, BZ, PAD, BAR = 520, 960, 16, 70, 58
+        SW, SH = PW - 2 * BZ, PH - 2 * BZ
+        key = "site:" + yol
+        if key not in self.kartlar:
+            r = Image.open(yol).convert("RGB")
+            r = r.resize((SW, max(1, int(r.height * SW / r.width))), Image.LANCZOS)
+            m = Image.new("L", (SW, SH), 0)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, SW - 1, SH - 1], radius=48, fill=255)
+            self.kartlar[key] = (r, m)
+        r, m = self.kartlar[key]
+        vis = SH - BAR
+        sure = b["end"] - b["start"]
+        span = min(max(0, r.height - vis), int(g.get("kay", 900)))
+        oy = int(span * ease_io(clamp((tt - b["start"] - 0.9) / max(0.6, sure - 1.4))))
+        ekran = Image.new("RGB", (SW, SH), (14, 17, 26))
+        ekran.paste(r.crop((0, oy, SW, oy + vis)), (0, BAR))
+        d = ImageDraw.Draw(ekran)
+        d.rounded_rectangle([SW // 2 - 52, 12, SW // 2 + 52, 34], radius=11, fill=(0, 0, 0))
+        adres = "futjeton.net" + ("" if g.get("sayfa", "/") == "/" else str(g.get("sayfa")))
+        f = mont(21, 700)
+        tw = d.textlength(adres, font=f)
+        d.rounded_rectangle([SW / 2 - tw / 2 - 22, BAR - 20, SW / 2 + tw / 2 + 22, BAR - 2], radius=9, fill=(34, 39, 52))
+        d.text((SW / 2, BAR - 11), adres, font=f, fill=(210, 218, 235), anchor="mm")
+        k = ease_out((tt - b["start"] + 0.05) / 0.45)
+        tel = self._telefon().copy()
+        tel.paste(ekran, (PAD + BZ, PAD + BZ), m)
+        if k < 1:
+            tel.putalpha(tel.getchannel("A").point(lambda v: int(v * clamp(k))))
+        img.alpha_composite(tel, ((W - PW) // 2 - PAD, 484 - PAD + int((1 - k) * 120)))
+
     def _kumanda_konum(self):
         cx, cy = BX + BW / 2, BY + BH / 2 - 10
         return cx, cy, {
@@ -3265,7 +3324,7 @@ class Cizer:
         tur_ = str(self.B[si_].get("gorsel", {}).get("tur", "buyuk"))
         # kapanista futjeton tanitimi var: EA goruntusu ticari tanitimla ayni karede olmasin
         vk = self.B[si_].get("_vid_kareler")
-        gercek = (bool(self.ea) or bool(vk)) and tur_ not in ("mac", "klip", "ekran", "kapanis")
+        gercek = (bool(self.ea) or bool(vk)) and tur_ not in ("mac", "klip", "ekran", "kapanis", "site")
         if gercek and vk:  # gercek futbol videosu
             i_ = int(max(0.0, tt - self.B[si_]["start"] + 0.3) * FPS)
             img = Image.open(vk[min(len(vk) - 1, i_)]).convert("RGBA")
@@ -3342,6 +3401,8 @@ class Cizer:
                 self.g_mac(img, tt, b)
             elif tur == "ekran":
                 self.g_ekran(img, tt, b, si, n)
+            elif tur == "site":
+                self.g_site(img, tt, b)
             else:
                 self.g_buyuk(img, tt, b, si == 0)
         except Exception as e:
@@ -3560,7 +3621,7 @@ def mixkit_hazirla(veri):
     kul = set()
     for si, b in enumerate(veri["bolumler"]):
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
-        if tur in ("oyuncu", "kapanis", "klip", "ekran") or b.get("_vid_kareler"):
+        if tur in ("oyuncu", "kapanis", "klip", "ekran", "site") or b.get("_vid_kareler"):
             continue
         sahne = str(b.get("sahne", "")).lower().strip()
         anah = MIXKIT_ANAHTAR.get(sahne)
@@ -3610,7 +3671,7 @@ def pexels_hazirla(veri):
     kul = set()
     for si, b in enumerate(veri["bolumler"]):
         tur = str((b.get("gorsel") or {}).get("tur", "buyuk"))
-        if tur in ("oyuncu", "kapanis", "klip", "ekran"):
+        if tur in ("oyuncu", "kapanis", "klip", "ekran", "site"):
             continue
         sorgu = PEXELS_SORGU.get(str(b.get("sahne", "")).lower().strip())
         if not sorgu:
@@ -3849,7 +3910,7 @@ def yt_yukle(yol, veri, gizlilik):
 # Akis
 # =====================================================================
 def siradaki_is(d, tuket):
-    normal = [k for k in d["kuyruk"] if k.get("tur") not in ("ekran", "klip", "reklam")]
+    normal = [k for k in d["kuyruk"] if k.get("tur") not in ("ekran", "klip", "reklam", "tanitim")]
     if normal:
         is_ = dict(normal[0])
         if tuket:
@@ -4219,6 +4280,88 @@ def reklam_taslak(d):
     mesaj("futjeton.net reklam videosu hazir. Begendiysen: onayla / Begenmediysen: reddet")
 
 
+TANITIM = {
+    "_reklam": True,
+    "baslik": "futjeton.net: FC 27 Coin, WL Boost, Div Kasma",
+    "aciklama": "FC 27 Ultimate Team için coin, WL boost ve div kasma. KKG çözümleri, haftanın takımı ve Galeri "
+                "planlayıcı ücretsiz. Hesap pazarı, arkadaşını getir kampanyası. 7 yıllık tecrübe. https://futjeton.net",
+    "etiketler": ["fc27 coin", "fc 27 coin", "futjeton", "futjeton.net", "wl boost", "div kasma", "kkg çözümleri",
+                  "ultimate team coin", "fc 27 hesap"],
+    "bolumler": [
+        {"etiket": "FUTJETON.NET", "baslik": "FC 27 İÇİN", "sahne": "stadyum",
+         "metin": "FC 27'de coin, WL ya da div derdin varsa hepsi tek adreste: futjeton.net.",
+         "gorsel": {"tur": "buyuk", "ust": "TEK ADRES", "metin": "FUTJETON.NET"}},
+        {"etiket": "COIN", "baslik": "FİYATI HEMEN GÖR",
+         "metin": "Coin fiyatını sitede anında hesaplarsın. Konsol ve PC ayrı, alım 100 binden başlar.",
+         "gorsel": {"tur": "site", "sayfa": "/", "kay": 650}},
+        {"etiket": "TESLİMAT", "baslik": "ÜÇ YOL VAR",
+         "metin": "Teslimatı sen seçersin: kurye kart, snipe ya da hızlı snipe. Kurye kartta şifre bile vermezsin.",
+         "gorsel": {"tur": "site", "sayfa": "/coin-aktarim", "kay": 1100}},
+        {"etiket": "WL · DİV", "baslik": "BOOST DA VAR",
+         "metin": "WL boost ve div kasma da burada. Hedefini seç, fiyatı hemen gör.",
+         "gorsel": {"tur": "site", "sayfa": "/wl-boost", "kay": 950}},
+        {"etiket": "ÜCRETSİZ", "baslik": "KKG VE TOTW",
+         "metin": "KKG çözümleri, haftanın takımı ve Galeri planlayıcı sitede ücretsiz.",
+         "gorsel": {"tur": "site", "sayfa": "/sbc-cozumleri", "kay": 900}},
+        {"etiket": "HESAP PAZARI", "baslik": "AL YA DA SAT",
+         "metin": "Hesabını satmak ya da hazır bir hesap almak istersen hesap pazarı da var.",
+         "gorsel": {"tur": "site", "sayfa": "/hesap-pazari", "kay": 200}},
+        {"etiket": "KAMPANYA", "baslik": "ARKADAŞINI GETİR",
+         "metin": "Arkadaşını getir: o yüzde 5 indirim alır, sen yüzde 5 kazanırsın. 500 bin ve üstü siparişlerde.",
+         "gorsel": {"tur": "site", "sayfa": "/davet", "kay": 120}},
+        {"etiket": "7 YIL TECRÜBE", "baslik": "SİPARİŞ VER",
+         "metin": "Yedi yıllık tecrübe, havale ya da kartla ödeme. futjeton.net'e gir, siparişini ver.",
+         "gorsel": {"tur": "kapanis", "ozet": ["COIN", "WL BOOST", "DİV KASMA"]}},
+    ],
+}
+
+
+def site_goruntuleri(veri, adres="https://futjeton.net"):
+    """Sitenin sayfalarini telefon boyutunda (412 px, 2x) ceker. Cekilemeyen bolum buyuk yaziya doner."""
+    chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
+    profil = os.path.join(CIKTI, "chrome-profil")
+    for i, b in enumerate(veri["bolumler"]):
+        g = b.get("gorsel") or {}
+        if g.get("tur") != "site":
+            continue
+        yol = os.path.join(CIKTI, f"site_{i}.png")
+        try:
+            if not chrome:
+                raise RuntimeError("chrome yok")
+            subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+                            "--no-first-run", f"--user-data-dir={profil}", "--window-size=412,1800",
+                            "--force-device-scale-factor=2", "--virtual-time-budget=7000",
+                            "--user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/131.0.0.0 Mobile Safari/537.36",
+                            f"--screenshot={yol}", adres + g.get("sayfa", "/")], timeout=120, capture_output=True)
+            im = Image.open(yol)
+            if im.width < 600 or im.getextrema()[0][1] < 30:
+                raise RuntimeError("bos goruntu")
+            g["resim"] = yol
+            print("site goruntusu:", g.get("sayfa"), im.size)
+        except Exception as e:
+            print("site goruntusu alinamadi:", g.get("sayfa"), str(e)[:120])
+            b["gorsel"] = {"tur": "buyuk", "metin": b.get("baslik", "")}
+
+
+def tanitim_taslak(d, adres="https://futjeton.net", sahte=False):
+    veri = json.loads(json.dumps(TANITIM))
+    os.makedirs(CIKTI, exist_ok=True)
+    site_goruntuleri(veri, adres)
+    yol = os.path.join(CIKTI, "video.mp4")
+    sure = video_yap(veri, d.get("ses", SES_ADI), yol, sahte=sahte)
+    if sahte:
+        return yol
+    fid = video_gonder(yol, f"TASLAK TANITIM (yuklenmedi)\n{veri['baslik']}\nSure: {sure:.0f} sn")
+    if not fid:
+        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
+    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol),
+                 "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
+    durum_yaz(d)
+    mesaj("futjeton.net tanitim videosu hazir. Sitenin gercek sayfalari kullanildi.\n"
+          "Begendiysen: onayla (YouTube'a yuklenir) / Begenmediysen: reddet")
+
+
 def klip_taslak(d, is_):
     os.makedirs(CIKTI, exist_ok=True)
     kaynak = os.path.join(CIKTI, "klip_kaynak.mp4")
@@ -4548,6 +4691,12 @@ def calistir(mod):
             reklam_taslak(d)
             d["kuyruk"].remove(is_)
             durum_yaz(d)
+        for is_ in [k for k in d["kuyruk"] if k.get("tur") == "tanitim"]:
+            if d.get("onay"):
+                break  # once bekleyen taslak onaylanmali/reddedilmeli
+            tanitim_taslak(d)
+            d["kuyruk"].remove(is_)
+            durum_yaz(d)
         for is_ in [k for k in d["kuyruk"] if k.get("tur") == "klip"]:
             if d.get("onay"):
                 break  # once bekleyen taslak onaylanmali/reddedilmeli
@@ -4624,6 +4773,16 @@ if __name__ == "__main__":
         yerel_test()
     elif mod in ("tick", "deneme", "yayinla"):
         calistir(mod)
+    elif mod == "tanitim":
+        d = durum_oku()
+        if d.get("onay"):
+            mesaj("Once bekleyen taslagi onayla ya da reddet; tanitim videosu siraya alindi.")
+        if not any(k.get("tur") == "tanitim" for k in d["kuyruk"]):
+            d["kuyruk"].append({"tur": "tanitim"})
+        durum_yaz(d)
+        calistir("tick")
+    elif mod == "tanitim-test":
+        tanitim_taslak({}, tam.split()[1] if len(tam.split()) > 1 else "https://futjeton.net", sahte=True)
     elif mod in ("arastir", "arastirma"):
         d = durum_oku()
         d["arastirma_kuyruk"].append(tam.split(None, 1)[1] if len(tam.split(None, 1)) > 1 else "Bu haftanin TOTW kadrosu")
