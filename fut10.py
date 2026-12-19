@@ -4345,21 +4345,11 @@ def site_goruntuleri(veri, adres="https://futjeton.net"):
 
 
 def tanitim_taslak(d, adres="https://futjeton.net", sahte=False):
-    veri = json.loads(json.dumps(TANITIM))
-    os.makedirs(CIKTI, exist_ok=True)
-    site_goruntuleri(veri, adres)
-    yol = os.path.join(CIKTI, "video.mp4")
-    sure = video_yap(veri, d.get("ses", SES_ADI), yol, sahte=sahte)
+    """Sitenin tum bolumlerini anlatan kurumsal tanitim (tanitim.py)."""
+    import tanitim
     if sahte:
-        return yol
-    fid = video_gonder(yol, f"TASLAK TANITIM (yuklenmedi)\n{veri['baslik']}\nSure: {sure:.0f} sn")
-    if not fid:
-        raise RuntimeError("Taslak video Telegram'a gonderilemedi.")
-    d["onay"] = {"file_id": fid, "depo": taslak_sakla(yol),
-                 "veri": {k: veri.get(k) for k in ("baslik", "aciklama", "etiketler")}}
-    durum_yaz(d)
-    mesaj("futjeton.net tanitim videosu hazir. Sitenin gercek sayfalari kullanildi.\n"
-          "Begendiysen: onayla (YouTube'a yuklenir) / Begenmediysen: reddet")
+        return tanitim.video(adres=adres, sahte=True)[0]
+    tanitim.taslak(d, adres)
 
 
 def klip_taslak(d, is_):
@@ -4775,6 +4765,8 @@ if __name__ == "__main__":
         calistir(mod)
     elif mod == "tanitim":
         d = durum_oku()
+        if d.get("onay") and "futjeton.net" in str((d["onay"].get("veri") or {}).get("baslik", "")):
+            d["onay"] = None  # eski tanitim taslaginin yerine yenisi gelir
         if d.get("onay"):
             mesaj("Once bekleyen taslagi onayla ya da reddet; tanitim videosu siraya alindi.")
         if not any(k.get("tur") == "tanitim" for k in d["kuyruk"]):
