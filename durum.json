@@ -17,11 +17,7 @@
   "Duran top: kornerde etkili varyasyonlar",
   "SBC'leri verimli tamamlama taktikleri"
  ],
- "kuyruk": [
-  {
-   "tur": "tanitim"
-  }
- ],
+ "kuyruk": [],
  "gecmis": [
   "Savunmada En Sık Yapılan 3 Hata! Bunları Yapmayı Hemen Bırakın",
   "FC 27'de Profesyoneller Gibi Jockey Yapma Rehberi!",
@@ -44,7 +40,25 @@
  ],
  "gizlilik": "public",
  "ses": "Puck",
- "onay": null,
+ "onay": {
+  "file_id": "BAACAgQAAxkDAAIBQWsmm9jipCopXwY6gh9S8yw3jsc3AAL2IAACExQxUc3QFVPChK7uPQQ",
+  "depo": true,
+  "veri": {
+   "baslik": "futjeton.net: FC 27 Coin, WL Boost, Div Kasma, Hesap Pazarı",
+   "aciklama": "futjeton.net ile FC 27 Ultimate Team için coin, WL boost, div kasma ve hesap pazarı. KKG çözümleri, haftanın takımı, Galeri planlayıcı ve günlük çark ücretsiz. Arkadaşını getir kampanyası ve üyelik seviyeleri. 7 yıllık tecrübe. https://futjeton.net",
+   "etiketler": [
+    "futjeton",
+    "futjeton.net",
+    "fc 27 coin",
+    "fc27 coin",
+    "wl boost",
+    "div kasma",
+    "fc 27 hesap",
+    "kkg çözümleri",
+    "ultimate team coin"
+   ]
+  }
+ },
  "arastirma_kuyruk": [
   "FC 27 Ultimate Team 100 bin altı en iyi sağ bekler",
   "Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar",
