@@ -105,6 +105,32 @@ def tema_rengi(adres):
         return TEMA["turuncu"]
 
 
+def ekran_cek(chrome, profil, url, yol, sure=45):
+    """Chrome ile ekran görüntüsü. Takılırsa tüm süreç grubu kapatılır (aksi halde iş saatlerce bekleyebilir)."""
+    import signal
+    if os.path.exists(yol):
+        os.remove(yol)
+    p = subprocess.Popen([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
+                          "--no-first-run", "--no-default-browser-check", "--disable-dev-shm-usage",
+                          "--disable-background-networking", "--disable-extensions", f"--user-data-dir={profil}",
+                          "--window-size=412,2600", "--force-device-scale-factor=2.33",
+                          "--virtual-time-budget=6000", "--timeout=25000",
+                          "--user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
+                          "Chrome/131.0.0.0 Mobile Safari/537.36", f"--screenshot={yol}", url],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    try:
+        p.wait(timeout=sure)
+    except subprocess.TimeoutExpired:
+        print("chrome takıldı, kapatılıyor:", url, flush=True)
+        try:
+            os.killpg(p.pid, signal.SIGKILL)
+        except Exception:
+            p.kill()
+        p.wait()
+    if not os.path.exists(yol):
+        raise RuntimeError("görüntü yok")
+
+
 def goruntu_al(adres, bolumler):
     chrome = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chromium-browser")
     profil = os.path.join(CIKTI, "tn-profil")
@@ -114,21 +140,16 @@ def goruntu_al(adres, bolumler):
     for i, b in enumerate(sirali):
         yol = os.path.join(CIKTI, f"tn_{i}.png")
         try:
-            subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars",
-                            "--no-first-run", f"--user-data-dir={profil}", "--window-size=412,2600",
-                            "--force-device-scale-factor=2.33", "--virtual-time-budget=8000",
-                            "--user-agent=Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
-                            "Chrome/131.0.0.0 Mobile Safari/537.36",
-                            f"--screenshot={yol}", adres + b["sayfa"]], timeout=120, capture_output=True)
+            ekran_cek(chrome, profil, adres + b["sayfa"], yol)
             if i == 0:
                 continue
             im = Image.open(yol).convert("RGB")
             if im.width < 700:
                 raise RuntimeError("küçük görüntü")
             b["_resim"] = im.resize((CW, int(im.height * CW / im.width)), Image.LANCZOS)
-            print("tanıtım görüntüsü:", b["sayfa"], im.size)
+            print("tanıtım görüntüsü:", b["sayfa"], im.size, flush=True)
         except Exception as e:
-            print("görüntü alınamadı:", b.get("sayfa"), str(e)[:120])
+            print("görüntü alınamadı:", b.get("sayfa"), str(e)[:120], flush=True)
     return [b for b in bolumler if b.get("_resim") or b.get("tur")]
 
 
@@ -183,6 +204,46 @@ class Cizer:
         out.alpha_composite(ic, (0, 5))
         out.alpha_composite(txt, (h + 10, 0))
         return out
+
+    def _isik(self, k):
+        """Kartın üzerinden çapraz geçen ince ışık (maske)."""
+        if "_isik" not in self.yazi:
+            band = Image.new("L", (520, CH * 2), 0)
+            d = ImageDraw.Draw(band)
+            for i in range(260):
+                v = int(46 * math.sin(math.pi * i / 260) ** 2)
+                d.line([(130 + i, 0), (130 + i, CH * 2)], fill=v)
+            self.yazi["_isik"] = band.rotate(-22, resample=Image.BICUBIC, expand=False)
+        m = Image.new("L", (CW, CH), 0)
+        x = int(-600 + (CW + 900) * eio(k))
+        m.paste(self.yazi["_isik"], (x, -CH // 2))
+        return m
+
+    def _kolaj(self):
+        """Giriş ve kapanışta arkada süzülen site sayfaları."""
+        if "_kolaj" in self.yazi:
+            return self.yazi["_kolaj"]
+        out = []
+        for i, b in enumerate(self.siteler[:5]):
+            r = b["_resim"]
+            k = r.crop((0, 0, CW, int(CW * 1.5))).resize((380, 570), Image.LANCZOS).convert("RGBA")
+            m = Image.new("L", k.size, 0)
+            ImageDraw.Draw(m).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, fill=255)
+            k.putalpha(m)
+            ImageDraw.Draw(k).rounded_rectangle([0, 0, k.width - 1, k.height - 1], radius=26, outline=(60, 66, 80), width=3)
+            aci = [-14, 9, -6, 13, -10][i]
+            out.append(k.rotate(aci, resample=Image.BICUBIC, expand=True))
+        self.yazi["_kolaj"] = out
+        return out
+
+    def _kolaj_ciz(self, lay, t, guc):
+        yer = [(-60, 220), (690, 160), (-90, 1180), (700, 1200), (330, 1450)]
+        for i, k in enumerate(self._kolaj()):
+            x, y = yer[i]
+            y += int(18 * math.sin(t * 0.7 + i * 1.3)) - int(t * 6)
+            c = k.copy()
+            c.putalpha(c.getchannel("A").point(lambda v: int(v * 0.38 * guc)))
+            lay.alpha_composite(c, (x, y))
 
     def _golge(self):
         PAD = 80
@@ -241,8 +302,14 @@ class Cizer:
         # insan gibi: kaydır, kısa dur, tekrar kaydır
         p = 0.55 * eio(x / 0.45) if x < 0.45 else (0.55 if x < 0.58 else 0.55 + 0.45 * eio((x - 0.58) / 0.42))
         oy = int(span * p)
+        z = 1 + 0.035 * clamp((t - b["start"]) / max(1.0, dur))  # çok yavaş yakınlaşma
+        cw, ch = CW / z, vis / z
+        x0 = (CW - cw) / 2
         kart = Image.new("RGB", (CW, CH), (16, 18, 24))
-        kart.paste(r.crop((0, oy, CW, oy + vis)), (0, BAR))
+        kart.paste(r.crop((int(x0), oy, int(x0 + cw), int(oy + ch))).resize((CW, vis), Image.BILINEAR), (0, BAR))
+        ks = (t - b["start"] - 0.35) / 0.9  # girişte ışık süzülmesi
+        if 0 < ks < 1:
+            kart.paste(Image.new("RGB", (CW, CH), (255, 255, 255)), (0, 0), self._isik(ks))
         d = ImageDraw.Draw(kart)
         d.rectangle([0, 0, CW, BAR], fill=(24, 27, 35))
         for i, c in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
@@ -286,6 +353,14 @@ class Cizer:
     def _giris(self, img, t, b, alfa):
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         k = eo((t - b["start"]) / 0.8)
+        self._kolaj_ciz(lay, t, eo(t / 1.2))
+        lay.alpha_composite(Image.new("RGBA", (W, H), (11, 13, 18, 120)))
+        # logonun arkasında açılan halka
+        hk = clamp((t - b["start"] - 0.15) / 1.1)
+        if 0 < hk < 1:
+            rr = int(170 + 420 * eo(hk))
+            ImageDraw.Draw(lay, "RGBA").ellipse([W // 2 - rr, 640 - rr, W // 2 + rr, 640 + rr],
+                                                outline=self.acc + (int(200 * (1 - hk)),), width=6)
         s = int(300 * (0.6 + 0.4 * k))
         ic = self.logo.resize((s, s), Image.LANCZOS)
         glow = Image.new("RGBA", (s + 300, s + 300), self.acc + (0,))
@@ -314,8 +389,10 @@ class Cizer:
 
     def _kapanis(self, img, t, b, alfa):
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        d = ImageDraw.Draw(lay)
         k = eo((t - b["start"]) / 0.6)
+        self._kolaj_ciz(lay, t, k)
+        lay.alpha_composite(Image.new("RGBA", (W, H), (11, 13, 18, 150)))
+        d = ImageDraw.Draw(lay)
         wm = self.yazi.get("wm110") or self._wordmark(110)
         self.yazi["wm110"] = wm
         w2 = wm.copy()
@@ -348,6 +425,13 @@ class Cizer:
         ox = int(200 + 120 * math.sin(t * 0.25))
         oy = int(200 + 150 * math.cos(t * 0.2))
         img = self.bg.crop((ox, oy, ox + W, oy + H))
+        dd = ImageDraw.Draw(img, "RGBA")
+        for i in range(26):
+            hz = 22 + (i * 13) % 40
+            py = H + 30 - ((t * hz + i * 263) % (H + 60))
+            px = (i * 211) % W + 30 * math.sin(t * 0.8 + i)
+            pr = 2 + i % 3
+            dd.ellipse([px - pr, py - pr, px + pr, py + pr], fill=self.acc + (int(70 + 50 * math.sin(t * 2 + i)),))
         si = self.bolum(t)
         b = self.B[si]
         gecis = 0.5
@@ -376,14 +460,21 @@ class Cizer:
 # ---------------------------------------------------------------- ses + video
 def sesler(B, ses_adi, sahte):
     hiz = 24000
+    if sahte:
+        parcalar = [F.sessizlik(max(2.2, len(b["metin"].split()) * 0.4), hiz) for b in B]
+    else:
+        try:
+            parcalar = []
+            for b in B:
+                pcm, hiz = F.ses_uret(b["metin"], ses_adi)
+                parcalar.append(F.sessizlik_kirp(pcm))
+        except RuntimeError as e:
+            print("bölüm bölüm seslendirme olmadı, tek seferde:", e)
+            pcm, hiz = F.ses_uret("\n\n".join(b["metin"] for b in B), ses_adi)
+            parcalar = F.bolumlere_bol(F.sessizlik_kirp(pcm), len(B), hiz, [len(b["metin"]) for b in B])
     pcm_tum = F.sessizlik(0.45, hiz)
     t = 0.45
-    for b in B:
-        if sahte:
-            pcm = F.sessizlik(max(2.2, len(b["metin"].split()) * 0.4), hiz)
-        else:
-            pcm, hiz = F.ses_uret(b["metin"], ses_adi)
-            pcm = F.sessizlik_kirp(pcm)
+    for b, pcm in zip(B, parcalar):
         sure = len(pcm) / 2 / hiz
         ek = 0.55 if not b.get("tur") else 0.35
         if b.get("tur") == "kapanis":
