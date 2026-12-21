@@ -7,19 +7,18 @@ M = [
  "Üç saniyen var. Karar ver!",
  "Şutu seçtiysen, stoper tam önünde. Top ona çarpar, atak biter.",
  "Ortayı seçtiysen, top havadayken savunma yerleşir. Avantajın kaybolur.",
- "Doğru cevap: Ce. Ar iki'ye basılı tut, topu stoperin üstüne sür. O sana çıktığı an, arkası boşalır.",
- "İşte o an Üçgen'e bas, ara pası boşluğa bırak. Arkadaşın kaleciyle karşı karşıya. Daire'yle bitir. Gol!",
+ "Doğru cevap: Ce. Ar ikiye basılı tut, topu stoperin üstüne sür. O sana çıktığı an, arkası boşalır.",
+ "İşte o an, Üçgen'e bas! Ara pası boşluğa bırak. Arkadaşın kaleciyle karşı karşıya. Daire'yle bitir. Gol!",
  "Kural basit: önce stoperi üstüne çek, sonra pası ver. Sen hangisini seçmiştin? Yorumlara yaz.",
  "Ef Si yirmi yedi coin, Vikend Lig bust ve div kasma için: futjeton nokta net.",
 ]
-TON = ("Read aloud in natural, native Turkish. Voice: confident adult football commentator, tense and energetic, "
-       "brisk pace, short pauses. Read only the text after the colon:\n")
+TON = ""
 kayit = []
 for i, m in enumerate(M):
     try:
         g = {"contents": [{"parts": [{"text": TON + m}]}], "generationConfig": {"responseModalities": ["AUDIO"],
              "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}}}
-        r = F.gemini_istek(F.model_sec("tts"), g)
+        r = F.gemini_istek(F.model_sec("tts"), g); print("OK", i)
         p = r["candidates"][0]["content"]["parts"][0]["inlineData"]
         hiz = int((re.findall(r"rate=(\d+)", p.get("mimeType", "")) or [24000])[0])
         pcm = F.sessizlik_kirp(base64.b64decode(p["data"]))
