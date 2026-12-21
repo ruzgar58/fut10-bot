@@ -1,0 +1,26 @@
+name: deneme-ses
+on:
+  push:
+    branches: [deneme-ses]
+permissions:
+  contents: write
+jobs:
+  ses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pillow requests
+      - run: python deneme_ses.py
+        env:
+          PYTHONUNBUFFERED: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - if: always()
+        env:
+          GH: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/ses && git init -q && git add . 
+          git -c user.name=fut10-bot -c user.email=fut10-bot@users.noreply.github.com commit -qm ses
+          git push -fq "https://x-access-token:${GH}@github.com/${{ github.repository }}" HEAD:refs/heads/kontrol-ses
