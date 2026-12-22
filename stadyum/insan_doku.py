@@ -47,14 +47,14 @@ def forma(j,kafa,takim,no,ayk,eldiven=False):
     r=np.broadcast_to(hx(t['corap']),o.shape).copy(); r[(y>36)&(y<39)]=hx(t['serit'])
     ku=np.zeros_like(o); ku[g['ust']]=c[g['ust']]; ku[g['sort']]=s[g['sort']]; ku[g['corap']]=r[g['corap']]; K_=(g['ust']|g['sort']|g['corap'])
     if no:
-        yaz3b(ku,g,no,'Anton-Regular.ttf',25,127,False,t['yazi'],kontur=t.get('kontur')); yaz3b(ku,g,no,'Anton-Regular.ttf',6.0,134.5,True,t['yazi'],x0=-7.5); yaz3b(ku,g,no,'Anton-Regular.ttf',7,70,True,t.get('syazi',t['yazi']),x0=11,mask='sort')
-        if t['sponsor']: yaz3b(ku,g,t['sponsor'],'Anton-Regular.ttf',4.6,122.5,True,t['yazi']); yaz3b(ku,g,'FUT10','Anton-Regular.ttf',3.0,134.5,True,t['serit'],x0=8)
-    ku*=g['gol'][...,None]; o[K_]=ku[K_]; L=g['c'].mean(-1,keepdims=True); kr=L/255*1.05*hx(ayk)+18*(L>150); o[g['krampon']]=np.clip(kr,0,255)[g['krampon']]
+        yaz3b(ku,g,no,'Anton-Regular.ttf',21.5,119.5,False,t['yazi'],kontur=t.get('kontur')); yaz3b(ku,g,'futjeton.net','Anton-Regular.ttf',6.6,137.2,False,t['yazi']); yaz3b(ku,g,no,'Anton-Regular.ttf',6.0,134.5,True,t['yazi'],x0=-7.5); yaz3b(ku,g,no,'Anton-Regular.ttf',7,70,True,t.get('syazi',t['yazi']),x0=11,mask='sort')
+        if t['sponsor']: yaz3b(ku,g,t['sponsor'],'Anton-Regular.ttf',6.2,121.5,True,t['yazi']); yaz3b(ku,g,'FUT10','Anton-Regular.ttf',3.0,134.5,True,t['serit'],x0=8)
+    ku*=np.where(y>141,np.clip(g['gol'],.88,1.06),g['gol'])[...,None]; o[K_]=ku[K_]; L=g['c'].mean(-1,keepdims=True); kr=L/255*1.05*hx(ayk)+18*(L>150); o[g['krampon']]=np.clip(kr,0,255)[g['krampon']]
     if eldiven: el=g['ten']&np.isin(g['kem'],(9,13)); lm=o[el].mean(-1,keepdims=True); o[el]=np.clip(lm/lm.mean()*225,0,245)
     bos=g['kem']<0; o2=cv2.dilate(o*(~bos)[...,None],np.ones((9,9))); o[bos]=o2[bos]
     A=np.full((B,B),85,'u1'); A[g['ten']]=170; A[g['krampon']]=255; HA=np.full((B,B),170,'u1'); op=ac(KAFA[kafa],'opacity_color')
     atl=np.zeros((B,B*2 if op is None else B*3,4),'u1'); atl[:,:B,:3]=np.clip(o,0,255); atl[:,:B,3]=A; atl[:,B:2*B,:3]=np.clip(k,0,255); atl[:,B:2*B,3]=HA
-    n=np.zeros((B,atl.shape[1],3),'u1')+np.array([128,128,255],'u1'); n[:,:B]=g['n']; n[:,B:2*B]=ac(KAFA[kafa],'head_normal')
+    n=np.zeros((B,atl.shape[1],3),'u1')+np.array([128,128,255],'u1'); yk=(cv2.GaussianBlur(((g['ust']&(y>141)).astype('f4')),(0,0),6)*.85)[...,None]; n[:,:B]=np.clip(g['n']*(1-yk)+np.array([128,128,255.])*yk,0,255); n[:,B:2*B]=ac(KAFA[kafa],'head_normal')
     if op is not None: atl[:,2*B:]=op; atl[:,2*B:,3]=np.where(op[...,3]>105,140,0)
     return atl,n
 if __name__=='__main__':

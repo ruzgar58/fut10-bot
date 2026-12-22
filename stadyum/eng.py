@@ -149,4 +149,4 @@ def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,
         ball=np.array(ball,float); ballr=ballr or float(np.interp(np.linalg.norm(kam.e-ball)*math.tan(kam.fov/2),[4.5,13],[.185,.265])); ball[1]-=.30-ballr; s.ball[:]=ball.tolist(); s.ballr=ballr; s.ballR[:]=(np.eye(3) if ballR is None else ballR).ravel().tolist()
     s.netk[:]=(net[0],net[1],0); s.nett=net[2]; s.ni=len(insts); l=lc or kam.t; s.lc[:]=(float(l[0]),0,float(l[2])); s.lext=lext; s.bordt=bordt; s.fade=fade; s.cosku=cosku
     arr=(Inst*max(1,len(insts)))(*insts); RW,RH=int(round(kam.W*OLCEK/8))*8,int(round(kam.H*OLCEK/8))*8; out=np.empty((RH,RW,3),'u1')
-    L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),RW,RH); return cv2.addWeighted(out,1.42,cv2.GaussianBlur(out,(0,0),1.1),-.42,0)
+    L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),RW,RH); return cv2.addWeighted(out,1.55,cv2.GaussianBlur(out,(0,0),1.0),-.55,0)

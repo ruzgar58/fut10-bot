@@ -344,7 +344,7 @@ class Film:
         F_=s.oyuncular(t)
         if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
         ck=max([math.exp(-max(0,T_-x-1.2)*.8)*ss(-.05,.35,T_-x) for x in [q['t'] for q in s.dam if ('GOL' in q['yazi'] or q.get('gol') or 'GOAL' in q['yazi'] or 'هدف' in q['yazi'])] if T_>=x-.05]+[0.])
-        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
+        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_*.38,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
         s.cimsac(im,cam,t)
         if 'alt' not in CACHE: y=np.arange(im.shape[0])*H/im.shape[0]; a=np.ones((len(y),1,1),'f4'); a[:,0,0]=1-.36*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
         im=(im*CACHE['alt']).astype('u1')
@@ -492,7 +492,7 @@ def kaide():
         V,N_,T=M.rev([(0,0),(1.22,0),(1.22,h-.08),(1.14,h),(0,h)],96); put(21+j,V,N_,T,np.full(len(V),5.),np.full(len(V),.9))
 def ciz_araligi(f,a,b,y):
     import subprocess
-    ol=float(os.environ.get('CRF','17')); ilk=f.kare(a/FPS); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{ilk.shape[1]}x{ilk.shape[0]}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
+    ol=float(os.environ.get('CRF','13')); ilk=f.kare(a/FPS); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{ilk.shape[1]}x{ilk.shape[0]}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
     for k in range(a,b): p.stdin.write((ilk if k==a else f.kare(k/FPS)).tobytes())
     p.stdin.close(); assert p.wait()==0; os.replace(y+'.tmp.mp4',y)
 if __name__=='__main__':
