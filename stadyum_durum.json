@@ -26,9 +26,10 @@
  },
  "gecmis": [
   "90+2 Karar Anı: üçe iki kontrada şut mu, orta mı, sürmek mi",
-  "Stoperin Neden Topu Almıyor? FC 27 Savunma Rehberi"
+  "Stoperin Neden Topu Almıyor? FC 27 Savunma Rehberi",
+  "FC 27 Frikik: Duvarın Üstünden Falsolu Gol"
  ],
- "son": "v0ASnkCqtow",
+ "son": "wv0FUGjLwd4",
  "yayin_gun": "2026-12-22",
  "planli": [],
  "yayinlar": {
@@ -37,36 +38,15 @@
    "baslik": "Stoperin Neden Topu Almıyor? FC 27 Savunma Rehberi",
    "gun": "2026-12-22",
    "izl": 149
+  },
+  "wv0FUGjLwd4": {
+   "tur": "tek",
+   "baslik": "FC 27 Frikik: Duvarın Üstünden Falsolu Gol",
+   "gun": "2026-12-22",
+   "izl": 0
   }
  },
- "seri_onay": {
-  "dosya": "seri.mp4",
-  "veri": {
-   "baslik": "FC 27 Frikik: Duvarın Üstünden Falsolu Gol",
-   "aciklama": "Duvarı aşan falsolu frikik. Sol analogla nişan al, sağ analogla vuruş noktasını topun sağ altına getir, Daire ile üçte bir güç ver. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi frikiği istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TEK HAREKET. Her gün 19:00'da yeni video.",
-   "etiketler": [
-    "fc 27 frikik",
-    "fc 27 frikik nasıl atılır",
-    "fc27 frikik",
-    "fc 27 duran top",
-    "ultimate team",
-    "fc 27 türkçe",
-    "ea fc 27"
-   ],
-   "diller": {
-    "en": {
-     "title": "Free Kick Over the Wall Tutorial FC 27",
-     "description": "Left stick to aim. Right stick: strike the lower right of the ball. Then Circle, about a third of the power.\n\nButtons shown for PlayStation, default controls. Which move next?"
-    },
-    "ar": {
-     "title": "ركلة حرة فوق الحائط في FC 27",
-     "description": "العصا اليسرى للتصويب. بالعصا اليمنى اختر أسفل يمين الكرة، ثم الدائرة بثلث القوة تقريباً.\n\nالأزرار على بلايستيشن بالإعدادات الافتراضية. ما الحركة التالية؟"
-    }
-   }
-  },
-  "gun": "2026-12-22",
-  "tur": "tek"
- },
+ "seri_onay": null,
  "konular": [
   "tek-frikik-falso"
  ],
@@ -96,5 +76,6 @@
    }
   },
   "gun_saat": "2026-12-23 21"
- }
+ },
+ "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q"
 }
