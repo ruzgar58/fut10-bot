@@ -2,6 +2,20 @@
 import json, os, sys, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
+def dinle(v,d,ses_adi):
+    """Kayitlari yaziya doktururup metinle karsilastirir; yanlis okunan bolumu bir kez yeniden okutur."""
+    import base64,re,difflib
+    n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',F._sade(s)).split()
+    try:
+        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} Turkce ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Yalniz JSON dizi: [\"kayit 1\",...]"}]
+        for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); assert len(y)==len(v['bolumler'])
+    except Exception as e: print('ses dinleme atlandi:',str(e)[:120]); return
+    for i,b in enumerate(v['bolumler']):
+        o=difflib.SequenceMatcher(None,n(b['metin']),n(str(y[i]))).ratio(); print('ses',i,'uyum',round(o,2),'' if o>.7 else '| duyulan: '+str(y[i])[:160])
+        if o<.6:
+            try: pcm,hiz=F.ses_uret(b['metin'],ses_adi); F.wav_yaz(os.path.join(d,f's{i}.wav'),F.sessizlik_kirp(pcm),hiz); print('  yeniden okundu')
+            except Exception as e: print('  yeniden okunamadi',str(e)[:80])
 def seslendir(yol, ses_adi="Puck"):
     v=json.load(open(yol)); d=os.path.join(KOK,'ses',v['id']); os.makedirs(d,exist_ok=True)
     for i,b in enumerate(v['bolumler']):
@@ -11,6 +25,6 @@ def seslendir(yol, ses_adi="Puck"):
             if kelime*.22<sn<kelime*.75+1.2: break     # yonerge okuma ya da eksik okuma varsa yeniden
             print('sure supheli',i,round(sn,1),'sn',kelime,'kelime')
         F.wav_yaz(os.path.join(d,f's{i}.wav'),pcm,hiz); print('ses',i,round(sn,2))
-    return d
+    dinle(v,d,ses_adi); return d
 if __name__=='__main__':
     for y in sys.argv[1:]: seslendir(y)

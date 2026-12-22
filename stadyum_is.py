@@ -7,7 +7,18 @@ KOK=os.path.dirname(os.path.abspath(__file__)); S=os.path.join(KOK,'stadyum'); D
 def oku():
     try: return json.load(open(DUR))
     except Exception: return {}
-def yaz_(d): json.dump(d,open(DUR,'w'),ensure_ascii=False,indent=1)
+def guncelle(fn):
+    """durum dosyasini depodaki SON haliyle birlestirip hemen kaydeder (dakika basi calisan botla cakismasin)"""
+    g=lambda *a,**k: subprocess.run(['git','-c','user.name=fut10-bot','-c','user.email=fut10-bot@users.noreply.github.com',*a],cwd=KOK,capture_output=True,text=True,**k)
+    if not os.environ.get('GITHUB_ACTIONS'):
+        d=oku(); fn(d); json.dump(d,open(DUR,'w'),ensure_ascii=False,indent=1); return d
+    for _ in range(5):
+        g('fetch','-q','origin','main'); g('reset','-q','--hard','origin/main'); d=oku(); fn(d); json.dump(d,open(DUR,'w'),ensure_ascii=False,indent=1); g('add','stadyum_durum.json')
+        if g('diff','--cached','--quiet').returncode==0: return d
+        g('commit','-q','-m','stadyum durum')
+        if g('push','-q','origin','HEAD:main').returncode==0: return d
+        time.sleep(4)
+    raise RuntimeError('durum kaydedilemedi')
 def depo_koy(yol,ad):
     r=F._gh('GET',f'/releases/tags/{ETIKET}')
     if r.status_code==404: r=F._gh('POST','/releases',json={'tag_name':ETIKET,'name':ETIKET,'prerelease':True})
@@ -19,41 +30,62 @@ def depo_al(ad,yol):
     rel=F._gh('GET',f'/releases/tags/{ETIKET}').json(); a=next(a for a in rel['assets'] if a['name']==ad)
     r=F._gh('GET',f"/releases/assets/{a['id']}",headers={'Accept':'application/octet-stream'}); r.raise_for_status(); open(yol,'wb').write(r.content)
 def yap(konu):
-    F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sd=oku(); gec=list(d.get('gecmis') or [])+list(sd.get('gecmis') or [])
-    if konu: not_=konu
+    F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sd=oku(); gec=list(d.get('gecmis') or [])+list(sd.get('gecmis') or []); sys.path.insert(0,S); import yaz,seslendir,uret,seri
+    gun=None; oy=[]; kr={}; et='FORUM SORUSU'
+    if konu.startswith('seri:'):      # seri:<tur|oto>:<gun>
+        _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); tur=tur if tur in seri.AD else seri.bugun_tur(g)
+        not_,oy,tur,kn=seri.arastir(tur,g,gec); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
+        if tur in seri.KARTLI and not kr: raise RuntimeError('kart gorseli hazirlanamadi')
+    elif konu: not_=konu
     else:
         k=F.forum_is({'gecmis':gec},True)
         if not k: raise RuntimeError('Forumlarda uygun yeni konu bulunamadi, konuyu sen yazabilirsin: ozel <konu>')
         not_=k['not']
-    sys.path.insert(0,S); import yaz,seslendir,uret
-    yol=os.path.join(F.CIKTI,'senaryo.json'); v=yaz.yaz(not_,gec,yol); seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
-    sd.pop('bekleyen',None); v_=os.path.join(F.CIKTI,'stadyum.mp4'); uret.uret(yol,v_,F.reklam_dosyasi(d.get('ses',F.SES_ADI)))
+    yol=os.path.join(F.CIKTI,'senaryo.json'); v=yaz.yaz(not_,gec,yol,kr,oy,et); seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
+    v_=os.path.join(F.CIKTI,'stadyum.mp4'); uret.uret(yol,v_,F.reklam_dosyasi(d.get('ses',F.SES_ADI)))
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
-    depo_koy(v_,'video.mp4'); sd['onay']={'dosya':'video.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler')}}; yaz_(sd)
-    F.video_gonder(kucuk,f"TASLAK 3B VIDEO (yuklenmedi)\n{v['baslik']}"); F.mesaj("Begendiysen: ozel onayla\nBegenmediysen: ozel sil\nBaska konu icin: ozel <konu>")
-def dene():
+    ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler')}
+    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x.pop('bekleyen',None)
+    guncelle(koy)
+    if gun:
+        saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}")
+        F.mesaj((f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nHemen yukle: ozel onayla\nYuklenmesin: ozel sil" if oto else "Yuklemek icin: ozel onayla\nYuklenmesin: ozel sil"))
+    else: F.video_gonder(kucuk,f"TASLAK 3B VIDEO (yuklenmedi)\n{v['baslik']}"); F.mesaj("Begendiysen: ozel onayla\nBegenmediysen: ozel sil\nBaska konu icin: ozel <konu>")
+def seri_bos(x,konu):
+    g=konu.split(':')[2]; x.pop('bekleyen',None)
+    if g==datetime.now(ZoneInfo('Europe/Istanbul')).strftime('%Y-%m-%d'): x['seri_bos']=g
+def dene(konu=''):
+    if konu.startswith('kart:'):
+        F.fontlari_hazirla(); os.makedirs(F.CIKTI,exist_ok=True)
+        for k in konu[5:].split(';'): a,b,c=k.split('/'); print('KART',a,b,c,'->',F.futgg_kart(a,b,c))
+        return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); sys.path.insert(0,S); import uret
     uret.uret(os.path.join(S,'bolumler','reklam.json'),os.path.join(F.CIKTI,'dene.mp4'),F.reklam_dosyasi(F.SES_ADI)); print('DENEME TAMAM')
 def sirala(konu):
     """ucretsiz gunluk hak bitince: hak yenilenince (Pasifik gece yarisi) bot kendisi yeniden dener, en cok 3 kez"""
-    sd=oku(); n=int((sd.get('bekleyen') or {}).get('deneme',0))+1
-    if n>3: sd.pop('bekleyen',None); yaz_(sd); F.mesaj('3B video 3 denemede de yapilamadi (Google gunluk hakki dolu). Yarin yeniden yaz: ozel'); return
-    la=datetime.now(ZoneInfo('America/Los_Angeles')); z=(la+timedelta(days=1)).replace(hour=0,minute=8,second=0,microsecond=0); sd['bekleyen']={'konu':konu,'sonra':z.timestamp(),'deneme':n}; yaz_(sd)
+    n=int((oku().get('bekleyen') or {}).get('deneme',0))+1
+    if konu.startswith('seri:'): guncelle(lambda x:seri_bos(x,konu)); print('seri: hak dolu, bugun eski tarz video cikar'); return
+    if n>3: guncelle(lambda x:x.pop('bekleyen',None)); F.mesaj('3B video 3 denemede de yapilamadi (Google gunluk hakki dolu). Yarin yeniden yaz: ozel'); return
+    la=datetime.now(ZoneInfo('America/Los_Angeles')); z=(la+timedelta(days=1)).replace(hour=0,minute=8,second=0,microsecond=0); guncelle(lambda x:x.update(bekleyen={'konu':konu,'sonra':z.timestamp(),'deneme':n}))
     F.mesaj(f"Google'in ucretsiz gunluk hakki dolu. 3B videoyu siraya aldim, {z.astimezone(ZoneInfo('Europe/Istanbul')):%d.%m %H:%M} sonrasinda kendim yapacagim. Vazgecersen: ozel sil")
-def yukle():
-    sd=oku(); o=sd.get('onay')
+def yukle(yuva):
+    sd=oku(); yuva=yuva if yuva in('onay','seri_onay') else 'onay' if sd.get('onay') else 'seri_onay'; o=sd.get(yuva)
     if not o: F.mesaj('Onay bekleyen 3B video yok.'); return
     os.makedirs(F.CIKTI,exist_ok=True); y=os.path.join(F.CIKTI,'st_onay.mp4'); d=F.durum_oku()
     if o.get('dal'):   # sohbetten hazirlanan video ayri dalda durur
         subprocess.run(['git','fetch','-q','--depth','1','origin',o['dal']],check=True); open(y,'wb').write(subprocess.run(['git','show','FETCH_HEAD:'+o['dosya']],check=True,capture_output=True).stdout)
     else: depo_al(o['dosya'],y)
     boy=os.path.getsize(y); print('dosya',boy); assert boy>3_000_000,'video dosyasi bozuk'
-    vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); sd['onay']=None; sd['gecmis']=(sd.get('gecmis') or [])[-40:]+[o['veri'].get('baslik','')]; sd['son']=vid; yaz_(sd)
-    F.mesaj(f"3B video YouTube'a yuklendi:\n{o['veri'].get('baslik','')}\nhttps://youtube.com/shorts/{vid}"); print('YUKLENDI',vid)
+    b=o['veri'].get('baslik','')
+    if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
+    vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
+    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun')
+    guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
     konu=' '.join(sys.argv[2:]).strip()
-    try: {'yukle':yukle,'dene':dene}.get(m,lambda:yap(konu))()
+    try: {'yukle':lambda:yukle(konu),'dene':lambda:dene(konu)}.get(m,lambda:yap(konu))()
     except Exception as e:
         if m=='yap' and 'GEMINI_YOGUN' in str(e): print(str(e)[:300]); sirala(konu)
+        elif m=='yap' and konu.startswith('seri:'): guncelle(lambda x:seri_bos(x,konu)); F.mesaj(f'Bugunku 3B seri videosu yapilamadi, saat gelince eski tarz video cikacak. Sebep: {str(e)[:300]}'); raise
         else: F.mesaj(f'3B video hatasi: {str(e)[:500]}'); raise

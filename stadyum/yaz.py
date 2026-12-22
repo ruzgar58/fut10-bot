@@ -6,7 +6,7 @@ TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. ge
 Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: net, bilgili, sakin. Cocukca espri, "kanka", bos abarti yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
-2. Yapi: 1) forumdaki soru, 2) neden oluyor, 3) yanlis yapilan (sahnede goster), 4-6) dogru cozum adim adim, 7) tek cumle ozet + yoruma cagiran secmeli soru. 6-7 bolum, toplam 80-105 kelime.
+2. Yapi: {yapi} 6-7 bolum, toplam 80-105 kelime.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
@@ -15,11 +15,11 @@ SENARYO DILI
 {rehber}
 ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):
 {ornek}
-KONU VE NOT
+{kartlar}KONU VE NOT
 {konu}
 Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"skor","adlar","cipler","vurgu","bolumler"}}."""
 TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
-def denetle(v,yol):
+def denetle(v,yol,kartlar=None):
     h=[]; B=v.get('bolumler') or []
     if not 5<=len(B)<=8: h.append(f'bolum sayisi {len(B)}, 6-7 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
@@ -38,6 +38,16 @@ def denetle(v,yol):
             if k not in gos: h.append(f'bolum {i}: "{k}" soyleniyor ama tus panelinde yok')
         if abs(len(str(b.get('yazi','')).split())-len(str(b.get('metin','')).split()))>3: h.append(f'bolum {i}: yazi ile metin ayni degil')
         if b.get('secim') and not isinstance(b['secim'],list): b['secim']=[b['secim']]
+    K=[(i,q) for i,b in enumerate(B) for q in b.get('kart',[]) or []]
+    for i,q in K:
+        if q.get('ad') not in (kartlar or {}): h.append(f"bolum {i}: kart adi '{q.get('ad')}' listede yok; izinli: {list(kartlar or {})}")
+        if q.get('yer','orta') not in('sol','sag','orta'): h.append(f'bolum {i}: kart yeri sol/sag/orta olmali')
+        elif B[i].get('soru') and not kartlar: h.append(f'bolum {i}: kart ile soru ayni bolumde olmaz')
+        if B[i].get('soru'): h.append(f'bolum {i}: soru kutusu olan bolume kart koyma')
+        if q.get('ad') in (kartlar or {}) and not any(p in F._sade(B[i].get('yazi','')).split() for p in F._sade(q['ad']).split() if len(p)>2): h.append(f"bolum {i}: ekranda {q['ad']} karti var ama cumlede adi soylenmiyor")
+    for a in (kartlar or {}):
+        if not any(q.get('ad')==a for _,q in K): h.append(f"{a} kartini en az bir bolumde goster (kart alani)")
+    if kartlar: v['_kartlar']=kartlar
     if h: return h
     json.dump(v,open(yol,'w'),ensure_ascii=False,indent=1)
     try:
@@ -62,14 +72,17 @@ def denetle(v,yol):
                 if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
     except Exception as e: h.append(f'{type(e).__name__}: {e}')
     return list(dict.fromkeys(h))[:14]
-def yaz(konu,gecmis,yol):
+YAPI={'oyun':'1) sorun ya da soru (soru kutusu "ust": "{ad}"), 2) neden oluyor, 3) yanlis yapilan (sahnede goster), 4-6) dogru cozum adim adim, 7) tek cumle ozet + yoruma cagiran secmeli soru.',
+'kart':'1) merak uyandiran giris (soru kutusu "ust": "{ad}", kart YOK), 2-5) her karti adini soyleyerek goster ve neden onemli oldugunu anlat; ardindan sahada o ozelligin nasil kullanildigini tusuyla goster, 6) dikkat edilecek nokta, 7) ozet + secmeli soru.'}
+def yaz(konu,gecmis,yol,kartlar=None,oyuncular=None,etiket='FORUM SORUSU'):
     ornek=open(os.path.join(KOK,'bolumler','stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
-    p=TALIMAT.format(gecmis='; '.join(gecmis[-25:]) or '-',rehber=open(os.path.join(KOK,'REHBER.md')).read(),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
+    kt='' if not kartlar else 'KARTLAR (ekranda gercek kart gorseli cikar; yalniz bunlar): '+'; '.join(f"{o['ad']} | {o.get('kart','')} | {o.get('reyting','')} | {o.get('mevki','')}" for o in oyuncular if o['ad'] in kartlar)+'\nBolume su alani ekle: "kart":[{"t":"@Oyuncuadi","bit":"son","ad":"listedeki ad aynen","yer":"orta"}] (iki kart yan yanaysa sol/sag). Kart ekrandayken cizim koyma; cumlede oyuncunun adini soyle.\n'
+    p=TALIMAT.format(yapi=YAPI['kart' if kartlar else 'oyun'].replace('{ad}',etiket),kartlar=kt,gecmis='; '.join(gecmis[-25:]) or '-',rehber=open(os.path.join(KOK,'REHBER.md')).read(),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
     for d in range(4):
         r=F.gemini_istek(F.model_sec('metin'),{"contents":ic,"generationConfig":{"responseMimeType":"application/json","temperature":.7 if d==0 else .3}})
         y="".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])
         try:
-            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol)
+            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar)
         except Exception as e: v=None; h=[f'JSON okunamadi: {e}']
         print('senaryo denemesi',d+1,'hata:',h,flush=True)
         if not h: return v
