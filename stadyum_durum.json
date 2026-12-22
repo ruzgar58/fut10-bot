@@ -9,7 +9,13 @@
  ],
  "son": "UXYnTTVpeyU",
  "yayin_gun": "2026-12-22",
- "planli": [],
+ "planli": [
+  {
+   "islem": "hazir",
+   "konu": "tek-basina-gol:2026-12-23:19",
+   "sonra": 1798015800.0
+  }
+ ],
  "yayinlar": {
   "v0ASnkCqtow": {
    "tur": "forum",
