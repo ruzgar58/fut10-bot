@@ -5,3 +5,4 @@ stadyum/mesh.npz
 stadyum/r.so
 stadyum/ses/*
 !stadyum/ses/reklam
+beast/out/

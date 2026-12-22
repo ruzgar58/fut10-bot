@@ -1,0 +1,37 @@
+name: beast
+on:
+  push:
+    branches: [beast-deneme]
+  workflow_dispatch:
+    inputs:
+      video: {description: "beast/videos icindeki dosya adi", default: "octopus"}
+permissions:
+  contents: write
+concurrency:
+  group: beast
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pillow requests numpy opencv-python-headless faster-whisper
+      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: video
+        shell: bash
+        run: mkdir -p beast/out; set -o pipefail; python beast/beast.py "$VIDEO" 2>&1 | tee beast/out/kayit.txt
+        env:
+          VIDEO: ${{ github.event.inputs.video || 'octopus' }}
+          PYTHONUNBUFFERED: "1"
+          BEAST_GEMINI_API_KEY: ${{ secrets.BEAST_GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      - name: sonucu kontrol dalina koy
+        if: always()
+        env: {GH: "${{ secrets.GITHUB_TOKEN }}"}
+        run: |
+          mkdir /tmp/k && cp beast/out/*.txt beast/out/video.mp4 beast/out/*.jpg beast/out/*.json beast/out/ses.wav /tmp/k/ 2>/dev/null || true
+          cd /tmp/k && git init -q && git add -A
+          git -c user.name=beast -c user.email=beast@users.noreply.github.com commit -qm "${{ github.sha }}"
+          git push -fq "https://x-access-token:${GH}@github.com/${{ github.repository }}" HEAD:refs/heads/beast-cikti
