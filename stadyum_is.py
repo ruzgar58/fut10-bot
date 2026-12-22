@@ -167,9 +167,10 @@ def dene(konu=''):
         F.fontlari_hazirla(); os.makedirs(F.CIKTI,exist_ok=True)
         for k in konu[5:].split(';'): a,b,c=k.split('/'); print('KART',a,b,c,'->',F.futgg_kart(a,b,c))
         return
-    F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); sys.path.insert(0,S); import uret
+    sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); import uret
     if konu.startswith('dinle:'):      # yuklenecek videonun sesini yaziya doker: dinle:seri.mp4
         import base64; a=konu.split(':')[1]; m=os.path.join(F.CIKTI,'d.mp4'); w=os.path.join(F.CIKTI,'d.wav'); depo_al(a,m); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',m,'-ac','1','-ar','16000',w],check=True)
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce videoda konusulani kelimesi kelimesine yaz. Sonra ayri satirda konusmada cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:',"".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return

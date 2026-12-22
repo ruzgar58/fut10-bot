@@ -3683,7 +3683,16 @@ class Cizer:
 def ffmpeg_hazirla():
     if shutil.which("ffmpeg"):
         return
-    subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg", shell=True, check=True)
+    # paket sunucusu bazen cevap vermeden bekletiyor: sure siniri koy, yeniden dene
+    apt = "sudo timeout -k 5 %d apt-get -o Acquire::http::Timeout=20 -o Acquire::Retries=3 "
+    for d in range(4):
+        subprocess.run(apt % 150 + "update -qq; " + apt % 300 + "install -y -qq ffmpeg", shell=True)
+        if shutil.which("ffmpeg"):
+            return
+        print("ffmpeg kurulamadi, deneme", d + 1, flush=True)
+        subprocess.run("sudo dpkg --configure -a", shell=True)
+        time.sleep(20)
+    raise RuntimeError("ffmpeg kurulamadi (paket sunucusu cevap vermiyor)")
 
 
 def sfx_ekle(pcm, hiz, bolumler):
