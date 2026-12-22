@@ -1,0 +1,7 @@
+s0.wav: Forumların bitmeyen sorusu. Stoperim rakibin dibinde, topu neden almıyor?
+s1.wav: Çünkü FC 24'te kural değişti. Rekabetçi maçlarda yapay zeka senin yerine müdahale etmiyor. Sadece yerini koruyor.
+s2.wav: Klasik ata, koşarak da almak rakip tek dokunuşla geçer, arkan bomboş kalır.
+s3.wav: doğrusu 3 adım. 1, sağ analogla topa en yakın stoperi seç.
+s4.wav: İkiye ikiye basılı tut. Kaleyle rakibin arasında kal. Koşma, bekle.
+s5.wav: 03. Top ayağına çıktığı an daireye bas. Kendi yaptığın müdahalenin menzili bu yıl arttı.
+s6.wav: özet seç, bekle, bas. Sence en çok çalımdan mı golüyorsun? Arapaştan mı? Yorumlara yaz.

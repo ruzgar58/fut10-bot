@@ -1,0 +1,52 @@
+/tmp/ses/s1_0.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+/tmp/ses/s1_1.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash: Çünkü FC yirmi dörtte kural değişti. Rekabetçi maçlarda yapay zeka senin yerine müdahale etmiyor. Sadece yerini koruyor.
+/tmp/ses/s2_0.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+/tmp/ses/s2_1.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash: Klasik hata. Koşarak dalmak. Rakip tek dokunuşla geçer, arkan bomboş kalır.
+/tmp/ses/s5_0.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+/tmp/ses/s5_1.wav
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+stoper-izliyor/s1
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+stoper-izliyor/s2
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+stoper-izliyor/s4
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+stoper-izliyor/s5
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+stoper-izliyor/s6
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+reklam/s0
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+reklam/s2
+gemini-3.8-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.7-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
+gemini-3.6-flash HATA GEMINI_YOGUN: Gemini su an yogun ya da kota dolu. Is sirada bekletiliyor, bir so
