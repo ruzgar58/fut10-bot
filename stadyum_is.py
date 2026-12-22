@@ -191,7 +191,7 @@ def dene(konu=''):
             if T: w=os.path.join(F.CIKTI,'ses-'+ad+'.wav'); F.wav_yaz(w,F.sessizlik(.32,T[1]).join(T[0]),T[1]); depo_koy(w,'ses-'+ad+'.wav')
         return
     if konu.startswith('ses:'):      # spiker denemesi: ses:tek-top-cekme:Puck,Fenrir
-        import seslendir; F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); v['_model']=M[0] if M else ''
+        import seslendir; os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); v['_model']=M[0] if M else ''
         for s_ in L.split(','):
             p=b''; hz=24000
             for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',F.SON_MODEL,s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
