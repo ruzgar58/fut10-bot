@@ -3,6 +3,7 @@ import sys,json,re,wave,itertools
 if __name__=='__main__' and len(sys.argv)>2:
     import os; _v=json.load(open(sys.argv[2])); os.environ['PANO']=_v.get('pano','KARAR ANI'); os.environ['DIL']=_v.get('dil','tr')
 from grafik import *
+import insan
 PI=math.pi
 SAYI={'bir':1,'iki':2,'üç':3}
 VURGU=set()
@@ -137,11 +138,26 @@ class Film:
         d0=s.donem(t); e=[q for q in s.top if d0-1e-6<=q['t']<=t+1e-6]; return e[-1] if e else next((q for q in s.top if q['t']>=d0),None)
     def ayak(s,k,t):
         v=s.hiz(k,t); n=float(np.linalg.norm(v)); y=s.yon(k,t,False) if n<=.7 else math.atan2(v[0],v[1]); h=np.array([math.sin(y),math.cos(y)]); fr=(s.yolu(k,t)/2.8)%1; p=s.yer(k,t)+h*(.72+(.70*math.sin(PI*fr)**.85)*min(1,n/3)); return np.array([p[0],.30,p[1]])
+    def calim(s,k,t):
+        """o an suren calim: (ad, 0-1 ilerleme, sure)"""
+        for q in s.top:
+            if q.get('calim') and q.get('kim')==k and q['t']>=s.donem(t)-1e-6:
+                d=insan.CALIM[q['calim']][1]
+                if q['t']<=t<=q['t']+d: return q['calim'],(t-q['t'])/d,d
+        return None
+    def calimtop(s,k,t,ad,u,d):
+        """calim sirasinda top ayagin altinda/yaninda: one uzaklik + yana kayma"""
+        y=s.yon(k,t,False); h=np.array([math.sin(y),math.cos(y)]); r=np.array([-math.cos(y),math.sin(y)])*(-1 if ad[-1]=='-' else 1); a=ad.rstrip('-')
+        on,ya={'cek':([.72,.70,.70,.70,.80],[0,-.10,.16,.42,.30]),'makas':([.72,.74,.74,.72,.72,.86],[0,0,0,0,.04,.30]),'sahte':([.72,.70,.66,.64,.70,.86],[.12,.10,.08,.06,.40,.34])}[a]
+        x=cl(u)*(len(on)-1); i=min(int(x),len(on)-2); w=x-i; w=w*w*(3-2*w); p=s.yer(k,t)+h*(on[i]*(1-w)+on[i+1]*w)+r*(ya[i]*(1-w)+ya[i+1]*w); return np.array([p[0],.30,p[1]])
     def topyer(s,t):
         e=s.sahip(t)
         if e is None: return np.array([0,.30,52.])
         if 'kim' in e:
-            p=s.ayak(e['kim'],t); u=cl((t-e['t'])/.18)
+            cm=s.calim(e['kim'],t); p=s.ayak(e['kim'],t) if cm is None else s.calimtop(e['kim'],t,*cm); u=cl((t-e['t'])/.18)
+            if cm is None:      # calimdan cikista top yumusakca normal surmeye doner
+                c2=s.calim(e['kim'],t-.2) if t-.2>=s.donem(t) else None
+                if c2: w=cl((1-c2[1])*c2[2]/.2) ; p=mix(p,s.calimtop(e['kim'],t,c2[0],1.,c2[2]),w*w*(3-2*w))
             if u<1 and s.top.index(e)>0 and s.top[s.top.index(e)-1]['t']>=s.donem(t)-1e-6: return mix(s._son(e['t']-.001),p,ss(0,1,u))
             return p
         if 'yer' in e: return np.array([e['yer'][0],.30,e['yer'][1]])
@@ -197,6 +213,8 @@ class Film:
             if pz=='yerde': fz=1.; ro=-1.5; y0=.26; pz='ucus'
             if pz in('yikil','diz'): fz=h/.7
             if pz=='sevinc': fz=t*1.5+f; y0=.30*abs(math.sin(PI*(t*1.5+f)))
+            cm=s.calim(k,t)
+            if cm: pz,fz=cm[0],cm[1]; ro=0.
             w=s.vurus(k,t)
             if w is not None and pz in('oto','dur'): pz,fz='sut',w
             if pz in('oto','dur','bekle','kaleci'):
@@ -262,7 +280,7 @@ class Film:
             g=np.array([b[0]*.55-1.2*y,0.6,b[2]+of]); return [np.array([cl(g[0]+y*m,-36.5,36.5),h,g[2]+3.0*(1-u)]),g,float(c.get('fov',.86)),float(np.hypot(m,h)),.012,0.]
         if tip=='omuz':
             p=s.yer(c['kim'],t); h=s.nokta(c.get('hedef','top'),t); d=h-p; d=d/(np.linalg.norm(d)+1e-6); sd=np.array([-d[1],d[0]])*float(c.get('yan',1)); m=float(c.get('uzak',7.6))-.6*u; e=p-d*m+sd*3.0; g=p+d*float(c.get('ileri',7))+sd*(-.2)
-            return [np.array([e[0],float(c.get('yuk',3.0)),e[1]]),np.array([g[0],1.7,g[1]]),fov,float(np.hypot(m,3)),.045,.0]
+            return [np.array([e[0],float(c.get('yuk',3.0)),e[1]]),np.array([g[0],float(c.get('by',1.7)),g[1]]),fov,float(np.hypot(m,3)),.045,.0]
         if tip=='yuz':   # yuzden takip: oyuncunun onunde, alcak
             d0=s.donem(t); d1=min([x-3e-3 for x in s.kes if x>d0+1e-6]+[s.TOP]); p=np.mean([s.yer(c['kim'],cl(t+x,d0,d1)) for x in (-.3,-.15,0,.15,.3)],0); a=float(c.get('aci',PI)); m=float(c.get('uzak',6.5))-.7*u; e=p+m*np.array([math.sin(a),math.cos(a)]); sd=np.array([math.cos(a),-math.sin(a)])*float(c.get('kaydir',0)); return [np.array([e[0],float(c.get('yuk',2.3)),e[1]]),np.array([p[0]+sd[0],float(c.get('by',1.6)),p[1]+sd[1]]),float(c.get('fov',.8)),m,.05,0.]
         if tip=='yan':
@@ -338,7 +356,8 @@ class Film:
             if q['tur']=='sonraki' and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr('sonr',lambda:oktepe((150,162,176))),x,yy-12,.95,.8)
             if q['tur']=='halka' and not rp and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr(('ok',q.get('renk')),lambda:oktepe(RENK[q.get('renk','yesil')])),x,yy-14+5*math.sin(t*7),1)
         s.radar(im,tn_); s.oyuncukart(im,t)
-        if rp and not rp.get('kanca'): h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:6]=im[-6:]=Y
+        dm_=any(q['t']<=t<=q['bit'] and float(q.get('y',455))<620 for q in s.dam)
+        if rp and not rp.get('kanca') and not dm_: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:6]=im[-6:]=Y
         n=s.B and max(i for i in range(len(s.B)) if t>=s.SS[i]-1e-6 or i==0)
         cd=[q for q in s.cipd if q[0]<=t]
         if cd and s.v.get('cipler'):
@@ -370,7 +389,7 @@ class Film:
         h=[t-x for x in s.gol if t>=x]
         s.altyazi(im,t)
         ab=t-(s.TOP-2.0)
-        if ab>0 and not s.rek: bas(im,spr('abone',aboneres),W/2,430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374,cl(ab/.15),bk(ab/.3)*(1+.03*math.sin(ab*9)))
+        if ab>0 and not s.rek: bas(im,spr('abone',aboneres),W/2,600 if dm_ else 430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374,cl(ab/.15),bk(ab/.3)*(1+.03*math.sin(ab*9)))
         for q in s.tek_:      # tekrar gecisi: parlak serit
             for x_ in ((q['bit'],) if q.get('kanca') else (q['t'],q['bit'])):
                 h_=(t-x_+.16)/.32

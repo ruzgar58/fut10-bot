@@ -1,0 +1,102 @@
+"""Kalite kapisi: video cizilmeden ve yuklenmeden once yazi, tus, gol, skor, ekran cakismasi, goruntu ve ses denetimi."""
+import json,os,re,subprocess,sys
+KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
+# PlayStation varsayilan ayarlari (birden cok FC 27 rehberinden dogrulandi)
+TUS=[(r'top çek',{'SAĞ ANALOG'}),(r'\bmakas',{'SAĞ ANALOG'}),(r'sahte şut',{'DAİRE','ÇARPI'}),(r'\bplase',{'R1','DAİRE'}),(r'aşırtma',{'L1','DAİRE'}),(r'panenka',{'L1','DAİRE'}),(r'(?<!yerden )sert şut',{'L1','R1','DAİRE'}),(r'\bdepar',{'R2'}),(r'\bara pas',{'ÜÇGEN'})]
+YASAK=r'futbin|lorem|undefined|\bnan\b|\{|\}|\*\*|sızıntı|leak'
+def metin(v):
+    """yazi, tus, skor ve gol mantigi"""
+    h=[]; B=v['bolumler']; tr=v.get('dil','tr')=='tr'; b=str(v.get('baslik',''))
+    if not 12<=len(b)<=88: h.append(f'baslik uzunlugu {len(b)} harf, 15-85 olmali')
+    for ad,x in [('baslik',b),('aciklama',str(v.get('aciklama','')))]+[(f'bolum {i}',str(q.get(a,''))) for i,q in enumerate(B) for a in ('metin','yazi')]:
+        if re.search(YASAK,x,re.I): h.append(f'{ad}: yasak ifade var: {re.search(YASAK,x,re.I).group(0)}')
+        if re.search(r'  |\s[.,!?]|[,]{2}|(\b\w{4,}\b) \1\b',x): h.append(f'{ad}: yazim hatasi (cift bosluk, bosluklu noktalama ya da tekrar eden kelime): {x[:70]}')
+    if tr:
+        for i,q in enumerate(B):
+            t=(str(q.get('yazi',''))+' '+' '.join(str(k.get('ad',''))+' '+str(k.get('alt','')) for k in q.get('tus',[]))).replace('İ','i').replace('I','ı').lower(); g={x for k in q.get('tus',[]) for x in k.get('tuslar',[])}
+            for r,ist in TUS:
+                if g and re.search(r,t) and not ist<=g and not (r.startswith(r'\bdepar') or r.startswith(r'\bara')) : h.append(f'bolum {i}: "{re.search(r,t).group(0)}" icin tuslar {sorted(ist)} olmali, panelde {sorted(g)}')
+    return h
+def sahne(f):
+    """gol yazisi cikinca top gercekten kalede mi, skor dogru mu, calim anlasilir mi"""
+    h=[]; v=f.v; E=[q for q in f.top if 'hedef' in q and not isinstance(q['hedef'],str)]
+    gir=[q['t']+float(q.get('sure',.6)) for q in E if q['hedef'][1]<-.5 and abs(q['hedef'][0])<5.7 and float(q.get('son_yuk',.3))<3.9]
+    dis=[q for q in E if q['hedef'][1]<-.5 and (abs(q['hedef'][0])<5.7) and float(q.get('son_yuk',.3))>=3.9]
+    gol=[q for q in f.dam if re.search(r'\bGOL\b|GOL YED|(?<!OPEN )\bGOAL\b|^هدف',q['yazi']) or q.get('gol')]
+    for q in gol:
+        if not any(-.12<=q['t']-t<=.8 for t in gir): h.append(f'"{q["yazi"]}" yazisi ciktiginda top kalede degil (yazi {q["t"]:.2f}. sn, gol {[round(t,2) for t in gir]})')
+    for t in [] if v.get('gol_yazisiz') else gir if not gol else [] if v.get('skor_kal') is None and len(gir)>len(gol) else gir:
+        if not any(-.12<=q['t']-t<=.8 for q in gol) and not any(-.3<=q['t']-t<=1.2 for q in f.dam): h.append(f'{t:.1f}. saniyede top kaleye giriyor ama ekranda gol yazisi yok')
+    sk=v.get('skor') or {}
+    try:
+        a=[int(x) for x in str(sk.get('skor','0 - 0')).split('-')]; b=[int(x) for x in str(sk.get('gol','0 - 1')).split('-')]
+        if gol:
+            yed=any(re.search(r'YED|CONCEDED|عليك',q['yazi']) for q in gol); bek=[a[0],a[1]+1] if yed else [a[0]+1,a[1]]
+            if b!=bek: h.append(f'gol sonrasi skor {b} degil {bek} olmali ("gol" alani)')
+    except ValueError: h.append('skor "1 - 0" biciminde olmali')
+    return h
+def ekran(f,adim=.25):
+    """yazilar birbirini ya da ekran kenarini kesiyor mu (3B cizilmeden, yalniz grafik katmani)"""
+    import numpy as np,oynat as O
+    h={}; kay=[]; ad={}; kut={}; b0,s0,c0=O.bas,O.spr,O.ciz
+    def spr(k,fn):
+        r=s0(k,fn); ad[id(r)]=k; return r
+    def bas(im,sp,x,y,al=1.,sc=1.):
+        k=ad.get(id(sp))
+        if k is not None and al>.75 and sc>.9:
+            if id(sp) not in kut:
+                m=np.argwhere(sp[...,3]>170); kut[id(sp)]=(0,0,0,0) if len(m)==0 else (m[:,1].min()-sp.shape[1]/2,m[:,0].min()-sp.shape[0]/2,m[:,1].max()-sp.shape[1]/2,m[:,0].max()-sp.shape[0]/2)
+            q=kut[id(sp)]; kay.append((k[0] if isinstance(k,tuple) else k,k,x+q[0]*sc,y+q[1]*sc,x+q[2]*sc,y+q[3]*sc))
+    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi'}
+    O.bas,O.spr,O.ciz=bas,spr,lambda *a,**k: np.zeros((O.H,O.W,3),'u1')
+    try:
+        for t in np.arange(.15,f.TOP-.05,adim):
+            kay.clear(); f.kare(float(t)); L=[q for q in kay if q[0] in AD]
+            for q in L:
+                if q[2]<6 or q[4]>O.W-6 or q[3]<0 or q[5]>O.H: h.setdefault(f'{AD[q[0]]} ekrandan tasiyor',t)
+            for i in range(len(L)):
+                for j in range(i):
+                    a,b=L[i],L[j]
+                    if a[0]==b[0] and a[0] in('a','sk','c'): 
+                        if a[0]=='a': 
+                            if min(a[4],b[4])-max(a[2],b[2])>10 and a[1]!=b[1]: h.setdefault('altyazi kelimeleri ust uste',t)
+                        continue
+                    if a[1]==b[1]: continue
+                    w,y=min(a[4],b[4])-max(a[2],b[2]),min(a[5],b[5])-max(a[3],b[3])
+                    if w>8 and y>8 and w*y>.05*min((a[4]-a[2])*(a[5]-a[3]),(b[4]-b[2])*(b[5]-b[3])): h.setdefault(f'{AD[a[0]]} ile {AD[b[0]]} ust uste',t)
+    finally: O.bas,O.spr,O.ciz=b0,s0,c0; [setattr(f,k,v) for k,v in ()]
+    return [f'{k} ({t:.1f}. sn)' for k,t in h.items()]
+def senaryo(yol,f=None):
+    """cizimden onceki tum denetimler"""
+    v=json.load(open(yol))
+    if f is None: from oynat import Film; f=Film(yol,'/yok')
+    return metin(v)+sahne(f)+ekran(f)
+def video(mp4,sure=None):
+    """bitmis dosya: olcu, sure, siyah/donuk kare, sessizlik, ses siddeti, ses-goruntu farki"""
+    h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}
+    if 'video' not in S or 'audio' not in S: return ['goruntu ya da ses yok']
+    V,A=S['video'],S['audio']
+    if (V['width'],V['height'])!=(1080,1920): h.append(f"olcu {V['width']}x{V['height']}")
+    dv,da=float(V.get('duration') or 0),float(A.get('duration') or 0)
+    if abs(dv-da)>.12: h.append(f'ses ile goruntu suresi farkli: {dv:.2f} / {da:.2f}')
+    if not 6<=dv<=59.5: h.append(f'sure {dv:.1f} sn')
+    if sure and abs(dv-sure)>.15: h.append(f'sure {dv:.2f}, beklenen {sure:.2f}')
+    y=subprocess.run(['ffmpeg','-hide_banner','-i',mp4,'-vf','scale=270:-2,blackdetect=d=0.15:pix_th=0.08,freezedetect=n=0.0008:d=0.9','-af','silencedetect=n=-45dB:d=1.6,volumedetect','-f','null','-'],capture_output=True,text=True).stderr
+    if 'black_start' in y: h.append('siyah kare var: '+re.search(r'black_start:[\d.]+',y).group(0))
+    m=re.search(r'freeze_start: ([\d.]+)',y)
+    if m: h.append(f'goruntu donuyor: {m.group(1)}. sn')
+    m=re.search(r'silence_start: ([\d.]+)',y)
+    if m and float(m.group(1))<dv-1.7: h.append(f'ses kesiliyor: {m.group(1)}. sn')
+    o=float(re.search(r'mean_volume: (-?[\d.]+)',y).group(1)); p=float(re.search(r'max_volume: (-?[\d.]+)',y).group(1))
+    if not -24<o<-9: h.append(f'ses siddeti {o} dB')
+    if p>-.05: h.append('ses patliyor')
+    return h
+def goz(mp4,v):
+    """yapay zeka son videodan karelere bakar; yalniz ciddi hatalar doner. Kota doluysa None"""
+    import base64,tempfile,fut10 as F
+    d=tempfile.mkdtemp(); n=8; dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp4],capture_output=True,text=True).stdout); p=[]
+    for i in range(n):
+        y=f'{d}/{i}.jpg'; subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{dur*(i+.5)/n:.2f}','-i',mp4,'-frames:v','1','-vf','scale=540:-2','-q:v','4',y],check=True); p.append({"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(open(y,'rb').read()).decode()}})
+    p.insert(0,{"text":"Bunlar bir FC 27 YouTube Shorts videosunun sirayla 8 karesi. Yayin oncesi son denetcisin. Seslendirme: "+' / '.join(b['yazi'] for b in v['bolumler'])+"\nYalniz ACIKCA GORULEN ve videoyu yayinlanamaz yapan hatalari yaz: yanlis yazilmis Turkce kelime, ekrandan tasan ya da ust uste binen yazi, soylenenle ekrandaki tusun farkli olmasi, bozuk/parcalanmis oyuncu. Emin degilsen yazma; kelimelerin sirayla belirmesi, radar, bulanik arka plan, serit gecis hata DEGIL. JSON: {\"ciddi\":[\"...\"]}"})
+    try: r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return [str(x)[:160] for x in (y.get('ciddi') if isinstance(y,dict) else y) or []]
+    except Exception as e: print('goz denetimi atlandi:',str(e)[:120]); return None

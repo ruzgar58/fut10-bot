@@ -198,6 +198,7 @@ GUNLUK SERI: her gun 11:30'dan sonra gunun videosu hazirlanir, once buraya gelir
  12 tur donusumlu: calim, forum sorusu, kart dersi, haftanin takimi, Weekend League, yeni etkinlik, oynanis, seviye, dizilis, duran top, dogru mu yanlis mi, kadro kurma gorevi
 ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu yapar, onayina gonderir (30-45 dk)
 ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
+fikir -> baska kanallarda su an yukselen konular
 ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
 tanitim -> futjeton.net tanitim videosu (sitenin gercek sayfalariyla) taslak olarak gelir
 
@@ -207,7 +208,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek"}
+                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek", "fikir"}
 
 
 def durum_ozeti(d):
@@ -240,7 +241,7 @@ def niyet_anla(metin, d):
                 "reddet (taslağı sil), yenile (son videoyu baştan yap), haber <not> (not ile video), arastir <konu> "
                 "(internetten araştırıp video), deneme (deneme videosu), yayinla (hemen video yükle), saat <0-23>, "
                 "durdur, baslat, taslak ac, taslak kapat, maskot ac/kapat, stil cizgi/normal/karisik, ritim ac/kapat, "
-                "balon <maskotun söyleyeceği söz>, ozel <konu> (3 boyutlu maket sahada yeni nesil öğretici video; konu boş olabilir), ozel onayla (3B taslağı yükle), ozel sil, durum (durumu sor), yardim. "
+                "balon <maskotun söyleyeceği söz>, ozel <konu> (3 boyutlu maket sahada yeni nesil öğretici video; konu boş olabilir), ozel onayla (3B taslağı yükle), ozel sil, fikir (su an yukselen video konulari), durum (durumu sor), yardim. "
                 "Kurallar: Kullanıcı açıkça yükle/onaylıyorum/olmuş yükle derse onayla. 'tamam', 'ok' gibi belirsiz "
                 "tek kelimeyi ONAY SAYMA; cevap ile ne yapmak istediğini sor. Yeni video konusu istiyorsa arastir <konu>. "
                 "Soru soruyorsa ya da sohbet ediyorsa komut boş, cevap alanına durumdan yararlanarak 1-2 cümle Türkçe "
@@ -291,7 +292,9 @@ def seri_adimi(d, simdi):
         if simdi.hour >= saat:
             d["son_yayin"] = gun
             d["bekleyen_yayin"] = False
-            if d.get("taslak_mod"):
+            if o.get("bekle"):
+                mesaj("Bugunku video kontrolde takildigi icin YUKLENMEDI, kararini bekliyor:\n- " + "\n- ".join(o["bekle"]) + "\n\nozel onayla / ozel sil")
+            elif d.get("taslak_mod"):
                 mesaj("Bugunku seri videosu onayini bekliyor: ozel onayla / ozel sil")
             else:
                 stadyum_baslat("yukle", "seri_onay")
@@ -337,6 +340,8 @@ def stadyum_baslat(islem, konu):
         print("stadyum:", r.status_code, r.text[:300])
     elif islem == "dublaj":
         print("dublaj isi basladi")
+    elif islem == "fikir":
+        mesaj("Yukselen konulara bakiyorum, liste birkac dakikaya gelir.")
     elif islem == "hazir":
         mesaj("Ek video seslendirilip hazirlaniyor, taslak buraya gelecek.")
     elif konu.startswith("seri:"):
@@ -358,7 +363,7 @@ def stadyum_bekleyen():
     simdi = tr_simdi().strftime("%Y-%m-%d %H")
     for yuva in ("ek_onay", "en_onay", "ar_onay"):
         ek = s.get(yuva) or {}
-        if ek.get("gun_saat") and not ek.get("basladi") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
+        if ek.get("gun_saat") and not ek.get("basladi") and not ek.get("bekle") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
             ek["basladi"] = True
             with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
                 json.dump(s, f, ensure_ascii=False, indent=1)
@@ -467,7 +472,12 @@ def komutlari_isle(d):
                 d["kuyruk"].append({"tur": "tanitim"})
             mesaj("futjeton.net tanitim videosu hazirlanacak, taslak olarak buraya gelecek.")
         elif kelime == "ek":
-            ek_sil((alt.split() or [""])[-1])
+            if "onay" in alt:
+                stadyum_baslat("yukle", "ek_onay")
+            else:
+                ek_sil((alt.split() or [""])[-1])
+        elif kelime == "fikir":
+            stadyum_baslat("fikir", "")
         elif kelime == "ozel":
             alt2 = alt.split(None, 1)[1].strip() if len(alt.split(None, 1)) > 1 else ""
             if alt2 in ("onayla", "onay", "evet", "yukle"):

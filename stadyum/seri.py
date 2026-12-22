@@ -1,7 +1,7 @@
 """Haftalik seri: her gune ayri video turu. Konuyu internetten (forumlar, FUT.GG, EA duyurulari) arastirip not hazirlar."""
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
-import fut10 as F
+import fut10 as F,kesif
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
@@ -11,7 +11,7 @@ UST={'tek','duran','calim','kart','turk','oynanis'}
 TAKVIM=[['tek','oynanis','tek','esnek','kart','komik','uclu'],['tek','dizilis','tek','esnek','etkinlik','komik','uclu'],['tek','forum','tek','esnek','turk','komik','uclu'],['tek','oynanis','tek','esnek','totw','komik','uclu']]
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
-TEK=['tek-frikik-falso','tek-sert-sut','tek-yerden-plase','tek-panenka','tek-frikik-fuze','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
+TEK=['tek-frikik-falso','tek-top-cekme','tek-sert-sut','tek-sahte-sut','tek-makas','tek-yerden-plase','tek-panenka','tek-frikik-fuze','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
 HAZIR={'komik':KOMIK,'tek':TEK}
 REKLAM_GUN=(1,4,6)   # futjeton.net reklami yalniz sali, cuma, pazar yayinlarina eklenir
 AD={'tek':'TEK HAREKET','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
@@ -56,7 +56,7 @@ def sec(tur,gun,kullanilan):
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]
     if not h: return ''
     return k[0] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
-def arastir(tur,gun,gecmis,kullanilan=()):
+def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None):
     """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
     kullanilan=list(kullanilan)
     if tur=='tek':
@@ -66,7 +66,7 @@ def arastir(tur,gun,gecmis,kullanilan=()):
     ek=sec(tur,gun,kullanilan)
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
-    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
+    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oynanis','forum','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
         r=F.gemini_istek(F.model_sec('text')[:3],{"contents":[{"role":"user","parts":[{"text":p}]}],"tools":[{"google_search":{}}],"generationConfig":{"temperature":.4}})
         y="".join(q.get("text","") for q in r["candidates"][0]["content"].get("parts",[])); m=re.search(r"\{.*\}",y,re.S); s=json.loads(m.group(0)) if m else {}
