@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzaktan vuracaksan böyle vur.",
-   "yazi": "Uzaktan vuracaksan böyle vur.",
+   "metin": "Ceza sahası dışından gol atmak istiyorsanız sert şutu kullanın.",
+   "yazi": "Ceza sahası dışından gol atmak istiyorsanız sert şutu kullanın.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -165,11 +165,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "L1, R1 ve Daire.",
-   "yazi": "L1, R1 ve Daire.",
+   "metin": "L1 ve R1'e birlikte basılı tutup Daire'yle şutu çekiyorsunuz.",
+   "yazi": "L1 ve R1'e birlikte basılı tutup Daire'yle şutu çekiyorsunuz.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -306,8 +306,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Ama önün boş olsun, yoksa top adama çarpar.",
-   "yazi": "Ama önün boş olsun, yoksa top adama çarpar.",
+   "metin": "Vurması biraz uzun sürüyor, o yüzden önünüz boşken kullanmanız lazım.",
+   "yazi": "Vurması biraz uzun sürüyor, o yüzden önünüz boşken kullanmanız lazım.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -344,7 +344,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

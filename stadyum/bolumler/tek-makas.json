@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Önünde adam var, boşluk yanında.",
-   "yazi": "Önünde adam var, boşluk yanında.",
+   "metin": "Makas atmak aslında çok kolay, iki yıldız beceri yetiyor.",
+   "yazi": "Makas atmak aslında çok kolay, iki yıldız beceri yetiyor.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -154,11 +154,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "Sağ analogu ileriden yana çevir.",
-   "yazi": "Sağ analogu ileriden yana çevir.",
+   "metin": "Sağ analogu önce ileri itip sonra gideceğiniz yana çeviriyorsunuz.",
+   "yazi": "Sağ analogu önce ileri itip sonra gideceğiniz yana çeviriyorsunuz.",
    "sonra": 2.75,
    "oyuncular": {
     "b10": [
@@ -370,8 +370,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Sonra depar at, yetişemez.",
-   "yazi": "Sonra depar at, yetişemez.",
+   "metin": "Hareket bitince hemen depar atın, savunmacı dönene kadar uzaklaşmış oluyorsunuz.",
+   "yazi": "Hareket bitince hemen depar atın, savunmacı dönene kadar uzaklaşmış oluyorsunuz.",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],
@@ -408,7 +408,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

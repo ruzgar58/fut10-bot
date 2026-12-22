@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Üstten vurunca kaleci alıyorsa yerden vur.",
-   "yazi": "Üstten vurunca kaleci alıyorsa yerden vur.",
+   "metin": "Sert şutlarınızı kaleci çıkarıyorsa bir de yerden deneyin.",
+   "yazi": "Sert şutlarınızı kaleci çıkarıyorsa bir de yerden deneyin.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -166,11 +166,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "L1, R1, Daire, yine Daire.",
-   "yazi": "L1, R1, Daire, yine Daire.",
+   "metin": "L1 ve R1 basılıyken Daire'yle şutu çekip hemen bir daha Daire'ye basıyorsunuz.",
+   "yazi": "L1 ve R1 basılıyken Daire'yle şutu çekip hemen bir daha Daire'ye basıyorsunuz.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -309,8 +309,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Orta mesafeden, alt köşeye.",
-   "yazi": "Orta mesafeden, alt köşeye.",
+   "metin": "Orta mesafeden alt köşeye vurduğunuzda en çok işe yarıyor.",
+   "yazi": "Orta mesafeden alt köşeye vurduğunuzda en çok işe yarıyor.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -347,7 +347,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

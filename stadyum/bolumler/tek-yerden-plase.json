@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Bu şut oyuna bu yıl geldi.",
-   "yazi": "Bu şut oyuna bu yıl geldi.",
+   "metin": "Bu yıl oyuna yerden giden yeni bir plase şut geldi.",
+   "yazi": "Bu yıl oyuna yerden giden yeni bir plase şut geldi.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -165,11 +165,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "R1, Daire, sonra yine Daire.",
-   "yazi": "R1, Daire, sonra yine Daire.",
+   "metin": "R1'e basılı tutup Daire'yle şutu çekiyorsunuz, hemen ardından bir kez daha Daire'ye basıyorsunuz.",
+   "yazi": "R1'e basılı tutup Daire'yle şutu çekiyorsunuz, hemen ardından bir kez daha Daire'ye basıyorsunuz.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -306,8 +306,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Uzak köşeye at, kaleci zor yetişir.",
-   "yazi": "Uzak köşeye at, kaleci zor yetişir.",
+   "metin": "Uzak köşeye vurduğunuzda top yerden gittiği için kaleci zor yetişiyor.",
+   "yazi": "Uzak köşeye vurduğunuzda top yerden gittiği için kaleci zor yetişiyor.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -344,7 +344,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

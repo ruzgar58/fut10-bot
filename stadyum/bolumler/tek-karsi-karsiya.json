@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleciyle karşı karşıyasın, acele etme.",
-   "yazi": "Kaleciyle karşı karşıyasın, acele etme.",
+   "metin": "Kaleciyle karşı karşıya kaldığınızda sert vurmanıza gerek yok.",
+   "yazi": "Kaleciyle karşı karşıya kaldığınızda sert vurmanıza gerek yok.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,11 +164,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "Daire, sonra yine Daire.",
-   "yazi": "Daire, sonra yine Daire.",
+   "metin": "Daire'ye basıp hemen ardından bir daha Daire'ye basıyorsunuz, top yerden gidiyor.",
+   "yazi": "Daire'ye basıp hemen ardından bir daha Daire'ye basıyorsunuz, top yerden gidiyor.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -303,8 +303,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Yerden, uzak köşeye. O kadar.",
-   "yazi": "Yerden, uzak köşeye. O kadar.",
+   "metin": "Uzak köşeye bıraktığınızda kaleci genelde yetişemiyor.",
+   "yazi": "Uzak köşeye bıraktığınızda kaleci genelde yetişemiyor.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -351,7 +351,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

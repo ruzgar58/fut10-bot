@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleci çıktı mı, üstünden at.",
-   "yazi": "Kaleci çıktı mı, üstünden at.",
+   "metin": "Kaleci kalesini terk ettiyse topu üstünden aşırtabilirsiniz.",
+   "yazi": "Kaleci kalesini terk ettiyse topu üstünden aşırtabilirsiniz.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,11 +164,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "L1 ve Daire.",
-   "yazi": "L1 ve Daire.",
+   "metin": "L1'e basılı tutup Daire'ye basmanız yeterli.",
+   "yazi": "L1'e basılı tutup Daire'ye basmanız yeterli.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -298,8 +298,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Çıkmadıysa hiç deneme, eline verirsin.",
-   "yazi": "Çıkmadıysa hiç deneme, eline verirsin.",
+   "metin": "Kaleci çizgide bekliyorsa denemeyin, top doğrudan eline gider.",
+   "yazi": "Kaleci çizgide bekliyorsa denemeyin, top doğrudan eline gider.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -346,7 +346,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

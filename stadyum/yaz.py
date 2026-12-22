@@ -3,14 +3,14 @@ import json,os,re,sys
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
 TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. gercek insan oyuncularla mac yayini gibi gorunen 3B sahada gecen OGRETICI bir bolum yazacaksin.
-Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: oyunu her aksam oynayan biri, yanindakine duz anlatiyor. GUNLUK KONUSMA: kisa, devrik olabilir, "hani", "o an", "o kadar" gibi dogal baglar serbest. YAPMACIK UNLEM YASAK: "Oh be", "Vay be", "bayilacaksin", "hazir misin", "iste bu", "ne guzel" gibi reklam ya da sunucu lafi yazma; unlem isareti kullanma. Alay, ukalalik, izleyiciye tepeden bakma yok. Her cumleyi "bunu bir arkadasim boyle der miydi?" diye sina. Ornek: "Daldigi an topu cek, gec git.", "Cikmadiysa hic deneme, eline verirsin."; bilgi ve tus YINE dogru ve acik soylensin. Cocukca espri, "kanka", hakaret, kufur yok. Kusursuz Turkce.
+Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: Turk FC YouTuberlarinin konusmasi gibi: izleyiciye "siz" diye, TAM ve AKICI cumlelerle, hizli ve bilgi vererek anlat. Sirasi: hareketin/konunun adi ya da ne ise yaradigi, nasil yapildigi, nerede kullanilacagi. SLOGAN, kopuk iki uc kelimelik cumle, yapmacik unlem ("Oh be", "Vay be", "hazir misin", "iste bu"), alay ve ukalalik YASAK; unlem isareti kullanma. Ornek: "Yapmaniz gereken sadece sag analogu gitmek istediginiz yana basili tutmak.", "Vurmasi biraz uzun suruyor, o yuzden onunuz bosken kullanmaniz lazim."; bilgi ve tus YINE dogru ve acik soylensin. Cocukca espri, "kanka", hakaret, kufur yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
-2. Yapi: {yapi} 3-4 bolum, TOPLAM 20-34 KELIME (ornek bolumun UCTE BIRI kadar; video 10-17 saniye surecek). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
+2. Yapi: {yapi} 3-4 bolum, TOPLAM 28-44 KELIME (video 12-18 saniye surecek; her bolum tek akici cumle). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
-6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 7 kelimeyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
+6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 12 kelimelik tam cumleyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
    BASLIK (tek teknigi acikca soyle, or. "FC 27 Kornerden Direkt Gol Nasıl Atılır"): 28-50 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
    ACIKLAMA: 2-3 dolu cumle, aranacak kelimeler dogal gecsin. ETIKETLER: 8-12 adet, Turkce arama kaliplari.
    DUYGU: her bolume "duygu" yaz, spiker oyle soyler. Yalniz: heyecan, net, gulerek, kahkaha, saskin, kuru, gergin, isyan, merak. Tus anlatilan bolum "net"; ayni duygu ust uste gelmesin; "kahkaha" en fazla bir kez ve yalniz son iki bolumden birinde.
@@ -27,8 +27,8 @@ def denetle(v,yol,kartlar=None,komik=False):
     h=[]; B=v.get('bolumler') or []
     if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
-    if not (15<=kel<=45 if komik else 16<=kel<=40): h.append(f"toplam {kel} kelime, {'20-38' if komik else '20-34'} olmali")
-    if B and len(str(B[0].get('metin','')).split())>10: h.append('ilk cumle en fazla 7 kelime olmali')
+    if not (15<=kel<=45 if komik else 24<=kel<=50): h.append(f"toplam {kel} kelime, {'20-38' if komik else '28-44'} olmali")
+    if B and len(str(B[0].get('metin','')).split())>14: h.append('ilk cumle en fazla 12 kelime olmali')
     t=json.dumps(v,ensure_ascii=False)
     if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')
     if not komik and not any(b.get('tus') for b in B): h.append('hic tus paneli yok')

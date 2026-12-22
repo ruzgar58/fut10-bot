@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Çaprazdaysan uzak köşeye bak.",
-   "yazi": "Çaprazdaysan uzak köşeye bak.",
+   "metin": "Çaprazdan gol atmanın en rahat yolu plase şut.",
+   "yazi": "Çaprazdan gol atmanın en rahat yolu plase şut.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,11 +164,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "R1 ve Daire.",
-   "yazi": "R1 ve Daire.",
+   "metin": "R1'e basılı tutup Daire'yle uzak köşeye vuruyorsunuz.",
+   "yazi": "R1'e basılı tutup Daire'yle uzak köşeye vuruyorsunuz.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -303,8 +303,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Top kendi dönüyor, köşeye giriyor.",
-   "yazi": "Top kendi dönüyor, köşeye giriyor.",
+   "metin": "Top dışarıdan kıvrılıp içeri giriyor, kalecinin uzanması zorlaşıyor.",
+   "yazi": "Top dışarıdan kıvrılıp içeri giriyor, kalecinin uzanması zorlaşıyor.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -351,7 +351,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

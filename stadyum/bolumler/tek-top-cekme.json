@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Stoper üstüne geliyor, dur, bekle.",
-   "yazi": "Stoper üstüne geliyor, dur, bekle.",
+   "metin": "Bu hareketin adı top çekme, iki yıldız becerisi olan herkes yapabiliyor.",
+   "yazi": "Bu hareketin adı top çekme, iki yıldız becerisi olan herkes yapabiliyor.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -153,11 +153,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "Sağ analogu yana basılı tut.",
-   "yazi": "Sağ analogu yana basılı tut.",
+   "metin": "Yapmanız gereken sadece sağ analogu gitmek istediğiniz yana basılı tutmak.",
+   "yazi": "Yapmanız gereken sadece sağ analogu gitmek istediğiniz yana basılı tutmak.",
    "sonra": 2.75,
    "oyuncular": {
     "b10": [
@@ -368,8 +368,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Daldığı an topu çek, geç git.",
-   "yazi": "Daldığı an topu çek, geç git.",
+   "metin": "En çok stoper üstünüze geldiğinde işe yarıyor, o an yanından geçiyorsunuz.",
+   "yazi": "En çok stoper üstünüze geldiğinde işe yarıyor, o an yanından geçiyorsunuz.",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],
@@ -415,7 +415,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

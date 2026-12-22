@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Şut çekecekmiş gibi yap.",
-   "yazi": "Şut çekecekmiş gibi yap.",
+   "metin": "Sahte şutu her oyuncuyla yapabilirsiniz, beceri yıldızı gerekmiyor.",
+   "yazi": "Sahte şutu her oyuncuyla yapabilirsiniz, beceri yıldızı gerekmiyor.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -154,11 +154,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "net"
   },
   {
-   "metin": "Daire, hemen ardından Çarpı.",
-   "yazi": "Daire, hemen ardından Çarpı.",
+   "metin": "Daire'ye basıp hemen ardından Çarpı'ya basıyorsunuz, oyuncu vuracakmış gibi yapıyor.",
+   "yazi": "Daire'ye basıp hemen ardından Çarpı'ya basıyorsunuz, oyuncu vuracakmış gibi yapıyor.",
    "sonra": 2.75,
    "oyuncular": {
     "b10": [
@@ -372,8 +372,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Sol analog nereyi gösteriyorsa oraya çıkarsın.",
-   "yazi": "Sol analog nereyi gösteriyorsa oraya çıkarsın.",
+   "metin": "Bu sırada sol analogu nereye tutarsanız topla o tarafa çıkıyorsunuz.",
+   "yazi": "Bu sırada sol analogu nereye tutarsanız topla o tarafa çıkıyorsunuz.",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],
@@ -420,7 +420,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "net"
   }
  ],
  "kadro_yok": true

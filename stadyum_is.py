@@ -175,7 +175,7 @@ def dene(konu=''):
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
     if konu.startswith('sesler:'):      # ses secimi: butun metin tek istekte, her sahne ayri dosya. sesler:tek-top-cekme,tek-panenka:Charon
-        os.makedirs(F.CIKTI,exist_ok=True); import seslendir; _,A,s_=konu.split(':')
+        os.makedirs(F.CIKTI,exist_ok=True); import seslendir; _,A,s_,*M=konu.split(':'); seslendir.MODEL=M[0] if M else seslendir.MODEL
         for ad in A.split(','):
             v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); T=seslendir.toplu(v,s_); print('SES',ad,F.SON_MODEL,[round(len(p)/2/T[1],2) for p in T[0]] if T else 'AYRILAMADI')
             if T: w=os.path.join(F.CIKTI,'ses-'+ad+'.wav'); F.wav_yaz(w,F.sessizlik(.32,T[1]).join(T[0]),T[1]); depo_koy(w,'ses-'+ad+'.wav')

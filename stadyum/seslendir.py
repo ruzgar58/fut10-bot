@@ -3,7 +3,7 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER="low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like"
+SPIKER="casual gaming YouTuber explaining something to viewers, conversational, brisk natural pace, low voice, sentences flow into each other, not acted, not announcer-like"
 DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
 MODEL='gemini-3.8-flash-tts'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
 def sessizler(pcm,hiz,esik=.018,en_az=.14):
@@ -37,7 +37,7 @@ def toplu(v,ses_adi):
     """butun metni TEK istekte okutur (ayni nefes, ayni ton), duraklardan bolumlere ayirir; ayrilamazsa None"""
     B=v['bolumler']; dil=v.get('dil','tr')
     for d in range(2):
-        pcm,hiz=F.ses_uret(' <long pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
+        pcm,hiz=F.ses_uret(' <short pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
         L=ayir(F.sessizlik_kirp(pcm),hiz,B); L=[sik(F.sessizlik_kirp(p),hiz) for p in L or []]; H=[round(len(p)/2/hiz/len(F._sade(F.okunus_duzelt(b['metin'])).replace(' ','')),3) for p,b in zip(L,B)]
         print('toplu okuma',F.SON_MODEL,'harf basina sn',H)
         if L and all(.035<h<.135 for h in H): return L,hiz
