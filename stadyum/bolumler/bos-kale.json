@@ -1,8 +1,16 @@
 {
  "id": "bos-kale",
- "baslik": "FC 27'de 90+3 Klasiği: Boş Kaleye Kaçan Gol 😂",
- "aciklama": "",
- "etiketler": [],
+ "baslik": "FC 27 Klasiği: 90+3'te Boş Kaleye Kaçan Gol 😂",
+ "aciklama": "90+3'te kaleciyi geçtin, kale bomboş, vurdun... direk. Sonra rakip tek atakta golü atıyor. FC 27 oynayan herkesin yaşadığı o an. Bu maçtan sonra kolu mu fırlatırsın, bir maç daha mı oynarsın? Yorumlara yaz.",
+ "etiketler": [
+  "fc 27 komik",
+  "fc 27 komik anlar",
+  "fc27 komik goller",
+  "fc 27 boş kale",
+  "ultimate team komik",
+  "fc 27 türkçe",
+  "ea fc 27"
+ ],
  "ust": [
   "90+3",
   "TANIDIK MI"
@@ -295,7 +303,7 @@
      "kim": "b10"
     },
     {
-     "t": 2.1,
+     "t": "son-0.35",
      "hedef": [
       -6.0,
       0.0
@@ -319,7 +327,7 @@
    "damga": [
     {
      "t": 0.35,
-     "bit": 2.0,
+     "bit": "son-0.4",
      "yazi": "BOŞ KALE",
      "renk": "yesil",
      "y": 420
@@ -338,8 +346,8 @@
    }
   },
   {
-   "metin": "Direk. Olamaz.",
-   "yazi": "Direk! Olamaz...",
+   "metin": "Direk! Olamaz.",
+   "yazi": "Direk! Olamaz.",
    "sonra": 1.9,
    "oyuncular": {
     "b10": [
@@ -451,9 +459,9 @@
    }
   },
   {
-   "metin": "Rakip bir top attı ve tabii ki.",
-   "yazi": "Rakip tek top attı, tabii ki...",
-   "sonra": 0.9,
+   "metin": "Rakip tek top attı, tabii ki gol.",
+   "yazi": "Rakip tek top attı, tabii ki gol.",
+   "sonra": 1.1,
    "kes": true,
    "oyuncular": {
     "k9": [
@@ -463,7 +471,7 @@
       28
      ],
      [
-      1.2,
+      "@tabii-.5",
       -1.6,
       18.5
      ],
@@ -480,7 +488,7 @@
       24.5
      ],
      [
-      1.2,
+      "@tabii-.5",
       1.8,
       19.5
      ],
@@ -509,7 +517,7 @@
       2.8
      ],
      [
-      1.4,
+      "@tabii-.2",
       -0.4,
       3.6
      ],
@@ -523,7 +531,7 @@
    "poz": {
     "bgk": [
      [
-      1.85,
+      "@tabii+.15",
       "ucus"
      ]
     ]
@@ -534,12 +542,12 @@
      "kim": "k9"
     },
     {
-     "t": 1.7,
+     "t": "@tabii+.05",
      "hedef": [
       4.7,
       -2.3
      ],
-     "sure": 0.55,
+     "sure": 0.5,
      "son_yuk": 1.7
     }
    ],
@@ -557,7 +565,7 @@
    ],
    "damga": [
     {
-     "t": 2.3,
+     "t": "@gol",
      "bit": "son",
      "yazi": "GOL YEDİN",
      "renk": "kirmizi",
