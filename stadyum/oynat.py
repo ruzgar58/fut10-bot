@@ -89,7 +89,7 @@ class Film:
                 if w.lower().startswith(kel.lower()): return x+d
         raise ValueError(f'bolum {i}: "{kel}" kelimesi metinde yok')
     def hazirla(s):
-        s.kes=[0.]; s.iz={}; s.poz={}; s.bak={}; s.top=[]; s.kam=[]; s.ciz=[]; s.tus=[]; s.dam=[]; s.kart=[]; s.cipd=[]; s.gol=[]; s.tek_=[]
+        s.kes=[0.]; s.iz={}; s.poz={}; s.bak={}; s.top=[]; s.kam=[]; s.ciz=[]; s.tus=[]; s.dam=[]; s.kart=[]; s.fkart=[]; s.cipd=[]; s.gol=[]; s.tek_=[]
         for i,b in enumerate(s.B):
             a=s.SS[i] if i else 0.; T=lambda v: a if v==0 else s.z(i,v)
             if b.get('kes') or i==0: 
@@ -103,7 +103,7 @@ class Film:
                 for t,p in q: s.bak.setdefault(k,[]).append((T(t),p))
             for q in b.get('top',[]): s.top.append({**q,'t':T(q.get('t',0))})
             for q in b.get('kamera',[]): s.kam.append({**q,'t':T(q.get('t',0)),'gec':q.get('gec',0)})
-            for ad,hed,vars_ in (('cizim',s.ciz,'son'),('tus',s.tus,'son'),('damga',s.dam,None),('soru',s.kart,'son')):
+            for ad,hed,vars_ in (('cizim',s.ciz,'son'),('tus',s.tus,'son'),('damga',s.dam,None),('soru',s.kart,'son'),('kart',s.fkart,'son')):
                 for q in b.get(ad,[]):
                     t=T(q.get('t',0)); e=q.get('bit',vars_); hed.append({**q,'t':t,'bit':T(e) if e is not None else t+1.7})
             for q in b.get('tekrar',[]): s.tek_.append({**q,'t':T(q['t']),'bit':T(q['bit']),'k':[T(q['kaynak'][0]),T(q['kaynak'][1])]})
@@ -337,6 +337,10 @@ class Film:
             for a,i,du in cd: dz[i]=(du,a)
             for i,(h,ad) in enumerate(s.v['cipler']):
                 du,a=dz.get(i,('bos',t0)); bas(im,spr(('c',i,du),lambda:cip(h,ad,du)),W/2+(i-(len(s.v['cipler'])-1)/2)*318,272,1,bk((t-t0-.06*i)/.25)*(1+.10*math.exp(-(t-a)*8)))
+        for q in s.fkart:   # oyuncu karti: donerek gelir, hafif salinir
+            if q['t']<=t<=q['bit']+.22:
+                h=t-q['t']; k=bk(h/.34); y_=q.get('yer','orta'); X={'sol':290,'sag':790}.get(y_,540); L_=430 if y_=='orta' else 390; kr=spr(('fk',q['ad'],L_),lambda:kartresim(s.v.get('_kartlar',{}).get(q['ad']),L_)); w=round(abs(math.cos(PI*(1-eo(h/.42))))*40)/40
+                if w>.04: g_=kr if w>=1 else spr(('fk',q['ad'],L_,w),lambda:cv2.resize(kr,(max(2,int(kr.shape[1]*w)),kr.shape[0]),interpolation=cv2.INTER_AREA)); bas(im,g_,X,650+5*math.sin(t*1.8),1-ss(q['bit'],q['bit']+.22,t),.82+.18*k)
         for q in s.kart:
             if q['t']<=t<=q['bit']+.25: k=bk((t-q['t'])/.28); bas(im,spr(('q',q['yazi']),lambda:soru(q.get('ust','FORUM SORUSU'),q['yazi'])),W/2,float(q.get('y',470)),1-ss(q['bit'],q['bit']+.25,t),.7+.3*k)
         for q in s.dam:

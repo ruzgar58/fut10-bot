@@ -169,3 +169,8 @@ def oyuncuplaka(no,ad,en):
     im=levha(270,96,KO,14,al=215); d=ImageDraw.Draw(im); d.rounded_rectangle([12,14,76,90],10,fill=(*Y,255)); d.text((44,51),no,font=anton(52),fill=KO,anchor='mm'); s=32
     while mont(s,800).getlength(ad)>172: s-=1
     d.text((90,36),ad,font=mont(s,800),fill=BE,anchor='lm'); d.rounded_rectangle([90,62,260,78],8,fill=(48,58,68,255)); c=Y if en>.5 else SA if en>.3 else KI; d.rounded_rectangle([90,62,90+int(170*en),78],8,fill=(*c,255)); return im
+
+def kartresim(yol,L_):
+    """kart gorselini boya getirir, arkasina golge koyar"""
+    from PIL import ImageFilter
+    k=Image.open(yol).convert('RGBA'); b=k.getbbox(); k=k.crop(b) if b else k; k=k.resize((L_,int(k.height*L_/k.width)),Image.LANCZOS); p=44; z=Image.new('RGBA',(k.width+2*p,k.height+2*p),(0,0,0,0)); g=Image.new('RGBA',z.size,(0,0,0,0)); g.paste((0,0,0,190),(p,p+12),k.split()[3]); z.alpha_composite(g.filter(ImageFilter.GaussianBlur(16))); z.alpha_composite(k,(p,p)); return z

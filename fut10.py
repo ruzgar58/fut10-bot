@@ -186,6 +186,8 @@ maskot ac / maskot kapat -> videolardaki maskot Jeton
 stil cizgi / stil normal / stil karisik -> video tarzi (karisik: arada bir tahta tarzi)
 ritim ac / ritim kapat -> arka plandaki hafif ritim
 balon <soz> -> Jeton bir sonraki videoda bu sozu soyler (ornek: balon WALKOUT GELDI)
+GUNLUK SERI: her gun 11:30'dan sonra gunun videosu hazirlanir, once buraya gelir, yayin saatinde kendiliginden yuklenir.
+ Pzt seviye/oynanis, Sal forum sorusu, Car kart dersi, Per haftanin takimi, Cum Weekend League, Cmt yeni etkinlik, Paz kadro kurma gorevi
 ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu yapar, onayina gonderir (30-45 dk)
 ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
 ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
@@ -254,9 +256,52 @@ STADYUM_DURUM = os.path.join(KOK, "stadyum_durum.json")
 
 def stadyum_onay():
     try:
-        return json.load(open(STADYUM_DURUM, encoding="utf-8")).get("onay")
+        s = json.load(open(STADYUM_DURUM, encoding="utf-8"))
+        return s.get("onay") or s.get("seri_onay")
     except Exception:
         return None
+
+
+def seri_adimi(d, simdi):
+    """Gunluk seri: 11:30'dan sonra gunun videosunu hazirlatir, yayin saatinde yukletir.
+    True donerse bugunku yayin 3B seriyle yapildi/yapiliyor demektir (eski tarz video uretilmez)."""
+    try:
+        with open(STADYUM_DURUM, encoding="utf-8") as f:
+            s = json.load(f)
+    except Exception:
+        s = {}
+    gun, saat = simdi.strftime("%Y-%m-%d"), d["saat"]
+    if not d["aktif"]:
+        return False
+    if s.get("yayin_gun") == gun and d["son_yayin"] != gun:
+        d["son_yayin"] = gun  # kullanici erken onayladi
+    if d["son_yayin"] == gun:
+        return True
+    o = s.get("seri_onay") or {}
+    dk = simdi.hour * 60 + simdi.minute
+    if o.get("gun") == gun:
+        if simdi.hour >= saat:
+            d["son_yayin"] = gun
+            d["bekleyen_yayin"] = False
+            if d.get("taslak_mod"):
+                mesaj("Bugunku seri videosu onayini bekliyor: ozel onayla / ozel sil")
+            else:
+                stadyum_baslat("yukle", "seri_onay")
+        return True
+    if s.get("seri_sil") == gun:
+        return True  # kullanici bugunku videoyu istemedi
+    if s.get("seri_bos") == gun:
+        return False  # 3B yapilamadi: yayin saatinde eski tarz video
+    if s.get("seri_basla") == gun:
+        # hazirlaniyor; yayin saatinden sonra 2 saat daha bekle, sonra eski tarza gec
+        return dk < (saat + 2) * 60
+    if dk >= 690 and dk <= (saat + 1) * 60 and dk < 22 * 60:
+        s["seri_basla"] = gun
+        with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+            json.dump(s, f, ensure_ascii=False, indent=1)
+        stadyum_baslat("yap", f"seri:oto:{gun}")
+        return True
+    return dk < 690
 
 
 def stadyum_baslat(islem, konu):
@@ -269,6 +314,8 @@ def stadyum_baslat(islem, konu):
     if r.status_code not in (200, 204):
         mesaj(f"3B video baslatilamadi ({r.status_code}). Biraz sonra yeniden yaz.")
         print("stadyum:", r.status_code, r.text[:300])
+    elif konu.startswith("seri:"):
+        mesaj("Bugunun seri videosu hazirlaniyor. Taslak 30-60 dakika icinde buraya gelir.")
     elif islem == "yukle":
         mesaj("3B video YouTube'a yukleniyor, linki birazdan gelir.")
     else:
@@ -297,7 +344,11 @@ def stadyum_sil():
         s = json.load(open(STADYUM_DURUM, encoding="utf-8"))
     except Exception:
         s = {}
-    s["onay"] = None
+    if s.get("onay") or s.get("bekleyen"):
+        s["onay"] = None
+    elif s.get("seri_onay"):
+        s["seri_sil"] = s["seri_onay"].get("gun")
+        s["seri_onay"] = None
     s.pop("bekleyen", None)
     with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
@@ -4748,14 +4799,12 @@ def calistir(mod):
             print("TELEGRAM_CHAT_ID yok; sadece sohbet numarasi bildiriliyor.")
             return
         simdi = tr_simdi()
-        if (mod == "tick" and d["aktif"] and simdi.hour == d["saat"]
+        seri = seri_adimi(d, simdi) if mod == "tick" else False
+        if seri and "yayinla" not in isler:
+            d["bekleyen_yayin"] = False
+        if (mod == "tick" and not seri and d["aktif"] and simdi.hour >= d["saat"]
                 and d["son_yayin"] != simdi.strftime("%Y-%m-%d") and "yayinla" not in isler):
             isler.append("yayinla")
-        # Her carsamba aksami haftanin takimi (TOTW) icin otomatik arastirma taslagi
-        hafta = simdi.strftime("%G-%V")
-        if mod == "tick" and simdi.weekday() == 2 and simdi.hour >= 22 and d.get("son_totw") != hafta:
-            d["son_totw"] = hafta
-            d["arastirma_kuyruk"].append("Bu haftanin TOTW (Team of the Week) kadrosundaki en dikkat cekici kartlar")
         if d.get("bekleyen_yayin") and "yayinla" not in isler:
             isler.append("yayinla")
         for is_ in isler:
