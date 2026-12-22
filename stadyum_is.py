@@ -32,6 +32,17 @@ def depo_al(ad,yol):
 def reklam(d,g):
     """futjeton.net reklami haftada 3 videoda (seri.REKLAM_GUN); digerleri reklamsiz"""
     import seri; print('reklam:',g.weekday() in seri.REKLAM_GUN); return F.reklam_dosyasi(d.get('ses',F.SES_ADI)) if g.weekday() in seri.REKLAM_GUN else None
+def baslik_cevir(v):
+    """YouTube'a ayni yuklemede verilecek Ingilizce ve Arapca baslik + aciklama; olmazsa video yine cikar"""
+    try:
+        import ceviri; o={}
+        for dil in ('en','ar'):
+            if ceviri.var(v['id'],dil): c=ceviri.C[v['id']][dil]; o[dil]={'title':c[0],'description':c[2]+(ceviri.EK[dil] if v['id'].startswith('tek-') else '')}
+        if len(o)==2: return o
+        p="Asagidaki Turkce EA SPORTS FC 27 YouTube Shorts baslik ve aciklamasini dogal Ingilizceye ve sade Arapcaya cevir; oyuncularin kullandigi terimleri kullan, yeni bilgi ekleme, baslik en cok 80 harf. Yalniz JSON: {\"en\":{\"title\":\"\",\"description\":\"\"},\"ar\":{\"title\":\"\",\"description\":\"\"}}\n"+json.dumps({'baslik':v.get('baslik'),'aciklama':str(v.get('aciklama','')).split('\n\n📅')[0]},ensure_ascii=False)
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":p}]}],"generationConfig":{"responseMimeType":"application/json","temperature":.3}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
+        return {k:{'title':str(y[k]['title'])[:95],'description':str(y[k]['description'])[:1500]} for k in ('en','ar')}
+    except Exception as e: print('baslik cevirisi atlandi:',str(e)[:150]); return None
 def dub_hazirla(yol,gun,rk):
     """Turkce zaman cizgisini saklar ve ek dil seslerini (Ingilizce, Arapca) ayri is olarak siraya koyar"""
     try:
@@ -74,10 +85,10 @@ def yap(konu):
     else: v=yaz.yaz(not_,gec,yol,kr,oy,et,tur)
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
     if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1))]}. Her gün 19:00'da yeni video."
-    v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); dub=dub_hazirla(yol,gun,rk) if gun else None
+    v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); v['diller']=baslik_cevir(v)
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
-    ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler')}
-    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None); dub_sirala(x,dub)
+    ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler','diller')}
+    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
     guncelle(koy)
     if gun:
         saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}")
@@ -88,11 +99,12 @@ def hazir(konu):
     ad,gun,saat,dil=(konu.split(':')+['tr'])[:4]; F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sys.path.insert(0,S); import seslendir,uret,ceviri
     if dil=='tr': yol=os.path.join(S,'bolumler',ad+'.json'); v=json.load(open(yol))
     else: yol=os.path.join(F.CIKTI,f'{ad}-{dil}.json'); v=ceviri.bolum(ad,dil,yol)
-    seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); v_=os.path.join(F.CIKTI,'hazir.mp4'); rk=reklam(d,datetime.strptime(gun,'%Y-%m-%d').date()) if dil=='tr' else None; uret.uret(yol,v_,rk); dub=dub_hazirla(yol,gun,rk) if dil=='tr' else None
+    seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); v_=os.path.join(F.CIKTI,'hazir.mp4'); rk=reklam(d,datetime.strptime(gun,'%Y-%m-%d').date()) if dil=='tr' else None; uret.uret(yol,v_,rk)
+    if dil=='tr': v['diller']=baslik_cevir(v)
     kucuk=os.path.join(F.CIKTI,'hazir_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     if dil!='tr': dil_ver(v,v_,kucuk,gun,int(saat),dil); return
     depo_koy(v_,'ek.mp4')
-    def koy(x): x.update(ek_onay={'dosya':'ek.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler')},'gun_saat':f'{gun} {int(saat):02d}'}); dub_sirala(x,dub)
+    def koy(x): x.update(ek_onay={'dosya':'ek.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}'})
     guncelle(koy)
     F.video_gonder(kucuk,f"EK VIDEO | {gun[8:]}.{gun[5:7]} saat {saat}:00 (henuz yuklenmedi)\n{v['baslik']}"); F.mesaj(f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nYuklenmesin: ek sil")
 def dil_ver(v,v_,kucuk,gun,saat,dil):
@@ -135,7 +147,7 @@ def yukle(yuva):
     if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
     def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun')
-    guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}\n\nIngilizce ve Arapca sesi eklemek icin:\nhttps://studio.youtube.com/video/{vid}/translations")
+    guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
     konu=' '.join(sys.argv[2:]).strip()
