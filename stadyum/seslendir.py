@@ -13,7 +13,7 @@ def dinle(v,d,ses_adi):
     y=None
     for d_ in range(3):
       try:
-        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Yalniz JSON dizi: [\"kayit 1\",...]"}]
+        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Sayilari rakamla degil YAZIYLA yaz (90 yerine doksan gibi, o dilde); L1, R2 gibi tus adlari aynen kalsin. Yalniz JSON dizi: [\"kayit 1\",...]"}]
         for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
         if isinstance(y,dict): y=next((q for q in y.values() if isinstance(q,list)),list(y.values()))
