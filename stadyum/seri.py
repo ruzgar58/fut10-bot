@@ -6,7 +6,9 @@ import fut10 as F
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
 UST={'tek','duran','calim','kart','turk','oynanis'}
-TAKVIM=[['tek','duran','uclu','tek','turk','komik','dizilis'],['tek','calim','uclu','tek','kart','komik','etkinlik'],['tek','oynanis','uclu','tek','wl','komik','sbc'],['tek','forum','uclu','tek','totw','komik','turk']]
+# Kanalin kendi rakamlari (22 Aralik 2026): teknik videolari ortalama ~545, ucuz/pahali kadro videolari ~72 izlenme -> kadro ve SBC takvimden cikti.
+# 'esnek' gunu, kanalda o ana kadar en cok izlenen turden secilir (stadyum_is.olc).
+TAKVIM=[['tek','oynanis','tek','esnek','kart','komik','uclu'],['tek','dizilis','tek','esnek','etkinlik','komik','uclu'],['tek','forum','tek','esnek','turk','komik','uclu'],['tek','oynanis','tek','esnek','totw','komik','uclu']]
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
 TEK=['tek-frikik-falso','tek-sert-sut','tek-yerden-plase','tek-panenka','tek-frikik-fuze','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
@@ -41,7 +43,14 @@ GOREV={
 'wl':'Weekend League (Champions) icin mac kazandiran TEK konu: hazirlik, dizilis, mac yonetimi, son dakika, art arda maglubiyet gibi. {ek}',
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
-def bugun_tur(gun): return TAKVIM[gun.isocalendar()[1]%4][gun.weekday()]
+def bugun_tur(gun,yayin=None):
+    t=TAKVIM[gun.isocalendar()[1]%4][gun.weekday()]
+    if t!='esnek': return t
+    aday=('duran','calim','oynanis','uclu'); d={}
+    for y in (yayin or {}).values():
+        if y.get('tur') in aday and y.get('izl',0)>0: d.setdefault(y['tur'],[]).append(y['izl'])
+    o={k:sorted(x)[len(x)//2] for k,x in d.items() if len(x)>=2}
+    return max(o,key=o.get) if len(o)>=2 else ('duran','calim')[gun.isocalendar()[1]%2]
 def sec(tur,gun,kullanilan):
     """havuzdan daha once islenmemis konu (liste en cok izlenene gore sirali); hepsi bittiyse en eskisinden baslar"""
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]

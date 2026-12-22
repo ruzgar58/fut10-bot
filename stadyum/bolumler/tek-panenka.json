@@ -139,7 +139,34 @@
       ]
      ]
     ]
-   }
+   },
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kanca": true,
+     "kaynak": [
+      "b1:son-1.30",
+      "b1:son-0.55"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       2.6,
+       2.0,
+       -2.1
+      ],
+      "bak": [
+       0.315,
+       1.2,
+       8.925
+      ],
+      "fov": 1.02,
+      "odak": 9.520000000000001,
+      "bulanik": 0.02
+     }
+    }
+   ]
   },
   {
    "metin": "L1 ve Daire, ortaya.",

@@ -6,11 +6,11 @@ TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. ge
 Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: net, bilgili, sakin. Cocukca espri, "kanka", bos abarti yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
-2. Yapi: {yapi} 5-6 bolum, TOPLAM 55-75 KELIME (ornek bolumden belirgin kisa). TEK teknik ya da tek fikir anlat; cumleler kisa. Ilk 6 saniyede cozumun ne oldugu anlasilsin.
+2. Yapi: {yapi} 4-5 bolum, TOPLAM 30-45 KELIME (ornek bolumun YARISI kadar; video 16-24 saniye surecek). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
-6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 9 kelimeyle soyle; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
+6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 7 kelimeyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
    BASLIK (tek teknigi acikca soyle, or. "FC 27 Kornerden Direkt Gol Nasıl Atılır"): 28-50 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
    ACIKLAMA: 2-3 dolu cumle, aranacak kelimeler dogal gecsin. ETIKETLER: 8-12 adet, Turkce arama kaliplari.
 7. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
@@ -24,9 +24,10 @@ Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama",
 TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
 def denetle(v,yol,kartlar=None,komik=False):
     h=[]; B=v.get('bolumler') or []
-    if not 4<=len(B)<=7: h.append(f'bolum sayisi {len(B)}, 5-6 olmali')
+    if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
-    if not (22<=kel<=60 if komik else 48<=kel<=82): h.append(f'toplam {kel} kelime, 55-75 olmali')
+    if not (15<=kel<=45 if komik else 24<=kel<=52): h.append(f"toplam {kel} kelime, {'20-38' if komik else '30-45'} olmali")
+    if B and len(str(B[0].get('metin','')).split())>10: h.append('ilk cumle en fazla 7 kelime olmali')
     t=json.dumps(v,ensure_ascii=False)
     if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')
     if not komik and not any(b.get('tus') for b in B): h.append('hic tus paneli yok')
@@ -75,10 +76,10 @@ def denetle(v,yol,kartlar=None,komik=False):
                 if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
     except Exception as e: h.append(f'{type(e).__name__}: {e}')
     return list(dict.fromkeys(h))[:14]
-YAPI={'oyun':'1) sorun ya da soru (soru kutusu "ust": "{ad}"), 2) yanlis yapilan ve nedeni (sahnede goster), 3-4) dogru teknik, tusuyla, 5) ayni teknik macta gol ya da top kazandirirken, 6) cok kisa secmeli soru.',
-'uclu':'1) pozisyonu tanit (soru kutusu "ust": "{ad}"), 2) KOTU tercih sahnede oynanir ve basarisiz olur (damga "KÖTÜ" kirmizi), 3) AYNI pozisyon bastan, idare eder tercih (damga "İDARE EDER"), 4) AYNI pozisyon bastan, en iyi tercih ve gol (damga "EN İYİSİ" yesil), her birinde tusu goster, 5) cok kisa secmeli soru. 2-3-4. bolumlerde kes:true ve ayni baslangic yerleri.',
-'komik':'KOMIK CANLANDIRMA, 4-6 bolum, TOPLAM 25-50 KELIME, tus ve ogretme YOK. 1) tanidik an (soru kutusu "ust": "{ad}"), 2-4) beklenti yukselir, sonra ters koseye yatiran sonuc; kisa, kuru, yetiskin mizahi; cocukca espri, hakaret, kufur yok, 5) kisa secmeli soru. Pozlar: "yikil" (eller basta), "diz" (diz coker), "sevinc", "yerde" (yatan kaleci), "hamle". Hayal kirikligi aninda yuz kamerasi kullan.',
-'kart':'1) merak uyandiran giris (soru kutusu "ust": "{ad}", kart YOK), 2) karti adini soyleyerek goster, tek cumlede neden iyi, 3-4) sahada o ozelligin tusuyla kullanimi, (varsa ikinci kart ayni sekilde), 5) kime uygun degil, 6) cok kisa secmeli soru.'}
+YAPI={'oyun':'1) sorun, sahnede yasanirken (soru kutusu "ust": "{ad}"), 2-3) dogru teknik, tusuyla, 4) ayni teknik gol ya da top kazandirirken, istersen 5) 4-5 kelimelik soru.',
+'uclu':'1) pozisyonu tanit (soru kutusu "ust": "{ad}"), 2) KOTU tercih sahnede oynanir ve basarisiz olur (damga "KÖTÜ" kirmizi), 3) AYNI pozisyon bastan, idare eder tercih (damga "İDARE EDER"), 4) AYNI pozisyon bastan, en iyi tercih ve gol (damga "EN İYİSİ" yesil), her birinde tusu goster, son bolumde 3-4 kelimelik soru. 2-3-4. bolumlerde kes:true ve ayni baslangic yerleri.',
+'komik':'KOMIK CANLANDIRMA, 4-5 bolum, TOPLAM 20-38 KELIME, tus ve ogretme YOK. 1) tanidik an (soru kutusu "ust": "{ad}"), 2-4) beklenti yukselir, sonra ters koseye yatiran sonuc; kisa, kuru, yetiskin mizahi; cocukca espri, hakaret, kufur yok, 5) kisa secmeli soru. Pozlar: "yikil" (eller basta), "diz" (diz coker), "sevinc", "yerde" (yatan kaleci), "hamle". Hayal kirikligi aninda yuz kamerasi kullan.',
+'kart':'1) merak uyandiran giris (soru kutusu "ust": "{ad}", kart YOK), 2) karti adini soyleyerek goster, tek cumlede neden iyi, 3) sahada o ozelligin tusuyla kullanimi (varsa ikinci kart ayni sekilde), 4) kime uygun degil ya da kisa soru.'}
 def yaz(konu,gecmis,yol,kartlar=None,oyuncular=None,etiket='FORUM SORUSU',tur=''):
     ornek=open(os.path.join(KOK,'bolumler','bos-kale.json' if tur=='komik' else 'stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
     kt='' if not kartlar else 'KARTLAR (ekranda gercek kart gorseli cikar; yalniz bunlar): '+'; '.join(f"{o['ad']} | {o.get('kart','')} | {o.get('reyting','')} | {o.get('mevki','')}" for o in oyuncular if o['ad'] in kartlar)+'\nBolume su alani ekle: "kart":[{"t":"@Oyuncuadi","bit":"son","ad":"listedeki ad aynen","yer":"orta"}] (iki kart yan yanaysa sol/sag). Kart ekrandayken cizim koyma; cumlede oyuncunun adini soyle.\n'

@@ -67,11 +67,29 @@ def dublaj_is(ad):
         F.belge_gonder(y,f"{isim} SES | {gun[8:]}.{gun[5:7]} videosu\n{tr}\n\nBaslik: {b}\n\nAciklama: {a}"[:1000])
     try: rel=F._gh('GET',f'/releases/tags/{ETIKET}').json(); [F._gh('DELETE',f"/releases/assets/{q['id']}") for q in rel['assets'] if q['name']==ad]
     except Exception as e: print('temizlik:',e)
+def olc(g=None):
+    """YouTube'un kendi RSS akisindan son videolarin izlenmesini okur; pazartesi kisa rapor yollar"""
+    sd=oku(); Y=sd.get('yayinlar') or {}
+    if not sd.get('kanal'): return Y
+    try:
+        import re,html; t=F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':sd['kanal']},timeout=30).text; R={}
+        for e in t.split('<entry>')[1:]:
+            i=re.search(r'<yt:videoId>(.+?)<',e); n=re.search(r'statistics views="(\d+)"',e); a=re.search(r'<title>(.*?)</title>',e)
+            if i and n: R[i.group(1)]=(int(n.group(1)),html.unescape(a.group(1)) if a else '')
+        print('izlenme:',{k:v[0] for k,v in R.items()})
+        def koy(x):
+            for k,(n,_) in R.items():
+                if k in (x.get('yayinlar') or {}): x['yayinlar'][k]['izl']=n
+        if R:
+            Y=guncelle(koy).get('yayinlar') or {}
+            if g and g.weekday()==0: o=sorted(R.values(),reverse=True); F.mesaj('Son videolarin izlenmesi:\n'+'\n'.join(f'{n}  {b[:48]}' for n,b in o[:7])+'\n\nEn cok tutan ture gelecek hafta daha cok yer verilecek.')
+    except Exception as e: print('izlenme okunamadi:',str(e)[:150])
+    return Y
 def yap(konu):
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sd=oku(); gec=list(d.get('gecmis') or [])+list(sd.get('gecmis') or []); sys.path.insert(0,S); import yaz,seslendir,uret,seri
     gun=None; oy=[]; kr={}; et='FORUM SORUSU'; tur=''; hz=None
     if konu.startswith('seri:'):      # seri:<tur|oto>:<gun>
-        _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); tur=tur if tur in seri.AD else seri.bugun_tur(g)
+        _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); yayin=olc(g); tur=tur if tur in seri.AD else seri.bugun_tur(g,yayin)
         not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or []); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
         hz=next((k for k in seri.HAZIR.get(tur,[]) if k not in (sd.get('konular') or [])),None)
         if tur in seri.KARTLI and not kr: raise RuntimeError('kart gorseli hazirlanamadi')
@@ -84,11 +102,11 @@ def yap(konu):
     if hz: yol=os.path.join(S,'bolumler',hz+'.json'); v=json.load(open(yol)); kn=hz; print('hazir sahne:',hz)
     else: v=yaz.yaz(not_,gec,yol,kr,oy,et,tur)
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
-    if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1))]}. Her gün 19:00'da yeni video."
+    if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1),yayin)]}. Her gün 19:00'da yeni video."
     v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); v['diller']=baslik_cevir(v)
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler','diller')}
-    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
+    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun,'tur':tur} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
     guncelle(koy)
     if gun:
         saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}")
@@ -146,7 +164,7 @@ def yukle(yuva):
     b=o['veri'].get('baslik','')
     if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
-    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun')
+    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun'); x['kanal']=F.SON_KANAL or x.get('kanal'); Y=x.setdefault('yayinlar',{}); Y[vid]={'tur':o.get('tur') or ('komik' if yuva=='ek_onay' else 'ozel'),'baslik':b,'gun':datetime.now(ZoneInfo('Europe/Istanbul')).strftime('%Y-%m-%d'),'izl':0}; x['yayinlar']=dict(list(Y.items())[-80:])
     guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
