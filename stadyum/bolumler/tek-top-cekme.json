@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Stoper geliyor, şimdi iyi izle!",
-   "yazi": "Stoper geliyor, şimdi iyi izle!",
+   "metin": "Stoper üstüne geliyor, dur, bekle.",
+   "yazi": "Stoper üstüne geliyor, dur, bekle.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -368,8 +368,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Hamle yaptığı an çek. Oh be, yol açıldı!",
-   "yazi": "Hamle yaptığı an çek. Oh be, yol açıldı!",
+   "metin": "Daldığı an topu çek, geç git.",
+   "yazi": "Daldığı an topu çek, geç git.",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],

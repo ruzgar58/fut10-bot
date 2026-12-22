@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Vuracak gibi yap, ama vurma!",
-   "yazi": "Vuracak gibi yap, ama vurma!",
+   "metin": "Şut çekecekmiş gibi yap.",
+   "yazi": "Şut çekecekmiş gibi yap.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -372,8 +372,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Yönü sol analogla sen seçiyorsun. Çok keyifli!",
-   "yazi": "Yönü sol analogla sen seçiyorsun. Çok keyifli!",
+   "metin": "Sol analog nereyi gösteriyorsa oraya çıkarsın.",
+   "yazi": "Sol analog nereyi gösteriyorsa oraya çıkarsın.",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Yerden füze geliyor, hazır ol!",
-   "yazi": "Yerden füze geliyor, hazır ol!",
+   "metin": "Üstten vurunca kaleci alıyorsa yerden vur.",
+   "yazi": "Üstten vurunca kaleci alıyorsa yerden vur.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -309,8 +309,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Orta mesafede alt köşeye. İşte bu be!",
-   "yazi": "Orta mesafede alt köşeye. İşte bu be!",
+   "metin": "Orta mesafeden, alt köşeye.",
+   "yazi": "Orta mesafeden, alt köşeye.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],

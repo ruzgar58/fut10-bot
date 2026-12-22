@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Bu şutu kaleci zor görür!",
-   "yazi": "Bu şutu kaleci zor görür!",
+   "metin": "Uzaktan vuracaksan böyle vur.",
+   "yazi": "Uzaktan vuracaksan böyle vur.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -306,8 +306,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Önün boşsa uzaktan dene. Of, ne vurdu!",
-   "yazi": "Önün boşsa uzaktan dene. Of, ne vurdu!",
+   "metin": "Ama önün boş olsun, yoksa top adama çarpar.",
+   "yazi": "Ama önün boş olsun, yoksa top adama çarpar.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -344,7 +344,7 @@
      }
     }
    ],
-   "duygu": "saskin"
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

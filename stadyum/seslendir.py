@@ -3,22 +3,32 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER="low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like; {duygu}"
-DUYGU={'heyecan':'genuinely excited and happy, eager to share','net':'clear, helpful and encouraging','gulerek':'smiling, warm and pleased','kahkaha':'delighted, a short warm laugh slips out at the end','saskin':'pleasantly surprised, wow','kuru':'gently amused, light sigh','gergin':'leaning in, softly building suspense','isyan':'playfully pleading, good-natured','merak':'curious and friendly, really wants to hear the answer','reklam':'friendly, sincere and trustworthy'}
+SPIKER="low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like"
+DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
+MODEL='gemini-3.1-flash-tts-preview'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
+def toplu(v,ses_adi):
+    """butun metni TEK istekte okutur (ayni nefes, ayni ton), uzun duraklardan bolumlere ayirir; ayrilamazsa None"""
+    B=v['bolumler']; n=len(B); dil=v.get('dil','tr')
+    pcm,hiz=F.ses_uret(' <long pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
+    L=[F.sessizlik_kirp(p) for p in F.bolumlere_bol(F.sessizlik_kirp(pcm),n,hiz,[len(b['metin']) for b in B])]
+    for p,b in zip(L,B):
+        k=len(b['metin'].split()); sn=len(p)/2/hiz
+        if not k*.18+.15<sn<k*.75+1.6: print('toplu okuma ayrilamadi',round(sn,2),'sn',k,'kelime'); return None
+    return (L,hiz) if len(L)==n else None
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
     if not sade:
-        m=b['metin']+(' <laugh>' if dy=='kahkaha' else '')
+        m=b['metin']
         try:
-            pcm,hiz=F.ses_uret(m,ses_adi,dil,SPIKER.format(duygu=DUYGU.get(dy,dy)),v.get('_model','')); sn=len(pcm)/2/hiz; v['_model']=F.SON_MODEL
+            pcm,hiz=F.ses_uret(m,ses_adi,dil,SPIKER+'; '+DUYGU.get(dy,dy),v.get('_model') or MODEL); sn=len(pcm)/2/hiz; v['_model']=F.SON_MODEL
             if sn<len(b['metin'].split())*.75+4.5: return pcm,hiz
             print('tarif sesli okunmus olabilir',round(sn,1),'sn; duz okunuyor')
         except (KeyError,IndexError,AttributeError) as e: print('duygulu okuma olmadi, duz okunuyor',type(e).__name__)
         except RuntimeError as e:
             if 'Gemini hatasi' not in str(e): raise
             print('duygulu okuma kabul edilmedi, duz okunuyor',str(e)[:160])
-    return F.ses_uret(b['metin'],ses_adi,dil,'',v.get('_model',''))
+    return F.ses_uret(b['metin'],ses_adi,dil,'',v.get('_model') or MODEL)
 SORUN=[]   # son seslendirmede cozulemeyen okuma hatalari (bos = temiz)
 def dinle(v,d,ses_adi,tur=0):
     """Kayitlari yaziya doktururup metinle karsilastirir; yanlis okunan bolumu bir kez yeniden okutur."""
@@ -51,7 +61,11 @@ def dinle(v,d,ses_adi,tur=0):
     if yeni: dinle(v,d,ses_adi,1)
 def seslendir(yol, ses_adi="Puck"):
     v=json.load(open(yol)); d=os.path.join(KOK,'ses',v['id']); os.makedirs(d,exist_ok=True)
-    for i,b in enumerate(v['bolumler']):
+    try: T=toplu(v,ses_adi)
+    except (KeyError,IndexError,AttributeError) as e: T=None; print('toplu okuma olmadi',type(e).__name__)
+    if T:
+        for i,p in enumerate(T[0]): F.wav_yaz(os.path.join(d,f's{i}.wav'),p,T[1]); print('ses',i,round(len(p)/2/T[1],2),'(toplu)')
+    for i,b in enumerate(v['bolumler'] if not T else []):
         kelime=len(b['metin'].split())
         for deneme in range(3):
             pcm,hiz=oku(v,i,ses_adi,sade=deneme==2); pcm=F.sessizlik_kirp(pcm); sn=len(pcm)/2/hiz

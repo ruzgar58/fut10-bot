@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzak köşeye nasıl kıvrılıyor, izle!",
-   "yazi": "Uzak köşeye nasıl kıvrılıyor, izle!",
+   "metin": "Çaprazdaysan uzak köşeye bak.",
+   "yazi": "Çaprazdaysan uzak köşeye bak.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -303,8 +303,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Açıdan, uzak köşeye. Ah, ne güzel oldu!",
-   "yazi": "Açıdan, uzak köşeye. Ah, ne güzel oldu!",
+   "metin": "Top kendi dönüyor, köşeye giriyor.",
+   "yazi": "Top kendi dönüyor, köşeye giriyor.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],

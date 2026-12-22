@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzaktan frikik var, gel bunu atalım!",
-   "yazi": "Uzaktan frikik var, gel bunu atalım!",
+   "metin": "Frikik uzaksa plaseyle uğraşma.",
+   "yazi": "Frikik uzaksa plaseyle uğraşma.",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -418,8 +418,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Gücün dörtte üçü. Vay be, ne gitti!",
-   "yazi": "Gücün dörtte üçü. Vay be, ne gitti!",
+   "metin": "Gücü dörtte üçte bırak, fazlası auta gider.",
+   "yazi": "Gücü dörtte üçte bırak, fazlası auta gider.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -457,7 +457,7 @@
      }
     }
    ],
-   "duygu": "saskin"
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Penaltıda kaleciyi yatırıyoruz, hazır mısın?",
-   "yazi": "Penaltıda kaleciyi yatırıyoruz, hazır mısın?",
+   "metin": "Penaltıda kaleci hep atlıyor, değil mi?",
+   "yazi": "Penaltıda kaleci hep atlıyor, değil mi?",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -167,11 +167,11 @@
      }
     }
    ],
-   "duygu": "gergin"
+   "duygu": "heyecan"
   },
   {
-   "metin": "L1 ve Daire, tam ortaya.",
-   "yazi": "L1 ve Daire, tam ortaya.",
+   "metin": "L1 ve Daire, ortaya bırak.",
+   "yazi": "L1 ve Daire, ortaya bırak.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -288,8 +288,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Kaleci beklerse eline gider, aman dikkat!",
-   "yazi": "Kaleci beklerse eline gider, aman dikkat!",
+   "metin": "Atlamazsa eline gider, o ayrı.",
+   "yazi": "Atlamazsa eline gider, o ayrı.",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
