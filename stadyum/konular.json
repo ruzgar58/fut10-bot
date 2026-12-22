@@ -1,5 +1,13 @@
 {
  "oynanis": [
+  "Cristiano Ronaldo tarzı sert şut",
+  "Normal ara pası yerine hangisini kullanmalı",
+  "Yerden sert şut",
+  "Şut rehberi: hangi durumda hangi şut",
+  "Üç hücum mekaniği",
+  "İlk dokunuşla rakibi geçme",
+  "Kaleciyle karşı karşıya gol",
+  "Oyuncu değiştirmede sadece L1 kullanma hatası",
   "Ara pası tekniği: tek kural",
   "Ayak dışıyla yakın direğe şut",
   "Üçgen pas kombinasyonu",
@@ -24,7 +32,6 @@
   "Topu gövdeyle saklayıp faul ya da boşluk kazanma",
   "Oyuncu koşusunu elle tetikleme",
   "Forvetin sırtı dönükken yapılacak en iyi hareket",
-  "İlk dokunuşla rakibi geçme",
   "Koşu tuşunu bırakınca neden daha iyi çalım atarsın",
   "Ceza sahası önünde acele şut yerine bir pas daha",
   "Ortayı ne zaman açmalı, ne zaman içeri çekmeli",
@@ -48,6 +55,9 @@
  ],
  "calim": [
   "FC 27'ye yeni gelen beceri hareketi",
+  "Topla dönüş (ball roll spin)",
+  "Lamine Yamal tarzı çalım kombinasyonu",
+  "Elastico çeşitleri",
   "Arkadaşına karşı kullanacağın en sinir bozucu çalım",
   "Etkili vücut çalımı",
   "Aldatmalı iptal ile savunmacıyı kaçırma",
@@ -94,8 +104,13 @@
   "Rakibin dizilişine göre ilk hamle"
  ],
  "duran": [
+  "Kornerden direkt gol",
+  "Üç oyunculu frikik organizasyonu",
   "Kaleciyi yanıltan penaltı",
   "Uzak mesafe frikik",
+  "Ayak dışıyla korner",
+  "Yalpalayan (knuckle) frikik",
+  "Panenka penaltı",
   "Yakın mesafe frikik",
   "Kornerde yeni vuruş tekniği",
   "Sert frikik",
@@ -209,6 +224,11 @@
   "Türk oyunculardan en iyi kaleci"
  ],
  "uclu": [
+  "Acemi, orta, usta: savunma",
+  "Acemi, orta, usta: kaleciyle karşı karşıya",
+  "Acemi, orta, usta: ceza sahası önünden şut",
+  "Acemi, orta, usta: kontra atak",
+  "Acemi, orta, usta: korner",
   "Kaleciyle karşı karşıya: üç bitiriş",
   "Ceza sahası önünden üç şut",
   "Kanattan gelirken üç tercih",
