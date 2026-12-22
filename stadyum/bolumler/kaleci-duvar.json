@@ -168,7 +168,8 @@
      "yazi": "Rakip kaleci neden hep sana karşı böyle?",
      "y": 440
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
    "metin": "İkinci şut. Yine kurtardı.",
@@ -299,7 +300,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "saskin"
   },
   {
    "metin": "Üçüncü şut. Artık alıştık.",
@@ -430,7 +432,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "kuru"
   },
   {
    "metin": "Rakip bir kere vurdu, bizimki izledi.",
@@ -523,7 +526,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "kahkaha"
   },
   {
    "metin": "Suç kalecide mi, sende mi? Yorumlara yaz.",
@@ -663,7 +667,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "duygu": "merak"
   }
  ]
 }

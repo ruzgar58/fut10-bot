@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Penaltıda kaleciyi yere yatır.",
-   "yazi": "Penaltıda kaleciyi yere yatır.",
+   "metin": "Kaleciyi yatır, topu ortaya bırak!",
+   "yazi": "Kaleciyi yatır, topu ortaya bırak!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -166,11 +166,12 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
-   "metin": "L1 ve Daire, ortaya.",
-   "yazi": "L1 ve Daire, ortaya.",
+   "metin": "L1 ve Daire. Buz gibi ol!",
+   "yazi": "L1 ve Daire. Buz gibi ol!",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -283,11 +284,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "gergin"
   },
   {
-   "metin": "Riskli. Kaleci erken atlıyorsa dene.",
-   "yazi": "Riskli. Kaleci erken atlıyorsa dene.",
+   "metin": "Kaleci atlamazsa rezil olursun, söylemedi deme!",
+   "yazi": "Kaleci atlamazsa rezil olursun, söylemedi deme!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -333,7 +335,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "kahkaha"
   }
  ],
  "kadro_yok": true

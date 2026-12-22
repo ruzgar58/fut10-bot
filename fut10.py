@@ -1008,8 +1008,11 @@ def ham_ses(b, hiz=24000):
     return b[: len(b) // 2 * 2], hiz
 
 
-def ses_uret(metin, ses_adi, dil="tr"):
+def ses_uret(metin, ses_adi, dil="tr", tarz=""):
+    """tarz: spikere nasil soyleyecegini anlatan not (sesli okunmaz)"""
     metin = okunus_duzelt(metin) if dil == "tr" else metin
+    if tarz:
+        metin = f"{tarz}\n\nTRANSCRIPT:\n{metin}"
     model = model_sec("tts")
     govde = {
         "contents": [{"parts": [{"text": metin}]}],

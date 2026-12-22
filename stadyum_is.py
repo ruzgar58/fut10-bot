@@ -174,6 +174,13 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu.startswith('ses:'):      # spiker denemesi: ses:tek-top-cekme:Puck,Fenrir
+        import seslendir; F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); _,ad,L=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json')))
+        for s_ in L.split(','):
+            p=b''; hz=24000
+            for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
+            w=os.path.join(F.CIKTI,f'ses-{s_}.wav'); F.wav_yaz(w,p,hz); depo_koy(w,f'ses-{s_}.wav')
+        return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); import uret
     if konu.startswith('dinle:'):      # yuklenecek videonun sesini yaziya doker: dinle:seri.mp4
         import base64; a=konu.split(':')[1]; m=os.path.join(F.CIKTI,'d.mp4'); w=os.path.join(F.CIKTI,'d.wav'); depo_al(a,m); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',m,'-ac','1','-ar','16000',w],check=True)

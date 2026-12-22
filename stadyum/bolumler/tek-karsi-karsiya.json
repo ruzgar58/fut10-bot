@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleciyle karşı karşıya kaldın.",
-   "yazi": "Kaleciyle karşı karşıya kaldın.",
+   "metin": "Kaleciyle baş başasın, sakın panik yapma!",
+   "yazi": "Kaleciyle baş başasın, sakın panik yapma!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -163,7 +163,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "gergin"
   },
   {
    "metin": "Daire, sonra yine Daire.",
@@ -298,11 +299,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Yerden, uzak köşeye bırak.",
-   "yazi": "Yerden, uzak köşeye bırak.",
+   "metin": "Yerden uzak köşeye. İşte bu kadar!",
+   "yazi": "Yerden uzak köşeye. İşte bu kadar!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -348,7 +350,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   }
  ],
  "kadro_yok": true

@@ -135,7 +135,8 @@
      "yazi": "90+3'te boş kaleye kaçan o gol",
      "y": 440
     }
-   ]
+   ],
+   "duygu": "gergin"
   },
   {
    "metin": "Stoperi geçtin, kaleciyi de geçtin.",
@@ -248,7 +249,8 @@
      "t": 0,
      "bit": "son"
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
    "metin": "Kale bomboş. Buradan kaçmaz.",
@@ -343,7 +345,8 @@
       ]
      ]
     ]
-   }
+   },
+   "duygu": "heyecan"
   },
   {
    "metin": "Direk! Olamaz.",
@@ -456,7 +459,8 @@
       ]
      ]
     ]
-   }
+   },
+   "duygu": "saskin"
   },
   {
    "metin": "Rakip tek top attı, tabii ki gol.",
@@ -571,7 +575,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "kuru"
   },
   {
    "metin": "Sen olsan ne yapardın? Yorumlara yaz bakalım.",
@@ -738,7 +743,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "duygu": "merak"
   }
  ],
  "skor_kal": true

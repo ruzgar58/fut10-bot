@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Yerden giden füze.",
-   "yazi": "Yerden giden füze.",
+   "metin": "Yerden füze, çimler yandı!",
+   "yazi": "Yerden füze, çimler yandı!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -165,7 +165,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
    "metin": "L1, R1, Daire, yine Daire.",
@@ -304,11 +305,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Orta mesafede alt köşeye.",
-   "yazi": "Orta mesafede alt köşeye.",
+   "metin": "Orta mesafede alt köşeye. Affetme!",
+   "yazi": "Orta mesafede alt köşeye. Affetme!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -344,7 +346,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

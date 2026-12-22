@@ -156,7 +156,8 @@
      "yazi": "Golü geçmeyip sana izleten rakip",
      "y": 440
     }
-   ]
+   ],
+   "duygu": "saskin"
   },
   {
    "metin": "Tamam, gördük.",
@@ -283,7 +284,8 @@
      "renk": "yesil",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "kuru"
   },
   {
    "metin": "Tamam dedik, gördük.",
@@ -405,7 +407,8 @@
      "renk": "yesil",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "kuru"
   },
   {
    "metin": "Kardeşim, geçsene artık!",
@@ -534,7 +537,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "isyan"
   },
   {
    "metin": "Sen olsan geçer misin, izletir misin?",
@@ -674,7 +678,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "duygu": "merak"
   }
  ],
  "gol_yazisiz": true

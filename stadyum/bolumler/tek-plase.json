@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzak köşeye kıvrılan şut.",
-   "yazi": "Uzak köşeye kıvrılan şut.",
+   "metin": "Uzak köşeye öyle bir kıvrılıyor ki!",
+   "yazi": "Uzak köşeye öyle bir kıvrılıyor ki!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -163,11 +163,12 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "saskin"
   },
   {
-   "metin": "R1 ve Daire.",
-   "yazi": "R1 ve Daire.",
+   "metin": "R1 ve Daire. Nazikçe!",
+   "yazi": "R1 ve Daire. Nazikçe!",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -298,11 +299,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Açıdan, uzak köşeye bak.",
-   "yazi": "Açıdan, uzak köşeye bak.",
+   "metin": "Açıdan uzak köşeye. Kaleci sadece izler!",
+   "yazi": "Açıdan uzak köşeye. Kaleci sadece izler!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -348,7 +350,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

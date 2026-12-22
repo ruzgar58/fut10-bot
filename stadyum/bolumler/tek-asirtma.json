@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleci çıktı mı, üstünden aşır.",
-   "yazi": "Kaleci çıktı mı, üstünden aşır.",
+   "metin": "Kaleci çıktı mı, üstünden aşır!",
+   "yazi": "Kaleci çıktı mı, üstünden aşır!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -163,11 +163,12 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
-   "metin": "L1 ve Daire.",
-   "yazi": "L1 ve Daire.",
+   "metin": "L1 ve Daire. Kibarca!",
+   "yazi": "L1 ve Daire. Kibarca!",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -293,11 +294,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Kaleci çıkmadıysa sakın deneme.",
-   "yazi": "Kaleci çıkmadıysa sakın deneme.",
+   "metin": "Kaleci çıkmadıysa deneme, kucağına verirsin!",
+   "yazi": "Kaleci çıkmadıysa deneme, kucağına verirsin!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -343,7 +345,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "kahkaha"
   }
  ],
  "kadro_yok": true

@@ -3,7 +3,7 @@ import json,os,re,sys
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
 TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. gercek insan oyuncularla mac yayini gibi gorunen 3B sahada gecen OGRETICI bir bolum yazacaksin.
-Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: net, bilgili, sakin. Cocukca espri, "kanka", bos abarti yok. Kusursuz Turkce.
+Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: macin icindeki heyecanli, esprili bir spiker; arkadasina anlatir gibi canli konusur, kisa vurgular yapar, son cumlede guldurur (or. "Stoperi ekmek almaya gonderiyoruz!", "Vurmadim ki, nereye yatiyorsun?"). Espri yetiskin ve kuru olsun; bilgi ve tus YINE dogru ve acik soylensin. Cocukca espri, "kanka", hakaret, kufur yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
 2. Yapi: {yapi} 3-4 bolum, TOPLAM 20-34 KELIME (ornek bolumun UCTE BIRI kadar; video 10-17 saniye surecek). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
@@ -13,6 +13,7 @@ KURALLAR
 6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 7 kelimeyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
    BASLIK (tek teknigi acikca soyle, or. "FC 27 Kornerden Direkt Gol Nasıl Atılır"): 28-50 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
    ACIKLAMA: 2-3 dolu cumle, aranacak kelimeler dogal gecsin. ETIKETLER: 8-12 adet, Turkce arama kaliplari.
+   DUYGU: her bolume "duygu" yaz, spiker oyle soyler. Yalniz: heyecan, net, gulerek, kahkaha, saskin, kuru, gergin, isyan, merak. Tus anlatilan bolum "net"; ayni duygu ust uste gelmesin; "kahkaha" en fazla bir kez ve yalniz son iki bolumden birinde.
 7. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
 SENARYO DILI
 {rehber}

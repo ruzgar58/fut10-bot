@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Bu yıl gelen yeni şut.",
-   "yazi": "Bu yıl gelen yeni şut.",
+   "metin": "Bu yıl gelen en sinsi şut!",
+   "yazi": "Bu yıl gelen en sinsi şut!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,7 +164,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "gergin"
   },
   {
    "metin": "R1, Daire, sonra yine Daire.",
@@ -301,11 +302,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Kaleci uzak köşede yetişemez.",
-   "yazi": "Kaleci uzak köşede yetişemez.",
+   "metin": "Kaleci uzanıyor, uzanıyor, yetişemiyor!",
+   "yazi": "Kaleci uzanıyor, uzanıyor, yetişemiyor!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -341,7 +343,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "kahkaha"
   }
  ],
  "kadro_yok": true

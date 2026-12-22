@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kalecinin göremediği şut.",
-   "yazi": "Kalecinin göremediği şut.",
+   "metin": "Kaleci bu şutu ancak tekrarda görür!",
+   "yazi": "Kaleci bu şutu ancak tekrarda görür!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,11 +164,12 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
-   "metin": "L1, R1 ve Daire.",
-   "yazi": "L1, R1 ve Daire.",
+   "metin": "L1, R1 ve Daire. Acıma!",
+   "yazi": "L1, R1 ve Daire. Acıma!",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -301,11 +302,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Önün boşken, uzaktan kullan.",
-   "yazi": "Önün boşken, uzaktan kullan.",
+   "metin": "Önün boşken, uzaktan bas gitsin!",
+   "yazi": "Önün boşken, uzaktan bas gitsin!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -341,7 +343,8 @@
       "bulanik": 0.02
      }
     }
-   ]
+   ],
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

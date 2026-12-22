@@ -144,7 +144,8 @@
      "yazi": "Pas vermeyen o arkadaş",
      "y": 440
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
    "metin": "Ama sende başka bir plan var.",
@@ -267,7 +268,8 @@
      "t": 0.1,
      "bit": "son"
     }
-   ]
+   ],
+   "duygu": "gulerek"
   },
   {
    "metin": "Vurdun. Tribüne.",
@@ -381,7 +383,8 @@
      "renk": "kirmizi",
      "y": 420
     }
-   ]
+   ],
+   "duygu": "saskin"
   },
   {
    "metin": "Parti sohbeti sessiz.",
@@ -475,7 +478,8 @@
      "yuk": 2.5,
      "by": 2.4
     }
-   ]
+   ],
+   "duygu": "kuru"
   },
   {
    "metin": "Sen olsan pası verir miydin?",
@@ -597,7 +601,8 @@
       ]
      ]
     }
-   ]
+   ],
+   "duygu": "merak"
   }
  ]
 }

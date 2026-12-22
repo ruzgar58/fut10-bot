@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Tek tuşla stoperi geç.",
-   "yazi": "Tek tuşla stoperi geç.",
+   "metin": "Stoperi ekmek almaya gönderiyoruz!",
+   "yazi": "Stoperi ekmek almaya gönderiyoruz!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -152,11 +152,12 @@
       "bulanik": 0.03
      }
     }
-   ]
+   ],
+   "duygu": "heyecan"
   },
   {
-   "metin": "Sağ analogu yana basılı tut.",
-   "yazi": "Sağ analogu yana basılı tut.",
+   "metin": "Sağ analogu yana basılı tut. Bu kadar!",
+   "yazi": "Sağ analogu yana basılı tut. Bu kadar!",
    "sonra": 2.75,
    "oyuncular": {
     "b10": [
@@ -363,11 +364,12 @@
      "renk": "yesil",
      "y": 520
     }
-   ]
+   ],
+   "duygu": "net"
   },
   {
-   "metin": "Stoper hamle yapınca kullan.",
-   "yazi": "Stoper hamle yapınca kullan.",
+   "metin": "Hamle yaptığı an kullan. Adam hâlâ topu arıyor!",
+   "yazi": "Hamle yaptığı an kullan. Adam hâlâ topu arıyor!",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],
@@ -412,7 +414,8 @@
       "bulanik": 0.03
      }
     }
-   ]
+   ],
+   "duygu": "kahkaha"
   }
  ],
  "kadro_yok": true
