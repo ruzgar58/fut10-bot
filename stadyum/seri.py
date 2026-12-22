@@ -2,11 +2,12 @@
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
-# iki haftalik takvim (pazartesi -> pazar). Izlenmesi en yuksek turler: tuslu oynanis, calim, dizilis, duran top
-TAKVIM=[['calim','forum','kart','totw','wl','etkinlik','oynanis'],['seviye','dizilis','duran','dogruyanlis','forum','etkinlik','sbc']]
-AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+# dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
+# calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
+TAKVIM=[['calim','forum','kart','totw','wl','etkinlik','duran'],['seviye','dizilis','duran','turk','calim','etkinlik','sbc'],['oynanis','forum','kart','duran','wl','etkinlik','turk'],['calim','dizilis','dogruyanlis','totw','oynanis','etkinlik','sbc']]
+AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
-KARTLI={'kart','totw','etkinlik','sbc'}
+KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
 Bakilacak yerler: FUT.GG, EA resmi haber ve oyun notlari, EA forumlari, Reddit (r/EASportsFC, r/fut), taninmis oyun rehberleri. Birden cok kaynagi karsilastir.
 BUGUNKU TUR: {tur}
@@ -26,12 +27,13 @@ GOREV={
 'dizilis':'Su dizilis / taktik konusunu arastir: {ek}. Kime uygun, zayif yani ne, macta ilk ne yapilir.',
 'duran':'Su duran top konusunu arastir: {ek}. Adim adim, tuslariyla.',
 'dogruyanlis':'Oyuncular arasinda yaygin su inanisi arastir: {ek}. Dogru mu, yanlis mi, hangi durumda; macta ne yapmali.',
+'turk':'Turk oyuncular / Super Lig kartlari: {ek}. Guncel ve dogru kart(lar)i bul; neden iyi, macta hangi hareketle kullanilir.',
 'kart':'Kart ozellikleri dersi. Aci: {ek}. Bunu en iyi gosteren 1-2 guncel kart sec ve ozelligin macta nasil kullanilacagini anlat.',
 'totw':'Bu haftanin guncel Haftanin Takimi (TOTW) kadrosundan en dikkat ceken 2-3 karti bul: neden iyi, macta nasil kullanilir.',
 'wl':'Weekend League (Champions) icin mac kazandiran TEK konu: hazirlik, dizilis, mac yonetimi, son dakika, art arda maglubiyet gibi. {ek}',
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
-def bugun_tur(gun): return TAKVIM[gun.isocalendar()[1]%2][gun.weekday()]
+def bugun_tur(gun): return TAKVIM[gun.isocalendar()[1]%4][gun.weekday()]
 def sec(tur,gun,kullanilan):
     """havuzdan daha once islenmemis konu; hepsi bittiyse en eskisinden baslar"""
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]
