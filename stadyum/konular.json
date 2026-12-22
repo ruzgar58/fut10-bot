@@ -207,5 +207,33 @@
   "Türk oyunculardan en hızlı kanat",
   "Türk oyunculardan en iyi stoper",
   "Türk oyunculardan en iyi kaleci"
+ ],
+ "uclu": [
+  "Kaleciyle karşı karşıya: üç bitiriş",
+  "Ceza sahası önünden üç şut",
+  "Kanattan gelirken üç tercih",
+  "Üçe iki kontrada üç pas",
+  "Kısa kornerden üç seçenek",
+  "Bire birde üç savunma tercihi",
+  "Baskı altında kaleciden üç çıkış",
+  "Penaltıda üç vuruş",
+  "Sırtı dönük forvetle üç hareket",
+  "Yan toptan sonra üç bitiriş",
+  "Yakın frikikte üç vuruş",
+  "Son dakikada topu saklamanın üç yolu"
+ ],
+ "komik": [
+  "Skor 3-0 iken rakip oyundan çıkıyor, sen golü göremiyorsun",
+  "Kendi kalene gol atıp bir de rakibin sevinmesi",
+  "Kayarak müdahale edip hakeme bakan stoper",
+  "Son saniyede korner kazanıp hakemin maçı bitirmesi",
+  "Topu 5 dakika köşede saklayan rakip",
+  "Kaleciyi çıkarıp orta sahada yakalanmak",
+  "Yanlış oyuncuyu seçip kendi takım arkadaşına çarpmak",
+  "Penaltıyı tribüne atan yıldız",
+  "İki kendi oyuncunun topu birbirine bırakması",
+  "Rakibin pas pas pas yapıp seni koşturması",
+  "90 dakika baskı kurup tek kontrada yenilmek",
+  "Bağlantı donunca golü sonradan görmek"
  ]
 }

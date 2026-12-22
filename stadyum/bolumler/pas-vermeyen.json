@@ -1,0 +1,603 @@
+{
+ "id": "pas-vermeyen",
+ "baslik": "FC 27'de Pas Vermeyen O Arkadaş 😂",
+ "aciklama": "Arkadaşın bomboş, kolları havada. Sen kendin vurdun, top tribünde. FC 27'de birlikte oynayan herkes bu anı bilir. Sen olsan pası verir miydin? Yorumlara yaz.",
+ "etiketler": [
+  "fc 27 komik",
+  "fc 27 komik anlar",
+  "fc27 türkçe",
+  "ultimate team komik",
+  "ea fc 27",
+  "fc 27 arkadaşla"
+ ],
+ "ust": [
+  "PAS VER",
+  "TANIDIK MI"
+ ],
+ "pano": "PASI VERSENE",
+ "cipler": [],
+ "skor": {
+  "dakika": 84,
+  "saniye": 11,
+  "skor": "1 - 1"
+ },
+ "adlar": {
+  "b7": "BOŞTA"
+ },
+ "vurgu": [
+  "bomboş",
+  "Tribüne",
+  "sessiz"
+ ],
+ "rakip_savunur": true,
+ "ahh": [
+  [
+   2,
+   "@Tribüne"
+  ]
+ ],
+ "bolumler": [
+  {
+   "metin": "Arkadaşın bomboş, kolları havada.",
+   "yazi": "Arkadaşın bomboş, kolları havada.",
+   "kes": true,
+   "sonra": 0.7,
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      7,
+      13
+     ],
+     [
+      "son",
+      6.4,
+      12
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      -5,
+      30
+     ],
+     [
+      "son",
+      -4,
+      25.5
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -2,
+      20
+     ],
+     [
+      "son",
+      -2.4,
+      19
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -7,
+      18
+     ],
+     [
+      "son",
+      -6,
+      17.5
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.4,
+      2.8
+     ]
+    ]
+   },
+   "poz": {
+    "b7": [
+     [
+      0.1,
+      "sevinc"
+     ]
+    ]
+   },
+   "bak": {
+    "b7": [
+     [
+      0,
+      "b10"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "yuz",
+     "kim": "b7",
+     "aci": -0.75,
+     "uzak": 8.0,
+     "yuk": 2.3,
+     "by": 2.75
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son-0.3",
+     "ust": "TANIDIK GELDİ Mİ?",
+     "yazi": "Pas vermeyen o arkadaş",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "Ama sende başka bir plan var.",
+   "yazi": "Ama sende başka bir plan var.",
+   "sonra": 0.9,
+   "oyuncular": {
+    "b10": [
+     [
+      "%35",
+      -5.4,
+      20.5
+     ],
+     [
+      "%65",
+      -2.6,
+      17
+     ],
+     [
+      "son",
+      -3.4,
+      13
+     ]
+    ],
+    "k4": [
+     [
+      "%35",
+      -3.2,
+      19.5
+     ],
+     [
+      "son",
+      -1,
+      17
+     ]
+    ],
+    "k5": [
+     [
+      "%50",
+      -7.4,
+      16
+     ],
+     [
+      "son",
+      -9,
+      13.5
+     ]
+    ],
+    "b7": [
+     [
+      "%50",
+      6.8,
+      10.5
+     ],
+     [
+      "son",
+      6.2,
+      9
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      -1.2,
+      3
+     ]
+    ]
+   },
+   "poz": {
+    "b7": [
+     [
+      0,
+      "sevinc"
+     ]
+    ],
+    "k4": [
+     [
+      "%35",
+      "hamle"
+     ]
+    ]
+   },
+   "bak": {
+    "b7": [
+     [
+      0,
+      "b10"
+     ]
+    ]
+   },
+   "top": [],
+   "kamera": [
+    {
+     "tip": "genis",
+     "kim": [
+      "b10",
+      "b7",
+      "k4",
+      [
+       0,
+       6
+      ]
+     ],
+     "yon": 1,
+     "egim": 40
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "ok",
+     "a": "b10",
+     "b": "b7",
+     "renk": "yesil",
+     "kesik": true,
+     "t": 0.2,
+     "bit": "son"
+    },
+    {
+     "tur": "halka",
+     "kim": "b7",
+     "t": 0.1,
+     "bit": "son"
+    }
+   ]
+  },
+  {
+   "metin": "Vurdun. Tribüne.",
+   "yazi": "Vurdun. Tribüne.",
+   "sonra": 1.5,
+   "oyuncular": {
+    "b10": [
+     [
+      "son",
+      -3.0,
+      11.5
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      -0.6,
+      13
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -9.5,
+      10
+     ]
+    ],
+    "b7": [
+     [
+      "son",
+      6,
+      8.6
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      -0.8,
+      2.6
+     ]
+    ]
+   },
+   "poz": {
+    "b10": [
+     [
+      1.1,
+      "yikil"
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      "sevinc"
+     ],
+     [
+      0.9,
+      "yikil"
+     ]
+    ]
+   },
+   "bak": {
+    "b7": [
+     [
+      0,
+      "b10"
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      [
+       1,
+       -4
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": 0.3,
+     "hedef": [
+      1.6,
+      -0.4
+     ],
+     "sure": 0.6,
+     "son_yuk": 7.6,
+     "kay": 14
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9,
+     "yuk": 3.4,
+     "yan": -1,
+     "ileri": 7,
+     "fov": 1.05
+    }
+   ],
+   "damga": [
+    {
+     "t": 0.95,
+     "bit": "son",
+     "yazi": "AUT",
+     "renk": "kirmizi",
+     "y": 420
+    }
+   ]
+  },
+  {
+   "metin": "Parti sohbeti sessiz.",
+   "yazi": "Parti sohbeti sessiz.",
+   "sonra": 1.2,
+   "kes": true,
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      5,
+      12
+     ],
+     [
+      "son",
+      4.9,
+      12
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      -3,
+      13
+     ],
+     [
+      "son",
+      -4.4,
+      14
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      1,
+      15
+     ],
+     [
+      "son",
+      0.4,
+      17
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.6
+     ]
+    ]
+   },
+   "poz": {
+    "b7": [
+     [
+      0,
+      "yikil"
+     ]
+    ]
+   },
+   "bak": {
+    "b7": [
+     [
+      0,
+      [
+       4,
+       60
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "yer": [
+      3,
+      1.5
+     ]
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "yuz",
+     "kim": "b7",
+     "aci": 0.15,
+     "uzak": 5.6,
+     "yuk": 2.5,
+     "by": 2.4
+    }
+   ]
+  },
+  {
+   "metin": "Sen olsan pası verir miydin?",
+   "yazi": "Sen olsan pası verir miydin?",
+   "sonra": 0.9,
+   "kes": true,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      24
+     ],
+     [
+      "son",
+      0.05,
+      24
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      4.6,
+      21
+     ],
+     [
+      "son",
+      4.5,
+      21
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      -5.5,
+      17
+     ],
+     [
+      "son",
+      -7.5,
+      14
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0.3,
+      2.8
+     ],
+     [
+      "son",
+      0.2,
+      2.9
+     ]
+    ]
+   },
+   "poz": {
+    "b10": [
+     [
+      0.1,
+      "diz"
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      "yikil"
+     ]
+    ]
+   },
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       1,
+       60
+      ]
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      "b10"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "yer": [
+      2.5,
+      1.5
+     ]
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "yuz",
+     "kim": "b10",
+     "aci": 0.22,
+     "uzak": 7.9,
+     "yuk": 2.0,
+     "by": 0.55
+    }
+   ],
+   "secim": [
+    {
+     "t": 0.4,
+     "yazi": "PASI VERİR MİYDİN?",
+     "sik": [
+      [
+       "A",
+       "VERİRDİM"
+      ],
+      [
+       "B",
+       "ASLA"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}
