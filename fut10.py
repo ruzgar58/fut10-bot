@@ -199,7 +199,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel"}
+                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek"}
 
 
 def durum_ozeti(d):
@@ -304,9 +304,19 @@ def seri_adimi(d, simdi):
     return dk < 690
 
 
+def ek_sil():
+    with open(STADYUM_DURUM, encoding="utf-8") as f:
+        s = json.load(f)
+    s["ek_onay"] = None
+    s["planli"] = []
+    with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+    mesaj("Ek video silindi, yuklenmeyecek.")
+
+
 def stadyum_baslat(islem, konu):
     """3B video isini ayri GitHub isi olarak baslatir (uzun surdugu icin bu kosuyu bekletmez)."""
-    if islem == "yukle" and not stadyum_onay():
+    if islem == "yukle" and not konu and not stadyum_onay():
         mesaj("Onay bekleyen 3B video yok. Yenisi icin: ozel")
         return
     r = _gh("POST", "/actions/workflows/stadyum.yml/dispatches",
@@ -314,6 +324,8 @@ def stadyum_baslat(islem, konu):
     if r.status_code not in (200, 204):
         mesaj(f"3B video baslatilamadi ({r.status_code}). Biraz sonra yeniden yaz.")
         print("stadyum:", r.status_code, r.text[:300])
+    elif islem == "hazir":
+        mesaj("Ek video seslendirilip hazirlaniyor, taslak buraya gelecek.")
     elif konu.startswith("seri:"):
         mesaj("Bugunun seri videosu hazirlaniyor. Taslak 30-60 dakika icinde buraya gelir.")
     elif islem == "yukle":
@@ -330,6 +342,21 @@ def stadyum_bekleyen():
             s = json.load(f)
     except Exception:
         return
+    simdi = tr_simdi().strftime("%Y-%m-%d %H")
+    ek = s.get("ek_onay") or {}
+    if ek.get("gun_saat") and not ek.get("basladi") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
+        ek["basladi"] = True
+        with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+            json.dump(s, f, ensure_ascii=False, indent=1)
+        stadyum_baslat("yukle", "ek_onay")
+        return
+    for p in list(s.get("planli") or []):
+        if time.time() >= float(p.get("sonra", 0)):
+            s["planli"].remove(p)
+            with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+                json.dump(s, f, ensure_ascii=False, indent=1)
+            stadyum_baslat(p["islem"], p["konu"])
+            return
     b = s.get("bekleyen")
     if not b or b.get("basladi") or time.time() < float(b.get("sonra", 0)):
         return
@@ -423,6 +450,8 @@ def komutlari_isle(d):
             if not any(k.get("tur") == "tanitim" for k in d["kuyruk"]):
                 d["kuyruk"].append({"tur": "tanitim"})
             mesaj("futjeton.net tanitim videosu hazirlanacak, taslak olarak buraya gelecek.")
+        elif kelime == "ek":
+            ek_sil()
         elif kelime == "ozel":
             alt2 = alt.split(None, 1)[1].strip() if len(alt.split(None, 1)) > 1 else ""
             if alt2 in ("onayla", "onay", "evet", "yukle"):

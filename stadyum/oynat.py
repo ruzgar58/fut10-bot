@@ -83,6 +83,7 @@ class Film:
         if isinstance(v,(int,float)): return a+v
         if v.startswith('%'): return a+(s.SS[i+1]-a)*float(v[1:])/100
         if v=='son': return s.SS[i+1]-.003
+        if re.match(r'^son-[\d.]+$',v): return max(a,s.SS[i+1]-float(v[4:]))
         m=re.match(r"^@(.+?)([+-]\d*\.?\d+)?$",v); kel=m.group(1); d=float(m.group(2) or 0)
         for p in s.HZ[i]:
             for w,x,y in p:
