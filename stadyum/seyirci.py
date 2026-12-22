@@ -1,5 +1,5 @@
-"""Tribun dokusu: gercek insan modellerinden seyirci. Bir kez uretilir -> doku/seyirci.jpg"""
-import os,sys; os.environ['SEYIRCI']='0'
+"""Tribun dokusu: gercek insan modellerinden seyirci. Bir kez uretilir -> doku/taraftar.png (16x8 figur, on carpimli saydamlik)"""
+import os,sys; os.environ['SEYIRCI']='0'; os.environ['OLCEK']='1'
 from eng import *
 W_,H_=1080,960; ks=[k for k in IN.KISI if k!='x']; S=[]; rng=np.random.default_rng(3)
 PA[:]=.05; cam=Kam((0,61.6,42),(0,61.6,30),.62,W_,H_); cam2=cam
@@ -20,20 +20,8 @@ for p,fz in (('bekle',.1),('bekle',.6),('sevinc',.25),('sevinc',.75),('sevinc',.
                 if t: 
                     beyaz=(hs[...,1]<60)&(hs[...,2]>90) if g[j][0]=='b' and g[j]!='bgk' else (hs[...,1]>170)&((hs[...,0]<8)|(hs[...,0]>172)); rn=np.array([(30,40,70),(25,27,32),(150,30,35),(60,80,60),(120,120,125),(40,90,150),(170,140,60),(90,60,45),(235,235,235)][rng.integers(9)],'f4'); L_=hs[...,2:3]/215.; d=np.where(beyaz[...,None],rn*L_,d)
                 lg=d.mean(-1,keepdims=True); d=lg+(d-lg)*.72; S.append((np.clip(d,0,255).astype('u1'),q))
-print(len(S))
-TW,TH=4096,1536; sat,sut_=24,96; T=np.zeros((TH,TW*1,3),'f4'); rh,sw=TH/sat,TW/sut_
-T[:]=(26,30,38)
-for r in range(sat-1,-2,-1):
-    yb=TH-r*rh; T[max(0,int(yb-rh*.22)):max(0,int(yb))]=(44,48,56)
-    for s_ in rng.permutation(sut_):
-        if s_%24 in(0,): continue
-        if rng.random()<.04: continue
-        c,q=S[rng.integers(len(S))]; h=int(rh*2.0*rng.uniform(.93,1.08)); w=int(h*c.shape[1]/c.shape[0]); c=cv2.resize(c,(w,h),interpolation=cv2.INTER_AREA).astype('f4')*rng.uniform(.62,1.0); q=cv2.resize(q,(w,h),interpolation=cv2.INTER_AREA)[...,None]/255.
-        x=int((s_+(r&1)*.5+rng.uniform(-.12,.12))*sw-w/2+sw/2); y=int(yb-h+rh*.25+rng.uniform(-3,3)); xs=(np.arange(w)+x)%TW; y0=max(0,y); y1=min(TH,y+h)
-        if y1<=y0: continue
-        T[y0:y1][:,xs]=T[y0:y1][:,xs]*(1-q[y0-y:y1-y])+c[y0-y:y1-y]*q[y0-y:y1-y]
-for r in range(sat):
-    for s_ in range(0,sut_,24): x=int((s_+.5)*sw); yb=int(TH-r*rh); cv2.rectangle(T,(x-int(sw*.42),int(yb-rh)),(x+int(sw*.42),int(yb-rh*.5)),(58,62,70),-1); cv2.rectangle(T,(x-int(sw*.42),int(yb-rh*.5)),(x+int(sw*.42),yb),(34,37,44),-1)
-cv2.imwrite(KOK+'/doku/seyirci.jpg',np.clip(T,0,255).astype('u1')[...,::-1],[1,90])
-
-cv2.imwrite('/tmp/sp.jpg',np.concatenate([cv2.resize(S[i][0]*(S[i][1][...,None]>0),(150,260)) for i in range(0,len(S),max(1,len(S)//12))][:12],1)[...,::-1])
+print(len(S)); CW_,CH_=144,192; T=np.zeros((CH_*8,CW_*16,4),'f4'); sec=rng.permutation(len(S))
+for n in range(128):
+    c,q=S[sec[n%len(S)]]; h=CH_-12; k=h/c.shape[0]; w=int(c.shape[1]*k); c=cv2.resize(c,(w,h),interpolation=cv2.INTER_AREA).astype('f4'); q=cv2.GaussianBlur(cv2.resize(q,(w,h),interpolation=cv2.INTER_AREA),(0,0),.6).astype('f4')/255
+    xs=np.where(q.max(0)>.3)[0]; m=int((xs[0]+xs[-1])/2) if len(xs) else w//2; g=CW_//2-4; x0,x1=max(0,m-g),min(w,m+g); y=(n>>4)*CH_+10; x=(n&15)*CW_+CW_//2-(m-x0); h2=min(h,CH_-10); al=q[:h2,x0:x1,None]; T[y:y+h2,x:x+x1-x0]=np.concatenate([c[:h2,x0:x1]*al,al*255],-1)
+cv2.imwrite(KOK+'/doku/taraftar.png',np.clip(T,0,255).astype('u1')[...,[2,1,0,3]])

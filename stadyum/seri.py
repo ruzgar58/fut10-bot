@@ -8,12 +8,12 @@ import fut10 as F,kesif
 UST={'tek','duran','calim','kart','turk','oynanis'}
 # Kanalin kendi rakamlari (22 Aralik 2026): teknik videolari ortalama ~545, ucuz/pahali kadro videolari ~72 izlenme -> kadro ve SBC takvimden cikti.
 # 'esnek' gunu, kanalda o ana kadar en cok izlenen turden secilir (stadyum_is.olc).
-TAKVIM=[['tek','oynanis','tek','esnek','kart','komik','uclu'],['tek','dizilis','tek','esnek','etkinlik','komik','uclu'],['tek','forum','tek','esnek','turk','komik','uclu'],['tek','oynanis','tek','esnek','totw','komik','uclu']]
+TAKVIM=[['tek','tek','tek','esnek','tek','komik','uclu'],['tek','tek','tek','esnek','oynanis','komik','uclu'],['tek','tek','tek','esnek','tek','komik','forum'],['tek','tek','tek','esnek','kart','komik','uclu']]
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
 TEK=['tek-frikik-falso','tek-top-cekme','tek-panenka','tek-makas','tek-frikik-fuze','tek-sahte-sut','tek-sert-sut','tek-yerden-plase','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
 HAZIR={'komik':KOMIK,'tek':TEK}
-REKLAM_GUN=(1,4,6)   # futjeton.net reklami yalniz sali, cuma, pazar yayinlarina eklenir
+REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar); diger gunler yalniz saha panolarinda yazar
 AD={'tek':'TEK HAREKET','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}

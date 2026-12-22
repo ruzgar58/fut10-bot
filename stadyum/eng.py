@@ -31,15 +31,18 @@ def mont(s,w=800):
 L=C.CDLL(os.path.join(KOK,'r.so')); fp=C.POINTER(C.c_float); K=[]
 def ap(a,t=C.c_float): K.append(a); return a.ctypes.data_as(C.POINTER(t))
 class Inst(C.Structure): _fields_=[('mesh',C.c_int),('num',C.c_int),('M',C.c_float*9),('pos',C.c_float*3),('scale',C.c_float),('pal',C.c_float*27),('glow',C.c_float*3),('mat',C.c_float),('numy',C.c_float),('halka',C.c_float),('doku',C.c_int),('kes',C.c_int)]
-class Sc(C.Structure): _fields_=[('eye',C.c_float*3),('tgt',C.c_float*3),('fov',C.c_float),('focus',C.c_float),('apert',C.c_float),('roll',C.c_float),('exposure',C.c_float),('sat',C.c_float),('gl',C.c_float*4),('gw',C.c_int),('gh',C.c_int),('ball',C.c_float*3),('ballR',C.c_float*9),('ballr',C.c_float),('netk',C.c_float*3),('nett',C.c_float),('ni',C.c_int),('lc',C.c_float*3),('lext',C.c_float),('bordt',C.c_float),('fade',C.c_float)]
+class Sc(C.Structure): _fields_=[('eye',C.c_float*3),('tgt',C.c_float*3),('fov',C.c_float),('focus',C.c_float),('apert',C.c_float),('roll',C.c_float),('exposure',C.c_float),('sat',C.c_float),('gl',C.c_float*4),('gw',C.c_int),('gh',C.c_int),('ball',C.c_float*3),('ballR',C.c_float*9),('ballr',C.c_float),('netk',C.c_float*3),('nett',C.c_float),('ni',C.c_int),('lc',C.c_float*3),('lext',C.c_float),('bordt',C.c_float),('fade',C.c_float),('cosku',C.c_float)]
 def put(i,V,N,T,P,A):
     V,N,T,P,A=[np.ascontiguousarray(x) for x in (V.astype('f4'),N.astype('f4'),T.astype('i4'),P.astype('f4'),A.astype('f4'))]
     K.extend((V,N,P,A,T)); L.set_mesh(i,len(V),len(T),*[x.ctypes.data for x in (V,N,P,A,T)])
 import insan as IN
-AG={}; YUVA={}; DK={}; _sr=[0]; L.derile.argtypes=[C.c_int]+[C.c_void_p]*7; L.set_uv.argtypes=[C.c_int,C.c_void_p,C.c_float]; L.set_doku.argtypes=[C.c_int]*3+[C.c_void_p]*2; L.set_mesh.argtypes=[C.c_int]*3+[C.c_void_p]*5
+AG={}; YUVA={}; DK={}; _sr=[0]; L.derile.argtypes=[C.c_int]+[C.c_void_p]*7; L.set_uv.argtypes=[C.c_int,C.c_void_p,C.c_float]; L.set_doku.argtypes=[C.c_int]*3+[C.c_void_p]*2+[C.c_int]*2; L.set_mesh.argtypes=[C.c_int]*3+[C.c_void_p]*5
 def kisi(kit):
     if kit not in AG:
-        c,n=IN.doku(kit); i=len(DK); DK[kit]=(c,n,i); L.set_doku(i,c.shape[1],c.shape[0],c.ctypes.data,n.ctypes.data); h,g=IN.KISI[kit][:2]; m=IN.ag(h,g,c.shape[1]//c.shape[0]); m['d']=i+1; m['s']=IN.KISI[kit][5]; m['A']=np.ones(len(m['V']),'f4'); AG[kit]=m
+        c,n=IN.doku(kit); i=len(DK)
+        if IN.YAKIN is not None and kit not in IN.YAKIN: c=np.ascontiguousarray(cv2.resize(c,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA)); n=np.ascontiguousarray(cv2.resize(n,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA))   # sahnede isi olmayan oyuncu: kucuk doku (bellek)
+        else: n=np.ascontiguousarray(cv2.resize(n,None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA))
+        DK[kit]=(c,n,i); L.set_doku(i,c.shape[1],c.shape[0],c.ctypes.data,n.ctypes.data,n.shape[1],n.shape[0]); h,g=IN.KISI[kit][:2]; m=IN.ag(h,g,c.shape[1]//c.shape[0]); m['d']=i+1; m['s']=IN.KISI[kit][5]; m['A']=np.ones(len(m['V']),'f4'); AG[kit]=m
     return AG[kit]
 # --- doku ---
 rng=np.random.default_rng(5)
@@ -71,7 +74,7 @@ def pano():
             for k in range(6): cv2.circle(a,(cx+(k*22-55),cy+(r*24-24)),9,(7.5,7.8,8.4),-1,cv2.LINE_AA)
     g=cv2.GaussianBlur(a,(0,0),60); a+=g*.55
     small=cv2.resize(a,(512,256),interpolation=cv2.INTER_AREA); b=cv2.resize(cv2.GaussianBlur(small,(0,0),3.2),(PW,PH))
-    return np.ascontiguousarray(np.stack([a,b]).astype('f4'))
+    return np.ascontiguousarray(np.stack([cv2.resize(q,(1024,512),interpolation=cv2.INTER_AREA) for q in (a,b)]).astype('f4'))
 PA=pano()
 PANO=os.environ.get('PANO','KARAR ANI')
 def nums():
@@ -81,18 +84,28 @@ def nums():
     return np.ascontiguousarray(np.stack(o))
 NU=nums()
 def board():
-    im=Image.new('RGB',(4096,256),(3,10,14)); d=ImageDraw.Draw(im)
+    im=Image.new('RGB',(6144,256),(3,10,14)); d=ImageDraw.Draw(im)
     G=(57,255,136); O=(255,170,40)
     x=0
-    for t,bg,fg,w in (('FUT10',(6,20,16),G,1100),('futjeton.net',(255,150,30),(16,12,8),1300),(PANO,(6,14,24),(245,248,255),1696)):
-        d.rectangle([x,0,x+w,256],fill=bg); d.text((x+w/2,128),t,font=anton(190),fill=fg,anchor='mm'); x+=w
+    for t,bg,fg,w in (('FUT10',(6,20,16),G,900),('futjeton.net',(255,150,30),(16,12,8),1400),(PANO,(6,14,24),(245,248,255),1344),('FC 27 COINS',(10,96,52),(250,252,255),1300),('futjeton.net',(12,14,18),(255,170,40),1200)):
+        d.rectangle([x,0,x+w,256],fill=bg); d.text((x+w/2,128),t,font=anton(190) if anton(190).getlength(t)<w-60 else anton(int(190*(w-60)/anton(190).getlength(t))),fill=fg,anchor='mm'); x+=w
     return np.ascontiguousarray(np.array(im))
 BO=board()
-L.set_tex(ap(NO),ap(PA),PW,PH,ap(NU,C.c_uint8),256,320,ap(BO,C.c_uint8),4096,256)
+L.set_tex(ap(NO),ap(PA),1024,512,ap(NU,C.c_uint8),256,320,ap(BO,C.c_uint8),6144,256)
 if os.environ.get('SEYIRCI')!='0':
-    _y=os.path.join(KOK,'doku','seyirci.jpg')
+    _y=os.path.join(KOK,'doku','taraftar.png')
     if not os.path.exists(_y): subprocess.run([sys.executable,os.path.join(KOK,'seyirci.py')],check=True)
-    _s=np.ascontiguousarray(np.dstack([cv2.imread(_y)[...,::-1],np.full(cv2.imread(_y).shape[:2],255,'u1')])); L.set_doku(63,_s.shape[1],_s.shape[0],_s.ctypes.data,_s.ctypes.data)
+    _s=np.ascontiguousarray(cv2.imread(_y,-1)[...,[2,1,0,3]]); L.set_doku(63,_s.shape[1],_s.shape[0],_s.ctypes.data,None,0,0)
+def pankart():
+    """taraftarin elinde tuttugu pankartlar: 2x4 atlas"""
+    im=Image.new('RGB',(2048,1024)); d=ImageDraw.Draw(im); P={'tr':('HAYDİ FUT10!','futjeton.net','GOOOL!','FC 27 COINS','10 NUMARA','ABONE OL','HER GÜN 19:00','ŞAMPİYON BİZİZ'),'en':('COME ON FUT10!','futjeton.net','GOOOAL!','FC 27 COINS','NUMBER 10','SUBSCRIBE','EVERY DAY','CHAMPIONS'),'ar':('FUT10','futjeton.net','GOOOAL!','FC 27 COINS','FUT10','futjeton.net','FC 27 COINS','FUT10')}[DIL]
+    R=((244,246,248),(18,48,92)),((255,160,34),(18,14,8)),((196,18,32),(255,255,255)),((12,104,56),(255,255,255)),((18,48,92),(255,255,255)),((255,255,255),(200,16,30)),((20,22,28),(57,255,136)),((240,200,40),(24,20,10))
+    for i,(t,(z,y)) in enumerate(zip(P,R)):
+        x0,y0=(i&1)*1024,(i>>1)*256; d.rectangle([x0,y0,x0+1023,y0+255],fill=z); d.rectangle([x0+10,y0+10,x0+1013,y0+245],outline=y,width=7); s=190; f=ImageFont.truetype(FD+'Anton-Regular.ttf',s)
+        while f.getlength(t)>930: s-=6; f=ImageFont.truetype(FD+'Anton-Regular.ttf',s)
+        d.text((x0+512,y0+128),t,font=f,fill=y,anchor='mm')
+    return np.ascontiguousarray(np.dstack([np.array(im),np.full((1024,2048),255,'u1')]))
+if os.environ.get('SEYIRCI')!='0': _pk=pankart(); L.set_doku(62,2048,1024,_pk.ctypes.data,None,0,0)
 def lin(h): return tuple((int(h[i:i+2],16)/255)**2.2 for i in (0,2,4))
 def pal(skin,hair,shirt,shorts,socks,boots,base,inner,num): return [c for h in (skin,hair,shirt,shorts,socks,boots,base,inner,num) for c in lin(h)]
 def tk(h,k): return tuple(min(1,c*k) for c in lin(h))
@@ -127,12 +140,13 @@ class Kam:
         d=np.array(q,float)-s.e; z=d@s.f
         return (s.W/2+s.k*(d@s.r)/z, s.H/2-s.k*(d@s.u)/z, z)
 BOS=np.zeros((4,4,4),'u1')
-def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,apert=.0,exposure=1.05,sat=1.12,net=(0,2,0),bordt=0,fade=1,lc=None,lext=26,ballr=None):
+OLCEK=float(os.environ.get('OLCEK','1.33334'))   # 1.33 = 1440x2560
+def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,apert=.0,exposure=1.05,sat=1.12,net=(0,2,0),bordt=0,fade=1,lc=None,lext=26,ballr=None,cosku=0.):
     s=Sc(); s.eye[:]=kam.e.tolist(); s.tgt[:]=kam.t.tolist(); s.fov=kam.fov; s.roll=kam.roll
     s.focus=focus or float(np.linalg.norm(kam.t-kam.e)); s.apert=apert; s.exposure=exposure; s.sat=sat
     g=BOS if ground is None else np.ascontiguousarray(ground); s.gl[:]=gl; s.gw,s.gh=g.shape[1],g.shape[0]
     if ball is not None:   # yakinda gercek boy, uzak yayinda secilsin diye biraz buyuk
         ball=np.array(ball,float); ballr=ballr or float(np.interp(np.linalg.norm(kam.e-ball)*math.tan(kam.fov/2),[4.5,13],[.185,.265])); ball[1]-=.30-ballr; s.ball[:]=ball.tolist(); s.ballr=ballr; s.ballR[:]=(np.eye(3) if ballR is None else ballR).ravel().tolist()
-    s.netk[:]=(net[0],net[1],0); s.nett=net[2]; s.ni=len(insts); l=lc or kam.t; s.lc[:]=(float(l[0]),0,float(l[2])); s.lext=lext; s.bordt=bordt; s.fade=fade
-    arr=(Inst*max(1,len(insts)))(*insts); out=np.empty((kam.H,kam.W,3),'u1')
-    L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),kam.W,kam.H); return out
+    s.netk[:]=(net[0],net[1],0); s.nett=net[2]; s.ni=len(insts); l=lc or kam.t; s.lc[:]=(float(l[0]),0,float(l[2])); s.lext=lext; s.bordt=bordt; s.fade=fade; s.cosku=cosku
+    arr=(Inst*max(1,len(insts)))(*insts); RW,RH=int(round(kam.W*OLCEK/8))*8,int(round(kam.H*OLCEK/8))*8; out=np.empty((RH,RW,3),'u1')
+    L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),RW,RH); return cv2.addWeighted(out,1.42,cv2.GaussianBlur(out,(0,0),1.1),-.42,0)

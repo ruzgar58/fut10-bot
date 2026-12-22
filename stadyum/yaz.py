@@ -6,7 +6,7 @@ TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. ge
 Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: net, bilgili, sakin. Cocukca espri, "kanka", bos abarti yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
-2. Yapi: {yapi} 4-5 bolum, TOPLAM 30-45 KELIME (ornek bolumun YARISI kadar; video 16-24 saniye surecek). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
+2. Yapi: {yapi} 3-4 bolum, TOPLAM 20-34 KELIME (ornek bolumun UCTE BIRI kadar; video 10-17 saniye surecek). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
@@ -26,7 +26,7 @@ def denetle(v,yol,kartlar=None,komik=False):
     h=[]; B=v.get('bolumler') or []
     if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
-    if not (15<=kel<=45 if komik else 24<=kel<=52): h.append(f"toplam {kel} kelime, {'20-38' if komik else '30-45'} olmali")
+    if not (15<=kel<=45 if komik else 16<=kel<=40): h.append(f"toplam {kel} kelime, {'20-38' if komik else '20-34'} olmali")
     if B and len(str(B[0].get('metin','')).split())>10: h.append('ilk cumle en fazla 7 kelime olmali')
     t=json.dumps(v,ensure_ascii=False)
     if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')

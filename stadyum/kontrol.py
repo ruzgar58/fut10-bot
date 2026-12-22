@@ -47,7 +47,7 @@ def ekran(f,adim=.25):
             if id(sp) not in kut:
                 m=np.argwhere(sp[...,3]>170); kut[id(sp)]=(0,0,0,0) if len(m)==0 else (m[:,1].min()-sp.shape[1]/2,m[:,0].min()-sp.shape[0]/2,m[:,1].max()-sp.shape[1]/2,m[:,0].max()-sp.shape[0]/2)
             q=kut[id(sp)]; kay.append((k[0] if isinstance(k,tuple) else k,k,x+q[0]*sc,y+q[1]*sc,x+q[2]*sc,y+q[3]*sc))
-    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi'}
+    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi'}
     O.bas,O.spr,O.ciz=bas,spr,lambda *a,**k: np.zeros((O.H,O.W,3),'u1')
     try:
         for t in np.arange(.15,f.TOP-.05,adim):
@@ -76,7 +76,7 @@ def video(mp4,sure=None):
     h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}
     if 'video' not in S or 'audio' not in S: return ['goruntu ya da ses yok']
     V,A=S['video'],S['audio']
-    if (V['width'],V['height'])!=(1080,1920): h.append(f"olcu {V['width']}x{V['height']}")
+    if (V['width'],V['height']) not in ((1080,1920),(1440,2560)): h.append(f"olcu {V['width']}x{V['height']}")
     dv,da=float(V.get('duration') or 0),float(A.get('duration') or 0)
     if abs(dv-da)>.12: h.append(f'ses ile goruntu suresi farkli: {dv:.2f} / {da:.2f}')
     if not 6<=dv<=59.5: h.append(f'sure {dv:.1f} sn')

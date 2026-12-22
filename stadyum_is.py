@@ -97,6 +97,10 @@ def cizim_sonrasi(mp4,v,h):
     if g: g=kontrol.goz(mp4,v)      # ayni sikayet iki bakista da varsa ciddiye al
     h=h+(g or []); print('KALITE:',h or 'temiz'); return h
 def uyar(h): return 'KONTROLDE TAKILDI, sen onaylamadan yuklenmeyecek:\n- '+'\n- '.join(h[:5])+'\n\nVideoya bak. Sorun yoksa: ozel onayla\nIstemiyorsan: ozel sil'
+def numarala(v,sd):
+    """dizi rozeti: TEK HAREKET / BOLUM n (izleyen sonrakini beklesin)"""
+    if v['id'].startswith('tek-'): v['seri']={'ad':'TEK HAREKET','no':len({k for k in sd.get('konular') or [] if k.startswith('tek-') and k!=v['id']})+1}
+    y=os.path.join(F.CIKTI,'senaryo.json'); json.dump(v,open(y,'w'),ensure_ascii=False,indent=1); return y
 def yukselen():
     try:
         import kesif; k=dict(oku().get('kanal_kimlik') or {}); n=len(k); L=kesif.tara(k)
@@ -119,13 +123,13 @@ def yap(konu):
         if not k: raise RuntimeError('Forumlarda uygun yeni konu bulunamadi, konuyu sen yazabilirsin: ozel <konu>')
         not_=k['not']
     yol=os.path.join(F.CIKTI,'senaryo.json')
-    if hz: yol=os.path.join(S,'bolumler',hz+'.json'); v=json.load(open(yol)); kn=hz; print('hazir sahne:',hz)
+    if hz: yol=os.path.join(S,'bolumler',hz+'.json'); v=json.load(open(yol)); kn=hz; print('hazir sahne:',hz); yol=numarala(v,sd)
     else:
         try: v=yaz.yaz(not_,gec,yol,kr,oy,et,tur)
         except RuntimeError as e:      # yazilan sahne denetimden gecmediyse elle yazilmis hazir sahneye gec
             hz=next((k for k in seri.TEK if k not in (sd.get('konular') or [])),None) if gun and 'denetim' in str(e) else None
             if not hz: raise
-            print('yedek hazir sahne:',hz,'|',e); tur='tek'; et=seri.AD[tur]; kn=hz; yol=os.path.join(S,'bolumler',hz+'.json'); v=json.load(open(yol))
+            print('yedek hazir sahne:',hz,'|',e); tur='tek'; et=seri.AD[tur]; kn=hz; v=json.load(open(os.path.join(S,'bolumler',hz+'.json'))); yol=numarala(v,sd)
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); sorun=cizim_oncesi(yol)
     if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1),yayin)]}. Her gün 19:00'da yeni video."
     v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); sorun=cizim_sonrasi(v_,v,sorun); v['diller']=baslik_cevir(v)

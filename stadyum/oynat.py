@@ -113,6 +113,7 @@ class Film:
                     t=T(q.get('t',0)); e=q.get('bit',vars_); hed.append({**q,'t':t,'bit':T(e) if e is not None else t+1.7})
             for q in b.get('tekrar',[]): s.tek_.append({**q,'t':T(q['t']),'bit':T(q['bit']),'k':[T(q['kaynak'][0]),T(q['kaynak'][1])]})
             for t,k,du in b.get('cip',[]): s.cipd.append((T(t),k,du))
+        insan.YAKIN=set(s.iz) if len(s.iz)>1 else None
         for k in s.iz: 
             if k!='sahne': s.iz[k].sort(key=lambda q:q[0])
         s.top.sort(key=lambda q:q['t']); s.kam.sort(key=lambda q:q['t'])
@@ -215,6 +216,11 @@ class Film:
             if pz=='sevinc': fz=t*1.5+f; y0=.30*abs(math.sin(PI*(t*1.5+f)))
             cm=s.calim(k,t)
             if cm: pz,fz=cm[0],cm[1]; ro=0.
+            if pz=='oto' and not s._rp:      # golu atan sevinir
+                for q_ in s.top:
+                    if 'hedef' in q_ and not isinstance(q_['hedef'],str) and q_['hedef'][1]<-.5 and abs(q_['hedef'][0])<5.7 and q_['t']>=d0-1e-6 and t>q_['t']+float(q_.get('sure',.6))+.45 and k[0]=='b' and any('GOL'==z_['yazi'] or 'GOAL'==z_['yazi'] or z_['yazi']=='هدف' for z_ in s.dam if q_['t']<=z_['t']<=q_['t']+1.6):
+                        o_=[e_ for e_ in s.top if e_['t']<q_['t']-1e-6 and e_['t']>=d0-1e-6]
+                        if o_ and o_[-1].get('kim')==k: pz='sevinc'; fz=(t-q_['t'])*1.35; y0=.24*abs(math.sin(PI*fz))
             w=s.vurus(k,t)
             if w is not None and pz in('oto','dur'): pz,fz='sut',w
             if pz in('oto','dur','bekle','kaleci'):
@@ -337,8 +343,10 @@ class Film:
         # isik merkezi: bakilan nokta zemin izdusumu
         F_=s.oyuncular(t)
         if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
-        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.90,bordt=t*.012)
-        if 'alt' not in CACHE: a=np.ones((H,1,1),'f4'); y=np.arange(H); a[:,0,0]=1-.50*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
+        ck=max([math.exp(-max(0,T_-x-1.2)*.8)*ss(-.05,.35,T_-x) for x in [q['t'] for q in s.dam if ('GOL' in q['yazi'] or q.get('gol') or 'GOAL' in q['yazi'] or 'هدف' in q['yazi'])] if T_>=x-.05]+[0.])
+        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
+        s.cimsac(im,cam,t)
+        if 'alt' not in CACHE: y=np.arange(im.shape[0])*H/im.shape[0]; a=np.ones((len(y),1,1),'f4'); a[:,0,0]=1-.36*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
         im=(im*CACHE['alt']).astype('u1')
         # tribunde flas patlamalari
         fr=np.random.default_rng(int(T_*12)); 
@@ -357,7 +365,7 @@ class Film:
             if q['tur']=='halka' and not rp and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr(('ok',q.get('renk')),lambda:oktepe(RENK[q.get('renk','yesil')])),x,yy-14+5*math.sin(t*7),1)
         s.radar(im,tn_); s.oyuncukart(im,t)
         dm_=any(q['t']<=t<=q['bit'] and float(q.get('y',455))<620 for q in s.dam)
-        if rp and not rp.get('kanca') and not dm_: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:6]=im[-6:]=Y
+        if rp and not rp.get('kanca') and not dm_: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:8]=im[-8:]=Y
         n=s.B and max(i for i in range(len(s.B)) if t>=s.SS[i]-1e-6 or i==0)
         cd=[q for q in s.cipd if q[0]<=t]
         if cd and s.v.get('cipler'):
@@ -388,27 +396,41 @@ class Film:
                 for i,(h,ad) in enumerate(q['sik']): bas(im,spr(('sk',h,ad),lambda:secenek(h,ad,0)),W/2+(i-(len(q['sik'])-1)/2)*334,1290,1,bk((t-a-.08*i)/.28))
         h=[t-x for x in s.gol if t>=x]
         s.altyazi(im,t)
+        sr=s.v.get('seri')      # dizi rozeti: ilk 1.9 saniye
+        if sr and t<1.9 and not s.rek: bas(im,spr(('srk',sr['ad'],sr['no']),lambda:baslik(sr['ad'],f"BÖLÜM {sr['no']}")),W/2,452,min(1,t/.12)*(1-ss(1.65,1.9,t)),.85+.15*bk(t/.25))
         ab=t-(s.TOP-2.0)
         if ab>0 and not s.rek: bas(im,spr('abone',aboneres),W/2,600 if dm_ else 430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374,cl(ab/.15),bk(ab/.3)*(1+.03*math.sin(ab*9)))
         for q in s.tek_:      # tekrar gecisi: parlak serit
             for x_ in ((q['bit'],) if q.get('kanca') else (q['t'],q['bit'])):
                 h_=(t-x_+.16)/.32
-                if 0<h_<1: o_=im.copy(); X_=int(-700+h_*2500); cv2.fillPoly(o_,[np.array([[X_-520,H],[X_+80,0],[X_+620,0],[X_+20,H]])],Y); cv2.fillPoly(o_,[np.array([[X_-560,H],[X_+40,0],[X_+80,0],[X_-520,H]])],BE); im=o_
+                if 0<h_<1: o_=im.copy(); X_=int(-700+h_*2500); k_=im.shape[1]/W; q_=lambda L_:[(np.array(L_)*k_).round().astype('i4')]; cv2.fillPoly(o_,q_([[X_-520,H],[X_+80,0],[X_+620,0],[X_+20,H]]),Y); cv2.fillPoly(o_,q_([[X_-560,H],[X_+40,0],[X_+80,0],[X_-520,H]]),BE); im=o_
         f=t-s.donem(t)
         if s.donem(t)>0 and f<.12: im=np.clip(im.astype('f4')*(1+1.1*(1-f/.12)),0,255).astype('u1')
         return im
+    def cimsac(s,im,cam,t):
+        """sert vurusta ayagin altindan kopan cim ve toprak"""
+        d0=s.donem(t); r_=im.shape[1]/W
+        for q in s.top:
+            h=t-q['t']
+            if 'hedef' not in q or q.get('hafif') or not 0<=h<.75 or q['t']<d0-1e-6 or isinstance(q['hedef'],str): continue
+            p=s.topyer(q['t']-.01); g=s.nokta(q['hedef'],q['t']); d=np.array([g[0]-p[0],g[1]-p[2]]); d=d/(np.linalg.norm(d)+1e-6); rg=np.random.default_rng(int(q['t']*100))
+            for _ in range(26):
+                a=rg.normal(0,.55); v=rg.uniform(1.2,5.); c_,s_=math.cos(a),math.sin(a); y=rg.uniform(1.,3.4)*h-4.9*h*h+.03
+                if y<0: continue
+                x,yy,z_=cam.p((p[0]+(d[0]*c_-d[1]*s_)*v*h,y,p[2]+(d[0]*s_+d[1]*c_)*v*h))
+                if z_>1: R=max(1.,rg.uniform(.016,.04)*cam.k/z_*r_); k_=rg.uniform(.7,1.1); cv2.ellipse(im,(int(x*r_*16),int(yy*r_*16)),(int(R*16),int(R*7)),rg.uniform(0,180)+h*500,0,360,((58,104,30) if rg.random()<.7 else (74,60,38)) if k_<1 else (92,140,48),-1,cv2.LINE_AA,4)
     def oyuncukart(s,im,t):
         """kontrol edilen oyuncu: numara, ad, yorgunluk cubugu"""
         q=[c for c in s.ciz if c['tur']=='halka' and c['t']<=t<=c['bit']]
         if not q: return
         k=q[-1]['kim']; ad=s.v.get('adlar',{}).get(k,'OYUNCU'); en=cl(.86-.0045*s.yolu(k,t)*1.0,.25,1); e=round(en*50)/50; bas(im,spr(('okr',k,e),lambda:oyuncuplaka(k[1:],ad,e)),180,1735,1)
     def radar(s,im,t):
-        w,h=420,190; x0,y0=W//2-w//2+96,1640; o=im[y0:y0+h,x0:x0+w]; z=spr('rd',radarzemin); a=z[...,3:]/255; o[:]=(o*(1-a)+z[...,:3]*a).astype('u1'); pt=lambda p:(int((x0+w-14-(p[1]/104)*(w-28))*16),int((y0+h/2-p[0]/34*(h/2-10))*16))   # kale sagda
+        w,h=420,190; x0,y0=W//2-w//2+96,1640; bas(im,spr('rd',radarzemin),x0+w/2,y0+h/2,1); K_=im.shape[1]/W*16; pt=lambda p:(int((x0+w-14-(p[1]/104)*(w-28))*K_),int((y0+h/2-p[0]/34*(h/2-10))*K_))   # kale sagda
         for k,p in getattr(s,'_nk',[]):
-            if p is not None: cv2.circle(im,pt(p),int(6.5*16),(255,196,60) if 'gk' in k else (245,248,250) if k[0]=='b' else (240,50,60),-1,cv2.LINE_AA,4)
+            if p is not None: cv2.circle(im,pt(p),int(6.5*K_),(255,196,60) if 'gk' in k else (245,248,250) if k[0]=='b' else (240,50,60),-1,cv2.LINE_AA,4)
         for q in s.ciz:
-            if q['tur']=='halka' and q['t']<=t<=q['bit']: cv2.circle(im,pt(s.yer(q['kim'],t)),int(10*16),Y,3,cv2.LINE_AA,4)
-        b=s.topyer(t); cv2.circle(im,pt((b[0],b[2])),5*16,(255,235,60),-1,cv2.LINE_AA,4)
+            if q['tur']=='halka' and q['t']<=t<=q['bit']: cv2.circle(im,pt(s.yer(q['kim'],t)),int(10*K_),Y,3,cv2.LINE_AA,4)
+        b=s.topyer(t); cv2.circle(im,pt((b[0],b[2])),int(5*K_),(255,235,60),-1,cv2.LINE_AA,4)
     def etiket(s,m,col):
         f=anton(54); w=int(f.getlength(m))+56; im=levha(w,84,KO,16,cer=col,cw=4,al=235); ImageDraw.Draw(im).text((w/2+4,45),m,font=f,fill=col,anchor='mm'); return im
     def topyon(s,t):
@@ -456,7 +478,7 @@ class Film:
             else: bas(im,spr('r3',lambda:yazi('DİV KASMA',anton(190),BE,pad=60)),W/2,1235,eo((lt-tw)/.2),.8+.2*bk((lt-tw)/.28))
         else:
             ang=5*(1-eo(lt/.9))+.38*math.sin(lt*1.2)-.1; cam=Kam((.0,2.5,39.9-.9*u),(0,1.45,30),.66); im=ciz(cam,[pr(0,2.6+.05*math.sin(lt*2),30,ang,1.55)],None,None,None,GL,focus=9.6,apert=.09,lc=(0,0,31),lext=9,exposure=1.15)
-            im=(im*(1-.35*np.clip((np.arange(H)-1000)/300,0,1))[:,None,None]).astype('u1'); k=eo((lt-.05)/.3); bas(im,spr('fj',lambda:yazi('futjeton.net',anton(184),SA,pad=60)),W/2,1200+40*(1-k),k,1+.03*math.sin(lt*4))
+            im=(im*(1-.35*np.clip((np.arange(im.shape[0])*H/im.shape[0]-1000)/300,0,1))[:,None,None]).astype('u1'); k=eo((lt-.05)/.3); bas(im,spr('fj',lambda:yazi('futjeton.net',anton(184),SA,pad=60)),W/2,1200+40*(1-k),k,1+.03*math.sin(lt*4))
             def hp(m,w,f): l=levha(w,96,f,48,cer=SA if f==KO else f,al=250); ImageDraw.Draw(l).text((w/2+4,53),m,font=mont(40,800),fill=BE,anchor='mm'); return l
             q=bk((lt-.25)/.25) if lt>.25 else 0; bas(im,spr('h1',lambda:hp('7 YILLIK TECRÜBE',470,KO)),W/2,1372,1,q); tq=s.z(2,'@sipariş')-a; q=bk((lt-tq)/.25) if lt>tq else 0; bas(im,spr('h2',lambda:hp("WHATSAPP'TAN SİPARİŞ VER",720,(24,140,76))),W/2,1490,1,q)
         if i<2: im2=im; s.altyazi(im2,t,1420)
@@ -470,8 +492,8 @@ def kaide():
         V,N_,T=M.rev([(0,0),(1.22,0),(1.22,h-.08),(1.14,h),(0,h)],96); put(21+j,V,N_,T,np.full(len(V),5.),np.full(len(V),.9))
 def ciz_araligi(f,a,b,y):
     import subprocess
-    ol=float(os.environ.get('CRF','17')); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
-    for k in range(a,b): p.stdin.write(f.kare(k/FPS).tobytes())
+    ol=float(os.environ.get('CRF','17')); ilk=f.kare(a/FPS); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{ilk.shape[1]}x{ilk.shape[0]}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
+    for k in range(a,b): p.stdin.write((ilk if k==a else f.kare(k/FPS)).tobytes())
     p.stdin.close(); assert p.wait()==0; os.replace(y+'.tmp.mp4',y)
 if __name__=='__main__':
     m=sys.argv[1]; f=Film(sys.argv[2])

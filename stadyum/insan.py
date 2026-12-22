@@ -114,15 +114,16 @@ KR=['f2f2f2','ff5a1f','c8f02a','16181c','28b4f0','ffd23a']; KISI={}
 for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(0,6,1,13,4,11,7,14,9))): KISI['b'+n]=(h,i%2,BIZ,n,KR[i%6],.985+.012*((i*5)%6-2))
 for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(8,1,5,12,15,4,3,10,2))): KISI['k'+n]=(h,(i+1)%2,RAK,n,KR[(i+2)%6],.985+.012*((i*7+3)%6-2))
 KISI['gk']=(12,0,KAL2,'1','f2f2f2',1.05); KISI['bgk']=(14,1,KAL,'1','f2f2f2',1.05); KISI['hk']=(9,0,HAK,'','16181c',1.0)
-KN=22
+KN=22; YAKIN=None   # bir filmde yakindan gorunecek oyuncular (None: hepsi)
 def ag(h,g,sut):
     """govde+kafa tek mesh; kesimli sac ucgenleri sonda"""
     q={a:Z[f'g{g}_{a}'] for a in ('V','N','UV','W','T')}; k={a:Z[f'k{h}_{a}'] for a in ('V','N','UV','W','T','O')}; O=k['O']; n=len(q['V'])
+    y_=k['V'][:,1]; k['V']=k['V']-k['N']*(1.1*np.clip((151.5-y_)/3.5,0,1))[:,None]; tut=y_[k['T']].max(1)>145.5; k['T']=k['T'][tut]; O=O[tut]      # formanin altindaki boyun derisi disari tasmasin
     ub=np.stack([np.clip(q['UV'][:,0],0,1),1-np.clip(q['UV'][:,1],0,1)],1); sac=np.zeros(len(k['V']),bool); sac[np.unique(k['T'][O])]=True; uk=k['UV'].copy(); uk=uk-np.floor(np.where((uk>1)|(uk<0),uk,0)); uk[:,1]=1-uk[:,1]
     ub[:,0]/=sut; uk[:,0]=(uk[:,0]+1+sac)/sut; W=np.concatenate([q['W'],k['W']]); ix=np.argsort(-W,1)[:,:4]; w=np.take_along_axis(W,ix,1); w/=w.sum(1,keepdims=True)
     return dict(V=np.concatenate([q['V'],k['V']]).astype('f4')/100,N=np.concatenate([q['N'],k['N']]).astype('f4'),UV=np.concatenate([ub,uk]).astype('f4'),T=np.concatenate([q['T'],k['T'][~O]+n,k['T'][O]+n]).astype('i4'),I=ix.astype('u1'),W=w.astype('f4'),kes=len(q['T'])+int((~O).sum()) if O.any() else 0)
 def doku(kit):
     import cv2; h,g,tk,no,ay,_=KISI[kit]; d=KOK+'/doku/'; os.makedirs(d,exist_ok=True); y=f'{d}{kit}'
     if not os.path.exists(y+'_n.jpg'):
-        import insan_doku as X; a,n=X.forma(g,h,tk,no,ay,eldiven='gk' in kit); cv2.imwrite(y+'_c.jpg',a[...,2::-1],[1,93]); cv2.imwrite(y+'_a.png',a[...,3]); cv2.imwrite(y+'_n.jpg',n[...,::-1],[1,92])
+        import insan_doku as X; a,n=X.forma(g,h,tk,no,ay,eldiven='gk' in kit); cv2.imwrite(y+'_c.jpg',a[...,2::-1],[1,88]); cv2.imwrite(y+'_a.png',a[...,3]); cv2.imwrite(y+'_n.jpg',n[...,::-1],[1,88])
     c=cv2.imread(y+'_c.jpg')[...,::-1]; a=cv2.imread(y+'_a.png',0); n=cv2.imread(y+'_n.jpg')[...,::-1]; return np.ascontiguousarray(np.dstack([c,a])),np.ascontiguousarray(n)

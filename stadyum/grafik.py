@@ -13,10 +13,17 @@ CACHE={}
 def spr(key,fn):
     if key not in CACHE: CACHE[key]=np.array(fn()).astype('f4')
     return CACHE[key]
+_buyuk={}
 def bas(im,sp,cx,cy,a=1.,s=1.,add_=False):
     if a<=.003 or s<=.02: return
-    if abs(s-1)>.002: sp=cv2.resize(sp,None,fx=s,fy=s,interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)
-    h,w=sp.shape[:2]; x,y=int(round(cx-w/2)),int(round(cy-h/2)); x0,y0,x1,y1=max(x,0),max(y,0),min(x+w,W),min(y+h,H)
+    r=im.shape[1]/W; k=s*r      # yazilar 1080 olcusunde tasarlanir, cikis boyuna gore buyutulur
+    if abs(k-1)>.002:
+        b=_buyuk.get(id(sp)) if abs(s-1)<=.002 else None
+        if b is None or b[0] is not sp or b[1]!=k:
+            b=(sp,k,np.clip(cv2.resize(np.asarray(sp),None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC),0,255))
+            if abs(s-1)<=.002: len(_buyuk)>160 and _buyuk.clear(); _buyuk[id(sp)]=b
+        sp=b[2]
+    h,w=sp.shape[:2]; x,y=int(round(cx*r-w/2)),int(round(cy*r-h/2)); x0,y0,x1,y1=max(x,0),max(y,0),min(x+w,im.shape[1]),min(y+h,im.shape[0])
     if x1<=x0 or y1<=y0: return
     q=sp[y0-y:y1-y,x0-x:x1-x]; al=q[...,3:]*(a/255); R=im[y0:y1,x0:x1]; im[y0:y1,x0:x1]=(R*(1-al)+q[...,:3]*al).astype('u1')
 def yazi(t,f,col,golge=True,pad=30,stroke=0,sc=(0,0,0)):
