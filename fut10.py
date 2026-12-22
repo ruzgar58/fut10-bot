@@ -29,7 +29,7 @@ YT_ID = os.environ.get("YT_CLIENT_ID", "").strip()
 YT_SECRET = os.environ.get("YT_CLIENT_SECRET", "").strip()
 YT_REFRESH = os.environ.get("YT_REFRESH_TOKEN", "").strip()
 
-SES_ADI = os.environ.get("FUT10_SES", "Achird")  # Gemini ses adi
+SES_ADI = os.environ.get("FUT10_SES", "Fenrir")  # Gemini ses adi
 TR_SAAT_FARKI = 3  # Istanbul UTC+3
 
 VARSAYILAN_DURUM = {

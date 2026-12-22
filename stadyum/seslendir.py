@@ -3,7 +3,7 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER="warm, friendly and down to earth, like watching the match on the sofa next to a good friend, sincere excitement, relaxed natural rhythm, humble, not smug, not sarcastic, not showy; {duygu}"
+SPIKER="low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like; {duygu}"
 DUYGU={'heyecan':'genuinely excited and happy, eager to share','net':'clear, helpful and encouraging','gulerek':'smiling, warm and pleased','kahkaha':'delighted, a short warm laugh slips out at the end','saskin':'pleasantly surprised, wow','kuru':'gently amused, light sigh','gergin':'leaning in, softly building suspense','isyan':'playfully pleading, good-natured','merak':'curious and friendly, really wants to hear the answer','reklam':'friendly, sincere and trustworthy'}
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
