@@ -194,12 +194,12 @@ def dene(konu=''):
             if T: w=os.path.join(F.CIKTI,'ses-'+ad+'.wav'); F.wav_yaz(w,F.sessizlik(.32,T[1]).join(T[0]),T[1]); depo_koy(w,'ses-'+ad+'.wav')
         return
     if konu.startswith('ses:'):      # spiker denemesi: ses:tek-top-cekme:Puck,Fenrir
-        import seslendir; os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); v['_model']=M[0] if M else ''
+        import seslendir; os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); v['_model']=M[0] if M else ''; v['bolumler']=[v['bolumler'][int(M[1])]] if len(M)>1 else v['bolumler']   # ses:<sahne>:<ses>:<motor>:<tek cumle no>
         for s_ in L.split(','):
             p=b''; hz=24000
             for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',F.SON_MODEL,s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
             w=os.path.join(F.CIKTI,f'ses-{s_}.wav'); F.wav_yaz(w,p,hz); depo_koy(w,f'ses-{s_}.wav')
-        return
+        dene(f'duy:ses-{s_}.wav'); return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); import uret
     if konu.startswith('video:'):      # sohbette gosterilecek deneme: video:<sahne>[:ses motoru]  (hicbir siraya girmez, yuklenmez)
         import seslendir; _,ad,*M=konu.split(':'); y=os.path.join(F.CIKTI,'senaryo.json'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json')))
