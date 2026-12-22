@@ -8,157 +8,221 @@
  "shots": [
   {
    "from": "This animal",
-   "q": [
-    "octopus underwater",
-    "octopus"
-   ],
-   "need": "a clearly visible live octopus, striking",
    "clip": [
-    "m2",
-    23.4,
-    0.45
+    "mim1",
+    0,
+    0.36,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "three hearts. And",
+   "clip": [
+    "mim2",
+    0.3,
+    0.6,
+    1.5,
+    0.5
    ]
   },
   {
    "from": "And one of them",
-   "q": [
-    "octopus swimming",
-    "octopus sea"
-   ],
-   "need": "an octopus swimming or moving",
    "clip": [
-    "prl",
-    50.6,
+    "mim3",
+    3,
+    0.42,
+    1.05,
+    0.5
+   ]
+  },
+  {
+   "from": "stops when it",
+   "clip": [
+    "yur",
+    11,
+    0.45,
+    1.0,
     0.5
    ]
   },
   {
    "from": "Two hearts have",
-   "q": [
-    "octopus close up",
-    "octopus underwater"
-   ],
-   "need": "close view of an octopus",
    "clip": [
     "ana",
     9,
-    0.27
+    0.3,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "pushing blood",
+   "clip": [
+    "mim3",
+    7,
+    0.55,
+    1.5,
+    0.45
+   ]
+  },
+  {
+   "from": "to pick up",
+   "clip": [
+    "mim2",
+    3,
+    0.45,
+    1.1,
+    0.5
    ]
   },
   {
    "from": "The third sends",
-   "q": [
-    "octopus tentacles",
-    "octopus suckers"
-   ],
-   "need": "octopus arms or suckers",
    "clip": [
-    "m1",
-    3.5,
-    0.42
+    "mim1",
+    6,
+    0.45,
+    1.55,
+    0.4
    ]
   },
   {
-   "from": "But when an octopus",
-   "q": [
-    "octopus swimming",
-    "octopus ocean"
-   ],
-   "need": "an octopus swimming or moving",
+   "from": "rest of the body",
    "clip": [
-    "prl",
-    46.8,
-    0.48
+    "mim2",
+    5.5,
+    0.5,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "But when an",
+   "clip": [
+    "yur",
+    19,
+    0.45,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "that main heart",
+   "clip": [
+    "mim1",
+    9,
+    0.42,
+    1.3,
+    0.5
    ]
   },
   {
    "from": "Scientists still",
-   "q": [
-    "octopus eye",
-    "octopus aquarium"
-   ],
-   "need": "octopus head or eye",
    "clip": [
-    "m1",
-    9.5,
-    0.44
+    "goz",
+    0.5,
+    0.5,
+    1.0,
+    0.5
    ]
   },
   {
    "from": "One idea is",
-   "q": [
-    "octopus diving",
-    "octopus reef"
-   ],
-   "need": "an octopus in water",
    "clip": [
-    "noaa",
-    43,
-    0.63
+    "bub",
+    4,
+    0.42,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "it's easier",
+   "clip": [
+    "mim3",
+    0,
+    0.35,
+    1.3,
+    0.5
    ]
   },
   {
    "from": "So most of the time",
-   "q": [
-    "octopus crawling",
-    "octopus sea floor"
-   ],
-   "need": "an octopus crawling on the bottom",
    "clip": [
-    "prl",
-    31.5,
-    0.47
+    "yur",
+    38,
+    0.45,
+    1.0,
+    0.5
+   ]
+  },
+  {
+   "from": "would rather crawl",
+   "clip": [
+    "camur",
+    2,
+    0.3,
+    1.0,
+    0.5
    ]
   },
   {
    "from": "Oh, and the blood",
-   "q": [
-    "octopus blue",
-    "octopus dark water"
-   ],
-   "need": "an octopus",
    "clip": [
-    "ana",
-    24,
-    0.3
+    "mim1",
+    3,
+    0.4,
+    1.7,
+    0.4
+   ]
+  },
+  {
+   "from": "It's blue",
+   "clip": [
+    "mur",
+    3,
+    0.5,
+    1.0,
+    0.5
    ]
   },
   {
    "from": "Ours uses iron",
-   "q": [
-    "red blood cells",
-    "blood cells animation"
-   ],
-   "need": "red blood cells",
    "clip": [
     "kan",
-    3,
+    1,
+    0.5,
+    1.0,
     0.5
    ]
   },
   {
    "from": "Theirs uses copper",
-   "q": [
-    "octopus",
-    "octopus tank"
-   ],
-   "need": "an octopus",
    "clip": [
-    "ana",
-    2.1,
+    "mur",
+    25,
+    0.45,
+    1.0,
     0.5
    ]
   },
   {
    "from": "Three hearts, blue",
-   "q": [
-    "octopus hiding",
-    "octopus rock"
-   ],
-   "need": "an octopus, funny or resting",
    "clip": [
-    "m2",
-    24.8,
+    "bebek",
+    2,
+    0.55,
+    1.1,
+    0.5
+   ]
+  },
+  {
+   "from": "and it still",
+   "clip": [
+    "bebek",
+    14,
+    0.55,
+    1.35,
     0.45
    ]
   }
@@ -190,29 +254,56 @@
   }
  ],
  "sources": {
-  "m2": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Sealife-Munich-Octopus-2.ogv",
-   "credit": ""
+  "mim1": {
+   "url": "https://cdn.pixabay.com/video/2025/01/20/253707_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-253707/"
   },
-  "m1": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Sealife-Munich-Octopus.ogv",
-   "credit": ""
+  "mim2": {
+   "url": "https://cdn.pixabay.com/video/2025/01/20/253705_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-253705/"
+  },
+  "mim3": {
+   "url": "https://cdn.pixabay.com/video/2024/06/11/216284_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-216284/"
+  },
+  "yur": {
+   "url": "https://cdn.pixabay.com/video/2015/10/27/1198-143842689_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-1198/"
+  },
+  "goz": {
+   "url": "https://cdn.pixabay.com/video/2023/02/27/152482-802877601_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-152482/"
+  },
+  "camur": {
+   "url": "https://cdn.pixabay.com/video/2025/06/03/283395_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-283395/"
+  },
+  "bebek": {
+   "url": "https://cdn.pixabay.com/video/2025/12/30/325074_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-325074/"
+  },
+  "bub": {
+   "url": "https://cdn.pixabay.com/video/2020/04/30/37712-414754673_large.mp4",
+   "credit": "",
+   "page": "https://pixabay.com/videos/id-37712/"
   },
   "ana": {
    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Anatomie_Oktopus.webm",
    "credit": "Terra X / ZDF, CC BY 4.0"
   },
-  "noaa": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Wk215-deep-sea-octopuses.webm",
-   "credit": "NOAA"
-  },
-  "prl": {
-   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Octopus.ogv",
-   "credit": "Silke Baron, CC BY 2.0"
-  },
   "kan": {
-   "url": "https://assets.mixkit.co/videos/31563/31563-1080.mp4",
-   "alt": "https://assets.mixkit.co/videos/31563/31563-720.mp4",
+   "pixabay": 189681,
+   "credit": ""
+  },
+  "mur": {
+   "pixabay": 26962,
    "credit": ""
   }
  }
