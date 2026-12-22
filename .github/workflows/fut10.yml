@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: fut10
@@ -65,5 +66,5 @@ jobs:
         run: |
           git config user.name "fut10-bot"
           git config user.email "fut10-bot@users.noreply.github.com"
-          git add durum.json || true
+          git add durum.json stadyum_durum.json || true
           git diff --cached --quiet || (git commit -q -m "durum" && git pull -q --rebase && git push -q)

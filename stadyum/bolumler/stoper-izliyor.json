@@ -1,0 +1,1035 @@
+{
+ "id": "stoper-izliyor",
+ "baslik": "Stoperin Neden Topu Almıyor? FC 27 Savunma Rehberi",
+ "aciklama": "FC 27'de rekabetçi maçlarda yapay zekâ artık senin yerine müdahale etmiyor. Stoperi seç, önünde kal, top açılınca bas: üç adımda savunma. Tuşlar PlayStation kolunun varsayılan ayarına göre.",
+ "etiketler": [
+  "fc 27 savunma",
+  "fc27 savunma nasıl yapılır",
+  "fc 27 defans",
+  "ultimate team",
+  "fc 27 taktik",
+  "fc 27 ipuçları"
+ ],
+ "ust": [
+  "SAVUNMA",
+  "FC 27 REHBERİ"
+ ],
+ "pano": "SAVUNMA DERSİ",
+ "cipler": [
+  [
+   "1",
+   "SEÇ"
+  ],
+  [
+   "2",
+   "BEKLE"
+  ],
+  [
+   "3",
+   "BAS"
+  ]
+ ],
+ "bolumler": [
+  {
+   "metin": "Forumların bitmeyen sorusu: Stoperim rakibin dibinde, topu neden almıyor?",
+   "yazi": "Forumların bitmeyen sorusu: Stoperim rakibin dibinde, topu neden almıyor?",
+   "oyuncular": {
+    "b4": [
+     [
+      0,
+      1.7,
+      17
+     ],
+     [
+      "son",
+      1.9,
+      16.6
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      -0.4,
+      20.8
+     ],
+     [
+      "%30",
+      -1.6,
+      20.4
+     ],
+     [
+      "%60",
+      0.2,
+      20.6
+     ],
+     [
+      "son",
+      -1.4,
+      20.3
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -7,
+      15
+     ],
+     [
+      "son",
+      -6.8,
+      14.6
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.2,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "kim": "k9"
+    }
+   ],
+   "bak": {
+    "k9": [
+     [
+      0,
+      "b4"
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      "top"
+     ]
+    ]
+   },
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "k9",
+     "hedef": "b4",
+     "uzak": 8.2,
+     "yuk": 2.9,
+     "yan": 1,
+     "ileri": 5
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "yazi": "Stoperim rakibin dibinde, topu neden almıyor?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "Çünkü FC yirmi yedi'de kural değişti. Rekabetçi maçlarda yapay zekâ senin yerine müdahale etmiyor, sadece yerini koruyor.",
+   "yazi": "Çünkü FC 27'de kural değişti. Rekabetçi maçlarda yapay zekâ senin yerine müdahale etmiyor, sadece yerini koruyor.",
+   "oyuncular": {
+    "k9": [
+     [
+      "%30",
+      1.6,
+      20.1
+     ],
+     [
+      "%55",
+      -1.6,
+      20.3
+     ],
+     [
+      "%80",
+      1.7,
+      20.0
+     ],
+     [
+      "son",
+      0,
+      20.2
+     ]
+    ],
+    "b4": [
+     [
+      "son",
+      0.6,
+      16.9
+     ]
+    ]
+   },
+   "kamera": [
+    {
+     "tip": "yan",
+     "kim": [
+      "k9",
+      "b4"
+     ],
+     "uzak": 11.5,
+     "yuk": 3.4,
+     "aci": 0.15,
+     "taraf": 1,
+     "by": 1.9
+    },
+    {
+     "t": "@Rekabetçi",
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "b4",
+      "b5"
+     ],
+     "yon": 1,
+     "egim": 40
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "bolge",
+     "yer": "b4",
+     "r": [
+      2.5,
+      2.5
+     ],
+     "renk": "beyaz",
+     "t": "@sadece",
+     "yazi": "YERİNİ KORUYOR",
+     "yy": 5.0
+    },
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "renk": "beyaz",
+     "t": "@yapay",
+     "bit": "@sadece"
+    }
+   ],
+   "damga": [
+    {
+     "t": "@etmiyor",
+     "yazi": "OTOMATİK MÜDAHALE YOK",
+     "renk": "kirmizi",
+     "bit": "@sadece+1.2",
+     "y": 300
+    }
+   ]
+  },
+  {
+   "metin": "Klasik hata, koşarak dalmak. Rakip tek dokunuşla geçer, arkan bomboş kalır.",
+   "yazi": "Klasik hata, koşarak dalmak. Rakip tek dokunuşla geçer, arkan bomboş kalır.",
+   "kes": true,
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      0.3,
+      27.5
+     ],
+     [
+      "@koşarak",
+      0.2,
+      24.6
+     ],
+     [
+      "@Rakip+.35",
+      -2.6,
+      21.2
+     ],
+     [
+      "@geçer",
+      -3.0,
+      16
+     ],
+     [
+      "son",
+      -0.6,
+      8.2
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      1.0,
+      15.5
+     ],
+     [
+      "@koşarak",
+      0.8,
+      16.5
+     ],
+     [
+      "@Rakip+.3",
+      0.5,
+      21.6
+     ],
+     [
+      "@geçer",
+      1.2,
+      23.4
+     ],
+     [
+      "son",
+      1.0,
+      22.6
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -8.6,
+      15
+     ],
+     [
+      "@geçer",
+      -8.4,
+      14.2
+     ],
+     [
+      "son",
+      -6.8,
+      10
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.4,
+      3.4
+     ]
+    ]
+   },
+   "poz": {
+    "b4": [
+     [
+      "@Rakip+.05",
+      "hamle"
+     ],
+     [
+      "@arkan",
+      "dur"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "kim": "k9"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "b4",
+      "bgk"
+     ],
+     "yon": 1,
+     "egim": 42
+    }
+   ],
+   "tus": [
+    {
+     "t": "@koşarak-.2",
+     "bit": "@geçer",
+     "tuslar": [
+      "R2"
+     ],
+     "basili": true,
+     "sol": [
+      0,
+      1
+     ],
+     "ad": "R2 BASILI",
+     "alt": "Koşarak dalma!"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "ok",
+     "a": "b4",
+     "b": "k9",
+     "renk": "kirmizi",
+     "t": "@koşarak-.1",
+     "bit": "@Rakip"
+    },
+    {
+     "tur": "bolge",
+     "yer": [
+      2.4,
+      12.6
+     ],
+     "r": [
+      4.4,
+      3.4
+     ],
+     "renk": "kirmizi",
+     "t": "@arkan-.1",
+     "yazi": "BOŞ ALAN"
+    }
+   ],
+   "damga": [
+    {
+     "t": "@geçer",
+     "yazi": "GEÇİLDİN",
+     "bit": "son",
+     "y": 1290
+    }
+   ]
+  },
+  {
+   "metin": "Doğrusu üç adım. Bir: sağ analogla topa en yakın stoperi seç.",
+   "yazi": "Doğrusu üç adım. Bir: sağ analogla topa en yakın stoperi seç.",
+   "kes": true,
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      3.6,
+      33
+     ],
+     [
+      "son",
+      3.0,
+      26.5
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -5.6,
+      18.5
+     ],
+     [
+      "son",
+      -5.4,
+      17
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      2.6,
+      17.6
+     ],
+     [
+      "@seç+.1",
+      2.7,
+      17.4
+     ],
+     [
+      "son",
+      2.8,
+      19.6
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      -6.6,
+      31
+     ],
+     [
+      "son",
+      -6.4,
+      24.5
+     ]
+    ]
+   },
+   "top": [
+    {
+     "kim": "k9"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "k7",
+      "b4",
+      "b5"
+     ],
+     "yon": 1,
+     "egim": 46
+    }
+   ],
+   "cip": [
+    [
+     "@üç",
+     0,
+     "bos"
+    ],
+    [
+     "@Bir",
+     0,
+     "aktif"
+    ]
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b5",
+     "renk": "beyaz",
+     "t": 0.1,
+     "bit": "@seç-.2"
+    },
+    {
+     "tur": "ok",
+     "a": "b5",
+     "b": "b4",
+     "renk": "yesil",
+     "egri": -1.6,
+     "t": "@sağ+.2",
+     "bit": "@seç+.1",
+     "ofs": 1.6
+    },
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "renk": "yesil",
+     "t": "@seç-.15"
+    }
+   ],
+   "tus": [
+    {
+     "t": "@sağ-.05",
+     "bit": "son",
+     "tuslar": [
+      "SAĞ ANALOG"
+     ],
+     "sag": [
+      1,
+      0
+     ],
+     "ad": "SAĞ ANALOG",
+     "alt": "Stoperden yana it"
+    }
+   ]
+  },
+  {
+   "metin": "İki: L2'ye basılı tut. Kaleyle rakibin arasında kal. Koşma, bekle.",
+   "yazi": "İki: L2'ye basılı tut. Kaleyle rakibin arasında kal. Koşma, bekle.",
+   "oyuncular": {
+    "k9": [
+     [
+      "@Kaleyle",
+      2.6,
+      23.6
+     ],
+     [
+      "%75",
+      -0.8,
+      21.2
+     ],
+     [
+      "son",
+      0.4,
+      18.6
+     ]
+    ],
+    "b4": [
+     [
+      "@Kaleyle",
+      2.2,
+      19.2
+     ],
+     [
+      "%75",
+      -0.6,
+      17.0
+     ],
+     [
+      "son",
+      0.3,
+      14.6
+     ]
+    ],
+    "b5": [
+     [
+      "son",
+      -5,
+      12.5
+     ]
+    ],
+    "k7": [
+     [
+      "son",
+      -7,
+      18
+     ]
+    ]
+   },
+   "bak": {
+    "b4": [
+     [
+      0,
+      "top"
+     ]
+    ]
+   },
+   "poz": {
+    "b4": [
+     [
+      0,
+      "dur"
+     ]
+    ]
+   },
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b4",
+     "hedef": "k9",
+     "uzak": 7.2,
+     "yuk": 2.8,
+     "yan": -1,
+     "ileri": 5
+    },
+    {
+     "t": "@Kaleyle-.05",
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "b4",
+      "kale"
+     ],
+     "yon": 1,
+     "egim": 40,
+     "kale": true
+    }
+   ],
+   "cip": [
+    [
+     "@İki",
+     0,
+     "dogru"
+    ],
+    [
+     "@İki",
+     1,
+     "aktif"
+    ]
+   ],
+   "cizim": [
+    {
+     "tur": "cizgi",
+     "a": "k9",
+     "b": "kale",
+     "renk": "yesil",
+     "t": "@Kaleyle"
+    },
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "renk": "yesil",
+     "t": 0
+    }
+   ],
+   "tus": [
+    {
+     "t": "@L2-.05",
+     "bit": "son",
+     "tuslar": [
+      "L2"
+     ],
+     "basili": true,
+     "sol": [
+      0,
+      0.9
+     ],
+     "ad": "L2 BASILI",
+     "alt": "Önünde kal, koşma"
+    }
+   ]
+  },
+  {
+   "metin": "Üç: top ayağından açıldığı an, Daire'ye bas. Kendi yaptığın müdahalenin menzili bu yıl arttı.",
+   "yazi": "Üç: top ayağından açıldığı an, Daire'ye bas. Kendi yaptığın müdahalenin menzili bu yıl arttı.",
+   "oyuncular": {
+    "k9": [
+     [
+      "@açıldığı",
+      0.1,
+      17.8
+     ],
+     [
+      "@Daire+.4",
+      -0.6,
+      17.0
+     ],
+     [
+      "son",
+      -0.9,
+      17.2
+     ]
+    ],
+    "b4": [
+     [
+      "@açıldığı",
+      0.6,
+      13.2
+     ],
+     [
+      "@Daire+.25",
+      1.7,
+      15.0
+     ],
+     [
+      "@Kendi",
+      2.4,
+      15.8
+     ],
+     [
+      "son",
+      3.2,
+      17.8
+     ]
+    ],
+    "b5": [
+     [
+      "son",
+      -5,
+      12
+     ]
+    ],
+    "k7": [
+     [
+      "son",
+      -7,
+      16.5
+     ]
+    ]
+   },
+   "bak": {
+    "b4": [
+     [
+      "@Kendi",
+      "kos"
+     ]
+    ]
+   },
+   "poz": {
+    "b4": [
+     [
+      "@Daire+.05",
+      "hamle"
+     ],
+     [
+      "@Kendi-.1",
+      null
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": "@açıldığı-.05",
+     "hedef": [
+      0.7,
+      15.4
+     ],
+     "sure": 0.5
+    },
+    {
+     "t": "@Daire+.3",
+     "kim": "b4"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "yan",
+     "kim": [
+      "k9",
+      "b4"
+     ],
+     "uzak": 10.5,
+     "yuk": 3.0,
+     "aci": 0.1,
+     "taraf": 1,
+     "by": 1.7
+    },
+    {
+     "t": "@Kendi-.1",
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "b4",
+      "b5"
+     ],
+     "yon": 1,
+     "egim": 44
+    }
+   ],
+   "cip": [
+    [
+     "@Üç",
+     1,
+     "dogru"
+    ],
+    [
+     "@Üç",
+     2,
+     "aktif"
+    ]
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "renk": "yesil",
+     "t": 0,
+     "bit": "@Kendi-.2"
+    },
+    {
+     "tur": "bolge",
+     "yer": "b4",
+     "r": [
+      3.4,
+      3.4
+     ],
+     "renk": "yesil",
+     "t": "@menzili-.3",
+     "yazi": "MENZİL ARTTI",
+     "yy": 5.2
+    }
+   ],
+   "tus": [
+    {
+     "t": "@Daire-.05",
+     "bit": "@Kendi+.6",
+     "tuslar": [
+      "DAİRE"
+     ],
+     "ad": "DAİRE",
+     "alt": "Şimdi müdahale et"
+    }
+   ],
+   "damga": [
+    {
+     "t": "@Daire+.45",
+     "yazi": "TOP SENDE",
+     "renk": "yesil",
+     "bit": "@menzili-.4",
+     "y": 420
+    }
+   ]
+  },
+  {
+   "metin": "Özet: seç, bekle, bas. Sen en çok çalımdan mı gol yiyorsun, ara pastan mı? Yorumlara yaz.",
+   "yazi": "Özet: seç, bekle, bas. Sen en çok çalımdan mı gol yiyorsun, ara pastan mı? Yorumlara yaz.",
+   "kes": true,
+   "sonra": 0.7,
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      1,
+      29
+     ],
+     [
+      "@Sen",
+      1,
+      25.5
+     ],
+     [
+      "@çalımdan+.6",
+      -2.6,
+      22
+     ],
+     [
+      "son",
+      -3.2,
+      17
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      0.8,
+      19
+     ],
+     [
+      "@Sen",
+      0.8,
+      21
+     ],
+     [
+      "son",
+      1.2,
+      22.2
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -7.4,
+      18.5
+     ],
+     [
+      "son",
+      -7,
+      16
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      6.8,
+      28
+     ],
+     [
+      "@ara",
+      7,
+      23
+     ],
+     [
+      "son",
+      6.2,
+      13.5
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ]
+    ]
+   },
+   "poz": {
+    "b4": [
+     [
+      0,
+      "dur"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "kim": "k9"
+    },
+    {
+     "t": "@ara+.1",
+     "hedef": "k7",
+     "sure": 0.8
+    },
+    {
+     "t": "@ara+.95",
+     "kim": "k7"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "k7",
+      "b4",
+      "b5"
+     ],
+     "yon": 1,
+     "egim": 46,
+     "kadraj": [
+      340,
+      1060
+     ]
+    }
+   ],
+   "cip": [
+    [
+     "@seç",
+     0,
+     "dogru"
+    ],
+    [
+     "@bekle",
+     1,
+     "dogru"
+    ],
+    [
+     "@bas",
+     2,
+     "dogru"
+    ]
+   ],
+   "cizim": [
+    {
+     "tur": "ok",
+     "a": "k9",
+     "b": [
+      -3.2,
+      17.5
+     ],
+     "renk": "kirmizi",
+     "t": "@çalımdan-.2",
+     "bit": "@ara-.1"
+    },
+    {
+     "tur": "ok",
+     "a": [
+      -2.6,
+      21
+     ],
+     "b": [
+      6.2,
+      14
+     ],
+     "renk": "sari",
+     "t": "@ara-.1",
+     "bit": "son"
+    }
+   ],
+   "secim": [
+    {
+     "t": "@Sen",
+     "yazi": "EN ÇOK HANGİSİNDEN YİYORSUN?",
+     "sik": [
+      [
+       "A",
+       "ÇALIM"
+      ],
+      [
+       "B",
+       "ARA PAS"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "vurgu": [
+  "neden",
+  "değişti",
+  "müdahale",
+  "etmiyor",
+  "dalmak",
+  "geçer",
+  "seç",
+  "bekle",
+  "bas",
+  "L2'ye",
+  "Daire'ye",
+  "analogla",
+  "arttı",
+  "bomboş",
+  "topu"
+ ]
+}

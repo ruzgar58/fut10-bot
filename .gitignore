@@ -1,3 +1,7 @@
 cikti/
 fonts/
 __pycache__/
+stadyum/mesh.npz
+stadyum/r.so
+stadyum/ses/*
+!stadyum/ses/reklam

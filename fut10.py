@@ -186,6 +186,9 @@ maskot ac / maskot kapat -> videolardaki maskot Jeton
 stil cizgi / stil normal / stil karisik -> video tarzi (karisik: arada bir tahta tarzi)
 ritim ac / ritim kapat -> arka plandaki hafif ritim
 balon <soz> -> Jeton bir sonraki videoda bu sozu soyler (ornek: balon WALKOUT GELDI)
+ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu yapar, onayina gonderir (30-45 dk)
+ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
+ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
 tanitim -> futjeton.net tanitim videosu (sitenin gercek sayfalariyla) taslak olarak gelir
 
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
@@ -194,7 +197,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon", "tanitim"}
+                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel"}
 
 
 def durum_ozeti(d):
@@ -227,7 +230,7 @@ def niyet_anla(metin, d):
                 "reddet (taslağı sil), yenile (son videoyu baştan yap), haber <not> (not ile video), arastir <konu> "
                 "(internetten araştırıp video), deneme (deneme videosu), yayinla (hemen video yükle), saat <0-23>, "
                 "durdur, baslat, taslak ac, taslak kapat, maskot ac/kapat, stil cizgi/normal/karisik, ritim ac/kapat, "
-                "balon <maskotun söyleyeceği söz>, durum (durumu sor), yardim. "
+                "balon <maskotun söyleyeceği söz>, ozel <konu> (3 boyutlu maket sahada yeni nesil öğretici video; konu boş olabilir), ozel onayla (3B taslağı yükle), ozel sil, durum (durumu sor), yardim. "
                 "Kurallar: Kullanıcı açıkça yükle/onaylıyorum/olmuş yükle derse onayla. 'tamam', 'ok' gibi belirsiz "
                 "tek kelimeyi ONAY SAYMA; cevap ile ne yapmak istediğini sor. Yeni video konusu istiyorsa arastir <konu>. "
                 "Soru soruyorsa ya da sohbet ediyorsa komut boş, cevap alanına durumdan yararlanarak 1-2 cümle Türkçe "
@@ -244,6 +247,44 @@ def niyet_anla(metin, d):
     except Exception as e:
         print("niyet anlasilamadi:", e)
         return {"komut": "", "cevap": "Ne yapmak istediğini tam anlayamadım. " + durum_ozeti(d) + "\nKomutlar için: yardim"}
+
+
+STADYUM_DURUM = os.path.join(KOK, "stadyum_durum.json")
+
+
+def stadyum_onay():
+    try:
+        return json.load(open(STADYUM_DURUM, encoding="utf-8")).get("onay")
+    except Exception:
+        return None
+
+
+def stadyum_baslat(islem, konu):
+    """3B video isini ayri GitHub isi olarak baslatir (uzun surdugu icin bu kosuyu bekletmez)."""
+    if islem == "yukle" and not stadyum_onay():
+        mesaj("Onay bekleyen 3B video yok. Yenisi icin: ozel")
+        return
+    r = _gh("POST", "/actions/workflows/stadyum.yml/dispatches",
+            json={"ref": "main", "inputs": {"islem": islem, "konu": konu[:300]}})
+    if r.status_code not in (200, 204):
+        mesaj(f"3B video baslatilamadi ({r.status_code}). Biraz sonra yeniden yaz.")
+        print("stadyum:", r.status_code, r.text[:300])
+    elif islem == "yukle":
+        mesaj("3B video YouTube'a yukleniyor, linki birazdan gelir.")
+    else:
+        mesaj("3B video hazirlaniyor" + (f": {konu[:120]}" if konu else ", konuyu forumlardan buluyorum") +
+              ". 30-45 dakika surer, bitince taslak buraya gelir.")
+
+
+def stadyum_sil():
+    try:
+        s = json.load(open(STADYUM_DURUM, encoding="utf-8"))
+    except Exception:
+        s = {}
+    s["onay"] = None
+    with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+    mesaj("3B taslak silindi, YouTube'a yuklenmeyecek.")
 
 
 def komutlari_isle(d):
@@ -314,6 +355,14 @@ def komutlari_isle(d):
             if not any(k.get("tur") == "tanitim" for k in d["kuyruk"]):
                 d["kuyruk"].append({"tur": "tanitim"})
             mesaj("futjeton.net tanitim videosu hazirlanacak, taslak olarak buraya gelecek.")
+        elif kelime == "ozel":
+            alt2 = alt.split(None, 1)[1].strip() if len(alt.split(None, 1)) > 1 else ""
+            if alt2 in ("onayla", "onay", "evet", "yukle"):
+                stadyum_baslat("yukle", "")
+            elif alt2 in ("sil", "reddet", "iptal", "hayir"):
+                stadyum_sil()
+            else:
+                stadyum_baslat("yap", geri)
         elif kelime in ("yayinla", "yukle"):
             isler.append("yayinla")
         elif kelime in ("haber", "tahmin", "konu"):
@@ -376,7 +425,9 @@ def komutlari_isle(d):
             mesaj("Taslak modu ACIK: her video once buraya gelecek, 'onayla' dersen YouTube'a yuklenecek."
                   if ac else "Taslak modu KAPALI: gunluk videolar dogrudan YouTube'a yuklenecek.")
         elif kelime in ("onayla", "onay", "evet"):
-            if not d.get("onay"):
+            if not d.get("onay") and stadyum_onay():
+                stadyum_baslat("yukle", "")
+            elif not d.get("onay"):
                 mesaj("Onay bekleyen video yok.")
             else:
                 isler.append("onayla")
@@ -3808,6 +3859,9 @@ def video_yap(veri, ses_adi, yol, sahte=False):
 
 def reklam_dosyasi(ses_adi):
     """10 saniyelik futjeton.net reklamini hazirlar (once GitHub'daki kayitli kopyaya bakar)."""
+    hazir = os.path.join(KOK, "varlik", "reklam.mp4")  # yeni 3B reklam (stadyum/bolumler/reklam.json'dan uretildi)
+    if os.path.exists(hazir):
+        return hazir
     hedef = os.path.join(CIKTI, "reklam.mp4")
     if os.path.exists(hedef):
         return hedef
@@ -3842,7 +3896,7 @@ def reklam_ekle(yol, ses_adi):
         rk = reklam_dosyasi(ses_adi)
         gecici = yol + ".birlesik.mp4"
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", yol, "-i", rk, "-filter_complex",
-                        "[0:a]aresample=48000[a0];[1:a]aresample=48000[a1];[0:v][a0][1:v][a1]concat=n=2:v=1:a=1[v][a]",
+                        "[0:a]aresample=48000,aformat=channel_layouts=stereo[a0];[1:a]aresample=48000,aformat=channel_layouts=stereo[a1];[0:v][a0][1:v][a1]concat=n=2:v=1:a=1[v][a]",
                         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
                         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", gecici],
                        check=True)

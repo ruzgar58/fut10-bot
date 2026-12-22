@@ -1,0 +1,75 @@
+"""Konudan senaryo yazar ve denetler. Hata varsa modele geri gonderir."""
+import json,os,re,sys
+KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
+import fut10 as F
+TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. 3 boyutlu maket sahada gecen OGRETICI bir bolum yazacaksin.
+Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: net, bilgili, sakin. Cocukca espri, "kanka", bos abarti yok. Kusursuz Turkce.
+KURALLAR
+1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
+2. Yapi: 1) forumdaki soru, 2) neden oluyor, 3) yanlis yapilan (sahnede goster), 4-6) dogru cozum adim adim, 7) tek cumle ozet + yoruma cagiran secmeli soru. 6-7 bolum, toplam 80-105 kelime.
+3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
+4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
+5. Eski bolumlere benzemesin: {gecmis}
+6. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
+SENARYO DILI
+{rehber}
+ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):
+{ornek}
+KONU VE NOT
+{konu}
+Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"cipler","vurgu","bolumler"}}."""
+TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
+def denetle(v,yol):
+    h=[]; B=v.get('bolumler') or []
+    if not 5<=len(B)<=8: h.append(f'bolum sayisi {len(B)}, 6-7 olmali')
+    kel=sum(len(str(b.get('metin','')).split()) for b in B)
+    if not 70<=kel<=115: h.append(f'toplam {kel} kelime, 80-105 olmali')
+    t=json.dumps(v,ensure_ascii=False)
+    if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')
+    if not any(b.get('tus') for b in B): h.append('hic tus paneli yok')
+    ad={'L2':r'\bL2','R2':r'\bR2','R1':r'\bR1','L1':r'\bL1','ÜÇGEN':r'üçgen','DAİRE':r'daire','ÇARPI':r'çarpı','KARE':r'\bkare','SAĞ ANALOG':r'sağ analog'}
+    for i,b in enumerate(B):
+        for q in b.get('tus',[]):
+            for x in q.get('tuslar',[]):
+                if x not in TUS: h.append(f'bolum {i}: bilinmeyen tus {x}')
+            if len(q.get('alt',''))>24 or not q.get('ad') or not q.get('alt'): h.append(f'bolum {i}: tus ad/alt eksik ya da uzun')
+        soy=[k for k,r in ad.items() if re.search(r,b.get('yazi',''),re.I)]; gos={x for q in b.get('tus',[]) for x in q.get('tuslar',[])}
+        for k in soy:
+            if k not in gos: h.append(f'bolum {i}: "{k}" soyleniyor ama tus panelinde yok')
+        if abs(len(str(b.get('yazi','')).split())-len(str(b.get('metin','')).split()))>3: h.append(f'bolum {i}: yazi ile metin ayni degil')
+        if b.get('secim') and not isinstance(b['secim'],list): b['secim']=[b['secim']]
+    if h: return h
+    json.dump(v,open(yol,'w'),ensure_ascii=False,indent=1)
+    try:
+        from oynat import Film,np; f=Film(yol,sesdizin='/yok'); n=0
+        for t in np.arange(.1,f.TOP-.1,.4):
+            i=max(k for k in range(len(f.B)) if t>=f.SS[k] or k==0); vis=[q for q in f.iz['sahne'] if q[0]<=t+1e-6][-1][1]; P={}
+            for k in vis:
+                p=f.yer(k,t); s_=np.linalg.norm(f.hiz(k,t))
+                if p is None: continue
+                if abs(p[0])>31 or not -1<p[1]<48: h.append(f'bolum {i}: {k} saha disinda {p.round(1).tolist()}')
+                if s_>11: h.append(f'bolum {i}: {k} cok hizli ({s_:.0f} birim/sn)')
+                P[k]=p
+            ks=list(P)
+            for a in range(len(ks)):
+                for c in range(a):
+                    if np.linalg.norm(P[ks[a]]-P[ks[c]])<1.15: h.append(f'bolum {i}: {ks[a]} ile {ks[c]} ic ice')
+            f.kamera(t); f.topyer(t); f.oyuncular(t)
+        for i,b in enumerate(f.B):
+            for c in b.get('kamera',[]):
+                if c.get('tip') not in('genis','omuz','yan','kale','serbest'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
+    except Exception as e: h.append(f'{type(e).__name__}: {e}')
+    return list(dict.fromkeys(h))[:14]
+def yaz(konu,gecmis,yol):
+    ornek=open(os.path.join(KOK,'bolumler','stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
+    p=TALIMAT.format(gecmis='; '.join(gecmis[-25:]) or '-',rehber=open(os.path.join(KOK,'REHBER.md')).read(),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
+    for d in range(4):
+        r=F.gemini_istek(F.model_sec('metin'),{"contents":ic,"generationConfig":{"responseMimeType":"application/json","temperature":.7 if d==0 else .3}})
+        y="".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])
+        try:
+            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol)
+        except Exception as e: v=None; h=[f'JSON okunamadi: {e}']
+        print('senaryo denemesi',d+1,'hata:',h,flush=True)
+        if not h: return v
+        ic+= [{"role":"model","parts":[{"text":y}]},{"role":"user","parts":[{"text":"Su hatalari duzelt, TAM JSON'u yeniden ver:\n- "+"\n- ".join(h)}]}]
+    raise RuntimeError('Senaryo denetimden gecmedi: '+'; '.join(h[:3]))

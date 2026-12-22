@@ -1,0 +1,102 @@
+import ctypes as C, numpy as np, cv2, math
+from PIL import Image, ImageDraw, ImageFont
+import os,subprocess,sys
+KOK=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(KOK,'..','fonts','')
+if not os.path.isdir(FD): FD='/home/claude/fut10-bot/fonts/'
+for _a,_b in (('mesh.npz',[sys.executable,'mesh.py']),('r.so','gcc -O3 -march=native -ffast-math -w -shared -fPIC r.c -o r.so -lm'.split())):
+    if not os.path.exists(os.path.join(KOK,_a)): subprocess.run(_b,cwd=KOK,check=True)
+def anton(s): return ImageFont.truetype(FD+'Anton-Regular.ttf',s)
+def mont(s,w=800):
+    f=ImageFont.truetype(FD+'Montserrat.ttf',s); f.set_variation_by_axes([w]); return f
+L=C.CDLL(os.path.join(KOK,'r.so')); fp=C.POINTER(C.c_float); K=[]
+def ap(a,t=C.c_float): K.append(a); return a.ctypes.data_as(C.POINTER(t))
+class Inst(C.Structure): _fields_=[('mesh',C.c_int),('num',C.c_int),('M',C.c_float*9),('pos',C.c_float*3),('scale',C.c_float),('pal',C.c_float*27),('glow',C.c_float*3),('mat',C.c_float)]
+class Sc(C.Structure): _fields_=[('eye',C.c_float*3),('tgt',C.c_float*3),('fov',C.c_float),('focus',C.c_float),('apert',C.c_float),('roll',C.c_float),('exposure',C.c_float),('sat',C.c_float),('gl',C.c_float*4),('gw',C.c_int),('gh',C.c_int),('ball',C.c_float*3),('ballR',C.c_float*9),('ballr',C.c_float),('netk',C.c_float*3),('nett',C.c_float),('ni',C.c_int),('lc',C.c_float*3),('lext',C.c_float),('bordt',C.c_float),('fade',C.c_float)]
+z=np.load(os.path.join(KOK,'mesh.npz')); POZ=['kos','sur','dur','hamle','sut','kaleci','ucus','sevinc']
+def put(i,V,N,T,P,A):
+    V,N,T,P,A=[np.ascontiguousarray(x) for x in (V.astype('f4'),N.astype('f4'),T.astype('i4'),P.astype('f4'),A.astype('f4'))]
+    L.set_mesh(i,len(V),len(T),ap(V),ap(N),ap(P),ap(A),ap(T,C.c_int))
+for i,k in enumerate(POZ): put(i,*[z[f'{k}_{s}'] for s in 'VNTPA'])
+# --- doku ---
+rng=np.random.default_rng(5)
+def tile(sig):
+    n=rng.normal(size=(1024,1024)).astype('f4'); f=np.fft.rfft2(n); fx=np.fft.rfftfreq(1024)[None];fy=np.fft.fftfreq(1024)[:,None]
+    a=np.fft.irfft2(f*np.exp(-2*(np.pi*sig)**2*(fx*fx+fy*fy)),s=(1024,1024)); return a/a.std()
+NO=np.clip(.5+.16*(tile(.8)*.7+tile(3)*.6+tile(12)*.4),0,1).astype('f4')
+PW,PH=4096,2048
+def pano():
+    a=np.zeros((PH,PW,3),'f4'); y=(.5-(np.arange(PH)+.5)/PH)*180; e=y[:,None]
+    sky=np.exp(-np.clip(e-14,0,90)/16)
+    a+=np.stack([.010+.030*sky,.016+.055*sky,.030+.085*sky],-1)
+    st=((e>-3)&(e<19)).astype('f4')[...,None]; a=a*(1-st)+st*np.array([.018,.026,.040],'f4')
+    # tribun katlari
+    for lo,hi,g in ((1,8.5,1.),(10,18,.75)):
+        n=5200; X=rng.integers(0,PW,n);E=rng.uniform(lo,hi,n); Y=((.5-E/180)*PH).astype(int)
+        for x,yy in zip(X,Y):
+            h=rng.random(); c=np.array([.9,.92,1.] if h<.45 else [1.,.25,.2] if h<.6 else [.25,.45,1.] if h<.72 else [1.,.8,.45] if h<.9 else [.2,1.,.5],'f4')
+            cv2.circle(a,(int(x),int(yy)),int(rng.integers(1,4)),(c*rng.uniform(.03,.17)*g).tolist(),-1)
+        for x in range(0,PW,170): cv2.line(a,(x,int((.5-lo/180)*PH)),(x+14,int((.5-hi/180)*PH)),(.012,.016,.024),3)
+    yy=int((.5-9.2/180)*PH); a[yy-5:yy+5]=np.array([.03,.17,.09])
+    a=cv2.GaussianBlur(a,(0,0),2.2)
+    for x in rng.integers(0,PW,70):  # telefon isiklari
+        E=rng.uniform(2,17); cv2.circle(a,(int(x),int((.5-E/180)*PH)),4,(.30,.32,.36),-1,cv2.LINE_AA)
+    # projektorler
+    for u in (.14,.33,.42,.58,.67,.86):
+        cx=int(u*PW); cy=int((.5-27/180)*PH)
+        for r in range(3):
+            for k in range(6): cv2.circle(a,(cx+(k*22-55),cy+(r*24-24)),9,(7.5,7.8,8.4),-1,cv2.LINE_AA)
+    g=cv2.GaussianBlur(a,(0,0),60); a+=g*.55
+    small=cv2.resize(a,(512,256),interpolation=cv2.INTER_AREA); b=cv2.resize(cv2.GaussianBlur(small,(0,0),3.2),(PW,PH))
+    return np.ascontiguousarray(np.stack([a,b]).astype('f4'))
+PA=pano()
+PANO=os.environ.get('PANO','KARAR ANI')
+def nums():
+    o=[]
+    for t in ('10','7','11','4','5','1','9','3','6','8'):
+        im=Image.new('L',(256,320)); d=ImageDraw.Draw(im); d.text((128,160),t,font=anton(280),fill=255,anchor='mm'); o.append(np.array(im))
+    return np.ascontiguousarray(np.stack(o))
+NU=nums()
+def board():
+    im=Image.new('RGB',(4096,256),(3,10,14)); d=ImageDraw.Draw(im)
+    G=(57,255,136); O=(255,170,40)
+    x=0
+    for t,bg,fg,w in (('FUT10',(6,20,16),G,1100),('futjeton.net',(255,150,30),(16,12,8),1300),(PANO,(6,14,24),(245,248,255),1696)):
+        d.rectangle([x,0,x+w,256],fill=bg); d.text((x+w/2,128),t,font=anton(190),fill=fg,anchor='mm'); x+=w
+    return np.ascontiguousarray(np.array(im))
+BO=board()
+L.set_tex(ap(NO),ap(PA),PW,PH,ap(NU,C.c_uint8),256,320,ap(BO,C.c_uint8),4096,256)
+def lin(h): return tuple((int(h[i:i+2],16)/255)**2.2 for i in (0,2,4))
+def pal(skin,hair,shirt,shorts,socks,boots,base,inner,num): return [c for h in (skin,hair,shirt,shorts,socks,boots,base,inner,num) for c in lin(h)]
+def tk(h,k): return tuple(min(1,c*k) for c in lin(h))
+def heykel(ana,koyu,taban,num):   # tek malzeme, ton farkli
+    P9=[ana,ana,ana,koyu,ana,koyu,taban,'0b0f14',num]; m=[.80,.62,1,1,1,1,1,1,1]
+    return [c for h,k in zip(P9,m) for c in tk(h,k)]
+B=heykel('eef1f0','1b2a33','1fe07c','0c1a22'); R=heykel('b5121f','2a070b','3a0a10','ffffff')
+NUM={'10':0,'7':1,'11':2,'4':3,'5':4,'1':5,'9':6,'3':7,'6':8,'8':9}
+KIT={}
+for _n,_i in NUM.items(): KIT['b'+_n]=(B,_i); KIT['k'+_n]=(R,_i)
+KIT['gk']=(heykel('e39a12','2b1c05','3a0a10','201405'),5); KIT['bgk']=(heykel('e39a12','2b1c05','1fe07c','201405'),5)
+def rot(yaw,pitch=0,roll=0):
+    c,s=math.cos,math.sin
+    Y=np.array([[c(yaw),0,s(yaw)],[0,1,0],[-s(yaw),0,c(yaw)]]);X=np.array([[1,0,0],[0,c(pitch),-s(pitch)],[0,s(pitch),c(pitch)]]);Z=np.array([[c(roll),-s(roll),0],[s(roll),c(roll),0],[0,0,1]])
+    return Y@X@Z
+SC=2.15
+def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC):
+    p,n=KIT[kit]; i=Inst(); i.mesh=POZ.index(poz) if isinstance(poz,str) else poz; i.num=n; i.M[:]=rot(yaw,pitch,roll).ravel().tolist(); i.pos[:]=(x,y,zz); i.scale=sc; i.pal[:]=p; i.glow[:]=glow; return i
+class Kam:
+    def __init__(s,eye,tgt,fov,W=1080,H=1920,roll=0):
+        s.e=np.array(eye,float);s.t=np.array(tgt,float);s.fov=fov;s.W,s.H,s.roll=W,H,roll
+        f=s.t-s.e;f/=np.linalg.norm(f);r=np.cross(f,[0,1,0]);r/=np.linalg.norm(r);u=np.cross(r,f)
+        c,q=math.cos(roll),math.sin(roll); s.f,s.r,s.u=f,r*c+u*q,u*c-r*q; s.k=H*.5/math.tan(fov/2)
+    def p(s,q):
+        d=np.array(q,float)-s.e; z=d@s.f
+        return (s.W/2+s.k*(d@s.r)/z, s.H/2-s.k*(d@s.u)/z, z)
+BOS=np.zeros((4,4,4),'u1')
+def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,apert=.0,exposure=1.05,sat=1.12,net=(0,2,0),bordt=0,fade=1,lc=None,lext=26,ballr=.42):
+    s=Sc(); s.eye[:]=kam.e.tolist(); s.tgt[:]=kam.t.tolist(); s.fov=kam.fov; s.roll=kam.roll
+    s.focus=focus or float(np.linalg.norm(kam.t-kam.e)); s.apert=apert; s.exposure=exposure; s.sat=sat
+    g=BOS if ground is None else np.ascontiguousarray(ground); s.gl[:]=gl; s.gw,s.gh=g.shape[1],g.shape[0]
+    if ball is not None: s.ball[:]=[float(q) for q in ball]; s.ballr=ballr; s.ballR[:]=(np.eye(3) if ballR is None else ballR).ravel().tolist()
+    s.netk[:]=(net[0],net[1],0); s.nett=net[2]; s.ni=len(insts); l=lc or kam.t; s.lc[:]=(float(l[0]),0,float(l[2])); s.lext=lext; s.bordt=bordt; s.fade=fade
+    arr=(Inst*max(1,len(insts)))(*insts); out=np.empty((kam.H,kam.W,3),'u1')
+    L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),kam.W,kam.H); return out
