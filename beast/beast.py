@@ -151,12 +151,22 @@ def yap(v, sahte=False):
     if uy < .93: raise RuntimeError("ses metinle uyusmuyor, video yapilmadi")
     son = T[-1][1] + .9; an = lambda p: T[yer(M, K, p)][0]
     B = [an(s["from"]) for s in v["shots"]]; B[0] = 0.; B.append(son)
-    V = [None] * len(v["shots"]) if sahte else sec(v); kap = []
+    V = [None] * len(v["shots"]) if sahte or all("clip" in s for s in v["shots"]) else sec(v); kap = []; ALT = {}
     for i in range(len(v["shots"])):
         k = f"{CIK}/k{i}.mp4"
         if sahte: subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=s=1080x1920:r=30:d=8,hue=h={i*40}", k], check=True)
+        elif "clip" in v["shots"][i]:
+            ad = v["shots"][i]["clip"][0]; k = f"{CIK}/src_{ad}"
+            if not os.path.exists(k):
+                for u in filter(None, (v["sources"][ad]["url"], v["sources"][ad].get("alt"))):
+                    r = requests.get(u, headers={"User-Agent": "BeastonishBot/1.0 (https://github.com/ruzgar58/fut10-bot)"}, timeout=180)
+                    if r.status_code == 200: open(k, "wb").write(r.content); break
+            u = v["shots"][i]["clip"][1]; d = B[i+1] - B[i] + .3; ham = k; k = f"{CIK}/k{i}.mp4"
+            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-ss", str(u), "-i", ham, "-t", f"{d:.2f}", "-an", "-r", "30", "-vf", "scale=-2:'max(1080,ih)':flags=lanczos,unsharp=5:5:0.5,eq=contrast=1.06:saturation=1.12", "-c:v", "libx264", "-preset", "fast", "-crf", "14", k], check=True)
         else: indir(V[i], k); print("cekim", i, V[i]["url"], V[i]["user"]["name"])
-        c = cv2.VideoCapture(k); fps = c.get(5) or 30; n = c.get(7) or 1; ihtiyac = (B[i+1] - B[i]) * fps; kap.append([c, fps, max(0, min((n - ihtiyac) / 2, n * .3)), n, -1, None])
+        c = cv2.VideoCapture(k); fps = c.get(5) or 30; n = c.get(7) or 1; ihtiyac = (B[i+1] - B[i]) * fps; kap.append([c, fps, 0 if "clip" in v["shots"][i] else max(0, min((n - ihtiyac) / 2, n * .3)), n, -1, None])
+        cr = v["sources"][v["shots"][i]["clip"][0]]["credit"] if "clip" in v["shots"][i] else ""
+        if cr: f_ = fnt(26); im = Image.new("RGBA", (int(f_.getlength("Clip: " + cr)) + 12, 44)); ImageDraw.Draw(im).text((6, 6), "Clip: " + cr, font=f_, fill=(255, 255, 255, 215), stroke_width=2, stroke_fill=(0, 0, 0, 160)); ALT[i] = im
     # altyazi gruplari
     G = []; g = []
     for i, k in enumerate(K):
@@ -184,9 +194,10 @@ def yap(v, sahte=False):
             ok, x = c[0].read(); c[4] += 1
             if ok: c[5] = x
             else: break
-        x = c[5]; hh, ww = x.shape[:2]; ol = max(W / ww, H / hh) * (1.02 + .05 * (t - B[si]) / max(.1, B[si+1] - B[si])); A = np.float32([[ol, 0, W/2 - ww*ol/2], [0, ol, H/2 - hh*ol/2]])
+        x = c[5]; hh, ww = x.shape[:2]; ol = max(W / ww, H / hh) * (1.02 + .05 * (t - B[si]) / max(.1, B[si+1] - B[si])); mx = (v["shots"][si].get("clip") or [0, 0, .5])[2]; A = np.float32([[ol, 0, min(0, max(W - ww*ol, W/2 - ww*ol*mx))], [0, ol, H/2 - hh*ol/2]])
         fr = cv2.cvtColor(cv2.warpAffine(x, A, (W, H), flags=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
         koy(fr, logo, W - 105, 150, .9)
+        if si in ALT: koy(fr, ALT[si], 40 + ALT[si].width / 2, 180)
         if t < kend:
             q = min(1, t / .18); o_ = 1 + .25 * (1 - q)
             for i, im in enumerate(hook): koy(fr, im, W/2, 300 + i * 215, 1, o_)

@@ -1,17 +1,219 @@
-{"id":"octopus","hook":["WHY 3","HEARTS?"],
-"text":"This animal has three hearts. And one of them stops when it swims. Two hearts have a single job: pushing blood through the gills to pick up oxygen. The third sends that blood to the rest of the body. But when an octopus starts swimming, that main heart pauses. Scientists still aren't certain why. One idea is that swimming creates so much pressure, it's easier to stop than to fight it. So most of the time, an octopus would rather crawl. Oh, and the blood in those three hearts? It's blue. Ours uses iron to carry oxygen. Theirs uses copper. Three hearts, blue blood, and it still hates cardio.",
-"shots":[
-{"from":"This animal","q":["octopus underwater","octopus"],"need":"a clearly visible live octopus, striking"},
-{"from":"And one of them","q":["octopus swimming","octopus sea"],"need":"an octopus swimming or moving"},
-{"from":"Two hearts have","q":["octopus close up","octopus underwater"],"need":"close view of an octopus"},
-{"from":"The third sends","q":["octopus tentacles","octopus suckers"],"need":"octopus arms or suckers"},
-{"from":"But when an octopus","q":["octopus swimming","octopus ocean"],"need":"an octopus swimming or moving"},
-{"from":"Scientists still","q":["octopus eye","octopus aquarium"],"need":"octopus head or eye"},
-{"from":"One idea is","q":["octopus diving","octopus reef"],"need":"an octopus in water"},
-{"from":"So most of the time","q":["octopus crawling","octopus sea floor"],"need":"an octopus crawling on the bottom"},
-{"from":"Oh, and the blood","q":["octopus blue","octopus dark water"],"need":"an octopus"},
-{"from":"Ours uses iron","q":["red blood cells","blood cells animation"],"need":"red blood cells"},
-{"from":"Theirs uses copper","q":["octopus","octopus tank"],"need":"an octopus"},
-{"from":"Three hearts, blue","q":["octopus hiding","octopus rock"],"need":"an octopus, funny or resting"}],
-"hearts":{"from":"Two hearts have","main":"The third sends","stop":"that main heart pauses","to":"Scientists still"},
-"labels":[{"from":"It's blue","to":"Ours uses","text":"BLUE BLOOD","color":"#2E8BFF"},{"from":"Ours uses","to":"Theirs uses","text":"IRON = RED","color":"#E3352B"},{"from":"Theirs uses","to":"Three hearts, blue","text":"COPPER = BLUE","color":"#2E8BFF"}]}
+{
+ "id": "octopus",
+ "hook": [
+  "WHY 3",
+  "HEARTS?"
+ ],
+ "text": "This animal has three hearts. And one of them stops when it swims. Two hearts have a single job: pushing blood through the gills to pick up oxygen. The third sends that blood to the rest of the body. But when an octopus starts swimming, that main heart pauses. Scientists still aren't certain why. One idea is that swimming creates so much pressure, it's easier to stop than to fight it. So most of the time, an octopus would rather crawl. Oh, and the blood in those three hearts? It's blue. Ours uses iron to carry oxygen. Theirs uses copper. Three hearts, blue blood, and it still hates cardio.",
+ "shots": [
+  {
+   "from": "This animal",
+   "q": [
+    "octopus underwater",
+    "octopus"
+   ],
+   "need": "a clearly visible live octopus, striking",
+   "clip": [
+    "m2",
+    21.5,
+    0.42
+   ]
+  },
+  {
+   "from": "And one of them",
+   "q": [
+    "octopus swimming",
+    "octopus sea"
+   ],
+   "need": "an octopus swimming or moving",
+   "clip": [
+    "noaa",
+    32.4,
+    0.52
+   ]
+  },
+  {
+   "from": "Two hearts have",
+   "q": [
+    "octopus close up",
+    "octopus underwater"
+   ],
+   "need": "close view of an octopus",
+   "clip": [
+    "ana",
+    9,
+    0.36
+   ]
+  },
+  {
+   "from": "The third sends",
+   "q": [
+    "octopus tentacles",
+    "octopus suckers"
+   ],
+   "need": "octopus arms or suckers",
+   "clip": [
+    "m1",
+    3.5,
+    0.42
+   ]
+  },
+  {
+   "from": "But when an octopus",
+   "q": [
+    "octopus swimming",
+    "octopus ocean"
+   ],
+   "need": "an octopus swimming or moving",
+   "clip": [
+    "prl",
+    46.8,
+    0.48
+   ]
+  },
+  {
+   "from": "Scientists still",
+   "q": [
+    "octopus eye",
+    "octopus aquarium"
+   ],
+   "need": "octopus head or eye",
+   "clip": [
+    "m1",
+    9.5,
+    0.44
+   ]
+  },
+  {
+   "from": "One idea is",
+   "q": [
+    "octopus diving",
+    "octopus reef"
+   ],
+   "need": "an octopus in water",
+   "clip": [
+    "noaa",
+    43,
+    0.68
+   ]
+  },
+  {
+   "from": "So most of the time",
+   "q": [
+    "octopus crawling",
+    "octopus sea floor"
+   ],
+   "need": "an octopus crawling on the bottom",
+   "clip": [
+    "prl",
+    31.5,
+    0.47
+   ]
+  },
+  {
+   "from": "Oh, and the blood",
+   "q": [
+    "octopus blue",
+    "octopus dark water"
+   ],
+   "need": "an octopus",
+   "clip": [
+    "ana",
+    24,
+    0.4
+   ]
+  },
+  {
+   "from": "Ours uses iron",
+   "q": [
+    "red blood cells",
+    "blood cells animation"
+   ],
+   "need": "red blood cells",
+   "clip": [
+    "kan",
+    3,
+    0.5
+   ]
+  },
+  {
+   "from": "Theirs uses copper",
+   "q": [
+    "octopus",
+    "octopus tank"
+   ],
+   "need": "an octopus",
+   "clip": [
+    "ana",
+    2.1,
+    0.5
+   ]
+  },
+  {
+   "from": "Three hearts, blue",
+   "q": [
+    "octopus hiding",
+    "octopus rock"
+   ],
+   "need": "an octopus, funny or resting",
+   "clip": [
+    "m2",
+    24.8,
+    0.45
+   ]
+  }
+ ],
+ "hearts": {
+  "from": "Two hearts have",
+  "main": "The third sends",
+  "stop": "that main heart pauses",
+  "to": "Scientists still"
+ },
+ "labels": [
+  {
+   "from": "It's blue",
+   "to": "Ours uses",
+   "text": "BLUE BLOOD",
+   "color": "#2E8BFF"
+  },
+  {
+   "from": "Ours uses",
+   "to": "Theirs uses",
+   "text": "IRON = RED",
+   "color": "#E3352B"
+  },
+  {
+   "from": "Theirs uses",
+   "to": "Three hearts, blue",
+   "text": "COPPER = BLUE",
+   "color": "#2E8BFF"
+  }
+ ],
+ "sources": {
+  "m2": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Sealife-Munich-Octopus-2.ogv",
+   "credit": ""
+  },
+  "m1": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Sealife-Munich-Octopus.ogv",
+   "credit": ""
+  },
+  "ana": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/a/a4/Anatomie_Oktopus.webm",
+   "credit": "Terra X / ZDF, CC BY 4.0"
+  },
+  "noaa": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/66/Wk215-deep-sea-octopuses.webm",
+   "credit": "NOAA"
+  },
+  "prl": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Octopus.ogv",
+   "credit": "Silke Baron, CC BY 2.0"
+  },
+  "kan": {
+   "url": "https://assets.mixkit.co/videos/31563/31563-1080.mp4",
+   "alt": "https://assets.mixkit.co/videos/31563/31563-720.mp4",
+   "credit": ""
+  }
+ }
+}
