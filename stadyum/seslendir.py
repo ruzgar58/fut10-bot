@@ -1,5 +1,5 @@
 """Bir bolum dosyasini bolum bolum seslendirir: ses/<id>/s0.wav ... (fut10.py'deki ses ayariyla)."""
-import json, os, sys, wave
+import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 def dinle(v,d,ses_adi):
@@ -10,11 +10,16 @@ def dinle(v,d,ses_adi):
         import unicodedata
         s=''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c)); s=re.sub('[إأآا]ل وان|ال ون','l1',re.sub('[إأآا]ر وان|ار ون','r1',s)); return re.sub(r'[^\w ]+',' ',s.replace('ة','ه').replace('ى','ي').replace('ـ',''))
     n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',ar(s) if dil=='ar' else F._sade(s)).split()
-    try:
+    y=None
+    for d_ in range(3):
+      try:
         p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Yalniz JSON dizi: [\"kayit 1\",...]"}]
         for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
-        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); assert len(y)==len(v['bolumler'])
-    except Exception as e: print('ses dinleme atlandi:',str(e)[:120]); return
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
+        if isinstance(y,dict): y=next((q for q in y.values() if isinstance(q,list)),list(y.values()))
+        y=[' '.join(map(str,q.values())) if isinstance(q,dict) else str(q) for q in y]; assert len(y)==len(v['bolumler']),f'{len(y)} kayit dondu'; break
+      except Exception as e: y=None; print('ses dinleme denemesi',d_+1,type(e).__name__,str(e)[:120]); d_<2 and time.sleep(45)
+    if y is None: print('ses dinleme atlandi'); return
     for i,b in enumerate(v['bolumler']):
         o=difflib.SequenceMatcher(None,n(b['metin']),n(str(y[i]))).ratio(); print('ses',i,'uyum',round(o,2),'' if o>.7 else '| duyulan: '+str(y[i])[:160])
         if o<.6:

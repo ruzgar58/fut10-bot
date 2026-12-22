@@ -143,6 +143,9 @@ def dene(konu=''):
         for k in konu[5:].split(';'): a,b,c=k.split('/'); print('KART',a,b,c,'->',F.futgg_kart(a,b,c))
         return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); sys.path.insert(0,S); import uret
+    if konu.startswith('dinle:'):      # yuklenecek videonun sesini yaziya doker: dinle:seri.mp4
+        import base64; a=konu.split(':')[1]; m=os.path.join(F.CIKTI,'d.mp4'); w=os.path.join(F.CIKTI,'d.wav'); depo_al(a,m); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',m,'-ac','1','-ar','16000',w],check=True)
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce videoda konusulani kelimesi kelimesine yaz. Sonra ayri satirda konusmada cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:',"".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return
     if konu.startswith('dil:'):
         import ceviri; _,ad,dil=konu.split(':'); y=os.path.join(F.CIKTI,'dene.json'); v=ceviri.bolum(ad,dil,y); uret.uret(y,os.path.join(F.CIKTI,'dene.mp4')); print('DENEME TAMAM',v['baslik']); return
     uret.uret(os.path.join(S,'bolumler','reklam.json'),os.path.join(F.CIKTI,'dene.mp4'),F.reklam_dosyasi(F.SES_ADI)); print('DENEME TAMAM')
