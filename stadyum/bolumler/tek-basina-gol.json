@@ -1,0 +1,567 @@
+{
+ "id": "tek-basina-gol",
+ "baslik": "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
+ "aciklama": "Kendi ceza sahasından başladı, beş kişiyi ve kaleciyi geçip golü attı. FC 27'de siz tek başınıza en fazla kaç kişiyi geçebildiniz? Yorumlara yazın.",
+ "etiketler": [
+  "fc 27 en uzun çalım",
+  "fc 27 solo gol",
+  "fc 27 çalım",
+  "fc 27 goller",
+  "fc 27 challenge",
+  "ultimate team",
+  "fc 27 türkçe",
+  "ea fc 27"
+ ],
+ "ust": [
+  "PAS YASAK",
+  "KALEDEN KALEYE"
+ ],
+ "pano": "PAS YASAK",
+ "cipler": [],
+ "skor": {
+  "dakika": 88,
+  "saniye": 20,
+  "skor": "1 - 1",
+  "gol": "2 - 1"
+ },
+ "skor_kal": true,
+ "adlar": {
+  "b10": "FORVET"
+ },
+ "vurgu": [],
+ "rakip_savunur": true,
+ "kadro_yok": true,
+ "bolumler": [
+  {
+   "metin": "Topu kendi ceza sahasında aldı, pas vermek yasak.",
+   "yazi": "Topu kendi ceza sahasında aldı. Pas vermek yasak.",
+   "kes": true,
+   "sonra": 0.15,
+   "duygu": "net",
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 9,
+     "fov": 1.02
+    }
+   ],
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      1.5,
+      103
+     ],
+     [
+      "%45",
+      -1.3,
+      90
+     ],
+     [
+      "%72",
+      -0.6,
+      81.5
+     ],
+     [
+      "son",
+      1.0,
+      74
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      -1.5,
+      83
+     ],
+     [
+      "%42",
+      0.9,
+      87.5
+     ],
+     [
+      "%62",
+      1.0,
+      87
+     ],
+     [
+      "son",
+      0.4,
+      82
+     ]
+    ],
+    "k8": [
+     [
+      0,
+      6,
+      66
+     ],
+     [
+      "son",
+      2.6,
+      65
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      -7,
+      60
+     ],
+     [
+      "son",
+      -4,
+      57
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      3,
+      40
+     ],
+     [
+      "son",
+      2,
+      40
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -4,
+      37
+     ],
+     [
+      "son",
+      -3,
+      37
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      3
+     ],
+     [
+      "son",
+      0,
+      3
+     ]
+    ]
+   },
+   "poz": {
+    "k9": [
+     [
+      "%48",
+      "hamle"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "damga": [
+    {
+     "t": "%74",
+     "bit": "son",
+     "yazi": "1 KİŞİ GEÇTİ",
+     "renk": "sari",
+     "y": 470
+    }
+   ]
+  },
+  {
+   "metin": "Orta sahada iki kişi daha geride kaldı.",
+   "yazi": "Orta sahada 2 kişi daha geride kaldı.",
+   "sonra": 0.15,
+   "duygu": "heyecan",
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 9,
+     "fov": 1.02
+    }
+   ],
+   "oyuncular": {
+    "b10": [
+     [
+      "%28",
+      -0.9,
+      66
+     ],
+     [
+      "%62",
+      -1.6,
+      56.5
+     ],
+     [
+      "son",
+      2.2,
+      47.5
+     ]
+    ],
+    "k8": [
+     [
+      "%26",
+      1.6,
+      66.5
+     ],
+     [
+      "%50",
+      1.4,
+      65
+     ],
+     [
+      "son",
+      2,
+      60
+     ]
+    ],
+    "k7": [
+     [
+      "%30",
+      -4.2,
+      56
+     ],
+     [
+      "%60",
+      -4.0,
+      55.4
+     ],
+     [
+      "son",
+      -3.6,
+      52
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      4.6,
+      33
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -2.4,
+      30
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      0.2,
+      3.4
+     ]
+    ]
+   },
+   "poz": {
+    "k8": [
+     [
+      "%26",
+      "hamle"
+     ]
+    ],
+    "k7": [
+     [
+      "%58",
+      "hamle"
+     ]
+    ]
+   },
+   "top": [],
+   "damga": [
+    {
+     "t": "%34",
+     "bit": "%66",
+     "yazi": "2 KİŞİ GEÇTİ",
+     "renk": "sari",
+     "y": 470
+    },
+    {
+     "t": "%68",
+     "bit": "son",
+     "yazi": "3 KİŞİ GEÇTİ",
+     "renk": "sari",
+     "y": 470
+    }
+   ]
+  },
+  {
+   "metin": "İki stoperin arasından geçti, önünde sadece kaleci var.",
+   "yazi": "İki stoperin arasından geçti. Önünde sadece kaleci var.",
+   "sonra": 0.1,
+   "duygu": "heyecan",
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 9,
+     "fov": 1.02
+    }
+   ],
+   "oyuncular": {
+    "b10": [
+     [
+      "%45",
+      1.2,
+      33
+     ],
+     [
+      "%70",
+      0.6,
+      25.5
+     ],
+     [
+      "son",
+      1.6,
+      17.5
+     ]
+    ],
+    "k4": [
+     [
+      "%42",
+      3.8,
+      32
+     ],
+     [
+      "%60",
+      3.7,
+      31.4
+     ],
+     [
+      "son",
+      4.6,
+      25
+     ]
+    ],
+    "k5": [
+     [
+      "%42",
+      -1.6,
+      30.5
+     ],
+     [
+      "%62",
+      -1.4,
+      29.8
+     ],
+     [
+      "son",
+      -2,
+      23
+     ]
+    ],
+    "gk": [
+     [
+      "%60",
+      0.4,
+      4.6
+     ],
+     [
+      "son",
+      0.9,
+      8.4
+     ]
+    ]
+   },
+   "poz": {
+    "k4": [
+     [
+      "%44",
+      "hamle"
+     ]
+    ],
+    "k5": [
+     [
+      "%50",
+      "hamle"
+     ]
+    ]
+   },
+   "top": [],
+   "damga": [
+    {
+     "t": "%62",
+     "bit": "son",
+     "yazi": "5 KİŞİ GEÇTİ",
+     "renk": "yesil",
+     "y": 470
+    }
+   ]
+  },
+  {
+   "metin": "Onu da geçti ve boş kaleye bıraktı.",
+   "yazi": "Onu da geçti ve boş kaleye bıraktı.",
+   "sonra": 1.35,
+   "duygu": "heyecan",
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 9,
+     "fov": 1.02
+    }
+   ],
+   "oyuncular": {
+    "b10": [
+     [
+      "%30",
+      4.0,
+      11.5
+     ],
+     [
+      "son-1.35",
+      3.6,
+      6.4
+     ],
+     [
+      "son",
+      3.4,
+      5.0
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      3.6,
+      14
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -2,
+      13
+     ]
+    ],
+    "gk": [
+     [
+      "%22",
+      1.5,
+      9.4
+     ],
+     [
+      "%60",
+      0.9,
+      9.4
+     ],
+     [
+      "son",
+      0.9,
+      9.2
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "%20",
+      "ucus"
+     ]
+    ]
+   },
+   "bak": {
+    "b10": [
+     [
+      "son-1.6",
+      [
+       0.5,
+       -5
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.25",
+     "hedef": [
+      -0.6,
+      -2.2
+     ],
+     "sure": 0.4,
+     "son_yuk": 0.3,
+     "yuk": 0
+    }
+   ],
+   "damga": [
+    {
+     "t": "son-0.85",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 470
+    }
+   ]
+  },
+  {
+   "metin": "Siz en fazla kaç kişiyi geçip gol attınız?",
+   "yazi": "Siz en fazla kaç kişiyi geçip gol attınız?",
+   "sonra": 0.6,
+   "duygu": "merak",
+   "oyuncular": {},
+   "top": [],
+   "kamera": [
+    {
+     "tip": "oyun",
+     "uzak": 20,
+     "yuk": 9
+    }
+   ],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kaynak": [
+      "b2:%35",
+      "b2:son"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       -0.6,
+       1.9,
+       15.5
+      ],
+      "bak": [
+       0.9,
+       1.7,
+       29
+      ],
+      "fov": 0.95,
+      "odak": 13,
+      "bulanik": 0.015
+     }
+    }
+   ]
+  }
+ ]
+}

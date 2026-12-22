@@ -361,7 +361,7 @@ def stadyum_bekleyen():
     except Exception:
         return
     simdi = tr_simdi().strftime("%Y-%m-%d %H")
-    for yuva in ("ek_onay", "en_onay", "ar_onay"):
+    for yuva in ("ek_onay", "ek2_onay", "en_onay", "ar_onay"):
         ek = s.get(yuva) or {}
         if ek.get("gun_saat") and not ek.get("basladi") and not ek.get("bekle") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
             ek["basladi"] = True

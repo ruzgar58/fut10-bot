@@ -150,8 +150,8 @@ def hazir(konu):
     if dil=='tr': v['diller']=baslik_cevir(v)
     kucuk=os.path.join(F.CIKTI,'hazir_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=1080:-2:flags=lanczos','-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     if dil!='tr': dil_ver(v,v_,kucuk,gun,int(saat),dil); return
-    depo_koy(v_,'ek.mp4')
-    def koy(x): x.update(ek_onay={'dosya':'ek.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
+    depo_koy(v_,ad+'.mp4')
+    def koy(x): x.update(ek_onay={'dosya':ad+'.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
     guncelle(koy)
     F.video_gonder(kucuk,f"EK VIDEO | {gun[8:]}.{gun[5:7]} saat {saat}:00 (henuz yuklenmedi)\n{v['baslik']}"); F.mesaj(uyar(sorun).replace('ozel onayla','ek onayla').replace('ozel sil','ek sil') if sorun else f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nYuklenmesin: ek sil")
 def dil_ver(v,v_,kucuk,gun,saat,dil):
@@ -225,7 +225,7 @@ def sirala(konu):
     la=datetime.now(ZoneInfo('America/Los_Angeles')); z=(la+timedelta(days=1)).replace(hour=0,minute=8,second=0,microsecond=0); guncelle(lambda x:x.update(bekleyen={'konu':konu,'sonra':z.timestamp(),'deneme':n}))
     F.mesaj(f"Google'in ucretsiz gunluk hakki dolu. 3B videoyu siraya aldim, {z.astimezone(ZoneInfo('Europe/Istanbul')):%d.%m %H:%M} sonrasinda kendim yapacagim. Vazgecersen: ozel sil")
 def yukle(yuva):
-    sd=oku(); yuva=yuva if yuva in('onay','seri_onay','ek_onay','en_onay','ar_onay') else 'onay' if sd.get('onay') else 'seri_onay'; o=sd.get(yuva)
+    sd=oku(); yuva=yuva if yuva in('onay','seri_onay','ek_onay','ek2_onay','en_onay','ar_onay') else 'onay' if sd.get('onay') else 'seri_onay'; o=sd.get(yuva)
     if not o: F.mesaj('Onay bekleyen 3B video yok.'); return
     os.makedirs(F.CIKTI,exist_ok=True); y=os.path.join(F.CIKTI,'st_onay.mp4'); d=F.durum_oku()
     if o.get('dal'):   # sohbetten hazirlanan video ayri dalda durur
@@ -235,7 +235,7 @@ def yukle(yuva):
     b=o['veri'].get('baslik','')
     if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
-    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun'); x['kanal']=F.SON_KANAL or x.get('kanal'); Y=x.setdefault('yayinlar',{}); Y[vid]={'tur':o.get('tur') or ('komik' if yuva=='ek_onay' else 'ozel'),'baslik':b,'gun':datetime.now(ZoneInfo('Europe/Istanbul')).strftime('%Y-%m-%d'),'izl':0}; x['yayinlar']=dict(list(Y.items())[-80:])
+    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun'); x['kanal']=F.SON_KANAL or x.get('kanal'); Y=x.setdefault('yayinlar',{}); Y[vid]={'tur':o.get('tur') or ('komik' if yuva in('ek_onay','ek2_onay') else 'ozel'),'baslik':b,'gun':datetime.now(ZoneInfo('Europe/Istanbul')).strftime('%Y-%m-%d'),'izl':0}; x['yayinlar']=dict(list(Y.items())[-80:])
     guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
