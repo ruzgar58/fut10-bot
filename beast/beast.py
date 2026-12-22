@@ -45,7 +45,7 @@ def seslendir(metin, yol):
 # ---------- zamanlama ----------
 def hizala(metin, yol):
     from faster_whisper import WhisperModel
-    ss, _ = WhisperModel("small.en", device="cpu", compute_type="int8").transcribe(yol, word_timestamps=True, beam_size=5)
+    ss, _ = WhisperModel("small.en", device="cpu", compute_type="int8").transcribe(np.frombuffer(subprocess.run(["ffmpeg", "-loglevel", "error", "-i", yol, "-f", "f32le", "-ac", "1", "-ar", "16000", "-"], capture_output=True, check=True).stdout, "f4").copy(), word_timestamps=True, beam_size=5)
     D = [(sade(w.word), w.start, w.end) for s in ss for w in (s.words or []) if sade(w.word)]
     K = metin.split(); S = [sade(k) for k in K]; T = [None] * len(K); m = difflib.SequenceMatcher(None, S, [d[0] for d in D], autojunk=False)
     for a, b, n in m.get_matching_blocks():
@@ -143,7 +143,11 @@ def yap(v, sahte=False):
         K = M.split(); T = []; t = .1
         for k in K: u = .12 + .045 * len(k); T.append([t, t + u]); t += u + (.25 if k[-1] in ".?:" else .03)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "lavfi", "-i", f"sine=220:d={t}", ses], check=True)
-    else: seslendir(M, ses); K, T, uy = hizala(M, ses)
+    else:
+        hz = f"{KOK}/ses/{v['id']}.wav"   # hazir ses varsa kota harcanmaz
+        if os.path.exists(hz): open(ses, "wb").write(open(hz, "rb").read())
+        else: seslendir(M, ses)
+        K, T, uy = hizala(M, ses)
     if uy < .93: raise RuntimeError("ses metinle uyusmuyor, video yapilmadi")
     son = T[-1][1] + .9; an = lambda p: T[yer(M, K, p)][0]
     B = [an(s["from"]) for s in v["shots"]]; B[0] = 0.; B.append(son)
