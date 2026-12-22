@@ -17,7 +17,7 @@ ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):
 {ornek}
 KONU VE NOT
 {konu}
-Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"cipler","vurgu","bolumler"}}."""
+Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"skor","adlar","cipler","vurgu","bolumler"}}."""
 TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
 def denetle(v,yol):
     h=[]; B=v.get('bolumler') or []
@@ -53,11 +53,13 @@ def denetle(v,yol):
             ks=list(P)
             for a in range(len(ks)):
                 for c in range(a):
-                    if np.linalg.norm(P[ks[a]]-P[ks[c]])<1.15: h.append(f'bolum {i}: {ks[a]} ile {ks[c]} ic ice')
-            f.kamera(t); f.topyer(t); f.oyuncular(t)
+                    if np.linalg.norm(P[ks[a]]-P[ks[c]])<.85: h.append(f'bolum {i}: {ks[a]} ile {ks[c]} ic ice')
+            f.kamera(t); f.topyer(t)
+            if n%6==0: f._uz=True; f.oyuncular(t)
+            n+=1
         for i,b in enumerate(f.B):
             for c in b.get('kamera',[]):
-                if c.get('tip') not in('genis','omuz','yan','kale','serbest'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
+                if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
     except Exception as e: h.append(f'{type(e).__name__}: {e}')
     return list(dict.fromkeys(h))[:14]
 def yaz(konu,gecmis,yol):

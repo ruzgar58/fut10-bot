@@ -66,28 +66,28 @@ def mk(f,res):
     return V.astype('f4'),N.astype('f4'),T.astype('i4')
 # parca: 0 ten 1 sac 2 forma 3 sort 4 corap 5 krampon 6 taban 7 taban-ic 8 kol bandi/yaka
 def figur(hipy=.95,lean=(0,.0),kl=((-.11,.5,.02),(-.11,.1,.0)),kr=((.11,.5,.02),(.11,.1,.0)),
-          al=((-.33,1.18,.02),(-.36,.95,.08)),ar=((.33,1.18,.02),(.36,.95,.08)),fl=0,fr=0,head=(0,0),taban=True):
+          al=((-.33,1.18,.02),(-.36,.95,.08)),ar=((.33,1.18,.02),(.36,.95,.08)),fl=0,fr=0,head=(0,0),taban=True,kaba=1.):
     lx,lz=lean; hip=P([0,hipy,0.]); sh=P([lx,hipy+.5,lz]); neck=sh+P([0,.07,0]); hd=neck+P([lx*.25+head[0],.2,lz*.25+.02+head[1]])
     mid=(hip+sh)/2; parts=[]
     sl,sr=sh+P([-.2,0,0]),sh+P([.2,0,0])
-    skin=[smin([cap(neck-P([0,.06,0]),hd-P([0,.05,0]),.062),ell(hd,(.100,.142,.120)),ell(hd+P([0,-.07,.045]),(.075,.07,.075)),ell(hd+P([0,-.01,.100]),(.022,.055,.030))],.03),
-          ell(hd+P([-.101,-.01,0]),(.016,.034,.024)),ell(hd+P([.101,-.01,0]),(.016,.034,.024))]
+    skin=[smin([cap(neck-P([0,.06,0]),hd-P([0,.05,0]),.062),ell(hd,(.086,.124,.104)),ell(hd+P([0,-.062,.036]),(.062,.060,.064)),ell(hd+P([0,-.012,.098]),(.014,.026,.022))],.03),
+          ell(hd+P([-.087,-.01,0]),(.016,.034,.024)),ell(hd+P([.087,-.01,0]),(.016,.034,.024))]
     for s,(e,h) in ((sl,al),(sr,ar)):
-        e,h=P(e,float),P(h,float); skin.append(smin([cap(s,e,.056,.047),cap(e,h,.047,.036),ell(h+(h-e)*.18,(.046,.05,.046))],.03))
+        e,h=P(e,float),P(h,float); skin.append(smin([cap(s+(e-s)*.3,e,.050,.045),cap(e,h,.047,.036),ell(h+(h-e)*.18,(.046,.05,.046))],.03))
     hl,hr=hip+P([-.11,-.04,0]),hip+P([.11,-.04,0])
-    socks=[];boots=[];shorts=[cap(hip+P([-.075,.035,0]),hip+P([.075,.035,0]),.124)]
+    socks=[];boots=[];shorts=[cap(hip+P([-.075,.035,0]),hip+P([.072,.035,0]),.116)]
     for h,(k,f),r in ((hl,kl,fl),(hr,kr,fr)):
-        k,f=P(k,float),P(f,float); skin.append(cap(h,k,.09,.068))
-        shorts.append(cap(h,h+(k-h)*.60,.102,.108))
-        c=k+(f-k)*.35+P([0,0,-.02]); socks.append(smin([cap(k+(f-k)*.12,f,.066,.047),ell(c,(.07,.12,.075))],.04))
+        k,f=P(k,float),P(f,float); skin.append(cap(h,k,.082,.060))
+        shorts.append(cap(h,h+(k-h)*.60,.094,.104))
+        c=k+(f-k)*.35+P([0,0,-.02]); socks.append(smin([cap(k+(f-k)*.12,f,.058,.043),ell(c,(.060,.115,.067))],.04))
         d=P([np.sin(r)*0,-np.sin(r),np.cos(r)]); boots.append(smin([cap(f+P([0,-.03,0])-d*.03,f+P([0,-.045,0])+d*.15,.055,.044),ell(f,(.054,.05,.056))],.03))
-    shirt=smin([ell(sh+(hip-sh)*.25,(.215,.21,.135)),ell(mid-P([0,.06,0]),(.160,.23,.112)),cap(hip+P([-.055,.07,0]),hip+P([.055,.07,0]),.112),
-                cap(sl+P([.03,0,0]),sl+(P(al[0])-sl)*.66,.078,.080),cap(sr-P([.03,0,0]),sr+(P(ar[0])-sr)*.66,.078,.080)],.07)
+    shirt=smin([ell(sh+(hip-sh)*.25,(.198,.20,.118)),ell(mid-P([0,.06,0]),(.146,.23,.100)),cap(hip+P([-.055,.07,0]),hip+P([.055,.07,0]),.104),
+                cap(sl+P([.03,0,0]),sl+(P(al[0])-sl)*.66,.079,.075),cap(sr-P([.03,0,0]),sr+(P(ar[0])-sr)*.66,.079,.075)],.07)
     n=P([0,.5,-.85]);n=n/np.linalg.norm(n)
-    hair=smin([ell(hd+P([0,.03,-.012]),(.110,.140,.129)),ell(hd+P([0,.115,.03]),(.1,.06,.1))],.03)
+    hair=smin([ell(hd+P([0,.03,-.012]),(.094,.122,.112)),ell(hd+P([0,.098,.022]),(.082,.046,.082))],.03)
     hair=cut(hair,lambda p,h=hd:-((p-h)@n-.012))
-    r=.0125
-    for pid,fs,q in ((0,skin,r),(2,[shirt],r),(3,[smin(shorts,.03)],r),(4,socks,r),(5,boots,r),(8,[lathe([(.062,-.012),(.085,-.012),(.085,.012),(.062,.012)])],.008)):
+    r=.0155*kaba
+    for pid,fs,q in ((0,skin,r),(1,[hair],r),(2,[shirt],r),(3,[smin(shorts,.03)],r),(4,socks,r),(5,boots,r),(8,[lathe([(.062,-.012),(.085,-.012),(.085,.012),(.062,.012)])],.008*kaba)):
         for f in fs:
             V,N,T=mk(f,q)
             if pid==8: V=V+(neck-P([0,-.005,0])).astype('f4')
@@ -102,21 +102,55 @@ def figur(hipy=.95,lean=(0,.0),kl=((-.11,.5,.02),(-.11,.1,.0)),kr=((.11,.5,.02),
     from scipy.spatial import cKDTree
     rng=np.random.default_rng(1);idx=rng.choice(len(V),min(9000,len(V)),False);S=V[idx];SN=N[idx]
     tr=cKDTree(S);d,j=tr.query(V+N*.09,k=6);ao=np.clip(d.mean(1)/.085,.0,1);ao=.25+.75*ao**1.0
-    V[:,1]+=.13
     return V,N,T,pp,ao.astype('f4')
-POZ={
- 'kos':dict(hipy=.93,lean=(0,.10),kl=((-.11,.62,.30),(-.11,.25,.12)),kr=((.11,.50,-.10),(.12,.27,-.42)),al=((-.30,1.16,-.18),(-.27,1.02,.06)),ar=((.31,1.2,.12),(.22,1.22,.36)),fr=.9,fl=-.1),
- 'sur':dict(hipy=.92,lean=(.0,.12),kl=((-.11,.50,.12),(-.11,.08,-.02)),kr=((.12,.56,.24),(.12,.17,.30)),al=((-.38,1.22,.04),(-.50,1.04,.16)),ar=((.36,1.18,-.12),(.44,.98,-.06)),fr=.1,head=(0,.03)),
- 'dur':dict(hipy=.82,lean=(0,.13),kl=((-.24,.47,.14),(-.27,.08,.0)),kr=((.24,.47,.14),(.27,.08,.0)),al=((-.40,1.08,.10),(-.56,.98,.26)),ar=((.40,1.08,.10),(.56,.98,.26))),
- 'hamle':dict(hipy=.76,lean=(.03,.18),kl=((-.16,.46,-.02),(-.18,.09,-.24)),kr=((.20,.52,.34),(.24,.10,.52)),al=((-.40,1.1,-.02),(-.6,1.05,.1)),ar=((.40,1.06,-.06),(.58,.94,-.14)),fr=.0,fl=.4),
- 'sut':dict(hipy=.93,lean=(-.06,-.02),kl=((-.11,.50,.08),(-.12,.08,.0)),kr=((.12,.68,.30),(.08,.52,.70)),al=((-.40,1.3,.12),(-.60,1.32,.30)),ar=((.34,1.16,-.18),(.48,1.02,-.32)),fr=-.5),
- 'kaleci':dict(hipy=.84,lean=(0,.12),kl=((-.22,.48,.14),(-.26,.08,.02)),kr=((.22,.48,.14),(.26,.08,.02)),al=((-.44,1.28,.10),(-.66,1.40,.22)),ar=((.44,1.28,.10),(.66,1.40,.22))),
- 'ucus':dict(hipy=.95,lean=(.16,.05),kl=((-.16,.52,.04),(-.24,.14,-.06)),kr=((.10,.62,.16),(.04,.30,.0)),al=((.10,1.78,.08),(.26,2.02,.12)),ar=((.48,1.62,.08),(.58,1.90,.12))),
- 'sevinc':dict(hipy=.95,lean=(0,-.05),kl=((-.12,.52,.05),(-.14,.08,.0)),kr=((.12,.52,.05),(.14,.08,.0)),al=((-.40,1.62,.02),(-.44,1.90,.02)),ar=((.40,1.62,.02),(.44,1.90,.02)),head=(0,-.02)),
-}
+
+def ik(h,f,a=.445,b=.425,on=1.):
+    """kalca ve ayak bilegi arasinda diz: one dogru bukulur"""
+    h,f=P(h,float),P(f,float); d=f-h; L=np.linalg.norm(d); M=a+b-.004
+    if L>M: f=h+d*M/L; d=f-h; L=M
+    n=d/L; x=(a*a-b*b+L*L)/(2*L); y=np.sqrt(max(0,a*a-x*x)); o=P([0,0,on])-n*(n[2]*on); o/=np.linalg.norm(o)+1e-9; return h+n*x+o*y,f
+def kol(sh,ust,dis,dirsek,yan):
+    """ust: kolun one(+)/arkaya acisi, dis: yana acilma, dirsek: bukulme"""
+    d=P([yan*np.sin(dis),-np.cos(ust)*np.cos(dis),np.sin(ust)*np.cos(dis)]); e=sh+d*.285; a=ust+dirsek
+    d2=P([yan*np.sin(dis)*.55,-np.cos(a)*np.cos(dis*.5),np.sin(a)*np.cos(dis*.5)]); d2/=np.linalg.norm(d2); return e,e+d2*.25
+def poz(hipy,lean,fl,fr,al,ar,tl=0.,tr=0.,head=(0,0),x0=0.):
+    hl,hr=P([-.11,hipy-.04,0]),P([.11,hipy-.04,0]); kl,fl=ik(hl,fl); kr,fr=ik(hr,fr); sh=P([lean[0],hipy+.5,lean[1]]); L=kol(sh+P([-.2,0,0]),*al,-1); R=kol(sh+P([.2,0,0]),*ar,1)
+    return dict(hipy=hipy,lean=lean,kl=(kl,fl),kr=(kr,fr),al=L,ar=R,fl=tl,fr=tr,head=head,taban=False)
+S=np.sin;C=np.cos;PI=np.pi
+def adim(p,on,arka,kal,dur=.40):
+    """p: 0-1; yerde one->arkaya, havada arkadan one"""
+    p%=1
+    if p<dur: u=p/dur; return on+(arka-on)*u,.085+.03*max(0,u-.75)*4,(.55*max(0,u-.7)/.3-.18*max(0,.2-u)/.2)
+    u=(p-dur)/(1-dur); e=u*u*(3-2*u); return arka+(on-arka)*e,.085+kal*S(PI*u**.80)**1.2+.03*(1-u),.55+.5*S(PI*u)-.75*u
+def kosu(p,on=.40,arka=-.46,kal=.44,lean=.20,h=.93,kolg=.95):
+    zl,yl,tl=adim(p,on,arka,kal);zr,yr,tr=adim(p+.5,on,arka,kal); a=C(2*PI*(p-.02))
+    return poz(h+.035*S(4*PI*p+.6),(.018*S(2*PI*p),lean),(-.09,yl,zl),(.09,yr,zr),(-kolg*a,.16,1.55+.25*a),(kolg*a,.16,1.55-.25*a),tl,tr,(0,.02))
+def yengec(p):   # onunde kal: dizler bukuk kisa adimlar
+    l,r=max(0,S(2*PI*p)),max(0,-S(2*PI*p)); return poz(.855-.02*abs(S(2*PI*p)),(.03*S(2*PI*p),.16),(-.20+.04*l,.085+.13*l,.02+.05*l),(.20-.04*r,.085+.13*r,.02+.05*r),(.30+.14*S(2*PI*p),.42,.85),(.30-.14*S(2*PI*p),.42,.85),.35*l,.35*r)
+def bekle(p):
+    s=S(2*PI*p); return poz(.88+.012*S(4*PI*p),(.035*s,.09),(-.17,.085,.03),(.17,.085,-.02),(.18+.08*s,.38,.55),(.18-.08*s,.38,.55),0,0,(.02*s,.01))
+def mixp(K,u):
+    u=np.clip(u,0,1)*(len(K)-1); i=min(int(u),len(K)-2); w=u-i; w=w*w*(3-2*w); f=lambda a,b: tuple(f(x,y) for x,y in zip(a,b)) if isinstance(a,tuple) else a*(1-w)+b*w; return poz(*[f(a,b) for a,b in zip(K[i],K[i+1])])
+SUT=[(.90,(0,.10),(-.10,.085,.10),(.10,.18,-.20),(-.5,.35,.9),(.6,.3,.9),0.,.4),
+     (.87,(-.06,-.02),(-.13,.085,.12),(.13,.52,-.56),(1.0,.85,.5),(-.9,.5,.6),0.,1.2),
+     (.89,(-.07,.02),(-.12,.085,.02),(.10,.11,.16),(.5,.9,.5),(-.3,.6,.6),0.,.25),
+     (.93,(-.05,-.04),(-.11,.10,-.06),(.02,.62,.72),(-.7,.7,.5),(.8,.6,.5),.25,-.5),
+     (.92,(-.02,.10),(-.11,.13,-.22),(.10,.25,.36),(-.3,.4,.9),(.4,.4,.9),.5,0.)]
+HAM=[(.82,(0,.16),(-.22,.085,.02),(.22,.085,.04),(.45,.7,.7),(.45,.7,.7),0.,0.),
+     (.70,(.02,.26),(-.18,.10,-.30),(.20,.14,.50),(-.5,.8,.6),(.9,.8,.5),.6,-.15),
+     (.60,(.05,.30),(-.20,.09,-.44),(.22,.085,.72),(-.9,.9,.4),(1.0,.9,.4),.9,-.05)]
+UCUS=[(.76,(0,.14),(-.24,.085,.05),(.22,.085,.05),(.6,.8,.7),(.6,.8,.7),0.,0.),
+      (.84,(.05,.08),(-.22,.085,.0),(.20,.12,-.05),(1.6,.5,.3),(1.8,.4,.3),.3,.5),
+      (.95,(.10,.03),(-.16,.16,-.16),(.10,.40,-.02),(2.75,.18,.12),(2.85,.16,.12),1.0,.8)]
+def KALECI(p): s=S(2*PI*p); return poz(.80+.03*abs(s),(.05*s,.15),(-.25,.085+.05*max(0,s),.03),(.25,.085+.05*max(0,-s),.03),(.55,.95,.75),(.55,.95,.75),0,0)
+def sevin(p): u=abs(S(PI*p)); return poz(.86+.07*u,(0,-.02),(-.14,.085+.02*u,.02-.10*u),(.14,.085+.02*u,.02-.02*u),(2.7+.25*S(2*PI*p),.45,.25),(2.7-.25*S(2*PI*p),.45,.25),.5*u,.5*u,(0,-.03))
+DIZI={'kos':(16,lambda i:kosu(i/16)),'sur':(16,lambda i:kosu(i/16,.27,-.30,.26,.15,.91,.62)),'dur':(12,lambda i:yengec(i/12)),'bekle':(12,lambda i:bekle(i/12)),'sut':(12,lambda i:mixp(SUT,i/11)),'hamle':(7,lambda i:mixp(HAM,i/6)),'ucus':(7,lambda i:mixp(UCUS,i/6)),'kaleci':(10,lambda i:KALECI(i/10)),'sevinc':(10,lambda i:sevin(i/10))}
+def _bir(a):
+    k,i,c=a; d=DIZI[k][1](i); V,N,T,pp,ao=figur(**d,kaba=c); return f"{k}{i}{'' if c==1 else 'u'}",V,N,T,pp,ao,float(d['hipy']),float(d['lean'][1])
 if __name__=='__main__':
+    from multiprocessing import Pool
     out={}
-    for k,a in POZ.items():
-        V,N,T,pp,ao=figur(**a); print(k,len(V),len(T)); 
-        out.update({k+'_V':V,k+'_N':N,k+'_T':T,k+'_P':pp,k+'_A':ao})
-    np.savez('mesh.npz',**out)
+    with Pool() as p:
+        for ad,V,N,T,pp,ao,h,l in p.imap(_bir,[(k,i,c) for c in (1.,2.0) for k in DIZI for i in range(DIZI[k][0])]):
+            out.update({ad+'_V':V,ad+'_N':N,ad+'_T':T,ad+'_P':pp,ad+'_A':ao,ad+'_H':np.array([h,l],'f4')})
+    np.savez('mesh.npz',**out); print(len(out)//6,'poz',V.shape,T.shape)
