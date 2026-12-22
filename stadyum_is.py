@@ -176,7 +176,7 @@ def dene(konu=''):
         import kesif; print(kesif.rapor(yukselen(),25)); return
     if konu.startswith('duy:'):      # ses kaydini yaziya doker: duy:ses-Puck.wav
         import base64; os.makedirs(F.CIKTI,exist_ok=True); w=os.path.join(F.CIKTI,'d.wav'); depo_al(konu[4:],w)
-        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce kayitta konusulani kelimesi kelimesine yaz. Sonra ayri satirda cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:'," / ".join("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]).split('\n'))); return
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce kayitta konusulani kelimesi kelimesine yaz; sayilari rakamla degil duydugun gibi YAZIYLA yaz (or. ellinci mi elli birinci mi, dikkatle dinle). Sonra ayri satirda cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:'," / ".join("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]).split('\n'))); return
     if konu.startswith('ham:'):      # kanallarin BUTUN son videolari, suzgecsiz: ham:<kanal,kanal>
         import kesif; kesif.KANAL=list(dict.fromkeys(kesif.KANAL+konu[4:].split(','))); L=[]; z=datetime.now(ZoneInfo('UTC'))
         for h in kesif.KANAL:

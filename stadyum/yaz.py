@@ -82,16 +82,17 @@ def denetle(v,yol,kartlar=None,komik=False):
 YAPI={'oyun':'1) sorun, sahnede yasanirken (soru kutusu "ust": "{ad}"), 2-3) dogru teknik, tusuyla, 4) ayni teknik gol ya da top kazandirirken, istersen 5) 4-5 kelimelik soru.',
 'uclu':'1) pozisyonu tanit (soru kutusu "ust": "{ad}"), 2) KOTU tercih sahnede oynanir ve basarisiz olur (damga "KÖTÜ" kirmizi), 3) AYNI pozisyon bastan, idare eder tercih (damga "İDARE EDER"), 4) AYNI pozisyon bastan, en iyi tercih ve gol (damga "EN İYİSİ" yesil), her birinde tusu goster, son bolumde 3-4 kelimelik soru. 2-3-4. bolumlerde kes:true ve ayni baslangic yerleri.',
 'komik':'KOMIK CANLANDIRMA, 4-5 bolum, TOPLAM 20-38 KELIME, tus ve ogretme YOK. 1) tanidik an (soru kutusu "ust": "{ad}"), 2-4) beklenti yukselir, sonra ters koseye yatiran sonuc; kisa, kuru, yetiskin mizahi; cocukca espri, hakaret, kufur yok, 5) kisa secmeli soru. Pozlar: "yikil" (eller basta), "diz" (diz coker), "sevinc", "yerde" (yatan kaleci), "hamle". Hayal kirikligi aninda yuz kamerasi kullan.',
+'meydan':'MEYDAN OKUMA, 5-6 bolum, TOPLAM 25-45 KELIME, tus ve ogretme YOK. Her bolum yeni ve bir oncekinden zor bir deneme: kes:true, damga "SEVİYE n" sonra "GOL" (ya da "KAÇTI"), her bolumde kamera ve sut yeri FARKLI. "skor" icine "say":true koy. Son bolum: tekrar ve izleyiciye tam cumleyle soru.',
 'kart':'1) merak uyandiran giris (soru kutusu "ust": "{ad}", kart YOK), 2) karti adini soyleyerek goster, tek cumlede neden iyi, 3) sahada o ozelligin tusuyla kullanimi (varsa ikinci kart ayni sekilde), 4) kime uygun degil ya da kisa soru.'}
 def yaz(konu,gecmis,yol,kartlar=None,oyuncular=None,etiket='FORUM SORUSU',tur=''):
-    ornek=open(os.path.join(KOK,'bolumler','bos-kale.json' if tur=='komik' else 'stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
+    ornek=open(os.path.join(KOK,'bolumler','bos-kale.json' if tur=='komik' else 'seviye-gol.json' if tur=='meydan' else 'stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
     kt='' if not kartlar else 'KARTLAR (ekranda gercek kart gorseli cikar; yalniz bunlar): '+'; '.join(f"{o['ad']} | {o.get('kart','')} | {o.get('reyting','')} | {o.get('mevki','')}" for o in oyuncular if o['ad'] in kartlar)+'\nBolume su alani ekle: "kart":[{"t":"@Oyuncuadi","bit":"son","ad":"listedeki ad aynen","yer":"orta"}] (iki kart yan yanaysa sol/sag). Kart ekrandayken cizim koyma; cumlede oyuncunun adini soyle.\n'
     p=TALIMAT.format(yapi=YAPI['kart' if kartlar else tur if tur in YAPI else 'oyun'].replace('{ad}',etiket),kartlar=kt,gecmis='; '.join(gecmis[-25:]) or '-',rehber=open(os.path.join(KOK,'REHBER.md')).read(),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
     for d in range(4):
         r=F.gemini_istek(F.model_sec('metin'),{"contents":ic,"generationConfig":{"responseMimeType":"application/json","temperature":.7 if d==0 else .3}})
         y="".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])
         try:
-            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar,tur=='komik')
+            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar,tur in ('komik','meydan'))
         except Exception as e: v=None; h=[f'JSON okunamadi: {e}']
         print('senaryo denemesi',d+1,'hata:',h,flush=True)
         if not h: return v

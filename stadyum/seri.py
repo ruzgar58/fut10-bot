@@ -5,16 +5,18 @@ import fut10 as F,kesif
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
-UST={'tek','duran','calim','kart','turk','oynanis'}
-# Kanalin kendi rakamlari (22 Aralik 2026): teknik videolari ortalama ~545, ucuz/pahali kadro videolari ~72 izlenme -> kadro ve SBC takvimden cikti.
-# 'esnek' gunu, kanalda o ana kadar en cok izlenen turden secilir (stadyum_is.olc).
-TAKVIM=[['tek','tek','tek','esnek','tek','komik','uclu'],['tek','tek','tek','esnek','oynanis','komik','uclu'],['tek','tek','tek','esnek','tek','komik','forum'],['tek','tek','tek','esnek','kart','komik','uclu']]
+UST={'tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
+# 22 Aralik 2026: kanal hep frikik/calim anlatiyordu. 31 kanalin 390 videosu suzgecsiz tarandi: meydan okuma, efsane gol, etkinlik/kart ve komik anlar
+# da cok izleniyor. Artik ayni hafta icinde her gun ayri tur; 'tek hareket' haftada en cok 1.
+TAKVIM=[['tek','etkinlik','meydan','turk','uclu','komik','kart'],['oynanis','totw','meydan','tek','dogruyanlis','komik','etkinlik'],
+        ['tek','kart','meydan','etkinlik','forum','komik','uclu'],['dizilis','totw','meydan','tek','turk','komik','wl']]
+MEYDAN=['seviye-gol']   # elle yazilmis hazir meydan okuma sahneleri
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
-TEK=['tek-frikik-falso','tek-top-cekme','tek-panenka','tek-makas','tek-frikik-fuze','tek-sahte-sut','tek-sert-sut','tek-yerden-plase','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
-HAZIR={'komik':KOMIK,'tek':TEK}
+TEK=['tek-top-cekme','tek-asirtma','tek-makas','tek-sert-sut','tek-sahte-sut','tek-panenka','tek-yerden-plase','tek-karsi-karsiya','tek-plase','tek-frikik-fuze','tek-yerden-sert','tek-frikik-falso']   # ayni aile art arda gelmez
+HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN}
 REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar); diger gunler yalniz saha panolarinda yazar
-AD={'tek':'TEK HAREKET','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+AD={'tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
@@ -65,6 +67,7 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None):
         tur='duran' if gun.weekday()<3 else 'calim'   # hazir sahneler bitti
     ek=sec(tur,gun,kullanilan)
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
+    if tur=='meydan': return f'KONU: {ek}\nBu bir MEYDAN OKUMA: ders degil, seyirlik. Gittikce zorlasan denemeler sahada oynanir. Tus, tavsiye, gercek oyuncu ya da kulup adi, rakamsal iddia YOK.',[],'meydan',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
     p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oynanis','forum','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
