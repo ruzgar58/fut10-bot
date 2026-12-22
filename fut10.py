@@ -627,14 +627,19 @@ def model_sec(tur):
     return (flash + lite + pro) or aday[:4]
 
 
+SON_MODEL = ""
+
+
 def gemini_istek(modeller, govde):
+    """govde sozluk ya da model adini alip sozluk donduren fonksiyon olabilir"""
     if isinstance(modeller, str):
         modeller = [modeller]
+    global SON_MODEL
     son = ""
     for model in modeller:
         for deneme in range(3):
             try:
-                r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde,
+                r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde(model) if callable(govde) else govde,
                                   headers={"x-goog-api-key": GEMINI_KEY}, timeout=150)
             except requests.exceptions.RequestException as e:
                 son = f"{model}: baglanti sorunu ({e.__class__.__name__})"
@@ -643,6 +648,7 @@ def gemini_istek(modeller, govde):
                 break  # zaman asiminda ayni modeli bekleme, siradakine gec
             if r.status_code == 200:
                 print("Gemini modeli:", model)
+                SON_MODEL = model
                 return r.json()
             son = f"{model}: {r.status_code} {r.text[:160]}"
             print(son)
@@ -660,6 +666,10 @@ def gemini_istek(modeller, govde):
                             print("  tekrar:", det["retryDelay"])
                 except Exception:
                     print("  ", r.text[160:600].replace("\n", " "))
+                bek = re.search(r'"retryDelay":\s*"(\d+)', r.text)
+                if callable(govde) and "PerDay" not in r.text and bek and int(bek.group(1)) <= 65 and deneme < 2:
+                    time.sleep(int(bek.group(1)) + 2)   # yalniz dakikalik sinir: ayni sesle devam etmek icin bekle
+                    continue
                 time.sleep(3)
                 break  # bu modelin kotasi dolu, beklemeden siradakini dene
             raise RuntimeError(f"Gemini hatasi {r.status_code}: {r.text[:300]}")
@@ -1008,19 +1018,26 @@ def ham_ses(b, hiz=24000):
     return b[: len(b) // 2 * 2], hiz
 
 
-def ses_uret(metin, ses_adi, dil="tr", tarz=""):
+def ses_uret(metin, ses_adi, dil="tr", tarz="", oncelik=""):
     """tarz: spikere nasil soyleyecegini anlatan not (sesli okunmaz)"""
     metin = okunus_duzelt(metin) if dil == "tr" else metin
-    if tarz:
-        metin = f"{tarz}\n\nTRANSCRIPT:\n{metin}"
     model = model_sec("tts")
-    govde = {
-        "contents": [{"parts": [{"text": metin}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": ses_adi}}},
-        },
-    }
+    if oncelik in model:
+        model = [oncelik] + [m for m in model if m != oncelik]
+
+    def govde(m):
+        # 3.8 ve sonrasi: metin aynen okunur, tarif ayri alanda. Oncekiler: tarif metnin basinda.
+        yeni = _surum(m) >= 3.5
+        duz = re.sub(r"\s*<[a-z ]+>\s*", " ", metin).strip()
+        if not tarz:
+            p = {"text": duz}
+        elif yeni:
+            p = {"text": metin, "speech_metadata": {"style": tarz}}
+        else:
+            p = {"text": f"Say in a {tarz} way: " + re.sub(r"<([a-z ]+)>", lambda k: "[" + k.group(1) + "s]", metin)}
+        return {"contents": [{"role": "user", "parts": [p]}],
+                "generationConfig": {"responseModalities": ["AUDIO"],
+                                     "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": ses_adi}}}}}
     r = gemini_istek(model, govde)
     parca = r["candidates"][0]["content"]["parts"][0]["inlineData"]
     hiz = int((re.findall(r"rate=(\d+)", parca.get("mimeType", "")) or [24000])[0])

@@ -3,17 +3,22 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER=("You are a real human football commentator with a great sense of humour, hosting a fast, fun football gaming Shorts channel for adults. Perform the TRANSCRIPT in {dil}, word for word. "
- "Sound spontaneous and alive, like talking to a friend during a match: big changes in pitch and pace, a smile in the voice, natural breaths, never flat, never like reading a text, no shouting distortion. This line: {duygu}. Speak only the transcript, never these notes.")
+SPIKER="lively, spontaneous live football commentator with a sense of humour, quick pace, big pitch changes, audible smile; {duygu}"
 DUYGU={'heyecan':'bursting with excitement, as if the goal is happening right now, voice rising','net':'quick, confident and playful, stressing the button names clearly','gulerek':'amused and teasing, barely holding back a laugh','kahkaha':'cracking up, letting out a short genuine laugh at the end','saskin':'stunned disbelief, voice jumping up','kuru':'dry deadpan humour, tired of it all, a tiny pause before the punchline','gergin':'hushed and tense, building suspense','isyan':'comic outrage, pleading and exasperated','merak':'warm and curious, chatting to the viewer','reklam':'friendly, upbeat and trustworthy'}
 def oku(v,i,ses_adi,sade=False):
-    """bolumu duygusuyla seslendirir; ses motoru tarifi kabul etmezse duz okur"""
+    """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
-    m=b['metin']+(' [laughs]' if dy=='kahkaha' and not sade else '')
     if not sade:
-        try: return F.ses_uret(m,ses_adi,dil,SPIKER.format(dil=DIL_AD[dil],duygu=DUYGU.get(dy,dy)))
+        m=b['metin']+(' <laugh>' if dy=='kahkaha' else '')
+        try:
+            pcm,hiz=F.ses_uret(m,ses_adi,dil,SPIKER.format(duygu=DUYGU.get(dy,dy)),v.get('_model','')); sn=len(pcm)/2/hiz; v['_model']=F.SON_MODEL
+            if sn<len(b['metin'].split())*.75+4.5: return pcm,hiz
+            print('tarif sesli okunmus olabilir',round(sn,1),'sn; duz okunuyor')
         except (KeyError,IndexError,AttributeError) as e: print('duygulu okuma olmadi, duz okunuyor',type(e).__name__)
-    return F.ses_uret(b['metin'],ses_adi,dil)
+        except RuntimeError as e:
+            if 'Gemini hatasi' not in str(e): raise
+            print('duygulu okuma kabul edilmedi, duz okunuyor',str(e)[:160])
+    return F.ses_uret(b['metin'],ses_adi,dil,'',v.get('_model',''))
 SORUN=[]   # son seslendirmede cozulemeyen okuma hatalari (bos = temiz)
 def dinle(v,d,ses_adi,tur=0):
     """Kayitlari yaziya doktururup metinle karsilastirir; yanlis okunan bolumu bir kez yeniden okutur."""
@@ -22,7 +27,7 @@ def dinle(v,d,ses_adi,tur=0):
     def ar(s):
         import unicodedata
         s=''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c)); s=re.sub('[إأآا]ل وان|ال ون','l1',re.sub('[إأآا]ر وان|ار ون','r1',s)); return re.sub(r'[^\w ]+',' ',s.replace('ة','ه').replace('ى','ي').replace('ـ',''))
-    gul=lambda s: re.sub(r'\[.*?\]|\(.*?\)|\b[ae]?h?(?:[hk][aeı]){2,}h?\b',' ',str(s),flags=re.I); n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',ar(s) if dil=='ar' else F._sade(gul(s))).split()
+    gul=lambda s: re.sub(r'<.*?>|\[.*?\]|\(.*?\)|\b[ae]?h?(?:[hk][aeı]){2,}h?\b',' ',str(s),flags=re.I); n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',ar(s) if dil=='ar' else F._sade(gul(s))).split()
     y=None; yeni=False
     for d_ in range(3):
       try:
@@ -50,7 +55,7 @@ def seslendir(yol, ses_adi="Puck"):
         kelime=len(b['metin'].split())
         for deneme in range(3):
             pcm,hiz=oku(v,i,ses_adi,sade=deneme==2); pcm=F.sessizlik_kirp(pcm); sn=len(pcm)/2/hiz
-            if kelime*.22<sn<kelime*.75+2.0: break     # yonerge okuma ya da eksik okuma varsa yeniden
+            if kelime*.22<sn<kelime*.75+2.6: break     # yonerge okuma ya da eksik okuma varsa yeniden
             print('sure supheli',i,round(sn,1),'sn',kelime,'kelime')
         F.wav_yaz(os.path.join(d,f's{i}.wav'),pcm,hiz); print('ses',i,round(sn,2))
     SORUN.clear(); dinle(v,d,ses_adi); return d
