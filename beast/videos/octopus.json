@@ -15,8 +15,8 @@
    "need": "a clearly visible live octopus, striking",
    "clip": [
     "m2",
-    21.5,
-    0.42
+    23.4,
+    0.45
    ]
   },
   {
@@ -27,9 +27,9 @@
    ],
    "need": "an octopus swimming or moving",
    "clip": [
-    "noaa",
-    32.4,
-    0.52
+    "prl",
+    50.6,
+    0.5
    ]
   },
   {
@@ -42,7 +42,7 @@
    "clip": [
     "ana",
     9,
-    0.36
+    0.27
    ]
   },
   {
@@ -94,7 +94,7 @@
    "clip": [
     "noaa",
     43,
-    0.68
+    0.63
    ]
   },
   {
@@ -120,7 +120,7 @@
    "clip": [
     "ana",
     24,
-    0.4
+    0.3
    ]
   },
   {
