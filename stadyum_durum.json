@@ -51,5 +51,32 @@
  },
  "konular": [
   "tek-frikik-falso"
- ]
+ ],
+ "ek_onay": {
+  "dosya": "ek.mp4",
+  "veri": {
+   "baslik": "FC 27 Klasiği: 90+3'te Boş Kaleye Kaçan Gol 😂",
+   "aciklama": "90+3'te kaleciyi geçtin, kale bomboş, vurdun... direk. Sonra rakip tek atakta golü atıyor. FC 27 oynayan herkesin yaşadığı o an. Bu maçtan sonra kolu mu fırlatırsın, bir maç daha mı oynarsın? Yorumlara yaz.",
+   "etiketler": [
+    "fc 27 komik",
+    "fc 27 komik anlar",
+    "fc27 komik goller",
+    "fc 27 boş kale",
+    "ultimate team komik",
+    "fc 27 türkçe",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "Every FC 27 Player Has Missed This 😂",
+     "description": "90+3, empty net. What would you do after this one?"
+    },
+    "ar": {
+     "title": "كل لاعب FC 27 أضاع هذه الكرة 😂",
+     "description": "الدقيقة 90+3 والمرمى فارغ. ماذا تفعل بعد هذه المباراة؟"
+    }
+   }
+  },
+  "gun_saat": "2026-12-23 21"
+ }
 }
