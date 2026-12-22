@@ -1,0 +1,328 @@
+{
+ "id": "tek-karsi-karsiya",
+ "baslik": "FC 27 Kaleciyle Karşı Karşıya Gol",
+ "aciklama": "Kaleciyle karşı karşıya kaldın. Daire, sonra yine Daire. Yerden, uzak köşeye bırak. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi hareketi istersin? Yorumlara yaz.",
+ "etiketler": [
+  "fc 27 yerden şut",
+  "fc27 tuşlar",
+  "fc 27 taktik",
+  "fc 27 şut",
+  "ultimate team",
+  "fc 27 türkçe",
+  "ea fc 27"
+ ],
+ "ust": [
+  "TEK HAREKET",
+  "YERDEN ŞUT"
+ ],
+ "pano": "BİRE BİR",
+ "cipler": [],
+ "skor": {
+  "dakika": 23,
+  "saniye": 12,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "skor_kal": true,
+ "adlar": {
+  "b10": "FORVET"
+ },
+ "vurgu": [],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Kaleciyle karşı karşıya kaldın.",
+   "yazi": "Kaleciyle karşı karşıya kaldın.",
+   "kes": true,
+   "sonra": 0.12,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      2.6,
+      18
+     ],
+     [
+      "son",
+      1.9500000000000002,
+      14.75
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.4
+     ],
+     [
+      "son",
+      0,
+      2.4
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      6.2,
+      15
+     ],
+     [
+      "son",
+      6.0,
+      10.5
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -8,
+      8.5
+     ],
+     [
+      "son",
+      -7,
+      7.5
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      -9.5,
+      24
+     ],
+     [
+      "son",
+      -9,
+      20
+     ]
+    ]
+   },
+   "poz": {},
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9.5,
+     "yuk": 3.7,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "kombo": [
+    {
+     "t": 0.1,
+     "tuslar": [
+      "DAİRE",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       -4.4,
+       -6
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "metin": "Daire, sonra yine Daire.",
+   "yazi": "Daire, sonra yine Daire.",
+   "sonra": 1.85,
+   "oyuncular": {
+    "b10": [
+     [
+      "son-1.7",
+      1.56,
+      11.5
+     ],
+     [
+      "son",
+      1.4300000000000002,
+      10.2
+     ]
+    ],
+    "gk": [
+     [
+      "son-1.6",
+      -0.22000000000000003,
+      2.4
+     ],
+     [
+      "son",
+      -2.64,
+      1.8
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      5.2,
+      8.5
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -6,
+      6.5
+     ]
+    ],
+    "b7": [
+     [
+      "son",
+      -8.5,
+      16
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "son-1.42",
+      "ucus"
+     ]
+    ]
+   },
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       -4.4,
+       -6
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.6",
+     "hedef": [
+      -4.4,
+      -2.2
+     ],
+     "sure": 0.42,
+     "son_yuk": 0.35,
+     "yuk": 0
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9.5,
+     "yuk": 3.7,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "kombo": [
+    {
+     "t": 0,
+     "tuslar": [
+      "DAİRE",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "tus": [
+    {
+     "t": 0.02,
+     "bit": "son",
+     "tuslar": [
+      "DAİRE",
+      "DAİRE"
+     ],
+     "basili": true,
+     "sol": [
+      0.5,
+      1
+     ],
+     "ad": "YERDEN ŞUT",
+     "alt": "Gücü ver, tekrar bas"
+    }
+   ],
+   "damga": [
+    {
+     "t": "son-1.18",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 520
+    }
+   ]
+  },
+  {
+   "metin": "Yerden, uzak köşeye bırak.",
+   "yazi": "Yerden, uzak köşeye bırak.",
+   "sonra": 0.55,
+   "oyuncular": {},
+   "top": [],
+   "kombo": [
+    {
+     "t": 0,
+     "tuslar": [
+      "DAİRE",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "oyun",
+     "uzak": 20,
+     "yuk": 9
+    }
+   ],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kaynak": [
+      -1.62,
+      -0.73
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       5.2,
+       2.9,
+       8.2
+      ],
+      "bak": [
+       -2.4200000000000004,
+       1.35,
+       0
+      ],
+      "fov": 0.92,
+      "odak": 10,
+      "bulanik": 0.02
+     }
+    }
+   ]
+  }
+ ],
+ "kadro_yok": true
+}

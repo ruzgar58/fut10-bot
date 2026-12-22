@@ -28,7 +28,7 @@ def yazi(t,f,col,golge=True,pad=30,stroke=0,sc=(0,0,0)):
     o[...,:3]=o[...,:3]*(1-k)+np.array(col,'f4')*k; o[...,3:]=np.maximum(o[...,3:],k*255); return o
 def levha(w,h,fill,r=22,cer=None,cw=4,al=235):
     s=2; im=Image.new('RGBA',((w+8)*s,(h+8)*s),(*fill,0)); ImageDraw.Draw(im).rounded_rectangle([4*s,4*s,(w+4)*s,(h+4)*s],r*s,fill=(*fill,al),outline=(*cer,255) if cer else None,width=cw*s); return im.resize((w+8,h+8),Image.LANCZOS)
-def tr_up(s): return s.replace('i','İ').replace('ı','I').upper()
+def tr_up(s): return s.replace('i','İ').replace('ı','I').upper() if DIL=='tr' else s.upper()
 def skor(gol):
     im=levha(520,84,KO,18,al=238); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,148,84],14,fill=(*Y,255)); d.text((78,46),'90+2',font=anton(44),fill=KO,anchor='mm')
     d.text((218,46),'SEN',font=mont(34,800),fill=BE,anchor='mm'); d.text((334,45),'2 - 1' if gol else '1 - 1',font=anton(50),fill=Y if gol else BE,anchor='mm'); d.text((452,46),'RAKİP',font=mont(34,800),fill=(170,182,196),anchor='mm'); return im
@@ -128,9 +128,9 @@ def kolpanel(tuslar,ad,alt,sol,sag,nabiz):
     im=KRG.copy(); im.alpha_composite(kol(tuslar,sol,sag,nabiz),(24,16)); d=ImageDraw.Draw(im); col=TUSR.get(tuslar[0],BE) if tuslar else BE
     s=92
     while anton(s).getlength(ad)>470: s-=2
-    d.text((470,118),ad,font=anton(s),fill=col,anchor='lm'); s=42
+    sg=DIL=='ar'; d.text((934 if sg else 470,118),ad,font=anton(s),fill=col,anchor='rm' if sg else 'lm'); s=42
     while mont(s,800).getlength(alt)>470: s-=1
-    d.text((472,206),alt,font=mont(s,800),fill=BE,anchor='lm'); return im
+    d.text((934 if sg else 472,206),alt,font=mont(s,800),fill=BE,anchor='rm' if sg else 'lm'); return im
 def baslik(sol,sag):
     f1,f2=anton(44),mont(34,800); a=f1.getlength(sol)+48; b=f2.getlength(sag)+56; im=levha(int(a+b),84,KO,18,al=238); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,8+a-8,84],14,fill=(*Y,255)); d.text((4+a/2,46),sol,font=f1,fill=KO,anchor='mm'); d.text((a+b/2,46),sag,font=f2,fill=BE,anchor='mm'); return im
 def cip(h,ad,durum):   # bos aktif dogru yanlis
@@ -148,12 +148,12 @@ def satirla(t,F,w):
     return o+[c]
 def soru(ust,yaz):
     F=mont(62,800); L_=satirla(yaz,F,800); h=150+len(L_)*78; im=Image.new('RGBA',(940,h+50)); d=ImageDraw.Draw(im); d.rounded_rectangle([6,6,934,h],36,fill=(246,249,251,250)); d.polygon([(120,h-4),(220,h-4),(130,h+44)],fill=(246,249,251,250))
-    d.rounded_rectangle([48,40,48+int(anton(40).getlength(ust))+44,104],14,fill=(*KO,255)); d.text((70,73),ust,font=anton(40),fill=Y,anchor='lm')
-    for i,x in enumerate(L_): d.text((50,160+i*78),x,font=F,fill=KO,anchor='lm')
+    uw=int(anton(40).getlength(ust))+44; ux=892-uw if DIL=='ar' else 48; d.rounded_rectangle([ux,40,ux+uw,104],14,fill=(*KO,255)); d.text((ux+uw/2,73),ust,font=anton(40),fill=Y,anchor='mm')
+    for i,x in enumerate(L_): d.text((890 if DIL=='ar' else 50,160+i*78),x,font=F,fill=KO,anchor='rm' if DIL=='ar' else 'lm')
     return im
 
 def tabela(st,sk):
-    im=levha(640,86,KO,16,al=240); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,150,86],12,fill=(*Y,255)); d.text((79,47),st,font=anton(42),fill=KO,anchor='mm'); d.rectangle([166,22,174,72],fill=(245,248,250)); d.text((262,47),'SEN',font=mont(36,800),fill=BE,anchor='mm'); d.text((384,46),sk,font=anton(50),fill=BE,anchor='mm'); d.text((522,47),'RAKİP',font=mont(36,800),fill=BE,anchor='mm'); d.rectangle([622,22,630,72],fill=(235,40,55)); return im
+    im=levha(640,86,KO,16,al=240); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,150,86],12,fill=(*Y,255)); d.text((79,47),st,font=anton(42),fill=KO,anchor='mm'); d.rectangle([166,22,174,72],fill=(245,248,250)); d.text((262,47),METIN[0],font=mont(36,800),fill=BE,anchor='mm'); d.text((384,46),sk,font=anton(50),fill=BE,anchor='mm'); d.text((522,47),METIN[1],font=mont(36,800),fill=BE,anchor='mm'); d.rectangle([622,22,630,72],fill=(235,40,55)); return im
 def oktepe(c):
     s=3; im=Image.new('RGBA',(64*s,50*s)); d=ImageDraw.Draw(im); d.polygon([(6*s,6*s),(58*s,6*s),(32*s,44*s)],fill=(*c,255),outline=(9,14,20,255),width=4*s); return im.resize((64,50),Image.LANCZOS)
 def radarzemin():
@@ -164,7 +164,7 @@ def radarzemin():
 def flas():
     y,x=np.mgrid[-40:41,-40:41]; r=np.hypot(x,y); a=np.clip(255*np.exp(-(r/7)**2)+90*np.exp(-(r/20)**2)+120*np.exp(-np.abs(y)/1.6)*np.exp(-(x/18.)**2),0,255); return np.dstack([np.full_like(a,250),np.full_like(a,252),np.full_like(a,255),a])
 def tekraretiket():
-    im=levha(236,76,KO,14,cer=Y,cw=4,al=245); d=ImageDraw.Draw(im); d.polygon([(28,24),(28,60),(50,42)],fill=Y); d.polygon([(50,24),(50,60),(72,42)],fill=Y); d.text((154,43),'TEKRAR',font=anton(44),fill=BE,anchor='mm'); return im
+    im=levha(236,76,KO,14,cer=Y,cw=4,al=245); d=ImageDraw.Draw(im); d.polygon([(28,24),(28,60),(50,42)],fill=Y); d.polygon([(50,24),(50,60),(72,42)],fill=Y); d.text((154,43),METIN[2],font=anton(44),fill=BE,anchor='mm'); return im
 def oyuncuplaka(no,ad,en):
     im=levha(270,96,KO,14,al=215); d=ImageDraw.Draw(im); d.rounded_rectangle([12,14,76,90],10,fill=(*Y,255)); d.text((44,51),no,font=anton(52),fill=KO,anchor='mm'); s=32
     while mont(s,800).getlength(ad)>172: s-=1
@@ -174,3 +174,31 @@ def kartresim(yol,L_):
     """kart gorselini boya getirir, arkasina golge koyar"""
     from PIL import ImageFilter
     k=Image.open(yol).convert('RGBA'); b=k.getbbox(); k=k.crop(b) if b else k; k=k.resize((L_,int(k.height*L_/k.width)),Image.LANCZOS); p=44; z=Image.new('RGBA',(k.width+2*p,k.height+2*p),(0,0,0,0)); g=Image.new('RGBA',z.size,(0,0,0,0)); g.paste((0,0,0,190),(p,p+12),k.split()[3]); z.alpha_composite(g.filter(ImageFilter.GaussianBlur(16))); z.alpha_composite(k,(p,p)); return z
+
+OKLU={'RS>v':('R',.7,.7),'RS<v':('R',-.7,.7),'RS>':('R',1,0),'RS<':('R',-1,0),'RSv':('R',0,1),'RS^':('R',0,-1),'RS.':('R',0,0),'LS^':('L',0,-1),'LS<':('L',-1,0),'LS>':('L',1,0)}
+def _analog(harf,dx,dy):
+    s=2; im=Image.new('RGBA',(180*s,96*s),(0,0,0,0)); d=ImageDraw.Draw(im); K_=(16,22,30); c=(48*s,48*s); d.ellipse([c[0]-44*s,c[1]-44*s,c[0]+44*s,c[1]+44*s],fill=K_); d.text(c,harf,font=mont(50*s,900),fill=(250,251,252),anchor='mm')
+    q=np.array([136*s,48*s],float)
+    if not(dx or dy): d.ellipse([q[0]-12*s,q[1]-12*s,q[0]+12*s,q[1]+12*s],fill=(24,150,90)); return im.resize((180,96),Image.LANCZOS)
+    v=np.array([dx,dy],float); v/=np.linalg.norm(v); n=np.array([-v[1],v[0]]); G_=(24,150,90); d.line([tuple(q-v*34*s),tuple(q+v*8*s)],fill=G_,width=17*s); d.polygon([tuple(q+v*38*s),tuple(q+v*4*s+n*27*s),tuple(q+v*4*s-n*27*s)],fill=G_); return im.resize((180,96),Image.LANCZOS)
+def kombores(tuslar):
+    """ustte buyuk tus dizisi: beyaz hap icinde L1 + R1 + (daire)"""
+    F=anton(96); RK={'DAİRE':(232,58,66),'ÇARPI':(74,120,232),'KARE':(224,92,170),'ÜÇGEN':(28,176,120)}; g=[]
+    for i,t in enumerate(tuslar):
+        if i: g.append(('+',58))
+        g.append((t,180 if t in OKLU else 96 if t in RK else int(F.getlength(t))+16))
+    w=sum(x for _,x in g)+18*(len(g)-1)+96; im=Image.new('RGBA',(w+30,190),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle([12,18,w+18,182],58,fill=(0,0,0,110)); d.rounded_rectangle([8,8,w+14,170],56,fill=(250,251,252,255)); x=8+51; y=89
+    for t,k in g:
+        c=x+k/2
+        if t in OKLU:
+            im.alpha_composite(_analog(*OKLU[t]),(int(c-90),int(y-48)))
+        elif t=='+': d.text((c,y-4),'+',font=mont(74,900),fill=(120,130,140),anchor='mm')
+        elif t in RK:
+            q=RK[t]; e=40
+            if t=='DAİRE': d.ellipse([c-e,y-e,c+e,y+e],outline=q,width=15)
+            elif t=='KARE': d.rounded_rectangle([c-e+3,y-e+3,c+e-3,y+e-3],6,outline=q,width=14)
+            elif t=='ÇARPI': [d.line([(c-e+4,y-s_*(e-4)),(c+e-4,y+s_*(e-4))],fill=q,width=16) for s_ in(1,-1)]
+            else: d.polygon([(c,y-e),(c+e+3,y+e-6),(c-e-3,y+e-6)],outline=q,width=14)
+        else: d.text((c,y),t,font=F,fill=(16,22,30),anchor='mm')
+        x+=k+18
+    return im

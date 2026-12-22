@@ -2,7 +2,7 @@
 import sys,os,json,subprocess,time
 KOK=os.path.dirname(os.path.abspath(__file__))
 def uret(yol,cikti,reklam=None,is_=None):
-    v=json.load(open(yol)); ort={**os.environ,'PANO':v.get('pano','KARAR ANI')}; tmp=cikti+'.parca'; os.makedirs(tmp,exist_ok=True)
+    v=json.load(open(yol)); ort={**os.environ,'PANO':v.get('pano','KARAR ANI'),'DIL':v.get('dil','tr')}; tmp=cikti+'.parca'; os.makedirs(tmp,exist_ok=True)
     py=lambda *a: [sys.executable,os.path.join(KOK,'oynat.py'),*a]
     N=int(subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from oynat import Film;print(Film({yol!r}).N)"],env=ort,capture_output=True,text=True,check=True).stdout.split()[-1])
     subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from seskur import *;karistir(Film({yol!r}),{tmp+'/mix.wav'!r})"],env=ort,check=True)

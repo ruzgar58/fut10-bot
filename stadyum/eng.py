@@ -5,9 +5,29 @@ KOK=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(KOK,'..','fonts'
 if not os.path.isdir(FD): FD='/home/claude/fut10-bot/fonts/'
 for _a,_b in (('r.so','gcc -O3 -march=native -ffast-math -w -shared -fPIC r.c -o r.so -lm'.split()),):
     if not os.path.exists(os.path.join(KOK,_a)): subprocess.run(_b,cwd=KOK,check=True)
-def anton(s): return ImageFont.truetype(FD+'Anton-Regular.ttf',s)
+DIL=os.environ.get('DIL','tr'); METIN={'tr':('SEN','RAKİP','TEKRAR'),'en':('YOU','RIVAL','REPLAY'),'ar':('أنت','الخصم','إعادة')}[DIL]
+class ArFont(ImageFont.FreeTypeFont):
+    """Arapca yaziyi sagdan sola, Latin harf ve rakami kanalin kendi fontuyla cizer"""
+    lat=None
+    def _s(s,t,k):
+        if any('\u0600'<=c<='\u06ff' for c in str(t)): k['direction']='rtl'; return super()
+        return s.lat
+    def getbbox(s,t,*a,**k): return s._s(t,k).getbbox(t,*a,**k)
+    def getlength(s,t,*a,**k): return s._s(t,k).getlength(t,*a,**k)
+    def getmask2(s,t,*a,**k):
+        a=list(a)
+        if len(a)>1: a[1]='rtl' if any('\u0600'<=c<='\u06ff' for c in str(t)) else None
+        q=s._s(t,k)
+        if len(a)>1: k.pop('direction',None)
+        return q.getmask2(t,*a,**k)
+def _ar(ad,s,lat,kat):
+    f=ArFont(os.path.join(KOK,'fontar',ad),int(s*kat)); f.lat=lat; return f
+if DIL=='ar':
+    from PIL import features; assert features.check('raqm'),'Arapca yazi destegi (raqm/fribidi) yok'
+def anton(s):
+    f=ImageFont.truetype(FD+'Anton-Regular.ttf',s); return _ar('Lalezar-Regular.ttf',s,f,1.12) if DIL=='ar' else f
 def mont(s,w=800):
-    f=ImageFont.truetype(FD+'Montserrat.ttf',s); f.set_variation_by_axes([w]); return f
+    f=ImageFont.truetype(FD+'Montserrat.ttf',s); f.set_variation_by_axes([w]); return _ar('Tajawal-Black.ttf',s,f,1.14) if DIL=='ar' else f
 L=C.CDLL(os.path.join(KOK,'r.so')); fp=C.POINTER(C.c_float); K=[]
 def ap(a,t=C.c_float): K.append(a); return a.ctypes.data_as(C.POINTER(t))
 class Inst(C.Structure): _fields_=[('mesh',C.c_int),('num',C.c_int),('M',C.c_float*9),('pos',C.c_float*3),('scale',C.c_float),('pal',C.c_float*27),('glow',C.c_float*3),('mat',C.c_float),('numy',C.c_float),('halka',C.c_float),('doku',C.c_int),('kes',C.c_int)]

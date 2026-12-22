@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -q pillow requests numpy scipy scikit-image opencv-python-headless
+      - run: ldconfig -p | grep -q libfribidi || (sudo apt-get update -qq && sudo apt-get install -y -qq libfribidi0)
       - run: python stadyum_is.py "$ISLEM" "$KONU"
         env:
           ISLEM: ${{ github.event.inputs.islem }}
@@ -30,4 +31,6 @@ jobs:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_REFRESH_TOKEN_EN: ${{ secrets.YT_REFRESH_TOKEN_EN }}
+          YT_REFRESH_TOKEN_AR: ${{ secrets.YT_REFRESH_TOKEN_AR }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
