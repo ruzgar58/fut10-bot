@@ -1,11 +1,12 @@
 import os,re,subprocess,requests,json
 K=os.path.dirname(os.path.abspath(__file__)); O=K+"/out"; os.makedirs(O,exist_ok=True); k=os.environ.get("PIXABAY_API_KEY","").strip(); print("anahtar var mi",bool(k)); S={}
-for q in ("octopus","octopus swimming","octopus tentacles","red blood cells","blue liquid ink"):
-    r=requests.get("https://pixabay.com/api/videos/",params={"key":k,"q":q,"per_page":40,"safesearch":"true"},timeout=60)
+for q in ("octopus","cephalopod","octopus sea","octopus aquarium","octopus diving","octopus underwater","squid","tentacle","heart beating animation","blue blood","underwater reef","deep ocean dark"):
+    r=requests.get("https://pixabay.com/api/videos/",params={"key":k,"q":q,"per_page":200,"safesearch":"true"},timeout=60)
     if r.status_code!=200: print(q,r.status_code,r.text[:120].replace(k,"***") if k else r.text[:120]); continue
     H=r.json()["hits"]; print(q,r.json()["totalHits"]); n=0
     for h in H:
-        if h["id"] in S or ("octopus" in q and "octopus" not in h["tags"].lower()) or n>=(30 if q=="octopus" else 6): continue
+        
+        if h["id"] in S or h.get("isAiGenerated") or re.search("ai.gen|fantasy|cartoon|3d",h["tags"].lower()) or h["user"] in ("Solarselle77","TonyDias7","FriedeDia","Engin_Akyurt","jodywhiteley","tmeier1964","StefWithAnF") or (("octopus" in q or q in ("cephalopod","tentacle")) and "octopus" not in h["tags"].lower()) or n>=(30 if "octopus" in q else 4): continue
         S[h["id"]]=h; n+=1
 J={}; i=0; os.makedirs("/tmp/p",exist_ok=True)
 for id,h in S.items():
