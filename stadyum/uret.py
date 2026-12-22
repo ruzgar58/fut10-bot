@@ -14,5 +14,15 @@ def uret(yol,cikti,reklam=None,is_=None):
     a=ff+['-f','concat','-safe','0','-i',tmp+'/l.txt','-i',tmp+'/mix.wav']; ln='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'
     if reklam: a+=['-i',reklam,'-filter_complex',f'[1:a]{ln}[a0];[2:a]aresample=48000,aformat=channel_layouts=stereo[a1];[a0]aformat=channel_layouts=stereo[a2];[0:v][a2][2:v][a1]concat=n=2:v=1:a=1[v][a]','-map','[v]','-map','[a]']
     else: a+=['-map','0:v','-map','1:a','-af',ln,'-shortest']
-    subprocess.run(a+kod+[cikti],check=True); return cikti
+    subprocess.run(a+kod+[cikti],check=True); senkron(yol,cikti); return cikti
+def senkron(yol,cikti):
+    """bitmis videodaki konusmayi goruntunun zaman cizgisiyle karsilastirir; kayma varsa video verilmez"""
+    import numpy as np; sys.path.insert(0,KOK); from oynat import Film; from scipy.signal import resample_poly,correlate
+    f=Film(yol); R=16000; v=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',cikti,'-ac','1','-ar',str(R),'-f','s16le','-'],capture_output=True,check=True).stdout,'<i2').astype('f4')/32768; K=[]
+    for i,s in enumerate(f.ses):
+        if not s: continue
+        x=resample_poly(s[0],R,s[1]); a=int(f.S[i]*R); o=min(a,4800); w=v[a-o:a+len(x)+4800]; K.append(round(float(np.argmax(correlate(w,x,'valid',method='fft'))-o)/R*1000,1))
+    g=[float(subprocess.run(['ffprobe','-v','error','-select_streams',k,'-show_entries','stream=duration','-of','csv=p=0',cikti],capture_output=True,text=True).stdout.strip().strip(',')) for k in ('v','a')]
+    print('ses kaymasi (ms)',K,'goruntu/ses suresi',g,flush=True)
+    if max(map(abs,K),default=0)>45 or abs(g[0]-g[1])>.12: raise RuntimeError(f'ses kaymasi bulundu: {K} {g}')
 if __name__=='__main__': uret(*sys.argv[1:4])

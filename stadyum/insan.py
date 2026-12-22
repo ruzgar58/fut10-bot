@@ -79,8 +79,8 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None):
     if ad not in('ucus','sevinc','kos','sur') or alt<-.02: P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc') else alt
     M_=np.zeros((22,12),'f4'); T=P-np.einsum('kij,kj->ki',D,BP); M_.reshape(22,3,4)[:,:,:3]=D; M_.reshape(22,3,4)[:,:,3]=T; return M_
 # --- kisi listesi: kafa, govde, forma ---
-BIZ=dict(ust='f3f5f7',kol='f3f5f7',serit='12305c',sort='12305c',corap='f3f5f7',yazi='12305c',syazi='f3f5f7',sponsor='futjeton.net'); RAK=dict(ust='b80f1d',kol='b80f1d',serit='2e060c',gecis='5d0710',sort='b80f1d',corap='b80f1d',yazi='ffffff',sponsor='RAKIP',kontur='2e060c')
-KAL=dict(ust='f2a20f',kol='f2a20f',serit='1a1408',sort='1a1408',corap='f2a20f',yazi='1a1408',syazi='f2a20f',sponsor='futjeton.net'); KAL2=dict(ust='18a058',kol='18a058',serit='07150d',sort='07150d',corap='18a058',yazi='ffffff',sponsor='RAKIP'); HAK=dict(ust='1b1d22',kol='1b1d22',serit='d9e021',sort='15171b',corap='1b1d22',yazi='d9e021',sponsor='')
+BIZ=dict(ust='f3f5f7',kol='f3f5f7',serit='12305c',sort='12305c',corap='f3f5f7',yazi='12305c',syazi='f3f5f7',sponsor='futjeton.net'); RAK=dict(ust='b80f1d',kol='b80f1d',serit='2e060c',gecis='5d0710',sort='b80f1d',corap='b80f1d',yazi='ffffff',sponsor='RAKİP',kontur='2e060c')
+KAL=dict(ust='f2a20f',kol='f2a20f',serit='1a1408',sort='1a1408',corap='f2a20f',yazi='1a1408',syazi='f2a20f',sponsor='futjeton.net'); KAL2=dict(ust='18a058',kol='18a058',serit='07150d',sort='07150d',corap='18a058',yazi='ffffff',sponsor='RAKİP'); HAK=dict(ust='1b1d22',kol='1b1d22',serit='d9e021',sort='15171b',corap='1b1d22',yazi='d9e021',sponsor='')
 KR=['f2f2f2','ff5a1f','c8f02a','16181c','28b4f0','ffd23a']; KISI={}
 for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(0,6,1,13,4,11,7,14,9))): KISI['b'+n]=(h,i%2,BIZ,n,KR[i%6],.985+.012*((i*5)%6-2))
 for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(8,1,5,12,15,4,3,10,2))): KISI['k'+n]=(h,(i+1)%2,RAK,n,KR[(i+2)%6],.985+.012*((i*7+3)%6-2))

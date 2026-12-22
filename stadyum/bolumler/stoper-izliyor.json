@@ -160,6 +160,15 @@
    },
    "kamera": [
     {
+     "tip": "yuz",
+     "kim": "k9",
+     "aci": 2.15,
+     "uzak": 7.8,
+     "yuk": 2.2,
+     "by": 2.1
+    },
+    {
+     "t": "@Stoperim-.05",
      "tip": "oyun",
      "uzak": 29,
      "yuk": 16
@@ -669,6 +678,15 @@
    ],
    "kamera": [
     {
+     "tip": "yuz",
+     "kim": "b5",
+     "aci": 0.35,
+     "uzak": 6.4,
+     "yuk": 2.0,
+     "by": 1.9
+    },
+    {
+     "t": "@Bir-.08",
      "tip": "genis",
      "kim": [
       "k9",
@@ -875,6 +893,15 @@
      "yon": 1,
      "egim": 42,
      "kale": true
+    },
+    {
+     "t": "@Koşma-.05",
+     "tip": "yuz",
+     "kim": "b4",
+     "aci": -0.55,
+     "uzak": 6.6,
+     "yuk": 2.1,
+     "by": 0.9
     }
    ],
    "cip": [
