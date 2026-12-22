@@ -5,10 +5,14 @@ import fut10 as F
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
-UST={'duran','calim','kart','turk','oynanis'}
-TAKVIM=[['calim','duran','uclu','totw','turk','komik','duran'],['kart','calim','uclu','oynanis','turk','komik','etkinlik'],['duran','oynanis','uclu','kart','wl','komik','sbc'],['calim','duran','uclu','dizilis','forum','komik','kart']]
+UST={'tek','duran','calim','kart','turk','oynanis'}
+TAKVIM=[['tek','duran','uclu','tek','turk','komik','dizilis'],['tek','calim','uclu','tek','kart','komik','etkinlik'],['tek','oynanis','uclu','tek','wl','komik','sbc'],['tek','forum','uclu','tek','totw','komik','turk']]
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
-AD={'komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+# elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
+TEK=['tek-frikik-falso','tek-sert-sut','tek-yerden-plase','tek-panenka','tek-frikik-fuze','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
+HAZIR={'komik':KOMIK,'tek':TEK}
+REKLAM_GUN=(1,4,6)   # futjeton.net reklami yalniz sali, cuma, pazar yayinlarina eklenir
+AD={'tek':'TEK HAREKET','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
@@ -45,7 +49,12 @@ def sec(tur,gun,kullanilan):
     return k[0] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
 def arastir(tur,gun,gecmis,kullanilan=()):
     """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
-    kullanilan=list(kullanilan); ek=sec(tur,gun,kullanilan)
+    kullanilan=list(kullanilan)
+    if tur=='tek':
+        k=next((x for x in TEK if x not in kullanilan),None)
+        if k: return '',[],'tek',k
+        tur='duran' if gun.weekday()<3 else 'calim'   # hazir sahneler bitti
+    ek=sec(tur,gun,kullanilan)
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
     p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}

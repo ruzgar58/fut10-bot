@@ -1,0 +1,323 @@
+{
+ "id": "tek-asirtma",
+ "baslik": "FC 27 Aşırtma Golü Nasıl Atılır",
+ "aciklama": "Kaleci çıktı mı, üstünden aşır. L1 ve Daire. Kaleci çıkmadıysa sakın deneme. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi hareketi istersin? Yorumlara yaz.",
+ "etiketler": [
+  "fc 27 aşirtma",
+  "fc27 tuşlar",
+  "fc 27 taktik",
+  "fc 27 şut",
+  "ultimate team",
+  "fc 27 türkçe",
+  "ea fc 27"
+ ],
+ "ust": [
+  "TEK HAREKET",
+  "AŞIRTMA"
+ ],
+ "pano": "AŞIRTMA",
+ "cipler": [],
+ "skor": {
+  "dakika": 23,
+  "saniye": 12,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "skor_kal": true,
+ "adlar": {
+  "b10": "FORVET"
+ },
+ "vurgu": [],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Kaleci çıktı mı, üstünden aşır.",
+   "yazi": "Kaleci çıktı mı, üstünden aşır.",
+   "kes": true,
+   "sonra": 0.12,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      1.2,
+      25
+     ],
+     [
+      "son",
+      0.8999999999999999,
+      21.25
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0.6,
+      9.5
+     ],
+     [
+      "son",
+      0.6,
+      9.5
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      4.8,
+      22
+     ],
+     [
+      "son",
+      4.6,
+      16.5
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -8,
+      14.5
+     ],
+     [
+      "son",
+      -7,
+      13.5
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      -9.5,
+      24
+     ],
+     [
+      "son",
+      -9,
+      20
+     ]
+    ]
+   },
+   "poz": {},
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9.5,
+     "yuk": 3.7,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "kombo": [
+    {
+     "t": 0.1,
+     "tuslar": [
+      "L1",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       0.8,
+       -6
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "metin": "L1 ve Daire.",
+   "yazi": "L1 ve Daire.",
+   "sonra": 1.85,
+   "oyuncular": {
+    "b10": [
+     [
+      "son-1.7",
+      0.72,
+      17.5
+     ],
+     [
+      "son",
+      0.66,
+      16.2
+     ]
+    ],
+    "gk": [
+     [
+      "son-1.6",
+      0.64,
+      9.5
+     ],
+     [
+      "son",
+      0.0,
+      1.8
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      3.8,
+      14.5
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -6,
+      12.5
+     ]
+    ],
+    "b7": [
+     [
+      "son",
+      -8.5,
+      16
+     ]
+    ]
+   },
+   "poz": {
+    "gk": []
+   },
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       0.8,
+       -6
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.6",
+     "hedef": [
+      0.8,
+      -2.2
+     ],
+     "sure": 0.85,
+     "son_yuk": 1.4,
+     "yuk": 3.6
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9.5,
+     "yuk": 3.7,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "kombo": [
+    {
+     "t": 0,
+     "tuslar": [
+      "L1",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "tus": [
+    {
+     "t": 0.02,
+     "bit": "son",
+     "tuslar": [
+      "L1",
+      "DAİRE"
+     ],
+     "basili": true,
+     "sol": [
+      0.5,
+      1
+     ],
+     "ad": "AŞIRTMA",
+     "alt": "Kaleci çıkınca"
+    }
+   ],
+   "damga": [
+    {
+     "t": "son-0.75",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 520
+    }
+   ]
+  },
+  {
+   "metin": "Kaleci çıkmadıysa sakın deneme.",
+   "yazi": "Kaleci çıkmadıysa sakın deneme.",
+   "sonra": 0.55,
+   "oyuncular": {},
+   "top": [],
+   "kombo": [
+    {
+     "t": 0,
+     "tuslar": [
+      "L1",
+      "DAİRE"
+     ],
+     "bit": "son"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "oyun",
+     "uzak": 20,
+     "yuk": 9
+    }
+   ],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kaynak": [
+      -1.7,
+      -0.45
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       17,
+       3.6,
+       14
+      ],
+      "bak": [
+       0,
+       2.8,
+       9.5
+      ],
+      "fov": 1.2,
+      "odak": 13,
+      "bulanik": 0.02
+     }
+    }
+   ]
+  }
+ ],
+ "kadro_yok": true
+}

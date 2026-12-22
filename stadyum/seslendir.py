@@ -5,23 +5,27 @@ import fut10 as F
 def dinle(v,d,ses_adi):
     """Kayitlari yaziya doktururup metinle karsilastirir; yanlis okunan bolumu bir kez yeniden okutur."""
     import base64,re,difflib
-    n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',F._sade(s)).split()
+    dil=v.get('dil','tr'); DA={'tr':'Turkce','en':'Ingilizce','ar':'Arapca'}[dil]
+    def ar(s):
+        import unicodedata
+        s=''.join(c for c in unicodedata.normalize('NFKD',str(s).lower()) if not unicodedata.combining(c)); s=re.sub('[إأآا]ل وان|ال ون','l1',re.sub('[إأآا]ر وان|ار ون','r1',s)); return re.sub(r'[^\w ]+',' ',s.replace('ة','ه').replace('ى','ي').replace('ـ',''))
+    n=lambda s: re.sub(r'\b(l|r) ?([123])\b',r'\1\2',ar(s) if dil=='ar' else F._sade(s)).split()
     try:
-        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} Turkce ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Yalniz JSON dizi: [\"kayit 1\",...]"}]
+        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme. Yalniz JSON dizi: [\"kayit 1\",...]"}]
         for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); assert len(y)==len(v['bolumler'])
     except Exception as e: print('ses dinleme atlandi:',str(e)[:120]); return
     for i,b in enumerate(v['bolumler']):
         o=difflib.SequenceMatcher(None,n(b['metin']),n(str(y[i]))).ratio(); print('ses',i,'uyum',round(o,2),'' if o>.7 else '| duyulan: '+str(y[i])[:160])
         if o<.6:
-            try: pcm,hiz=F.ses_uret(b['metin'],ses_adi); F.wav_yaz(os.path.join(d,f's{i}.wav'),F.sessizlik_kirp(pcm),hiz); print('  yeniden okundu')
+            try: pcm,hiz=F.ses_uret(b['metin'],ses_adi,v.get('dil','tr')); F.wav_yaz(os.path.join(d,f's{i}.wav'),F.sessizlik_kirp(pcm),hiz); print('  yeniden okundu')
             except Exception as e: print('  yeniden okunamadi',str(e)[:80])
 def seslendir(yol, ses_adi="Puck"):
     v=json.load(open(yol)); d=os.path.join(KOK,'ses',v['id']); os.makedirs(d,exist_ok=True)
     for i,b in enumerate(v['bolumler']):
         kelime=len(b['metin'].split())
         for deneme in range(3):
-            pcm,hiz=F.ses_uret(b['metin'],ses_adi); pcm=F.sessizlik_kirp(pcm); sn=len(pcm)/2/hiz
+            pcm,hiz=F.ses_uret(b['metin'],ses_adi,v.get('dil','tr')); pcm=F.sessizlik_kirp(pcm); sn=len(pcm)/2/hiz
             if kelime*.22<sn<kelime*.75+1.2: break     # yonerge okuma ya da eksik okuma varsa yeniden
             print('sure supheli',i,round(sn,1),'sn',kelime,'kelime')
         F.wav_yaz(os.path.join(d,f's{i}.wav'),pcm,hiz); print('ses',i,round(sn,2))

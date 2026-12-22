@@ -304,11 +304,14 @@ def seri_adimi(d, simdi):
     return dk < 690
 
 
-def ek_sil():
+def ek_sil(dil=""):
     with open(STADYUM_DURUM, encoding="utf-8") as f:
         s = json.load(f)
-    s["ek_onay"] = None
-    s["planli"] = []
+    if dil in ("en", "ar"):
+        s[dil + "_onay"] = None
+    else:
+        s["ek_onay"] = None
+        s["planli"] = [p for p in s.get("planli") or [] if p.get("konu", "").count(":") == 3]
     with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
     mesaj("Ek video silindi, yuklenmeyecek.")
@@ -343,13 +346,14 @@ def stadyum_bekleyen():
     except Exception:
         return
     simdi = tr_simdi().strftime("%Y-%m-%d %H")
-    ek = s.get("ek_onay") or {}
-    if ek.get("gun_saat") and not ek.get("basladi") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
-        ek["basladi"] = True
-        with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
-            json.dump(s, f, ensure_ascii=False, indent=1)
-        stadyum_baslat("yukle", "ek_onay")
-        return
+    for yuva in ("ek_onay", "en_onay", "ar_onay"):
+        ek = s.get(yuva) or {}
+        if ek.get("gun_saat") and not ek.get("basladi") and simdi >= ek["gun_saat"] and simdi[:10] == ek["gun_saat"][:10]:
+            ek["basladi"] = True
+            with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+                json.dump(s, f, ensure_ascii=False, indent=1)
+            stadyum_baslat("yukle", yuva)
+            return
     for p in list(s.get("planli") or []):
         if time.time() >= float(p.get("sonra", 0)):
             s["planli"].remove(p)
@@ -451,7 +455,7 @@ def komutlari_isle(d):
                 d["kuyruk"].append({"tur": "tanitim"})
             mesaj("futjeton.net tanitim videosu hazirlanacak, taslak olarak buraya gelecek.")
         elif kelime == "ek":
-            ek_sil()
+            ek_sil((alt.split() or [""])[-1])
         elif kelime == "ozel":
             alt2 = alt.split(None, 1)[1].strip() if len(alt.split(None, 1)) > 1 else ""
             if alt2 in ("onayla", "onay", "evet", "yukle"):
@@ -982,8 +986,8 @@ def ham_ses(b, hiz=24000):
     return b[: len(b) // 2 * 2], hiz
 
 
-def ses_uret(metin, ses_adi):
-    metin = okunus_duzelt(metin)
+def ses_uret(metin, ses_adi, dil="tr"):
+    metin = okunus_duzelt(metin) if dil == "tr" else metin
     model = model_sec("tts")
     govde = {
         "contents": [{"parts": [{"text": metin}]}],
@@ -3966,7 +3970,7 @@ def video_yap(veri, ses_adi, yol, sahte=False):
     p.stdin.close()
     if p.wait() != 0:
         raise RuntimeError("ffmpeg video birlestirme hatasi")
-    if not sahte and not veri.get("_reklam"):
+    if not sahte and not veri.get("_reklam") and tr_simdi().weekday() in (1, 4, 6):  # reklam haftada 3 gun: sali, cuma, pazar
         toplam += reklam_ekle(yol, ses_adi)
     return toplam
 
@@ -4026,9 +4030,14 @@ def reklam_ekle(yol, ses_adi):
 # =====================================================================
 # YouTube
 # =====================================================================
-def yt_token():
+def yt_izin(dil="tr"):
+    """Kanalin izin anahtari: Turkce ana kanal, Ingilizce ve Arapca kanallar ayri."""
+    return YT_REFRESH if dil == "tr" else os.environ.get(f"YT_REFRESH_TOKEN_{dil.upper()}", "").strip()
+
+
+def yt_token(dil="tr"):
     r = requests.post("https://oauth2.googleapis.com/token", data={
-        "client_id": YT_ID, "client_secret": YT_SECRET, "refresh_token": YT_REFRESH, "grant_type": "refresh_token"},
+        "client_id": YT_ID, "client_secret": YT_SECRET, "refresh_token": yt_izin(dil), "grant_type": "refresh_token"},
                       timeout=60)
     if r.status_code != 200:
         raise RuntimeError("YouTube izni gecersiz (refresh token suresi dolmus olabilir). "
@@ -4037,7 +4046,8 @@ def yt_token():
 
 
 def yt_yukle(yol, veri, gizlilik):
-    token = yt_token()
+    dil = veri.get("dil") or "tr"
+    token = yt_token(dil)
     baslik = str(veri.get("baslik", "FUT10"))[:90]
     kucuk = baslik.lower().replace("İ", "i")
     if ("bu hafta" in kucuk or "haftalık" in kucuk or "haftanın" in kucuk) and not re.search(r"\d+\s*-\s*\d+", baslik):
@@ -4054,9 +4064,13 @@ def yt_yukle(yol, veri, gizlilik):
                 "\n\n#fc27 #ultimateteam #eafc #fut10 #shorts"
                 "\n\nBu kanal EA veya lisans verenleri tarafindan onaylanmamistir ve onlarla bagli degildir."
                 + ("\nMaç görüntüleri: Pexels (https://www.pexels.com)" if veri.get("_pexels") else ""))
+    if dil != "tr":
+        aciklama = str(veri.get("aciklama", "")) + {
+            "en": "\n\n#fc27 #eafc #ultimateteam #shorts\n\nThis channel is not affiliated with or endorsed by EA or its licensors.",
+            "ar": "\n\n#fc27 #eafc #فيفا #shorts\n\nهذه القناة غير تابعة لشركة EA أو الجهات المرخصة لها وغير معتمدة منها."}[dil]
     meta = {
         "snippet": {"title": baslik, "description": aciklama[:4900], "tags": etiketler, "categoryId": "20",
-                    "defaultLanguage": "tr", "defaultAudioLanguage": "tr"},
+                    "defaultLanguage": dil, "defaultAudioLanguage": dil},
         "status": {"privacyStatus": gizlilik, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
     boyut = os.path.getsize(yol)
