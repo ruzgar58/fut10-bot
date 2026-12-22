@@ -53,7 +53,14 @@ def poz(ad,p,v=4.):
     if ad=='dur': return pro(M.yengec(p))
     if ad=='kaleci': return pro(M.KALECI(p))
     if ad=='sevinc': return pro(M.sevin(p))
-    K={'sut':M.SUT,'hamle':M.HAM,'ucus':M.UCUS}[ad]; return pro(M.mixp(K,p))
+    K={'yikil':M.YIKIL,'diz':M.DIZ,'sut':M.SUT,'hamle':M.HAM,'ucus':M.UCUS}[ad]; D,R=pro(M.mixp(K,p))
+    if ad in('yikil','diz'):   # eller basin iki yaninda
+        w=min(1,max(0,(p-.25)/.6)); w=w*w*(3-2*w)
+        for k,s in ((7,1),(11,-1)):
+            for _ in range(2):
+                P=fk(D,R); hd=P[5]+D[5]@np.array([.085*s,.13,.02]); sh=P[k]; dr=nz(np.array([.80*s,.55,.45])); el=sh+dr*np.linalg.norm(OF[k+1]); d2=nz(hd-el); b=d2-dr*(d2@dr); A=cer(dr,b)@C_[k]; B=cer(d2,b)@C_[k+1]
+                D[k]=orto(D[k]*(1-w)+A*w); D[k+1]=orto(D[k+1]*(1-w)+B*w); D[k+2]=D[k+1]
+    return D,R
 def fk(D,R):
     P=np.zeros((22,3)); P[0]=R
     for k in range(1,22): P[k]=P[UST[k]]+D[UST[k]]@OF[k]

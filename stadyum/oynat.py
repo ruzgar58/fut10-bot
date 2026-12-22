@@ -188,8 +188,10 @@ class Film:
                 if h>.95: pz='oto'
                 else: fz=eo(h/.16) if h<.55 else 1-ss(.55,.95,h)
             if pz=='sut': fz=h/.58; pz='oto' if h>.6 else 'sut'
-            if pz in('ucus','ucussol'): z_=ss(0,.55,h); fz=z_; yw=0. if 'gk' in k else yw; hx=next((q_['hedef'][0] for q_ in s.top[::-1] if 'hedef' in q_ and not isinstance(q_['hedef'],str) and q_['t']<=t+.6 and q_['t']>=d0),p[0]-1); g=(-1 if hx>p[0] else 1)*(1 if pz=='ucus' else -1); ro=1.05*z_*g; y0=1.15*math.sin(PI*cl(z_*.66)); pz='ucus'
+            if pz in('ucus','ucussol'): z_=ss(0,.55,h); fz=z_; yw=0. if 'gk' in k else yw; hx=next((q_['hedef'][0] for q_ in s.top[::-1] if 'hedef' in q_ and not isinstance(q_['hedef'],str) and q_['t']<=t+.6 and q_['t']>=d0),p[0]-1); g=(-1 if hx>p[0] else 1)*(1 if pz=='ucus' else -1); dn_=ss(.55,.92,h); ro=(1.05*z_+.47*dn_)*g; y0=1.15*math.sin(PI*cl(z_*.66))*(1-dn_)+.26*dn_; pz='ucus'
             if pz=='dus': pi=.9*ss(0,.35,h); fz=.35; pz='kos'
+            if pz=='yerde': fz=1.; ro=-1.5; y0=.26; pz='ucus'
+            if pz in('yikil','diz'): fz=h/.7
             if pz=='sevinc': fz=t*1.5+f; y0=.30*abs(math.sin(PI*(t*1.5+f)))
             w=s.vurus(k,t)
             if w is not None and pz in('oto','dur'): pz,fz='sut',w
@@ -310,7 +312,9 @@ class Film:
         if v: h=t-v[-1]['t']-v[-1].get('sure',.6); net=(v[-1]['hedef'][0],v[-1].get('son_yuk',.9),.55*math.exp(-h*2.2)*max(0,math.cos(h*7))+.1*math.exp(-h))
         s._uz=c['tip'] in('oyun','genis'); yol=s.yolboy(t); cam=Kam(e,g,fov,roll=ro); m=c['tip'] in('genis','oyun'); mk=g if m else (e+g)/2
         # isik merkezi: bakilan nokta zemin izdusumu
-        im=ciz(cam,s.oyuncular(t),bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.90,bordt=t*.012)
+        F_=s.oyuncular(t)
+        if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
+        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_,net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.90,bordt=t*.012)
         if 'alt' not in CACHE: a=np.ones((H,1,1),'f4'); y=np.arange(H); a[:,0,0]=1-.50*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
         im=(im*CACHE['alt']).astype('u1')
         # tribunde flas patlamalari
@@ -324,7 +328,7 @@ class Film:
             if q.get('tekrarda') and rp: q={**q,'t':rp['t'],'bit':rp['bit']}
             if q.get('yazi') and bool(q.get('tekrarda'))==bool(rp) and q['t']<=t<=q['bit']+.2:
                 y=s.nokta(q.get('yer') or q.get('kim') or q['b'],tn_); x,yy,_=cam.p((y[0],float(q.get('yy',.3)),y[1])); sp=spr(('zy',q['yazi'],q.get('renk')),lambda: s.etiket(q['yazi'],RENK[q.get('renk','yesil')])); w=sp.shape[1]/2; bas(im,sp,cl(x,w+20,W-w-20),yy,1-ss(q['bit'],q['bit']+.2,t),bk((t-q['t']-.15)/.25))
-        k=eo((t-.1)/.35); sk=s.v.get('skor',{}); dk=int(sk.get('dakika',62))*60+int(sk.get('saniye',14))+int(t); st=f'{dk//60:02d}:{dk%60:02d}'; skr=sk.get('gol','0 - 1') if any('GOL' in q['yazi'] and q['t']-.3<=t<=q['bit']+.01 for q in s.dam) else sk.get('skor','0 - 0'); bas(im,spr(('us',st,skr),lambda:tabela(st,skr)),W/2,140-120*(1-k),k); None
+        k=eo((t-.1)/.35); sk=s.v.get('skor',{}); dk=int(sk.get('dakika',62))*60+int(sk.get('saniye',14))+int(t); st=f'{dk//60:02d}:{dk%60:02d}'; skr=sk.get('gol','0 - 1') if any('GOL' in q['yazi'] and q['t']-.3<=t and (t<=q['bit']+.01 or s.v.get('skor_kal')) for q in s.dam) else sk.get('skor','0 - 0'); bas(im,spr(('us',st,skr),lambda:tabela(st,skr)),W/2,140-120*(1-k),k); None
         for q in s.ciz:
             if q['tur']=='sonraki' and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr('sonr',lambda:oktepe((150,162,176))),x,yy-12,.95,.8)
             if q['tur']=='halka' and not rp and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr(('ok',q.get('renk')),lambda:oktepe(RENK[q.get('renk','yesil')])),x,yy-14+5*math.sin(t*7),1)
