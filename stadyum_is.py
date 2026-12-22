@@ -39,14 +39,8 @@ def yukle():
     boy=os.path.getsize(y); print('dosya',boy); assert boy>3_000_000,'video dosyasi bozuk'
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); sd['onay']=None; sd['gecmis']=(sd.get('gecmis') or [])[-40:]+[o['veri'].get('baslik','')]; sd['son']=vid; yaz_(sd)
     F.mesaj(f"3B video YouTube'a yuklendi:\n{o['veri'].get('baslik','')}\nhttps://youtube.com/shorts/{vid}"); print('YUKLENDI',vid)
-def gizle(vid):
-    """videoyu silmeden yayindan kaldirir (ozel yapar)"""
-    h={'Authorization':'Bearer '+F.yt_token()}; u='https://www.googleapis.com/youtube/v3/videos'
-    r=F.requests.put(u,params={'part':'status'},headers=h,json={'id':vid,'status':{'privacyStatus':'private','selfDeclaredMadeForKids':False}},timeout=60); print('gizle',r.status_code,r.text[:400])
-    if r.status_code!=200: raise RuntimeError(f'Video gizlenemedi ({r.status_code}): {r.text[:200]}')
-    F.mesaj(f'Video yayindan kaldirildi (ozel yapildi): https://youtube.com/shorts/{vid}')
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
-    try: yukle() if m=='yukle' else gizle(sys.argv[2]) if m=='gizle' else yap(' '.join(sys.argv[2:]).strip())
+    try: yukle() if m=='yukle' else yap(' '.join(sys.argv[2:]).strip())
     except Exception as e:
         F.mesaj(('Gemini su an yogun ya da gunluk kota dolu. Biraz sonra yeniden yaz: ozel' if 'GEMINI_YOGUN' in str(e) else f'3B video hatasi: {str(e)[:500]}')); raise

@@ -151,3 +151,21 @@ def soru(ust,yaz):
     d.rounded_rectangle([48,40,48+int(anton(40).getlength(ust))+44,104],14,fill=(*KO,255)); d.text((70,73),ust,font=anton(40),fill=Y,anchor='lm')
     for i,x in enumerate(L_): d.text((50,160+i*78),x,font=F,fill=KO,anchor='lm')
     return im
+
+def tabela(st,sk):
+    im=levha(640,86,KO,16,al=240); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,150,86],12,fill=(*Y,255)); d.text((79,47),st,font=anton(42),fill=KO,anchor='mm'); d.rectangle([166,22,174,72],fill=(245,248,250)); d.text((262,47),'SEN',font=mont(36,800),fill=BE,anchor='mm'); d.text((384,46),sk,font=anton(50),fill=BE,anchor='mm'); d.text((522,47),'RAKİP',font=mont(36,800),fill=BE,anchor='mm'); d.rectangle([622,22,630,72],fill=(235,40,55)); return im
+def oktepe(c):
+    s=3; im=Image.new('RGBA',(64*s,50*s)); d=ImageDraw.Draw(im); d.polygon([(6*s,6*s),(58*s,6*s),(32*s,44*s)],fill=(*c,255),outline=(9,14,20,255),width=4*s); return im.resize((64,50),Image.LANCZOS)
+def radarzemin():
+    w,h=420,190; s=2; im=Image.new('RGBA',(w*s,h*s)); d=ImageDraw.Draw(im); d.rounded_rectangle([0,0,w*s-1,h*s-1],18*s,fill=(9,20,16,165)); L=(255,255,255,120); k=2*s; a,b,c,e=14*s,10*s,(w-14)*s,(h-10)*s
+    d.rectangle([a,b,c,e],outline=L,width=k); m=w*s//2; d.line([(m,b),(m,e)],fill=L,width=k); d.ellipse([m-34*s,h*s//2-34*s,m+34*s,h*s//2+34*s],outline=L,width=k); y0,y1=int((h/2-50)*s),int((h/2+50)*s); d.rectangle([c-62*s,y0,c,y1],outline=L,width=k); d.rectangle([a,y0,a+62*s,y1],outline=L,width=k)
+    d.text((m,(h-24)*s),'FUT10',font=anton(22*s),fill=(57,255,136,210),anchor='mm'); return im.resize((w,h),Image.LANCZOS)
+
+def flas():
+    y,x=np.mgrid[-40:41,-40:41]; r=np.hypot(x,y); a=np.clip(255*np.exp(-(r/7)**2)+90*np.exp(-(r/20)**2)+120*np.exp(-np.abs(y)/1.6)*np.exp(-(x/18.)**2),0,255); return np.dstack([np.full_like(a,250),np.full_like(a,252),np.full_like(a,255),a])
+def tekraretiket():
+    im=levha(236,76,KO,14,cer=Y,cw=4,al=245); d=ImageDraw.Draw(im); d.polygon([(28,24),(28,60),(50,42)],fill=Y); d.polygon([(50,24),(50,60),(72,42)],fill=Y); d.text((154,43),'TEKRAR',font=anton(44),fill=BE,anchor='mm'); return im
+def oyuncuplaka(no,ad,en):
+    im=levha(270,96,KO,14,al=215); d=ImageDraw.Draw(im); d.rounded_rectangle([12,14,76,90],10,fill=(*Y,255)); d.text((44,51),no,font=anton(52),fill=KO,anchor='mm'); s=32
+    while mont(s,800).getlength(ad)>172: s-=1
+    d.text((90,36),ad,font=mont(s,800),fill=BE,anchor='lm'); d.rounded_rectangle([90,62,260,78],8,fill=(48,58,68,255)); c=Y if en>.5 else SA if en>.3 else KI; d.rounded_rectangle([90,62,90+int(170*en),78],8,fill=(*c,255)); return im
