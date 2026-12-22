@@ -9,13 +9,7 @@
  ],
  "son": "UXYnTTVpeyU",
  "yayin_gun": "2026-12-22",
- "planli": [
-  {
-   "islem": "hazir",
-   "konu": "tek-basina-gol:2026-12-23:19",
-   "sonra": 1798015800.0
-  }
- ],
+ "planli": [],
  "yayinlar": {
   "v0ASnkCqtow": {
    "tur": "forum",
@@ -87,5 +81,35 @@
   "levideweerd_": "UCMAv7ITQCixxMIadjnFSjSw",
   "FCTutorial_7": "UCFsbiwMEW9YFNSQGwe6F82g",
   "Amir_shade-fc": "UCFkALF8OcU6JC1VOPi-s3qA"
+ },
+ "ek2_onay": {
+  "dosya": "seviye-gol.mp4",
+  "dal": "seviye-video",
+  "tur": "meydan",
+  "gun_saat": "2026-12-23 13",
+  "veri": {
+   "baslik": "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?",
+   "aciklama": "Boş kaleden orta sahaya, her biri bir öncekinden zor beş gol. FC 27'de sizin attığınız en zor gol hangi seviyedeydi? Yorumlara yazın.",
+   "etiketler": [
+    "fc 27 en zor gol",
+    "fc 27 orta sahadan gol",
+    "fc 27 imkansız gol",
+    "fc 27 challenge",
+    "fc 27 goller",
+    "ultimate team",
+    "fc 27 türkçe",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27 Goals From Level 1 to Level 100",
+     "description": "Five goals, each one harder than the last: from an open net to the halfway line. Which level was your hardest goal in FC 27? Tell us in the comments."
+    },
+    "ar": {
+     "title": "أهداف FC 27 من المستوى 1 إلى 100",
+     "description": "خمسة أهداف، كل هدف أصعب من الذي قبله: من مرمى فارغ إلى منتصف الملعب. ما أصعب هدف سجلته في FC 27؟ اكتب في التعليقات."
+    }
+   }
+  }
  }
 }

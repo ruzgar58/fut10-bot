@@ -107,6 +107,20 @@ def dinle(v,d,ses_adi,tur=0):
                 if o<.7: SORUN.append(f'{i+1}. cumle yanlis okunmus olabilir: "{str(y[i])[:70]}"')
                 yeni=False
     if yeni: dinle(v,d,ses_adi,1)
+def butun(v,d,ses_adi):
+    """butun cumleleri TEK ses motoruna okutur. Motorun gunluk hakki yarida biterse siradaki motorla bastan baslar; hicbiri yetmezse is sonraya kalir."""
+    B=v['bolumler']; M=F.model_sec('tts'); on=v.get('_model')
+    if on in M: M=[on]+[m for m in M if m!=on]
+    for m in M:
+        L=[]
+        for b in B:
+            try: p,hz=F.ses_uret(b['metin'],ses_adi,v.get('dil','tr'),'',m,True)
+            except RuntimeError as e: print('motor',m,'yetmedi:',len(L),'/',len(B),str(e)[:80]); break
+            L.append((F.sessizlik_kirp(p),hz))
+        if len(L)==len(B):
+            for i,(p,hz) in enumerate(L): F.wav_yaz(os.path.join(d,f's{i}.wav'),p,hz); print('ses',i,round(len(p)/2/hz,2),m)
+            v['_model']=m; v['_motor']={i:m for i in range(len(B))}; return
+    raise RuntimeError('GEMINI_YOGUN: hicbir ses motorunda butun cumlelere yetecek hak kalmadi')
 def seslendir(yol, ses_adi="Puck"):
     v=json.load(open(yol)); d=os.path.join(KOK,'ses',v['id']); os.makedirs(d,exist_ok=True)
     try: T=None if ses_adi in ILK else toplu(v,ses_adi)
@@ -120,14 +134,9 @@ def seslendir(yol, ses_adi="Puck"):
             if kelime*.22<sn<kelime*.75+2.6: break     # yonerge okuma ya da eksik okuma varsa yeniden
             print('sure supheli',i,round(sn,1),'sn',kelime,'kelime')
         F.wav_yaz(os.path.join(d,f's{i}.wav'),pcm,hiz); print('ses',i,round(sn,2))
-    if not T:
+    if not T and ses_adi in ILK: butun(v,d,ses_adi)
+    elif not T:
         for i,b in enumerate(v['bolumler']): tek(i,b)
-        for tur in range(3):      # butun cumleler AYNI ses motorundan ciksin; hak bitince motor degistiyse digerleri yeniden okunur
-            M=v.get('_motor') or {}; son=v.get('_model'); K=[i for i in M if M[i]!=son]
-            if not K: break
-            print('motor degisti, yeniden okunuyor',K,son)
-            for i in K: tek(i,v['bolumler'][i])
-        M=v.get('_motor') or {}; print('ses motoru',M)
     SORUN.clear(); dinle(v,d,ses_adi)
     if len(set((v.get('_motor') or {}).values()))>1: SORUN.append('cumleler farkli ses motorlarindan cikti, ses tonu degisebilir')
     return d

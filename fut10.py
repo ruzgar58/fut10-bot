@@ -1018,12 +1018,12 @@ def ham_ses(b, hiz=24000):
     return b[: len(b) // 2 * 2], hiz
 
 
-def ses_uret(metin, ses_adi, dil="tr", tarz="", oncelik=""):
+def ses_uret(metin, ses_adi, dil="tr", tarz="", oncelik="", yalniz=False):
     """tarz: spikere nasil soyleyecegini anlatan not (sesli okunmaz)"""
     metin = okunus_duzelt(metin) if dil == "tr" else metin
     model = model_sec("tts")
     if oncelik in model:
-        model = [oncelik] + [m for m in model if m != oncelik]
+        model = [oncelik] + ([] if yalniz else [m for m in model if m != oncelik])
 
     def govde(m):
         # 3.8 ve sonrasi: metin aynen okunur, tarif ayri alanda. Oncekiler: tarif metnin basinda.
