@@ -188,6 +188,10 @@ def dene(konu=''):
             w=os.path.join(F.CIKTI,f'ses-{s_}.wav'); F.wav_yaz(w,p,hz); depo_koy(w,f'ses-{s_}.wav')
         return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); import uret
+    if konu.startswith('video:'):      # sohbette gosterilecek deneme: video:<sahne>[:ses motoru]  (hicbir siraya girmez, yuklenmez)
+        import seslendir; _,ad,*M=konu.split(':'); y=os.path.join(F.CIKTI,'senaryo.json'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json')))
+        if M: v['_model']=M[0]
+        json.dump(v,open(y,'w'),ensure_ascii=False,indent=1); seslendir.seslendir(y,F.durum_oku().get('ses',F.SES_ADI)); h=cizim_oncesi(y); o=os.path.join(F.CIKTI,'dene.mp4'); uret.uret(y,o); cizim_sonrasi(o,v,h); depo_koy(o,'deneme.mp4'); print('DENEME TAMAM',v['baslik']); return
     if konu.startswith('dinle:'):      # yuklenecek videonun sesini yaziya doker: dinle:seri.mp4
         import base64; a=konu.split(':')[1]; m=os.path.join(F.CIKTI,'d.mp4'); w=os.path.join(F.CIKTI,'d.wav'); depo_al(a,m); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',m,'-ac','1','-ar','16000',w],check=True)
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce videoda konusulani kelimesi kelimesine yaz. Sonra ayri satirda konusmada cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:',"".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return

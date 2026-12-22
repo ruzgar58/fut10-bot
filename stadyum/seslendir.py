@@ -63,7 +63,8 @@ def toplu(v,ses_adi):
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr')
-    if ses_adi in ILK: return F.ses_uret(b['metin'],ses_adi,dil)
+    if ses_adi in ILK:
+        r=F.ses_uret(b['metin'],ses_adi,dil,'',v.get('_model','')); v.setdefault('_motor',{})[i]=v['_model']=F.SON_MODEL; return r
     n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
     if not sade:
         m=b['metin']
@@ -112,13 +113,23 @@ def seslendir(yol, ses_adi="Puck"):
     except (KeyError,IndexError,AttributeError) as e: T=None; print('toplu okuma olmadi',type(e).__name__)
     if T:
         for i,p in enumerate(T[0]): F.wav_yaz(os.path.join(d,f's{i}.wav'),p,T[1]); print('ses',i,round(len(p)/2/T[1],2),'(toplu)')
-    for i,b in enumerate(v['bolumler'] if not T else []):
+    def tek(i,b):
         kelime=len(b['metin'].split())
         for deneme in range(3):
             pcm,hiz=oku(v,i,ses_adi,sade=deneme==2); pcm=F.sessizlik_kirp(pcm); sn=len(pcm)/2/hiz
             if kelime*.22<sn<kelime*.75+2.6: break     # yonerge okuma ya da eksik okuma varsa yeniden
             print('sure supheli',i,round(sn,1),'sn',kelime,'kelime')
         F.wav_yaz(os.path.join(d,f's{i}.wav'),pcm,hiz); print('ses',i,round(sn,2))
-    SORUN.clear(); dinle(v,d,ses_adi); return d
+    if not T:
+        for i,b in enumerate(v['bolumler']): tek(i,b)
+        for tur in range(3):      # butun cumleler AYNI ses motorundan ciksin; hak bitince motor degistiyse digerleri yeniden okunur
+            M=v.get('_motor') or {}; son=v.get('_model'); K=[i for i in M if M[i]!=son]
+            if not K: break
+            print('motor degisti, yeniden okunuyor',K,son)
+            for i in K: tek(i,v['bolumler'][i])
+        M=v.get('_motor') or {}; print('ses motoru',M)
+    SORUN.clear(); dinle(v,d,ses_adi)
+    if len(set((v.get('_motor') or {}).values()))>1: SORUN.append('cumleler farkli ses motorlarindan cikti, ses tonu degisebilir')
+    return d
 if __name__=='__main__':
     for y in sys.argv[1:]: seslendir(y)
