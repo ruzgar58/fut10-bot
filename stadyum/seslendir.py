@@ -5,16 +5,43 @@ import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
 SPIKER="low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like"
 DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
-MODEL='gemini-3.1-flash-tts-preview'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
+MODEL='gemini-3.8-flash-tts'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
+def sessizler(pcm,hiz,esik=.018,en_az=.14):
+    """[(bas,son)] ornek: konusma icindeki sessiz araliklar"""
+    import numpy as np
+    x=np.abs(np.frombuffer(pcm,'<i2').astype('f4'))/32768; N=int(hiz*.02); m=len(x)//N; q=x[:m*N].reshape(m,N).max(1)<esik; L=[]; i=0
+    while i<m:
+        if q[i]:
+            j=i
+            while j<m and q[j]: j+=1
+            if i>0 and j<m and (j-i)*N>=en_az*hiz: L.append((i*N,j*N))
+            i=j
+        else: i+=1
+    return L
+def sik(pcm,hiz,en=.20):
+    """cumle icindeki uzun duraklari kisaltir (robot gibi bekleme olmasin)"""
+    o=b''; p=0
+    for a,b in sessizler(pcm,hiz):
+        if b-a>en*hiz: k=int(en*hiz/2); o+=pcm[p*2:(a+k)*2]; p=b-k
+    return o+pcm[p*2:]
+def ayir(pcm,hiz,B):
+    """n-1 kesim yeri: uzun duraklar + metin uzunluguna gore beklenen yer birlikte tartilir"""
+    import itertools
+    n=len(B); S=sorted(sessizler(pcm,hiz),key=lambda q:q[0]-q[1])[:12]; S.sort(); top=sum(len(b['metin']) for b in B); bek=[]; t=0
+    for b in B[:-1]: t+=len(b['metin']); bek.append(t/top)
+    if len(S)<n-1: return None
+    say=sum(b-a for a,b in S); net=max(1,len(pcm)//2-say); yer=[(a-sum(d-c for c,d in S if d<=a))/net for a,b in S]
+    en=max(itertools.combinations(range(len(S)),n-1),key=lambda K:sum(min(1.2,(S[k][1]-S[k][0])/hiz)-6*abs(yer[k]-e) for k,e in zip(K,bek)))
+    P=[0]+[(S[k][0]+S[k][1])//2 for k in en]+[len(pcm)//2]; return [pcm[P[i]*2:P[i+1]*2] for i in range(n)]
 def toplu(v,ses_adi):
-    """butun metni TEK istekte okutur (ayni nefes, ayni ton), uzun duraklardan bolumlere ayirir; ayrilamazsa None"""
-    B=v['bolumler']; n=len(B); dil=v.get('dil','tr')
-    pcm,hiz=F.ses_uret(' <long pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
-    L=[F.sessizlik_kirp(p) for p in F.bolumlere_bol(F.sessizlik_kirp(pcm),n,hiz,[len(b['metin']) for b in B])]
-    for p,b in zip(L,B):
-        k=len(b['metin'].split()); sn=len(p)/2/hiz
-        if not k*.18+.15<sn<k*.75+1.6: print('toplu okuma ayrilamadi',round(sn,2),'sn',k,'kelime'); return None
-    return (L,hiz) if len(L)==n else None
+    """butun metni TEK istekte okutur (ayni nefes, ayni ton), duraklardan bolumlere ayirir; ayrilamazsa None"""
+    B=v['bolumler']; dil=v.get('dil','tr')
+    for d in range(2):
+        pcm,hiz=F.ses_uret(' <long pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
+        L=ayir(F.sessizlik_kirp(pcm),hiz,B); L=[sik(F.sessizlik_kirp(p),hiz) for p in L or []]; H=[round(len(p)/2/hiz/len(F._sade(F.okunus_duzelt(b['metin'])).replace(' ','')),3) for p,b in zip(L,B)]
+        print('toplu okuma',F.SON_MODEL,'harf basina sn',H)
+        if L and all(.035<h<.135 for h in H): return L,hiz
+    return None
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
@@ -22,7 +49,7 @@ def oku(v,i,ses_adi,sade=False):
         m=b['metin']
         try:
             pcm,hiz=F.ses_uret(m,ses_adi,dil,SPIKER+'; '+DUYGU.get(dy,dy),v.get('_model') or MODEL); sn=len(pcm)/2/hiz; v['_model']=F.SON_MODEL
-            if sn<len(b['metin'].split())*.75+4.5: return pcm,hiz
+            if sn<len(b['metin'].split())*.75+4.5: return sik(F.sessizlik_kirp(pcm),hiz),hiz
             print('tarif sesli okunmus olabilir',round(sn,1),'sn; duz okunuyor')
         except (KeyError,IndexError,AttributeError) as e: print('duygulu okuma olmadi, duz okunuyor',type(e).__name__)
         except RuntimeError as e:
