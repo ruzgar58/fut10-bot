@@ -174,6 +174,12 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu=='kota':      # hangi ses motorunda bugun hak kaldi (motor basina 1 kisa istek) + kendi kanalimizin rakamlari
+        for m in [q for q in F.gemini_modeller() if 'tts' in q]:
+            r=F.requests.post(f'{F.GAPI}/models/{m}:generateContent',json={'contents':[{'role':'user','parts':[{'text':'Tamam.'}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':'Puck'}}}}},headers={'x-goog-api-key':F.GEMINI_KEY},timeout=90); print('KOTA',m,r.status_code,[v.get('quotaId') for x in (r.json().get('error',{}).get('details') or []) for v in x.get('violations',[])] if r.status_code!=200 else 'VAR')
+        import re; i=oku().get('kanal'); t=F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text
+        for e in t.split('<entry>')[1:]: print('BIZ',re.search(r'views="(\d+)"',e).group(1),re.search(r'starRating count="(\d+)"',e).group(1),re.search(r'<published>(.{16})',e).group(1),re.search(r'<yt:videoId>(.*?)<',e).group(1),re.search(r'<title>(.*?)</title>',e).group(1))
+        return
     if konu.startswith('duy:'):      # ses kaydini yaziya doker: duy:ses-Puck.wav
         import base64; os.makedirs(F.CIKTI,exist_ok=True); w=os.path.join(F.CIKTI,'d.wav'); depo_al(konu[4:],w)
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce kayitta konusulani kelimesi kelimesine yaz; sayilari rakamla degil duydugun gibi YAZIYLA yaz (or. ellinci mi elli birinci mi, dikkatle dinle). Sonra ayri satirda cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:'," / ".join("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]).split('\n'))); return
