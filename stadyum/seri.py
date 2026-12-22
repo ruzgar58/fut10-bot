@@ -4,7 +4,9 @@ KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirnam
 import fut10 as F
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
-TAKVIM=[['calim','forum','kart','totw','wl','etkinlik','duran'],['seviye','dizilis','duran','turk','calim','etkinlik','sbc'],['oynanis','forum','kart','duran','wl','etkinlik','turk'],['calim','dizilis','dogruyanlis','totw','oynanis','etkinlik','sbc']]
+# UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
+UST={'duran','calim','kart','turk','oynanis'}
+TAKVIM=[['calim','duran','kart','totw','turk','etkinlik','duran'],['kart','calim','duran','oynanis','turk','forum','sbc'],['duran','oynanis','calim','kart','wl','etkinlik','turk'],['calim','duran','kart','dizilis','oynanis','seviye','duran']]
 AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
@@ -35,10 +37,10 @@ GOREV={
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
 def bugun_tur(gun): return TAKVIM[gun.isocalendar()[1]%4][gun.weekday()]
 def sec(tur,gun,kullanilan):
-    """havuzdan daha once islenmemis konu; hepsi bittiyse en eskisinden baslar"""
+    """havuzdan daha once islenmemis konu (liste en cok izlenene gore sirali); hepsi bittiyse en eskisinden baslar"""
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]
     if not h: return ''
-    return k[(gun.toordinal()*7)%len(k)] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
+    return k[0] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
 def arastir(tur,gun,gecmis,kullanilan=()):
     """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
     kullanilan=list(kullanilan); ek=sec(tur,gun,kullanilan)
