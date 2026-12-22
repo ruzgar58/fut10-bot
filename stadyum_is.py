@@ -34,7 +34,7 @@ def yap(konu):
     gun=None; oy=[]; kr={}; et='FORUM SORUSU'
     if konu.startswith('seri:'):      # seri:<tur|oto>:<gun>
         _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); tur=tur if tur in seri.AD else seri.bugun_tur(g)
-        not_,oy,tur,kn=seri.arastir(tur,g,gec); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
+        not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or []); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
         if tur in seri.KARTLI and not kr: raise RuntimeError('kart gorseli hazirlanamadi')
     elif konu: not_=konu
     else:
@@ -42,10 +42,11 @@ def yap(konu):
         if not k: raise RuntimeError('Forumlarda uygun yeni konu bulunamadi, konuyu sen yazabilirsin: ozel <konu>')
         not_=k['not']
     yol=os.path.join(F.CIKTI,'senaryo.json'); v=yaz.yaz(not_,gec,yol,kr,oy,et); seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
+    if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1))]}. Her gün 19:00'da yeni video."
     v_=os.path.join(F.CIKTI,'stadyum.mp4'); uret.uret(yol,v_,F.reklam_dosyasi(d.get('ses',F.SES_ADI)))
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler')}
-    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x.pop('bekleyen',None)
+    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
     guncelle(koy)
     if gun:
         saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}")

@@ -2,12 +2,11 @@
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
-GUN=['seviye','forum','kart','totw','wl','etkinlik','sbc']      # pazartesi -> pazar
-AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','forum':'FORUM SORUSU','kart':'KART DERSİ','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+# iki haftalik takvim (pazartesi -> pazar). Izlenmesi en yuksek turler: tuslu oynanis, calim, dizilis, duran top
+TAKVIM=[['calim','forum','kart','totw','wl','etkinlik','oynanis'],['seviye','dizilis','duran','dogruyanlis','forum','etkinlik','sbc']]
+AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','totw','etkinlik','sbc'}
-SEVIYE=['Division 10-8 (yeni başlayan): en temel hata ve çözümü','Division 7-5 (orta seviye): bir üst seviyeye çıkaran alışkanlık','Division 4-2 (ileri seviye): rakibi okuma ve tempo','Division 1 ve Elite: üst seviyede fark yaratan ince detay']
-KARTK=['bir oyun tarzı özelliği (PlayStyle) hangi mevkide gerçekten işe yarar, oyunda nasıl kullanılır','aynı mevkide iki farklı kart tipi: hızlı kart mı, güçlü kart mı; hangisiyle nasıl oynanır','bir mevki için en önemli kart özellikleri (hız, çeviklik, fizik, pas) ve maçtaki karşılığı','fiyatına göre çok iyi oynayan, çok konuşulan bir kart ve onu maçta kullanma yolu']
-HAVUZ=['Kontra atakta ne zaman sürmeli, ne zaman pas vermeli','Kanattan gelen ortaya karşı ikinci direği savunma','Ceza sahası önünde plase şut için doğru an','Ara pasını savunma arkasına zamanlama','Baskı altında kaleciden oyun kurma','Kornerde ön direk koşusunu kullanma','Bire birde kaleciye karşı soğukkanlı bitiriş','Orta sahada pas yolunu kapatma','Skor önündeyken topu koruma ve tempoyu düşürme','Duvar pasıyla sıkışık savunmayı açma','Rakip ceza sahasına çok adamla gelince geri dönüş','Beki öne çıkarmanın ne zaman tehlikeli olduğu','Son dakikada beraberlik golü ararken risk yönetimi','Top kaybından sonraki ilk üç saniye']
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
 Bakilacak yerler: FUT.GG, EA resmi haber ve oyun notlari, EA forumlari, Reddit (r/EASportsFC, r/fut), taninmis oyun rehberleri. Birden cok kaynagi karsilastir.
 BUGUNKU TUR: {tur}
@@ -23,17 +22,24 @@ GOREV={
 'seviye':'Su seviyedeki oyuncularin en cok zorlandigi TEK oynanis sorununu ve cozumunu bul: {ek}',
 'oynanis':'Su oynanis konusunda en ise yarayan 2-3 somut cozumu bul: {ek}',
 'forum':'Son 10 gunde forumlarda en cok sorulan TEK somut oynanis sorusunu ve deneyimli oyuncularin onerdigi 2-3 cozumu bul.',
+'calim':'Su calim / yetenek hareketi konusunu arastir: {ek}. Tus kombinasyonunu en az iki kaynaktan dogrula; kombinasyondan emin degilsen yalniz sol analogla yapilan yontemi anlat.',
+'dizilis':'Su dizilis / taktik konusunu arastir: {ek}. Kime uygun, zayif yani ne, macta ilk ne yapilir.',
+'duran':'Su duran top konusunu arastir: {ek}. Adim adim, tuslariyla.',
+'dogruyanlis':'Oyuncular arasinda yaygin su inanisi arastir: {ek}. Dogru mu, yanlis mi, hangi durumda; macta ne yapmali.',
 'kart':'Kart ozellikleri dersi. Aci: {ek}. Bunu en iyi gosteren 1-2 guncel kart sec ve ozelligin macta nasil kullanilacagini anlat.',
 'totw':'Bu haftanin guncel Haftanin Takimi (TOTW) kadrosundan en dikkat ceken 2-3 karti bul: neden iyi, macta nasil kullanilir.',
 'wl':'Weekend League (Champions) icin mac kazandiran TEK konu: hazirlik, dizilis, mac yonetimi, son dakika, art arda maglubiyet gibi. {ek}',
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
-def bugun_tur(gun):
-    h=gun.isocalendar()[1]; t=GUN[gun.weekday()]
-    return 'oynanis' if t=='seviye' and h%2 else t
-def arastir(tur,gun,gecmis):
-    """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse guvenli oynanis konusuna gecer."""
-    h=gun.isocalendar()[1]; ek={'seviye':SEVIYE[(h//2)%4],'kart':KARTK[h%4],'oynanis':HAVUZ[h%len(HAVUZ)],'wl':['Odak: mac ici yonetim','Odak: savunma','Odak: hucum cesitliligi','Odak: zihinsel hazirlik ve tempo'][h%4]}.get(tur,'')
+def bugun_tur(gun): return TAKVIM[gun.isocalendar()[1]%2][gun.weekday()]
+def sec(tur,gun,kullanilan):
+    """havuzdan daha once islenmemis konu; hepsi bittiyse en eskisinden baslar"""
+    h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]
+    if not h: return ''
+    return k[(gun.toordinal()*7)%len(k)] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
+def arastir(tur,gun,gecmis,kullanilan=()):
+    """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
+    kullanilan=list(kullanilan); ek=sec(tur,gun,kullanilan)
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
     p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
@@ -42,10 +48,10 @@ def arastir(tur,gun,gecmis):
     except Exception as e: print('seri arastirma:',str(e)[:200])
     oy=[o for o in (s.get('oyuncular') or []) if o.get('ad') and re.search(r'\d\d',str(o.get('reyting','')))][:3]
     if not s or s.get('bulunamadi') or not s.get('konu') or not (s.get('cozumler') or s.get('bilgiler')) or (tur in KARTLI and not oy):
-        k=[x for x in HAVUZ if not any(F._sade(x)[:18] in F._sade(g) for g in gecmis)] or HAVUZ; k=k[gun.toordinal()%len(k)]; print('seri: yedek konu',k)
-        return f'KONU: {k}\nArastirma sonucu yok: yalniz herkesce bilinen genel oynanis bilgisini kullan, yenilik/yama/rakam iddia etme.',[],'oynanis',k
+        t2=tur if tur in KONU and tur not in KARTLI and tur!='calim' else 'oynanis'; k=sec(t2,gun,kullanilan); print('seri: yedek konu',k)
+        return f'KONU: {k}\nArastirma sonucu yok: yalniz herkesce bilinen genel oynanis bilgisini kullan, yenilik/yama/rakam iddia etme.',[],t2,k
     n=f"KONU: {s['konu']}\n{s.get('ozet','')}\nDOGRULANMIS BILGILER:\n"+'\n'.join(f'- {x}' for x in (s.get('bilgiler') or [])[:6])+'\nCOZUMLER:\n'+'\n'.join(f'- {x}' for x in (s.get('cozumler') or [])[:4])+'\nKaynaklar: '+', '.join(map(str,(s.get('kaynaklar') or [])[:4]))
-    return F.fiyat_sade(n),oy,tur,s['konu']
+    return F.fiyat_sade(n),oy,tur,ek or s['konu']
 def kart_resimleri(oy):
     """once FUT.GG'deki kart gorseli; yoksa botun kendi cizdigi kart"""
     d={}

@@ -10,7 +10,10 @@ KURALLAR
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
-6. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
+6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 9 kelimeyle soyle; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
+   BASLIK: 35-58 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
+   ACIKLAMA: 2-3 dolu cumle, aranacak kelimeler dogal gecsin. ETIKETLER: 8-12 adet, Turkce arama kaliplari.
+7. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
 SENARYO DILI
 {rehber}
 ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):

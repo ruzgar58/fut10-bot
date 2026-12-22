@@ -187,7 +187,7 @@ stil cizgi / stil normal / stil karisik -> video tarzi (karisik: arada bir tahta
 ritim ac / ritim kapat -> arka plandaki hafif ritim
 balon <soz> -> Jeton bir sonraki videoda bu sozu soyler (ornek: balon WALKOUT GELDI)
 GUNLUK SERI: her gun 11:30'dan sonra gunun videosu hazirlanir, once buraya gelir, yayin saatinde kendiliginden yuklenir.
- Pzt seviye/oynanis, Sal forum sorusu, Car kart dersi, Per haftanin takimi, Cum Weekend League, Cmt yeni etkinlik, Paz kadro kurma gorevi
+ 12 tur donusumlu: calim, forum sorusu, kart dersi, haftanin takimi, Weekend League, yeni etkinlik, oynanis, seviye, dizilis, duran top, dogru mu yanlis mi, kadro kurma gorevi
 ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu yapar, onayina gonderir (30-45 dk)
 ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
 ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
