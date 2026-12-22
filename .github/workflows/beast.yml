@@ -21,8 +21,9 @@ jobs:
       - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: video
         shell: bash
-        run: mkdir -p beast/out; set -o pipefail; python beast/beast.py "$VIDEO" 2>&1 | tee beast/out/kayit.txt
+        run: mkdir -p beast/out; set -o pipefail; python beast/${ARAC:-beast}.py "$VIDEO" 2>&1 | tee beast/out/kayit.txt
         env:
+          ARAC: tani
           VIDEO: ${{ github.event.inputs.video || 'octopus' }}
           PYTHONUNBUFFERED: "1"
           BEAST_GEMINI_API_KEY: ${{ secrets.BEAST_GEMINI_API_KEY }}
