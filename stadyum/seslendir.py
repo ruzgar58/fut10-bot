@@ -3,9 +3,10 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER="casual gaming YouTuber explaining something to viewers, conversational, brisk natural pace, low voice, sentences flow into each other, not acted, not announcer-like"
+SPIKER="deep low relaxed voice, ordinary everyday talk, calmly explaining something to a friend, sentences flow into each other, not excited, not acted, not announcer-like"
+KALIN={"Charon":115}   # sesin orta perdesi (Hz) bunu gecerse ince sayilir, bir kez daha okutulur
 DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
-MODEL='gemini-3.8-flash-tts'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
+MODEL='gemini-3.1-flash-tts-preview'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
 def sessizler(pcm,hiz,esik=.018,en_az=.14):
     """[(bas,son)] ornek: konusma icindeki sessiz araliklar"""
     import numpy as np
@@ -33,15 +34,31 @@ def ayir(pcm,hiz,B):
     say=sum(b-a for a,b in S); net=max(1,len(pcm)//2-say); yer=[(a-sum(d-c for c,d in S if d<=a))/net for a,b in S]
     en=max(itertools.combinations(range(len(S)),n-1),key=lambda K:sum(min(1.2,(S[k][1]-S[k][0])/hiz)-6*abs(yer[k]-e) for k,e in zip(K,bek)))
     P=[0]+[(S[k][0]+S[k][1])//2 for k in en]+[len(pcm)//2]; return [pcm[P[i]*2:P[i+1]*2] for i in range(n)]
+def perde(pcm,hiz):
+    """sesin orta perdesi (Hz); olculemezse 0"""
+    import numpy as np
+    x=np.frombuffer(pcm,'<i2').astype('f4')/32768; N=int(hiz*.08); lo,hi=int(hiz/265),int(hiz/62); P=[]
+    for i in range(0,len(x)-N,N//2):
+        w=x[i:i+N]
+        if np.sqrt((w*w).mean())<.03: continue
+        w=w-w.mean(); f=np.fft.rfft(w,2*N); a=np.fft.irfft(f*np.conj(f))[:hi+1]; a=a/a[0]*N/(N-np.arange(hi+1)); k=lo+int(a[lo:].argmax())
+        if a[k]>.6: P.append(hiz/k)
+    return float(np.median(P)) if len(P)>5 else 0.
 def toplu(v,ses_adi):
     """butun metni TEK istekte okutur (ayni nefes, ayni ton), duraklardan bolumlere ayirir; ayrilamazsa None"""
-    B=v['bolumler']; dil=v.get('dil','tr')
+    B=v['bolumler']; dil=v.get('dil','tr'); EN=None; sinir=KALIN.get(ses_adi,999)
     for d in range(2):
-        pcm,hiz=F.ses_uret(' <short pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL); v['_model']=F.SON_MODEL
+        try: pcm,hiz=F.ses_uret(' <short pause> '.join(b['metin'] for b in B),ses_adi,dil,SPIKER,MODEL)
+        except RuntimeError:
+            if EN: break
+            raise
+        v['_model']=F.SON_MODEL; p_=perde(pcm,hiz)
         L=ayir(F.sessizlik_kirp(pcm),hiz,B); L=[sik(F.sessizlik_kirp(p),hiz) for p in L or []]; H=[round(len(p)/2/hiz/len(F._sade(F.okunus_duzelt(b['metin'])).replace(' ','')),3) for p,b in zip(L,B)]
-        print('toplu okuma',F.SON_MODEL,'harf basina sn',H)
-        if L and all(.035<h<.135 for h in H): return L,hiz
-    return None
+        print('toplu okuma',F.SON_MODEL,'harf basina sn',H,'perde',round(p_))
+        if L and all(.035<h<.135 for h in H):
+            if EN is None or p_<EN[0]: EN=(p_,L,hiz)
+            if p_<=sinir: break
+    return EN and EN[1:]
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
