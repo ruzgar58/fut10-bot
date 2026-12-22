@@ -34,7 +34,7 @@
    "metin": "Kaleci çıktı mı, üstünden aşır.",
    "yazi": "Kaleci çıktı mı, üstünden aşır.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -271,7 +271,7 @@
   {
    "metin": "Kaleci çıkmadıysa sakın deneme.",
    "yazi": "Kaleci çıkmadıysa sakın deneme.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [

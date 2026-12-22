@@ -34,7 +34,7 @@
    "metin": "Uzak köşeye kıvrılan şut.",
    "yazi": "Uzak köşeye kıvrılan şut.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -276,7 +276,7 @@
   {
    "metin": "Açıdan, uzak köşeye bak.",
    "yazi": "Açıdan, uzak köşeye bak.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [

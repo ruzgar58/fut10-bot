@@ -57,6 +57,6 @@ def karistir(f,cikti):
     an_=np.zeros(n,'f4')
     for i,s in enumerate(f.ses):
         if not s: continue
-        x=resample_poly(s[0],R,s[1]).astype('f4'); q_=int(.01*R); x[:q_]*=np.linspace(0,1,q_); x[-q_:]*=np.linspace(1,0,q_); r=np.sqrt(np.mean(x[np.abs(x)>.02]**2)); x*=.155/r; j=int(f.S[i]*R); x=x[:n-j]; an_[j:j+len(x)]+=x
+        x=resample_poly(s[0],R,s[1]).astype('f4'); q_=int(.01*R); x[:q_]*=np.linspace(0,1,q_); x[-q_:]*=np.linspace(1,0,q_); r=np.sqrt(np.mean(x[np.abs(x)>.02]**2)); x*=.155/r; j=int(getattr(f,'SK',f.S)[i]*R); x=x[:n-j]; an_[j:j+len(x)]+=x
     an_=sosfilt(butter(2,85,'high',fs=R,output='sos'),an_); e=np.sqrt(np.convolve(an_**2,np.ones(4800)/4800,'same')); mx*=(1-.48*np.clip(e/.06,0,1))[:,None]
     o=np.tanh((mx+an_[:,None])*1.15)[:int(f.N/FPS*R)]; w=wave.open(cikti,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(o*.93,-1,1)*32767).astype('<i2').tobytes()); w.close()

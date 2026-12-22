@@ -34,7 +34,7 @@
    "metin": "Bu yıl gelen yeni şut.",
    "yazi": "Bu yıl gelen yeni şut.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -279,7 +279,7 @@
   {
    "metin": "Kaleci uzak köşede yetişemez.",
    "yazi": "Kaleci uzak köşede yetişemez.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kamera": [

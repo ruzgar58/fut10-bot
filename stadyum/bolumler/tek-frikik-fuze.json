@@ -34,7 +34,7 @@
    "metin": "Uzaktan frikik mi? Füze gönder.",
    "yazi": "Uzaktan frikik mi? Füze gönder.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -391,7 +391,7 @@
   {
    "metin": "Gücün dörtte üçü. Yakından deneme.",
    "yazi": "Gücün dörtte üçü. Yakından deneme.",
-   "sonra": 0.75,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [],
