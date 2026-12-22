@@ -16,20 +16,6 @@
    "islem": "hazir",
    "konu": "bos-kale:2026-12-23:21",
    "sonra": 1797933000.0
-  },
-  {
-   "islem": "hazir",
-   "konu": "tek-frikik-falso:2026-12-24:19:en",
-   "sonra": 1797935700.0
-  },
-  {
-   "islem": "hazir",
-   "konu": "tek-frikik-falso:2026-12-24:19:ar",
-   "sonra": 1797936600.0
   }
- ],
- "diller": [
-  "tek-frikik-falso:en",
-  "tek-frikik-falso:ar"
  ]
 }
