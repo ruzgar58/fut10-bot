@@ -19,7 +19,7 @@
     },
     "ar": {
      "title": "دفاع FC 27: توقيت التدخل الصحيح",
-     "description": "الطريقة الوحيدة لمنع تدخلاتك من الذهاب هباءً في FC 27 هي التوقيت المناسب. استخدم L2 للبقاء أمام الخسيم واضغط على زر الدائرة في اللحظة التي تبتعد فيها الكرة عن قدمه لاستخلاصها."
+     "description": "الطريقة الوحيدة لمنع تدخلاتك من الذهاب هباءً في FC 27 هي التوقيت المناسب. استخدم L2 للبقاء أمام الخصم واضغط على زر الدائرة في اللحظة التي تبتعد فيها الكرة عن قدمه لاستخلاصها."
     }
    }
   }
@@ -43,7 +43,7 @@
   "dosya": "seri.mp4",
   "veri": {
    "baslik": "FC 27 Frikik: Duvarın Üstünden Falsolu Gol",
-   "aciklama": "Duvarı aşan falsolu frikik. Sol analogla nişan al, sağ analogla vuruş noktasını topun sağ altına getir, Daire ile üçte bir güç ver. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi frikiği istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: DURAN TOP DERSİ. Her gün 19:00'da yeni video.",
+   "aciklama": "Duvarı aşan falsolu frikik. Sol analogla nişan al, sağ analogla vuruş noktasını topun sağ altına getir, Daire ile üçte bir güç ver. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi frikiği istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TEK HAREKET. Her gün 19:00'da yeni video.",
    "etiketler": [
     "fc 27 frikik",
     "fc 27 frikik nasıl atılır",
@@ -64,7 +64,7 @@
     }
    }
   },
-  "gun": "2026-12-23",
+  "gun": "2026-12-22",
   "tur": "tek"
  },
  "konular": [
