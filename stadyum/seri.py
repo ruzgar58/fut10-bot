@@ -11,7 +11,7 @@ UST={'tek','duran','calim','kart','turk','oynanis'}
 TAKVIM=[['tek','oynanis','tek','esnek','kart','komik','uclu'],['tek','dizilis','tek','esnek','etkinlik','komik','uclu'],['tek','forum','tek','esnek','turk','komik','uclu'],['tek','oynanis','tek','esnek','totw','komik','uclu']]
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
-TEK=['tek-frikik-falso','tek-top-cekme','tek-sert-sut','tek-sahte-sut','tek-makas','tek-yerden-plase','tek-panenka','tek-frikik-fuze','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
+TEK=['tek-frikik-falso','tek-top-cekme','tek-panenka','tek-makas','tek-frikik-fuze','tek-sahte-sut','tek-sert-sut','tek-yerden-plase','tek-asirtma','tek-plase','tek-yerden-sert','tek-karsi-karsiya']
 HAZIR={'komik':KOMIK,'tek':TEK}
 REKLAM_GUN=(1,4,6)   # futjeton.net reklami yalniz sali, cuma, pazar yayinlarina eklenir
 AD={'tek':'TEK HAREKET','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
