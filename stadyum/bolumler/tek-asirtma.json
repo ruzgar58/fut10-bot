@@ -136,7 +136,34 @@
       ]
      ]
     ]
-   }
+   },
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kanca": true,
+     "kaynak": [
+      "b1:son-1.30",
+      "b1:son-0.45"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       17,
+       3.6,
+       14
+      ],
+      "bak": [
+       0,
+       2.8,
+       9.5
+      ],
+      "fov": 1.2,
+      "odak": 13,
+      "bulanik": 0.02
+     }
+    }
+   ]
   },
   {
    "metin": "L1 ve Daire.",

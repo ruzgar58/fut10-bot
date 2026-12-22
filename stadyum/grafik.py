@@ -181,6 +181,10 @@ def _analog(harf,dx,dy):
     q=np.array([136*s,48*s],float)
     if not(dx or dy): d.ellipse([q[0]-12*s,q[1]-12*s,q[0]+12*s,q[1]+12*s],fill=(24,150,90)); return im.resize((180,96),Image.LANCZOS)
     v=np.array([dx,dy],float); v/=np.linalg.norm(v); n=np.array([-v[1],v[0]]); G_=(24,150,90); d.line([tuple(q-v*34*s),tuple(q+v*8*s)],fill=G_,width=17*s); d.polygon([tuple(q+v*38*s),tuple(q+v*4*s+n*27*s),tuple(q+v*4*s-n*27*s)],fill=G_); return im.resize((180,96),Image.LANCZOS)
+def aboneres():
+    """son iki saniyedeki abone cagrisi"""
+    a,b={'tr':('HER GÜN YENİ VİDEO','ABONE OL'),'en':('NEW VIDEO EVERY DAY','SUBSCRIBE'),'ar':('فيديو جديد كل يوم','اشترك')}[DIL]; f,g=mont(38,800),anton(50); w1,w2=int(f.getlength(a)),int(g.getlength(b)); w=w1+w2+130; im=levha(w,104,KO,52,al=240); d=ImageDraw.Draw(im)
+    d.text((44+w1/2,57),a,font=f,fill=BE,anchor='mm'); d.rounded_rectangle([w-w2-58,14,w-6,98],42,fill=(*KI,255)); d.text((w-w2/2-32,56),b,font=g,fill=BE,anchor='mm'); return im
 def kombores(tuslar):
     """ustte buyuk tus dizisi: beyaz hap icinde L1 + R1 + (daire)"""
     F=anton(96); RK={'DAİRE':(232,58,66),'ÇARPI':(74,120,232),'KARE':(224,92,170),'ÜÇGEN':(28,176,120)}; g=[]

@@ -4057,6 +4057,9 @@ def yt_token(dil="tr"):
     return r.json()["access_token"]
 
 
+SON_KANAL = ""
+
+
 def yt_yukle(yol, veri, gizlilik):
     dil = veri.get("dil") or "tr"
     token = yt_token(dil)
@@ -4102,7 +4105,10 @@ def yt_yukle(yol, veri, gizlilik):
         r2 = requests.put(r.headers["Location"], data=f, headers={"Content-Type": "video/mp4"}, timeout=600)
     if r2.status_code not in (200, 201):
         raise RuntimeError(f"YouTube yukleme hatasi: {r2.status_code} {r2.text[:300]}")
-    return r2.json()["id"]
+    global SON_KANAL
+    y = r2.json()
+    SON_KANAL = (y.get("snippet") or {}).get("channelId", "")
+    return y["id"]
 
 
 # =====================================================================

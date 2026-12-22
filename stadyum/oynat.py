@@ -81,6 +81,8 @@ class Film:
     def z(s,i,v):
         a=s.S[i]
         if isinstance(v,(int,float)): return a+v
+        m=re.match(r'^b(\d):(.+)$',v)      # baska bolumun zamani: "b1:son-1.6"
+        if m: return s.z(int(m.group(1)),m.group(2))
         m=re.match(r'^%([\d.]+)([+-]\d*\.?\d+)?$',v)
         if m: return min(s.SS[i+1]-.003,max(a,a+(s.SS[i+1]-a)*float(m.group(1))/100+float(m.group(2) or 0)))
         if v=='son': return s.SS[i+1]-.003
@@ -336,7 +338,7 @@ class Film:
             if q['tur']=='sonraki' and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr('sonr',lambda:oktepe((150,162,176))),x,yy-12,.95,.8)
             if q['tur']=='halka' and not rp and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr(('ok',q.get('renk')),lambda:oktepe(RENK[q.get('renk','yesil')])),x,yy-14+5*math.sin(t*7),1)
         s.radar(im,tn_); s.oyuncukart(im,t)
-        if rp: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:6]=im[-6:]=Y
+        if rp and not rp.get('kanca'): h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:6]=im[-6:]=Y
         n=s.B and max(i for i in range(len(s.B)) if t>=s.SS[i]-1e-6 or i==0)
         cd=[q for q in s.cipd if q[0]<=t]
         if cd and s.v.get('cipler'):
@@ -367,8 +369,10 @@ class Film:
                 for i,(h,ad) in enumerate(q['sik']): bas(im,spr(('sk',h,ad),lambda:secenek(h,ad,0)),W/2+(i-(len(q['sik'])-1)/2)*334,1290,1,bk((t-a-.08*i)/.28))
         h=[t-x for x in s.gol if t>=x]
         s.altyazi(im,t)
+        ab=t-(s.TOP-2.0)
+        if ab>0 and not s.rek: bas(im,spr('abone',aboneres),W/2,430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374,cl(ab/.15),bk(ab/.3)*(1+.03*math.sin(ab*9)))
         for q in s.tek_:      # tekrar gecisi: parlak serit
-            for x_ in (q['t'],q['bit']):
+            for x_ in ((q['bit'],) if q.get('kanca') else (q['t'],q['bit'])):
                 h_=(t-x_+.16)/.32
                 if 0<h_<1: o_=im.copy(); X_=int(-700+h_*2500); cv2.fillPoly(o_,[np.array([[X_-520,H],[X_+80,0],[X_+620,0],[X_+20,H]])],Y); cv2.fillPoly(o_,[np.array([[X_-560,H],[X_+40,0],[X_+80,0],[X_-520,H]])],BE); im=o_
         f=t-s.donem(t)

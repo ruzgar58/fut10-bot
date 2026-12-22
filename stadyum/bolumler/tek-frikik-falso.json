@@ -217,7 +217,34 @@
       ]
      ]
     ]
-   }
+   },
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kanca": true,
+     "kaynak": [
+      "b1:son-1.82",
+      "b1:son-0.70"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       5.4,
+       3.1,
+       8.4
+      ],
+      "bak": [
+       -2.25,
+       2.0,
+       0
+      ],
+      "fov": 0.98,
+      "odak": 10,
+      "bulanik": 0.02
+     }
+    }
+   ]
   },
   {
    "metin": "Topun sağ altı, sonra Daire.",

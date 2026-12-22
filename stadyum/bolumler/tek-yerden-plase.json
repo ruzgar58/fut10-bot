@@ -137,7 +137,34 @@
       ]
      ]
     ]
-   }
+   },
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kanca": true,
+     "kaynak": [
+      "b1:son-1.48",
+      "b1:son-0.65"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       5.2,
+       2.9,
+       8.2
+      ],
+      "bak": [
+       -2.53,
+       1.35,
+       0
+      ],
+      "fov": 0.92,
+      "odak": 10,
+      "bulanik": 0.02
+     }
+    }
+   ]
   },
   {
    "metin": "R1, Daire, sonra yine Daire.",

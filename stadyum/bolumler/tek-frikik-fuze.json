@@ -217,7 +217,34 @@
       ]
      ]
     ]
-   }
+   },
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kanca": true,
+     "kaynak": [
+      "b1:son-1.92",
+      "b1:son-0.80"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       -5.4,
+       3.1,
+       8.4
+      ],
+      "bak": [
+       2.2,
+       2.0,
+       0
+      ],
+      "fov": 0.98,
+      "odak": 10,
+      "bulanik": 0.02
+     }
+    }
+   ]
   },
   {
    "metin": "Topun tam ortası, sonra Daire.",
