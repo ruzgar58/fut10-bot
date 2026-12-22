@@ -276,12 +276,29 @@ def stadyum_baslat(islem, konu):
               ". 30-45 dakika surer, bitince taslak buraya gelir.")
 
 
+def stadyum_bekleyen():
+    """Kota yuzunden bekleyen 3B video varsa zamani gelince kendiliginden yeniden baslatir."""
+    try:
+        with open(STADYUM_DURUM, encoding="utf-8") as f:
+            s = json.load(f)
+    except Exception:
+        return
+    b = s.get("bekleyen")
+    if not b or b.get("basladi") or time.time() < float(b.get("sonra", 0)):
+        return
+    b["basladi"] = True
+    with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+    stadyum_baslat("yap", b.get("konu") or "")
+
+
 def stadyum_sil():
     try:
         s = json.load(open(STADYUM_DURUM, encoding="utf-8"))
     except Exception:
         s = {}
     s["onay"] = None
+    s.pop("bekleyen", None)
     with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
     mesaj("3B taslak silindi, YouTube'a yuklenmeyecek.")
@@ -4584,7 +4601,7 @@ Sadece su JSON'u yaz, baska hicbir sey yazma:
  "cozumler":["somut adim: durum -> tus -> sonuc"],"senaryolar":["kanat"]}}"""
 
 
-def forum_is(d):
+def forum_is(d, kota_bildir=False):
     """Forumlarda/Reddit'te son gunlerde en cok konusulan oynanis sorusunu bulup ogretici video isi dondurur."""
     try:
         tarih = tr_simdi().strftime("%d.%m.%Y")
@@ -4600,6 +4617,8 @@ def forum_is(d):
         sonuc = json.loads(m.group(0)) if m else {}
     except Exception as e:
         print("forum konusu bulunamadi:", str(e)[:200])
+        if kota_bildir and "GEMINI_YOGUN" in str(e):
+            raise
         return None
     if sonuc.get("bulunamadi") or not sonuc.get("konu") or not sonuc.get("cozumler"):
         return None
@@ -4722,6 +4741,8 @@ def calistir(mod):
     VIDEO_AYAR.update(d.get("video_ayar") or {})
     try:
         isler = komutlari_isle(d) if mod == "tick" else [mod]
+        if mod == "tick":
+            stadyum_bekleyen()
         durum_yaz(d)
         if not TG_CHAT and mod == "tick":
             print("TELEGRAM_CHAT_ID yok; sadece sohbet numarasi bildiriliyor.")
