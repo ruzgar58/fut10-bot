@@ -4085,9 +4085,14 @@ def yt_yukle(yol, veri, gizlilik):
                     "defaultLanguage": dil, "defaultAudioLanguage": dil},
         "status": {"privacyStatus": gizlilik, "selfDeclaredMadeForKids": False, "containsSyntheticMedia": True},
     }
+    diller = {k: x for k, x in (veri.get("diller") or {}).items() if k != dil and x.get("title")}
+    if diller:  # baslik ve aciklama izleyicinin dilinde gorunur
+        meta["localizations"] = {k: {"title": str(x["title"]).replace("<", "").replace(">", "")[:95],
+                                     "description": str(x.get("description", "")).replace("<", "").replace(">", "")[:4000]
+                                     + "\n\nhttps://futjeton.net\n#fc27 #eafc #shorts"} for k, x in diller.items()}
     boyut = os.path.getsize(yol)
     r = requests.post("https://www.googleapis.com/upload/youtube/v3/videos",
-                      params={"uploadType": "resumable", "part": "snippet,status"},
+                      params={"uploadType": "resumable", "part": "snippet,status" + (",localizations" if diller else "")},
                       headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=UTF-8",
                                "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(boyut)},
                       data=json.dumps(meta), timeout=60)
