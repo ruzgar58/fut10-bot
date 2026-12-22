@@ -6,7 +6,7 @@ DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
 SPIKER="deep low relaxed voice, ordinary everyday talk, calmly explaining something to a friend, sentences flow into each other, not excited, not acted, not announcer-like"
 KALIN={"Charon":115}   # sesin orta perdesi (Hz) bunu gecerse ince sayilir, bir kez daha okutulur
 DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
-MODEL='gemini-3.1-flash-tts-preview'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
+MODEL='gemini-3.8-flash-lite-tts'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
 def sessizler(pcm,hiz,esik=.018,en_az=.14):
     """[(bas,son)] ornek: konusma icindeki sessiz araliklar"""
     import numpy as np
