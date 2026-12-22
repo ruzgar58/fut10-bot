@@ -112,6 +112,7 @@ class Film:
             if k!='sahne': s.iz[k].sort(key=lambda q:q[0])
         s.top.sort(key=lambda q:q['t']); s.kam.sort(key=lambda q:q['t'])
         s.kes=sorted(set(s.kes)); s.fitc={}; s.sars=[q['t'] for q in s.dam]+[t+.16 for k in s.poz for t,p in s.poz[k] if p=='hamle']+[q['t']+q.get('sure',.6) for q in s.top if not isinstance(q.get('hedef','x'),str) and q['hedef'][1]<-.5]
+    _rp=False; _tip=''; _uz=False
     def donem(s,t): return max(k for k in s.kes if k<=t+1e-6)
     def ham(s,k,t):
         d0=s.donem(t); d1=min([x for x in s.kes if x>d0+1e-6]+[1e9]); q=[p for p in s.iz[k] if d0-1e-6<=p[0]<d1-1e-6]
@@ -426,7 +427,7 @@ class Film:
         f=min([abs(t-(s.SS[k]-.1)) if t>=s.SS[k]-.1 else 9 for k in (1,2)])
         if f<.12: im=np.clip(im.astype('f4')*(1+1.1*(1-f/.12)),0,255).astype('u1')
         return im
-def topR(yol,yaw=PI): return rot(yaw)@rot(0,yol/.30)
+def topR(yol,yaw=PI): return rot(yaw)@rot(0,yol/.22)
 def kaide():
     import mesh as M
     for j,h in enumerate((.8,1.9,3.1)):

@@ -107,11 +107,12 @@ class Kam:
         d=np.array(q,float)-s.e; z=d@s.f
         return (s.W/2+s.k*(d@s.r)/z, s.H/2-s.k*(d@s.u)/z, z)
 BOS=np.zeros((4,4,4),'u1')
-def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,apert=.0,exposure=1.05,sat=1.12,net=(0,2,0),bordt=0,fade=1,lc=None,lext=26,ballr=.30):
+def ciz(kam,insts,ball=None,ballR=None,ground=None,gl=(-34,-2,34,46),focus=None,apert=.0,exposure=1.05,sat=1.12,net=(0,2,0),bordt=0,fade=1,lc=None,lext=26,ballr=None):
     s=Sc(); s.eye[:]=kam.e.tolist(); s.tgt[:]=kam.t.tolist(); s.fov=kam.fov; s.roll=kam.roll
     s.focus=focus or float(np.linalg.norm(kam.t-kam.e)); s.apert=apert; s.exposure=exposure; s.sat=sat
     g=BOS if ground is None else np.ascontiguousarray(ground); s.gl[:]=gl; s.gw,s.gh=g.shape[1],g.shape[0]
-    if ball is not None: s.ball[:]=[float(q) for q in ball]; s.ballr=ballr; s.ballR[:]=(np.eye(3) if ballR is None else ballR).ravel().tolist()
+    if ball is not None:   # yakinda gercek boy, uzak yayinda secilsin diye biraz buyuk
+        ball=np.array(ball,float); ballr=ballr or float(np.interp(np.linalg.norm(kam.e-ball)*math.tan(kam.fov/2),[4.5,13],[.185,.265])); ball[1]-=.30-ballr; s.ball[:]=ball.tolist(); s.ballr=ballr; s.ballR[:]=(np.eye(3) if ballR is None else ballR).ravel().tolist()
     s.netk[:]=(net[0],net[1],0); s.nett=net[2]; s.ni=len(insts); l=lc or kam.t; s.lc[:]=(float(l[0]),0,float(l[2])); s.lext=lext; s.bordt=bordt; s.fade=fade
     arr=(Inst*max(1,len(insts)))(*insts); out=np.empty((kam.H,kam.W,3),'u1')
     L.render(C.byref(s),arr,g.ctypes.data_as(C.POINTER(C.c_uint8)),out.ctypes.data_as(C.POINTER(C.c_uint8)),kam.W,kam.H); return out

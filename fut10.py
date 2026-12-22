@@ -868,6 +868,23 @@ def okunus_duzelt(metin):
     return metin
 
 
+def ham_ses(b, hiz=24000):
+    """Gelen veri WAV kutusuysa yalniz ses parcasini alir. Yoksa basliktaki ve sondaki
+    bilgi etiketleri cizirti olarak calar."""
+    if b[:4] != b"RIFF" or b[8:12] != b"WAVE":
+        return b[: len(b) // 2 * 2], hiz
+    i = 12
+    while i + 8 <= len(b):
+        ad, boy = b[i:i + 4], struct.unpack("<I", b[i + 4:i + 8])[0]
+        if ad == b"fmt ":
+            hiz = struct.unpack("<I", b[i + 12:i + 16])[0]
+        if ad == b"data":
+            d = b[i + 8:i + 8 + boy]
+            return d[: len(d) // 2 * 2], hiz
+        i += 8 + boy + (boy & 1)
+    return b[: len(b) // 2 * 2], hiz
+
+
 def ses_uret(metin, ses_adi):
     metin = okunus_duzelt(metin)
     model = model_sec("tts")
@@ -881,7 +898,7 @@ def ses_uret(metin, ses_adi):
     r = gemini_istek(model, govde)
     parca = r["candidates"][0]["content"]["parts"][0]["inlineData"]
     hiz = int((re.findall(r"rate=(\d+)", parca.get("mimeType", "")) or [24000])[0])
-    return base64.b64decode(parca["data"]), hiz
+    return ham_ses(base64.b64decode(parca["data"]), hiz)
 
 
 # =====================================================================
