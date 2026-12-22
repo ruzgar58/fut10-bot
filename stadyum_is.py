@@ -174,6 +174,13 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu.startswith('sesler:'):      # ses secimi: butun metin tek istekte, her ses ayri dosya. sesler:tek-top-cekme:Orus,Algenib
+        os.makedirs(F.CIKTI,exist_ok=True); _,ad,L=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); m=' <long pause> '.join(b['metin'] for b in v['bolumler'])
+        for s_ in L.split(','):
+            try: q,hz=F.ses_uret(m,s_,'tr','low relaxed voice, ordinary everyday talk between two friends watching a match, real but unforced enthusiasm, not acted, not announcer-like'); q=F.sessizlik_kirp(q)
+            except RuntimeError as e: print('SES YOK',s_,str(e)[:120]); continue
+            print('SES',s_,F.SON_MODEL,round(len(q)/2/hz,2),'sn'); w=os.path.join(F.CIKTI,f'ses-{s_}.wav'); F.wav_yaz(w,q,hz); depo_koy(w,f'ses-{s_}.wav')
+        return
     if konu.startswith('ses:'):      # spiker denemesi: ses:tek-top-cekme:Puck,Fenrir
         import seslendir; F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); _,ad,L=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json')))
         for s_ in L.split(','):
