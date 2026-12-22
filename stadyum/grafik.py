@@ -1,0 +1,153 @@
+from eng import *
+W,H,FPS=1080,1920,30
+LOGO=os.path.join(KOK,'..','varlik','fj-logo.png')
+if not os.path.exists(LOGO): LOGO='/home/claude/fut10-bot/varlik/fj-logo.png'
+def cl(x,a=0.,b=1.): return max(a,min(b,x))
+def ss(a,b,x): x=cl((x-a)/(b-a)); return x*x*(3-2*x)
+def eo(x): x=cl(x); return 1-(1-x)**3
+def bk(x): x=cl(x); return 1+2.3*(x-1)**3+1.3*(x-1)**2
+def mix(a,b,k): return np.array(a,float)*(1-k)+np.array(b,float)*k
+# --- 2B ---
+Y=(57,255,136);BE=(244,248,250);KO=(9,14,20);KI=(235,40,55);SA=(255,184,40)
+CACHE={}
+def spr(key,fn):
+    if key not in CACHE: CACHE[key]=np.array(fn()).astype('f4')
+    return CACHE[key]
+def bas(im,sp,cx,cy,a=1.,s=1.,add_=False):
+    if a<=.003 or s<=.02: return
+    if abs(s-1)>.002: sp=cv2.resize(sp,None,fx=s,fy=s,interpolation=cv2.INTER_AREA if s<1 else cv2.INTER_LINEAR)
+    h,w=sp.shape[:2]; x,y=int(round(cx-w/2)),int(round(cy-h/2)); x0,y0,x1,y1=max(x,0),max(y,0),min(x+w,W),min(y+h,H)
+    if x1<=x0 or y1<=y0: return
+    q=sp[y0-y:y1-y,x0-x:x1-x]; al=q[...,3:]*(a/255); R=im[y0:y1,x0:x1]; im[y0:y1,x0:x1]=(R*(1-al)+q[...,:3]*al).astype('u1')
+def yazi(t,f,col,golge=True,pad=30,stroke=0,sc=(0,0,0)):
+    b=f.getbbox(t,stroke_width=stroke); w,h=b[2]-b[0]+2*pad,b[3]-b[1]+2*pad
+    m=Image.new('L',(w,h)); ImageDraw.Draw(m).text((pad-b[0],pad-b[1]),t,font=f,fill=255,stroke_width=stroke)
+    o=np.zeros((h,w,4),'f4'); o[...,:3]=KO
+    if golge: o[...,3]=np.clip(cv2.GaussianBlur(np.array(m).astype('f4'),(0,0),9)*1.5,0,215)
+    i=Image.new('L',(w,h)); ImageDraw.Draw(i).text((pad-b[0],pad-b[1]),t,font=f,fill=255); k=np.array(i).astype('f4')[...,None]/255
+    o[...,:3]=o[...,:3]*(1-k)+np.array(col,'f4')*k; o[...,3:]=np.maximum(o[...,3:],k*255); return o
+def levha(w,h,fill,r=22,cer=None,cw=4,al=235):
+    s=2; im=Image.new('RGBA',((w+8)*s,(h+8)*s),(*fill,0)); ImageDraw.Draw(im).rounded_rectangle([4*s,4*s,(w+4)*s,(h+4)*s],r*s,fill=(*fill,al),outline=(*cer,255) if cer else None,width=cw*s); return im.resize((w+8,h+8),Image.LANCZOS)
+def tr_up(s): return s.replace('i','İ').replace('ı','I').upper()
+def skor(gol):
+    im=levha(520,84,KO,18,al=238); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,148,84],14,fill=(*Y,255)); d.text((78,46),'90+2',font=anton(44),fill=KO,anchor='mm')
+    d.text((218,46),'SEN',font=mont(34,800),fill=BE,anchor='mm'); d.text((334,45),'2 - 1' if gol else '1 - 1',font=anton(50),fill=Y if gol else BE,anchor='mm'); d.text((452,46),'RAKİP',font=mont(34,800),fill=(170,182,196),anchor='mm'); return im
+def marka():
+    im=levha(150,58,Y,14,al=255); ImageDraw.Draw(im).text((79,32),'FUT10',font=anton(38),fill=KO,anchor='mm'); return im
+def secenek(h,ad,durum):  # 0 normal 1 kapali 2 dogru
+    f=(Y if durum==2 else KO); im=levha(312,150,f,22,cer={0:(120,140,155),1:(70,78,88),2:Y}[durum],al=242); d=ImageDraw.Draw(im)
+    c1=KO if durum==2 else (110,118,128) if durum==1 else Y; c2=KO if durum==2 else (110,118,128) if durum==1 else BE
+    d.text((62,80),h,font=anton(96),fill=c1,anchor='mm'); s=36
+    while mont(s,800).getlength(ad)>190: s-=1
+    d.text((112,80),ad,font=mont(s,800),fill=c2,anchor='lm')
+    if durum==1: d.line([(20,79),(300,79)],fill=(*KI,255),width=7)
+    return im
+def damga(t,col):
+    f=anton(118); w=int(f.getlength(t))+110; im=Image.new('RGBA',(w,200)); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,w-8,192],20,fill=(*KO,205),outline=(*col,255),width=9); d.text((w/2,98),t,font=f,fill=col,anchor='mm'); return im.rotate(4,expand=True,resample=Image.BICUBIC)
+def tus(ad):
+    s=2;R=92; w=700; im=Image.new('RGBA',(w*s,230*s)); d=ImageDraw.Draw(im)
+    renk={'R2':(238,242,246),'ÜÇGEN':(64,226,160),'DAİRE':(255,102,102)}[ad]; alt={'R2':'HIZLI KOŞU','ÜÇGEN':'ARA PAS','DAİRE':'ŞUT'}[ad]
+    d.rounded_rectangle([20*s,20*s,(w-20)*s,210*s],95*s,fill=(*KO,236),outline=(*renk,255),width=5*s)
+    cx,cy=118*s,115*s; d.ellipse([cx-78*s,cy-78*s,cx+78*s,cy+78*s],fill=(30,38,48),outline=(74,86,100),width=4*s)
+    if ad=='R2': d.rounded_rectangle([cx-54*s,cy-40*s,cx+54*s,cy+40*s],20*s,fill=renk); d.text((cx,cy),'R2',font=anton(58*s),fill=KO,anchor='mm')
+    elif ad=='ÜÇGEN': d.line([(cx,cy-46*s),(cx+46*s,cy+30*s),(cx-46*s,cy+30*s),(cx,cy-46*s),(cx+46*s,cy+30*s)],fill=renk,width=11*s,joint='curve')
+    else: d.ellipse([cx-42*s,cy-42*s,cx+42*s,cy+42*s],outline=renk,width=11*s)
+    d.text((222*s,82*s),'BASILI TUT' if ad=='R2' else ad,font=anton(74*s),fill=renk,anchor='lm'); d.text((224*s,156*s),alt,font=mont(38*s,800),fill=BE,anchor='lm')
+    return im.resize((w,230),Image.LANCZOS)
+PM=26; GW,GH=68*PM,48*PM; GL=(-34,-2,34,46)
+def zp(x,z): return (int((x+34)*PM*16),int((z+2)*PM*16))
+class Zem:
+    def __init__(s): s.a=np.zeros((GH,GW),'u1'); s.c=np.zeros((GH,GW,3),'u1'); s.bos=True
+    def yol(s,pts,col,k=1.,w=.42,ok=True,kes=False,al=1.):
+        if k<=0 or al<=0: return
+        s.bos=False; pts=np.array(pts,float); d=np.r_[0,np.cumsum(np.hypot(*np.diff(pts,axis=0).T))]; T=d[-1]*k; q=np.linspace(0,T,max(2,int(T*3)+2)); P_=np.stack([np.interp(q,d,pts[:,0]),np.interp(q,d,pts[:,1])],1)
+        m=np.zeros((GH,GW),'u1'); ucu=P_[-1]; v=P_[-1]-P_[-2]; v/=np.linalg.norm(v)+1e-9; n=np.array([-v[1],v[0]])
+        ic=[p for p,qq in zip(P_,q) if qq<T-(1.3 if ok else 0)]
+        for i in range(len(ic)-1):
+            if kes and int(q[i]*.9)%2: continue
+            cv2.line(m,zp(*ic[i]),zp(*ic[i+1]),255,int(w*PM),cv2.LINE_AA,4)
+        if ok: cv2.fillPoly(m,[np.array([zp(*ucu),zp(*(ucu-v*1.7+n*1.05)),zp(*(ucu-v*1.7-n*1.05))])],255,cv2.LINE_AA,4)
+        s.kat(m,col,al)
+    def kat(s,m,col,al=1.):
+        s.bos=False; g=cv2.GaussianBlur(cv2.resize(m,None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(0,0),4); g=cv2.resize(g,(GW,GH)); mm=np.maximum(m,(g*.55).astype('u1')); mm=(mm*al).astype('u1'); y=mm>s.a; s.a[y]=mm[y]; s.c[y]=col
+    def daire(s,x,z,r,col,al=1.,dolu=False,kal=.28):
+        m=np.zeros((GH,GW),'u1'); cv2.ellipse(m,zp(x,z),(int(r*PM*16),int(r*PM*16)),0,0,360,255,-1 if dolu else int(kal*PM),cv2.LINE_AA,4); s.kat(m,col,al)
+    def bolge(s,x,z,rx,rz,col,al,t):
+        m=np.zeros((GH,GW),'u1'); cv2.ellipse(m,zp(x,z),(int(rx*PM*16),int(rz*PM*16)),0,0,360,255,-1,cv2.LINE_AA,4)
+        yy=np.arange(GH)[:,None]+np.arange(GW)[None]; st=(((yy-t*60)%44)<20); m2=(m*np.where(st,.62,.30)).astype('u1'); e=np.zeros_like(m); cv2.ellipse(e,zp(x,z),(int(rx*PM*16),int(rz*PM*16)),0,0,360,255,int(.3*PM),cv2.LINE_AA,4); s.kat(np.maximum(m2,e),col,al)
+    def metin(s,t,x,z,boy,col,al=1.):
+        f=anton(int(boy*PM)); im=Image.new('L',(GW,GH)); ImageDraw.Draw(im).text(((x+34)*PM,(z+2)*PM),t,font=f,fill=255,anchor='mm'); s.kat(np.array(im),col,al)
+    def out(s): return None if s.bos else np.dstack([s.c,s.a])
+def para():
+    lg=np.array(Image.open(LOGO).convert('RGBA')).astype('f4'); lum=lg[...,:3].mean(-1)*(lg[...,3]/255); m=cv2.resize((lum>75).astype('f4'),(420,420),interpolation=cv2.INTER_AREA); m=cv2.GaussianBlur(m,(0,0),1.6)
+    n=560; ax=np.linspace(-1,1,n); X,Y_=np.meshgrid(ax,ax); R=np.hypot(X,Y_); u=((X/.86+1)/2*419).astype('f4'); v=((-Y_/.86+1)/2*419).astype('f4'); rel=cv2.remap(m,u,v,cv2.INTER_LINEAR,borderValue=0)
+    s_=lambda a,b,x: np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1)); h=.085+.045*rel*(R<.84)+.055*(s_(.86,.89,R)-s_(.965,1.0,R)); 
+    s1=1.0; Z=np.where(R>=1,0,h); Vs=[];Ns=[];Ts=[];o=0
+    gy,gx=np.gradient(h,ax,ax); N0=np.stack([-gx,-gy,np.ones_like(h)],-1); N0/=np.linalg.norm(N0,axis=-1,keepdims=True)
+    ok=R<1.0; idx=np.arange(n*n).reshape(n,n); q=ok[:-1,:-1]&ok[1:,:-1]&ok[:-1,1:]&ok[1:,1:]; a,b,c,d=idx[:-1,:-1][q],idx[:-1,1:][q],idx[1:,:-1][q],idx[1:,1:][q]
+    T=np.concatenate([np.stack([a,b,c],1),np.stack([b,d,c],1)]); V=np.stack([X,Y_,h],-1).reshape(-1,3);Nn=N0.reshape(-1,3)
+    V2=V*[-1,1,-1];N2=Nn*[-1,1,-1]; T2=T.copy()
+    A=np.linspace(0,2*np.pi,721); rib=1+.006*np.sign(np.sin(A*90)); sv=np.concatenate([np.stack([np.cos(A)*rib*.998,np.sin(A)*rib*.998,np.full_like(A,z_)],1) for z_ in(-.10,.10)]); sn=np.concatenate([np.stack([np.cos(A)+.5*np.cos(A*90)*-np.sin(A),np.sin(A)+.5*np.cos(A*90)*np.cos(A),A*0],1)]*2); sn/=np.linalg.norm(sn,axis=1,keepdims=True)
+    k=np.arange(720); T3=np.concatenate([np.stack([k,k+1,k+721],1),np.stack([k+1,k+722,k+721],1)])
+    V=np.concatenate([V,V2,sv]);Nn=np.concatenate([Nn,N2,sn]);T=np.concatenate([T,T2+n*n,T3+2*n*n]); a,b,c=V[T[:,0]],V[T[:,1]],V[T[:,2]]; fl=(np.cross(b-a,c-a)*Nn[T[:,0]]).sum(1)<0; T[fl]=T[fl][:,::-1]
+    ao=np.concatenate([(.55+.45*np.clip((h-.085)/.03,0,1)).ravel()]*2+[np.ones(len(sv))]); put(20,V,Nn,T,np.full(len(V),5.),ao)
+para()
+
+RENK={'yesil':Y,'beyaz':BE,'kirmizi':KI,'sari':SA}
+TUSR={'L1':BE,'L2':BE,'R1':BE,'R2':BE,'ÜÇGEN':(64,226,160),'DAİRE':(255,102,102),'ÇARPI':(120,170,255),'KARE':(240,130,210),'SOL ANALOG':BE,'SAĞ ANALOG':BE,'YÖN':BE}
+def kol(tuslar,sol=(0,0),sag=(0,0),nabiz=1.0):
+    """Genel oyun kolu cizimi (marka yok): basilan tuslar parlar, analoglar kayar."""
+    s=2; w,h=420,270; im=Image.new('RGBA',(w*s,h*s)); d=ImageDraw.Draw(im); G=(34,43,55); K=(92,106,122); P=lambda *a:[v*s for v in a]
+    on=lambda t: t in tuslar
+    for t,x0,x1,y0,y1 in (('L2',52,128,6,34),('R2',292,368,6,34),('L1',46,134,40,58),('R1',286,374,40,58)):
+        d.rounded_rectangle(P(x0,y0,x1,y1),9*s,fill=Y if on(t) else G,outline=Y if on(t) else K,width=2*s)
+        d.text(((x0+x1)/2*s,(y0+y1)/2*s),t,font=mont((17 if t[1]=='2' else 13)*s,800),fill=KO if on(t) else (170,182,196),anchor='mm')
+    m=Image.new('L',im.size); q=ImageDraw.Draw(m); q.rounded_rectangle(P(48,64,372,178),46*s,fill=255); q.ellipse(P(16,206,76,264),fill=255); q.ellipse(P(344,206,404,264),fill=255); q.polygon(P(52,100,16,236,76,240,150,176),fill=255); q.polygon(P(368,100,404,236,344,240,270,176),fill=255)
+    mm=np.array(m.filter(__import__('PIL.ImageFilter',fromlist=['x']).GaussianBlur(4*s))); mm=((mm>127)*255).astype('u1'); m=Image.fromarray(mm).filter(__import__('PIL.ImageFilter',fromlist=['x']).GaussianBlur(1*s/2+.5))
+    e=cv2.morphologyEx(mm,cv2.MORPH_GRADIENT,np.ones((5,5),'u1')); im.paste(Image.new('RGBA',im.size,(*G,255)),(0,0),m); im.paste(Image.new('RGBA',im.size,(*K,255)),(0,0),Image.fromarray(e))
+    d=ImageDraw.Draw(im); d.rounded_rectangle(P(160,76,260,128),10*s,fill=(26,33,43),outline=K,width=2*s)
+    c=(98,112); yo=on('YÖN')
+    d.rounded_rectangle(P(c[0]-9,c[1]-28,c[0]+9,c[1]+28),5*s,fill=Y if yo else (70,82,96)); d.rounded_rectangle(P(c[0]-28,c[1]-9,c[0]+28,c[1]+9),5*s,fill=Y if yo else (70,82,96))
+    for t,x,y in (('ÜÇGEN',322,84),('DAİRE',350,112),('ÇARPI',322,140),('KARE',294,112)):
+        o=on(t); r=17 if o else 14; col=TUSR[t]
+        if o:
+            for k in (3,2,1): d.ellipse(P(x-r-4*k*nabiz,y-r-4*k*nabiz,x+r+4*k*nabiz,y+r+4*k*nabiz),outline=(*col,70+50*(3-k)),width=2*s)
+        d.ellipse(P(x-r,y-r,x+r,y+r),fill=col if o else (26,33,43),outline=col if o else K,width=2*s); f=KO if o else (150,162,176); a=7
+        if t=='ÜÇGEN': d.polygon(P(x,y-a-1,x+a,y+a-2,x-a,y+a-2),outline=f,width=2*s)
+        elif t=='DAİRE': d.ellipse(P(x-a,y-a,x+a,y+a),outline=f,width=2*s+1)
+        elif t=='ÇARPI': d.line(P(x-a+1,y-a+1,x+a-1,y+a-1),fill=f,width=2*s+1); d.line(P(x+a-1,y-a+1,x-a+1,y+a-1),fill=f,width=2*s+1)
+        else: d.rectangle(P(x-a+1,y-a+1,x+a-1,y+a-1),outline=f,width=2*s)
+    for t,x,y,v in (('SOL ANALOG',154,168,sol),('SAĞ ANALOG',266,168,sag)):
+        o=on(t); d.ellipse(P(x-33,y-33,x+33,y+33),fill=(18,24,32),outline=Y if o else K,width=(4 if o else 2)*s); X,Z=x+v[0]*14,y+v[1]*14
+        d.ellipse(P(X-22,Z-22,X+22,Z+22),fill=Y if o else (74,87,102),outline=(18,24,32),width=2*s); d.ellipse(P(X-12,Z-12,X+12,Z+12),outline=KO if o else (110,124,140),width=2*s)
+        if o and (v[0] or v[1]): 
+            n=np.array(v,float); n/=np.linalg.norm(n); u=np.array([-n[1],n[0]]); p=np.array([x,y])+n*50; d.polygon([tuple(z*s) for z in (p+n*11,p+u*10,p-u*10)],fill=Y)
+    return im.resize((w,h),Image.LANCZOS)
+KRG=levha(960,292,KO,34,cer=(70,84,98),cw=3,al=232)
+def kolpanel(tuslar,ad,alt,sol,sag,nabiz):
+    im=KRG.copy(); im.alpha_composite(kol(tuslar,sol,sag,nabiz),(24,16)); d=ImageDraw.Draw(im); col=TUSR.get(tuslar[0],BE) if tuslar else BE
+    s=92
+    while anton(s).getlength(ad)>470: s-=2
+    d.text((470,118),ad,font=anton(s),fill=col,anchor='lm'); s=42
+    while mont(s,800).getlength(alt)>470: s-=1
+    d.text((472,206),alt,font=mont(s,800),fill=BE,anchor='lm'); return im
+def baslik(sol,sag):
+    f1,f2=anton(44),mont(34,800); a=f1.getlength(sol)+48; b=f2.getlength(sag)+56; im=levha(int(a+b),84,KO,18,al=238); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,8+a-8,84],14,fill=(*Y,255)); d.text((4+a/2,46),sol,font=f1,fill=KO,anchor='mm'); d.text((a+b/2,46),sag,font=f2,fill=BE,anchor='mm'); return im
+def cip(h,ad,durum):   # bos aktif dogru yanlis
+    f=Y if durum in('aktif','dogru') else KO; im=levha(300,96,f,18,cer={'bos':(70,82,94),'yanlis':KI}.get(durum,Y),al=242 if durum!='bos' else 190); d=ImageDraw.Draw(im); c=KO if f==Y else (125,137,150)
+    d.text((46,53),h,font=anton(60),fill=c,anchor='mm'); s=34
+    while mont(s,800).getlength(ad)>205: s-=1
+    d.text((84,53),ad,font=mont(s,800),fill=c,anchor='lm')
+    if durum=='yanlis': d.line([(18,52),(290,52)],fill=(*KI,255),width=6)
+    return im
+def satirla(t,F,w):
+    o=[];c=''
+    for x in t.split():
+        if c and F.getlength(c+' '+x)>w: o.append(c); c=x
+        else: c=(c+' '+x).strip()
+    return o+[c]
+def soru(ust,yaz):
+    F=mont(62,800); L_=satirla(yaz,F,800); h=150+len(L_)*78; im=Image.new('RGBA',(940,h+50)); d=ImageDraw.Draw(im); d.rounded_rectangle([6,6,934,h],36,fill=(246,249,251,250)); d.polygon([(120,h-4),(220,h-4),(130,h+44)],fill=(246,249,251,250))
+    d.rounded_rectangle([48,40,48+int(anton(40).getlength(ust))+44,104],14,fill=(*KO,255)); d.text((70,73),ust,font=anton(40),fill=Y,anchor='lm')
+    for i,x in enumerate(L_): d.text((50,160+i*78),x,font=F,fill=KO,anchor='lm')
+    return im

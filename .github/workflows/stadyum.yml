@@ -1,0 +1,40 @@
+name: stadyum
+on:
+  workflow_dispatch:
+    inputs:
+      islem: {description: "yap ya da yukle", default: "yap"}
+      konu: {description: "bos: forumlardan bulur", default: ""}
+permissions:
+  contents: write
+concurrency:
+  group: stadyum
+  cancel-in-progress: false
+jobs:
+  calis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q pillow requests numpy scipy scikit-image opencv-python-headless
+      - run: python stadyum_is.py "$ISLEM" "$KONU"
+        env:
+          ISLEM: ${{ github.event.inputs.islem }}
+          KONU: ${{ github.event.inputs.konu }}
+          PYTHONUNBUFFERED: "1"
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: durumu kaydet
+        if: always()
+        run: |
+          git config user.name "fut10-bot"
+          git config user.email "fut10-bot@users.noreply.github.com"
+          git add stadyum_durum.json || true
+          git diff --cached --quiet || (git commit -q -m "stadyum durum" && git pull -q --rebase && git push -q)
