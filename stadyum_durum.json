@@ -1,5 +1,29 @@
 {
- "onay": null,
+ "onay": {
+  "dosya": "video.mp4",
+  "veri": {
+   "baslik": "FC 27 Top Kapma: Müdahale Zamanlaması",
+   "aciklama": "FC 27'de savunma yaparken müdahalelerin boşa gitmesini engellemenin tek yolu doğru zamanlamadır. L2 ile rakibin önünde kalın ve top ayağında açıldığı an Daire tuşuna basarak topu söküp alın.",
+   "etiketler": [
+    "fc 27 savunma",
+    "fc 27 top kapma",
+    "fc 27 müdahale zamanlaması",
+    "fc27 defans ipuçları",
+    "ultimate team",
+    "fc 27 rehber"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27 Defending: Perfect Tackle Timing",
+     "description": "The only way to stop your tackles from flying past the opponent in FC 27 is timing. Jockey with L2 to stay in front and press Circle the exact moment the ball leaves their feet to win it back."
+    },
+    "ar": {
+     "title": "دفاع FC 27: توقيت التدخل الصحيح",
+     "description": "الطريقة الوحيدة لمنع تدخلاتك من الذهاب هباءً في FC 27 هي التوقيت المناسب. استخدم L2 للبقاء أمام الخسيم واضغط على زر الدائرة في اللحظة التي تبتعد فيها الكرة عن قدمه لاستخلاصها."
+    }
+   }
+  }
+ },
  "gecmis": [
   "90+2 Karar Anı: üçe iki kontrada şut mu, orta mı, sürmek mi",
   "Stoperin Neden Topu Almıyor? FC 27 Savunma Rehberi"
