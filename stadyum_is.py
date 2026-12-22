@@ -184,7 +184,7 @@ def dene(konu=''):
         import seslendir; F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); _,ad,L=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json')))
         for s_ in L.split(','):
             p=b''; hz=24000
-            for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
+            for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',F.SON_MODEL,s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
             w=os.path.join(F.CIKTI,f'ses-{s_}.wav'); F.wav_yaz(w,p,hz); depo_koy(w,f'ses-{s_}.wav')
         return
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); import uret

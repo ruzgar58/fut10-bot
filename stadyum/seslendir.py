@@ -4,6 +4,7 @@ KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirnam
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
 SPIKER="deep low relaxed voice, ordinary everyday talk, calmly explaining something to a friend, sentences flow into each other, not excited, not acted, not announcer-like"
+ILK={'Puck'}   # kanalin ilk spikeri: hicbir tarif eklenmeden, cumle cumle, ilk videolardaki gibi okunur
 KALIN={"Charon":115}   # sesin orta perdesi (Hz) bunu gecerse ince sayilir, bir kez daha okutulur
 DUYGU={'heyecan':'interested, a little excited','net':'plain and clear','gulerek':'slight smile','kahkaha':'amused','saskin':'mildly surprised','kuru':'dry, matter of fact','gergin':'quiet, focused','isyan':'fed up, sighing','merak':'curious','reklam':'plain and trustworthy'}
 MODEL='gemini-3.8-flash-lite-tts'   # secilen spikerin (Charon) ilk tercih edilecek ses motoru
@@ -61,7 +62,9 @@ def toplu(v,ses_adi):
     return EN and EN[1:]
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
-    b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
+    b=v['bolumler'][i]; dil=v.get('dil','tr')
+    if ses_adi in ILK: return F.ses_uret(b['metin'],ses_adi,dil)
+    n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')
     if not sade:
         m=b['metin']
         try:
@@ -105,7 +108,7 @@ def dinle(v,d,ses_adi,tur=0):
     if yeni: dinle(v,d,ses_adi,1)
 def seslendir(yol, ses_adi="Puck"):
     v=json.load(open(yol)); d=os.path.join(KOK,'ses',v['id']); os.makedirs(d,exist_ok=True)
-    try: T=toplu(v,ses_adi)
+    try: T=None if ses_adi in ILK else toplu(v,ses_adi)
     except (KeyError,IndexError,AttributeError) as e: T=None; print('toplu okuma olmadi',type(e).__name__)
     if T:
         for i,p in enumerate(T[0]): F.wav_yaz(os.path.join(d,f's{i}.wav'),p,T[1]); print('ses',i,round(len(p)/2/T[1],2),'(toplu)')
