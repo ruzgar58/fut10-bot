@@ -3,8 +3,8 @@ import json, os, sys, time, wave
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.dirname(KOK))
 import fut10 as F
 DIL_AD={'tr':'Turkish','en':'English','ar':'Arabic'}
-SPIKER="lively, spontaneous live football commentator with a sense of humour, quick pace, big pitch changes, audible smile; {duygu}"
-DUYGU={'heyecan':'bursting with excitement, as if the goal is happening right now, voice rising','net':'quick, confident and playful, stressing the button names clearly','gulerek':'amused and teasing, barely holding back a laugh','kahkaha':'cracking up, letting out a short genuine laugh at the end','saskin':'stunned disbelief, voice jumping up','kuru':'dry deadpan humour, tired of it all, a tiny pause before the punchline','gergin':'hushed and tense, building suspense','isyan':'comic outrage, pleading and exasperated','merak':'warm and curious, chatting to the viewer','reklam':'friendly, upbeat and trustworthy'}
+SPIKER="warm, friendly and down to earth, like watching the match on the sofa next to a good friend, sincere excitement, relaxed natural rhythm, humble, not smug, not sarcastic, not showy; {duygu}"
+DUYGU={'heyecan':'genuinely excited and happy, eager to share','net':'clear, helpful and encouraging','gulerek':'smiling, warm and pleased','kahkaha':'delighted, a short warm laugh slips out at the end','saskin':'pleasantly surprised, wow','kuru':'gently amused, light sigh','gergin':'leaning in, softly building suspense','isyan':'playfully pleading, good-natured','merak':'curious and friendly, really wants to hear the answer','reklam':'friendly, sincere and trustworthy'}
 def oku(v,i,ses_adi,sade=False):
     """bolumu duygusuyla seslendirir. Tarif sesli okunursa (sure cok uzar) duz okumaya doner."""
     b=v['bolumler'][i]; dil=v.get('dil','tr'); n=len(v['bolumler']); dy=b.get('duygu') or ('reklam' if v['id'].startswith('reklam') else 'heyecan' if i==0 else 'gulerek' if i==n-1 else 'net')

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Bir makas, stoper ortada yok!",
-   "yazi": "Bir makas, stoper ortada yok!",
+   "metin": "Bir makas, önün bomboş!",
+   "yazi": "Bir makas, önün bomboş!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -370,8 +370,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Sonra depar at! Arkana bakma, gelemiyor!",
-   "yazi": "Sonra depar at! Arkana bakma, gelemiyor!",
+   "metin": "Sonra depar at. Ne güzel açıldı!",
+   "yazi": "Sonra depar at. Ne güzel açıldı!",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Bu yıl gelen en sinsi şut!",
-   "yazi": "Bu yıl gelen en sinsi şut!",
+   "metin": "Bu yıl gelen yeni şut, bayılacaksın!",
+   "yazi": "Bu yıl gelen yeni şut, bayılacaksın!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -165,7 +165,7 @@
      }
     }
    ],
-   "duygu": "gergin"
+   "duygu": "heyecan"
   },
   {
    "metin": "R1, Daire, sonra yine Daire.",
@@ -306,8 +306,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Kaleci uzanıyor, uzanıyor, yetişemiyor!",
-   "yazi": "Kaleci uzanıyor, uzanıyor, yetişemiyor!",
+   "metin": "Kaleci uzanıyor ama yetişemiyor. Ne güzel gol!",
+   "yazi": "Kaleci uzanıyor ama yetişemiyor. Ne güzel gol!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -344,7 +344,7 @@
      }
     }
    ],
-   "duygu": "kahkaha"
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Vurmadım ki, nereye yatıyorsun?",
-   "yazi": "Vurmadım ki, nereye yatıyorsun?",
+   "metin": "Vuracak gibi yap, ama vurma!",
+   "yazi": "Vuracak gibi yap, ama vurma!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -154,7 +154,7 @@
      }
     }
    ],
-   "duygu": "kahkaha"
+   "duygu": "heyecan"
   },
   {
    "metin": "Daire, hemen ardından Çarpı.",
@@ -372,8 +372,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Yönü sol analog seçer. Stoper hâlâ yerde!",
-   "yazi": "Yönü sol analog seçer. Stoper hâlâ yerde!",
+   "metin": "Yönü sol analogla sen seçiyorsun. Çok keyifli!",
+   "yazi": "Yönü sol analogla sen seçiyorsun. Çok keyifli!",
    "sonra": 0.9,
    "oyuncular": {},
    "top": [],

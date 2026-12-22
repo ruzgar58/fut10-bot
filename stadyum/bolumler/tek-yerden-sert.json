@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Yerden füze, çimler yandı!",
-   "yazi": "Yerden füze, çimler yandı!",
+   "metin": "Yerden füze geliyor, hazır ol!",
+   "yazi": "Yerden füze geliyor, hazır ol!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -309,8 +309,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Orta mesafede alt köşeye. Affetme!",
-   "yazi": "Orta mesafede alt köşeye. Affetme!",
+   "metin": "Orta mesafede alt köşeye. İşte bu be!",
+   "yazi": "Orta mesafede alt köşeye. İşte bu be!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],

@@ -167,8 +167,8 @@
    "duygu": "heyecan"
   },
   {
-   "metin": "L1 ve Daire. Kibarca!",
-   "yazi": "L1 ve Daire. Kibarca!",
+   "metin": "L1 ve Daire.",
+   "yazi": "L1 ve Daire.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -298,8 +298,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Kaleci çıkmadıysa deneme, kucağına verirsin!",
-   "yazi": "Kaleci çıkmadıysa deneme, kucağına verirsin!",
+   "metin": "Kaleci çıkmadıysa deneme, eline gider, üzülürüz!",
+   "yazi": "Kaleci çıkmadıysa deneme, eline gider, üzülürüz!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],

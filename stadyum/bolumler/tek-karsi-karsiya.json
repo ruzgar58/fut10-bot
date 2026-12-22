@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleciyle baş başasın, sakın panik yapma!",
-   "yazi": "Kaleciyle baş başasın, sakın panik yapma!",
+   "metin": "Kaleciyle baş başasın, sakin ol!",
+   "yazi": "Kaleciyle baş başasın, sakin ol!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -303,8 +303,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Yerden uzak köşeye. İşte bu kadar!",
-   "yazi": "Yerden uzak köşeye. İşte bu kadar!",
+   "metin": "Yerden uzak köşeye. Oh, içimiz rahatladı!",
+   "yazi": "Yerden uzak köşeye. Oh, içimiz rahatladı!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -351,7 +351,7 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "kahkaha"
   }
  ],
  "kadro_yok": true

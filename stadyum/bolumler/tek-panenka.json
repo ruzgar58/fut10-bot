@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Kaleciyi yatır, topu ortaya bırak!",
-   "yazi": "Kaleciyi yatır, topu ortaya bırak!",
+   "metin": "Penaltıda kaleciyi yatırıyoruz, hazır mısın?",
+   "yazi": "Penaltıda kaleciyi yatırıyoruz, hazır mısın?",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -167,11 +167,11 @@
      }
     }
    ],
-   "duygu": "heyecan"
+   "duygu": "gergin"
   },
   {
-   "metin": "L1 ve Daire. Buz gibi ol!",
-   "yazi": "L1 ve Daire. Buz gibi ol!",
+   "metin": "L1 ve Daire, tam ortaya.",
+   "yazi": "L1 ve Daire, tam ortaya.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -285,11 +285,11 @@
      "y": 520
     }
    ],
-   "duygu": "gergin"
+   "duygu": "net"
   },
   {
-   "metin": "Kaleci atlamazsa rezil olursun, söylemedi deme!",
-   "yazi": "Kaleci atlamazsa rezil olursun, söylemedi deme!",
+   "metin": "Kaleci beklerse eline gider, aman dikkat!",
+   "yazi": "Kaleci beklerse eline gider, aman dikkat!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -336,7 +336,7 @@
      }
     }
    ],
-   "duygu": "kahkaha"
+   "duygu": "gulerek"
   }
  ],
  "kadro_yok": true

@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzak köşeye öyle bir kıvrılıyor ki!",
-   "yazi": "Uzak köşeye öyle bir kıvrılıyor ki!",
+   "metin": "Uzak köşeye nasıl kıvrılıyor, izle!",
+   "yazi": "Uzak köşeye nasıl kıvrılıyor, izle!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -164,11 +164,11 @@
      }
     }
    ],
-   "duygu": "saskin"
+   "duygu": "heyecan"
   },
   {
-   "metin": "R1 ve Daire. Nazikçe!",
-   "yazi": "R1 ve Daire. Nazikçe!",
+   "metin": "R1 ve Daire.",
+   "yazi": "R1 ve Daire.",
    "sonra": 1.85,
    "oyuncular": {
     "b10": [
@@ -303,8 +303,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Açıdan uzak köşeye. Kaleci sadece izler!",
-   "yazi": "Açıdan uzak köşeye. Kaleci sadece izler!",
+   "metin": "Açıdan, uzak köşeye. Ah, ne güzel oldu!",
+   "yazi": "Açıdan, uzak köşeye. Ah, ne güzel oldu!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],

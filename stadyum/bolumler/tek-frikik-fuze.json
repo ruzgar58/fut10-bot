@@ -31,8 +31,8 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Uzaktan frikik mi? Kaleciye geçmiş olsun!",
-   "yazi": "Uzaktan frikik mi? Kaleciye geçmiş olsun!",
+   "metin": "Uzaktan frikik var, gel bunu atalım!",
+   "yazi": "Uzaktan frikik var, gel bunu atalım!",
    "kes": true,
    "sonra": 0.4,
    "oyuncular": {
@@ -248,8 +248,8 @@
    "duygu": "heyecan"
   },
   {
-   "metin": "Topun tam ortası, sonra Daire. Yapıştır!",
-   "yazi": "Topun tam ortası, sonra Daire. Yapıştır!",
+   "metin": "Topun tam ortası, sonra Daire.",
+   "yazi": "Topun tam ortası, sonra Daire.",
    "sonra": 2.45,
    "oyuncular": {
     "b10": [
@@ -418,8 +418,8 @@
    "duygu": "net"
   },
   {
-   "metin": "Gücün dörtte üçü. Fazlası tribüne gider!",
-   "yazi": "Gücün dörtte üçü. Fazlası tribüne gider!",
+   "metin": "Gücün dörtte üçü. Vay be, ne gitti!",
+   "yazi": "Gücün dörtte üçü. Vay be, ne gitti!",
    "sonra": 0.8,
    "oyuncular": {},
    "top": [],
@@ -457,7 +457,7 @@
      }
     }
    ],
-   "duygu": "gulerek"
+   "duygu": "saskin"
   }
  ],
  "kadro_yok": true
