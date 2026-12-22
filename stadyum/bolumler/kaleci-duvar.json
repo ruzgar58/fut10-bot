@@ -1,0 +1,669 @@
+{
+ "id": "kaleci-duvar",
+ "baslik": "FC 27'de Rakip Kaleci Sana Karşı Nasıl Oynar 😂",
+ "aciklama": "Üç şut, üç kurtarış. Rakip bir kere vuruyor, senin kalecin izliyor. FC 27 oynayan herkes bu maçı yaşadı. Suç kalecide mi, sende mi? Yorumlara yaz.",
+ "etiketler": [
+  "fc 27 komik",
+  "fc 27 komik anlar",
+  "fc27 türkçe",
+  "ultimate team komik",
+  "ea fc 27",
+  "fc 27 kaleci"
+ ],
+ "ust": [
+  "KALECİ",
+  "TANIDIK MI"
+ ],
+ "pano": "KALECİ GÜNÜNDE",
+ "cipler": [],
+ "skor": {
+  "dakika": 67,
+  "saniye": 20,
+  "skor": "0 - 0",
+  "gol": "0 - 1"
+ },
+ "skor_kal": true,
+ "adlar": {},
+ "vurgu": [
+  "Kurtardı",
+  "izledi"
+ ],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Birinci şut. Kurtardı.",
+   "yazi": "Birinci şut. Kurtardı.",
+   "kes": true,
+   "sonra": 0.75,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      2.2,
+      20.5
+     ],
+     [
+      "@şut-.1",
+      1.2,
+      14.5
+     ],
+     [
+      "son",
+      1.5,
+      12.5
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      5.2,
+      14
+     ],
+     [
+      "son",
+      4.6,
+      10.5
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -7,
+      12
+     ],
+     [
+      "son",
+      -5,
+      9.5
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.4
+     ],
+     [
+      "@şut",
+      0.42000000000000004,
+      2.2
+     ],
+     [
+      "son",
+      -1.47,
+      1.6
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      9,
+      22
+     ],
+     [
+      "son",
+      8.5,
+      14
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "@şut+.12",
+      "ucus"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@şut",
+     "hedef": [
+      -4.2,
+      0.9
+     ],
+     "sure": 0.42,
+     "son_yuk": 2.2
+    },
+    {
+     "t": "@şut+.42",
+     "hedef": [
+      -10.920000000000002,
+      7
+     ],
+     "sure": 0.8,
+     "yuk": 1.6
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 3.6,
+     "yan": 1,
+     "ileri": 6,
+     "fov": 1.0
+    }
+   ],
+   "damga": [
+    {
+     "t": "@şut+.45",
+     "bit": "son",
+     "yazi": "KURTARDI",
+     "renk": "kirmizi",
+     "y": 1290
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son-0.3",
+     "ust": "TANIDIK GELDİ Mİ?",
+     "yazi": "Rakip kaleci neden hep sana karşı böyle?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "İkinci şut. Yine kurtardı.",
+   "yazi": "İkinci şut. Yine kurtardı.",
+   "kes": true,
+   "sonra": 0.75,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      -3,
+      20.5
+     ],
+     [
+      "@şut-.1",
+      -1.6,
+      14.5
+     ],
+     [
+      "son",
+      -1.3,
+      12.5
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      0,
+      14
+     ],
+     [
+      "son",
+      1.7999999999999998,
+      10.5
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -7,
+      12
+     ],
+     [
+      "son",
+      -5,
+      9.5
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.4
+     ],
+     [
+      "@şut",
+      -0.44000000000000006,
+      2.2
+     ],
+     [
+      "son",
+      1.54,
+      1.6
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      9,
+      22
+     ],
+     [
+      "son",
+      8.5,
+      14
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "@şut+.12",
+      "ucus"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@şut",
+     "hedef": [
+      4.4,
+      0.9
+     ],
+     "sure": 0.42,
+     "son_yuk": 1.3
+    },
+    {
+     "t": "@şut+.42",
+     "hedef": [
+      11.440000000000001,
+      7
+     ],
+     "sure": 0.8,
+     "yuk": 1.6
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10.5,
+     "yuk": 3.6,
+     "yan": -1,
+     "ileri": 6,
+     "fov": 1.0
+    }
+   ],
+   "damga": [
+    {
+     "t": "@şut+.45",
+     "bit": "son",
+     "yazi": "YİNE KURTARDI",
+     "renk": "kirmizi",
+     "y": 420
+    }
+   ]
+  },
+  {
+   "metin": "Üçüncü şut. Artık alıştık.",
+   "yazi": "Üçüncü şut. Artık alıştık.",
+   "kes": true,
+   "sonra": 0.75,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      1,
+      20.5
+     ],
+     [
+      "@şut-.1",
+      0,
+      14.5
+     ],
+     [
+      "son",
+      0.3,
+      12.5
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      4,
+      14
+     ],
+     [
+      "son",
+      3.4,
+      10.5
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -7,
+      12
+     ],
+     [
+      "son",
+      -5,
+      9.5
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.4
+     ],
+     [
+      "@şut",
+      0.36000000000000004,
+      2.2
+     ],
+     [
+      "son",
+      -1.26,
+      1.6
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      9,
+      22
+     ],
+     [
+      "son",
+      8.5,
+      14
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "@şut+.12",
+      "ucus"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@şut",
+     "hedef": [
+      -3.6,
+      0.9
+     ],
+     "sure": 0.42,
+     "son_yuk": 2.9
+    },
+    {
+     "t": "@şut+.42",
+     "hedef": [
+      -9.360000000000001,
+      7
+     ],
+     "sure": 0.8,
+     "yuk": 1.6
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 9,
+     "yuk": 3.6,
+     "yan": 1,
+     "ileri": 6,
+     "fov": 1.0
+    }
+   ],
+   "damga": [
+    {
+     "t": "@şut+.45",
+     "bit": "son",
+     "yazi": "PES ARTIK",
+     "renk": "kirmizi",
+     "y": 420
+    }
+   ]
+  },
+  {
+   "metin": "Rakip bir kere vurdu, bizimki izledi.",
+   "yazi": "Rakip bir kere vurdu, bizimki izledi.",
+   "kes": true,
+   "sonra": 1.0,
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      -3.5,
+      26
+     ],
+     [
+      "@vurdu-.1",
+      -1.4,
+      18
+     ],
+     [
+      "son",
+      -0.8,
+      15
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      1.4,
+      22
+     ],
+     [
+      "son",
+      1.4,
+      14.5
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      -0.6,
+      2.4
+     ],
+     [
+      "son",
+      -0.55,
+      2.4
+     ]
+    ]
+   },
+   "poz": {
+    "bgk": [
+     [
+      "@bizimki",
+      "bekle"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    },
+    {
+     "t": "@vurdu",
+     "hedef": [
+      2.0,
+      -2.3
+     ],
+     "sure": 0.75,
+     "son_yuk": 0.5
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "k9",
+     "hedef": "kale",
+     "uzak": 9.5,
+     "yuk": 3.6,
+     "yan": 1,
+     "ileri": 8,
+     "fov": 0.95
+    }
+   ],
+   "damga": [
+    {
+     "t": "@vurdu+.8",
+     "bit": "son",
+     "yazi": "GOL YEDİN",
+     "renk": "kirmizi",
+     "y": 420
+    }
+   ]
+  },
+  {
+   "metin": "Suç kalecide mi, sende mi? Yorumlara yaz.",
+   "yazi": "Suç kalecide mi, sende mi? Yorumlara yaz.",
+   "sonra": 0.9,
+   "kes": true,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      24
+     ],
+     [
+      "son",
+      0.05,
+      24
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      5.5,
+      17
+     ],
+     [
+      "son",
+      7.5,
+      14
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      -6.5,
+      17
+     ],
+     [
+      "son",
+      -6,
+      17.6
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0.3,
+      2.8
+     ],
+     [
+      "son",
+      0.2,
+      2.9
+     ]
+    ]
+   },
+   "poz": {
+    "b10": [
+     [
+      0.1,
+      "diz"
+     ]
+    ],
+    "k9": [
+     [
+      0.8,
+      "sevinc"
+     ]
+    ],
+    "b4": [
+     [
+      0.2,
+      "yikil"
+     ]
+    ]
+   },
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       1,
+       60
+      ]
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      [
+       -3,
+       60
+      ]
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      [
+       4,
+       60
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "yer": [
+      2.5,
+      1.5
+     ]
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "yuz",
+     "kim": "b10",
+     "aci": 0.22,
+     "uzak": 7.9,
+     "yuk": 2.0,
+     "by": 0.55
+    }
+   ],
+   "secim": [
+    {
+     "t": 0.4,
+     "yazi": "SUÇ KİMDE?",
+     "sik": [
+      [
+       "A",
+       "KALECİ"
+      ],
+      [
+       "B",
+       "BENDE"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

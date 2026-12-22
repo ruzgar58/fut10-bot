@@ -6,8 +6,9 @@ import fut10 as F
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
 UST={'duran','calim','kart','turk','oynanis'}
-TAKVIM=[['calim','duran','kart','totw','turk','etkinlik','duran'],['kart','calim','duran','oynanis','turk','forum','sbc'],['duran','oynanis','calim','kart','wl','etkinlik','turk'],['calim','duran','kart','dizilis','oynanis','seviye','duran']]
-AD={'seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+TAKVIM=[['calim','duran','uclu','totw','turk','komik','duran'],['kart','calim','uclu','oynanis','turk','komik','etkinlik'],['duran','oynanis','uclu','kart','wl','komik','sbc'],['calim','duran','uclu','dizilis','forum','komik','kart']]
+KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
+AD={'komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
@@ -22,6 +23,7 @@ Cozumler macta hemen denenebilir olsun: hangi durumda, PlayStation'da hangi tus,
 Uygun ve guvenilir bir sey yoksa "bulunamadi": true dondur. Yalniz su JSON'u yaz:
 {{"konu":"kisa","ozet":"2-3 cumle","bulunamadi":false,"bilgiler":["dogrulanmis bilgi"],"cozumler":["adim: durum, tus, neden"],"kaynaklar":["site adi"],"oyuncular":[{{"ad":"kartta yazan ad","kart":"kart turu","reyting":"91","mevki":"STP","statlar":[["HIZ","80"]]}}]}}"""
 GOREV={
+'uclu':'Ayni pozisyonda uc farkli tercihi karsilastir: {ek}. Kotu tercih, idare eder tercih, en iyi tercih; her birinin tusu ve nedeni.',
 'seviye':'Su seviyedeki oyuncularin en cok zorlandigi TEK oynanis sorununu ve cozumunu bul: {ek}',
 'oynanis':'Su oynanis konusunda en ise yarayan 2-3 somut cozumu bul: {ek}',
 'forum':'Son 10 gunde forumlarda en cok sorulan TEK somut oynanis sorusunu ve deneyimli oyuncularin onerdigi 2-3 cozumu bul.',
@@ -44,6 +46,7 @@ def sec(tur,gun,kullanilan):
 def arastir(tur,gun,gecmis,kullanilan=()):
     """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
     kullanilan=list(kullanilan); ek=sec(tur,gun,kullanilan)
+    if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
     p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
