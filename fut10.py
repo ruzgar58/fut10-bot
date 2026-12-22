@@ -123,6 +123,14 @@ def mesaj(metin, chat=None):
     print("[TG]", metin)
 
 
+def belge_gonder(yol, aciklama):
+    """Dosyayi (ses vb.) sikistirmadan Telegram'a gonderir."""
+    if TG_CHAT:
+        with open(yol, "rb") as f:
+            tg("sendDocument", data={"chat_id": TG_CHAT, "caption": aciklama[:1000]},
+               files={"document": (os.path.basename(yol), f, "audio/mpeg")})
+
+
 def video_gonder(yol, aciklama):
     """Videoyu Telegram'a gonderir, Telegram dosya kimligini dondurur."""
     if not TG_CHAT:
@@ -311,7 +319,7 @@ def ek_sil(dil=""):
         s[dil + "_onay"] = None
     else:
         s["ek_onay"] = None
-        s["planli"] = [p for p in s.get("planli") or [] if p.get("konu", "").count(":") == 3]
+        s["planli"] = [p for p in s.get("planli") or [] if p.get("islem") == "dublaj"]
     with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
     mesaj("Ek video silindi, yuklenmeyecek.")
@@ -327,6 +335,8 @@ def stadyum_baslat(islem, konu):
     if r.status_code not in (200, 204):
         mesaj(f"3B video baslatilamadi ({r.status_code}). Biraz sonra yeniden yaz.")
         print("stadyum:", r.status_code, r.text[:300])
+    elif islem == "dublaj":
+        print("dublaj isi basladi")
     elif islem == "hazir":
         mesaj("Ek video seslendirilip hazirlaniyor, taslak buraya gelecek.")
     elif konu.startswith("seri:"):
@@ -355,6 +365,8 @@ def stadyum_bekleyen():
             stadyum_baslat("yukle", yuva)
             return
     for p in list(s.get("planli") or []):
+        if p.get("islem") == "dublaj" and 18 <= tr_simdi().hour <= 21:
+            continue  # yayin saatlerinde araya is girmesin
         if time.time() >= float(p.get("sonra", 0)):
             s["planli"].remove(p)
             with open(STADYUM_DURUM, "w", encoding="utf-8") as f:

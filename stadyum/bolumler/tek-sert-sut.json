@@ -34,7 +34,7 @@
    "metin": "Kalecinin göremediği şut.",
    "yazi": "Kalecinin göremediği şut.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -279,7 +279,7 @@
   {
    "metin": "Önün boşken, uzaktan kullan.",
    "yazi": "Önün boşken, uzaktan kullan.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kamera": [

@@ -34,7 +34,7 @@
    "metin": "Kaleciyle karşı karşıya kaldın.",
    "yazi": "Kaleciyle karşı karşıya kaldın.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -276,7 +276,7 @@
   {
    "metin": "Yerden, uzak köşeye bırak.",
    "yazi": "Yerden, uzak köşeye bırak.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [

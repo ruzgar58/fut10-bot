@@ -34,7 +34,7 @@
    "metin": "Penaltıda kaleciyi yere yatır.",
    "yazi": "Penaltıda kaleciyi yere yatır.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -261,7 +261,7 @@
   {
    "metin": "Riskli. Kaleci erken atlıyorsa dene.",
    "yazi": "Riskli. Kaleci erken atlıyorsa dene.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [

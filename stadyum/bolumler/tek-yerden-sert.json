@@ -34,7 +34,7 @@
    "metin": "Yerden giden füze.",
    "yazi": "Yerden giden füze.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -282,7 +282,7 @@
   {
    "metin": "Orta mesafede alt köşeye.",
    "yazi": "Orta mesafede alt köşeye.",
-   "sonra": 0.55,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kamera": [

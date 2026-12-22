@@ -34,7 +34,7 @@
    "metin": "Duvarın üstünden frikik.",
    "yazi": "Duvarın üstünden frikik.",
    "kes": true,
-   "sonra": 0.12,
+   "sonra": 0.4,
    "oyuncular": {
     "b10": [
      [
@@ -392,7 +392,7 @@
   {
    "metin": "Gücün üçte biri yeter.",
    "yazi": "Gücün üçte biri yeter.",
-   "sonra": 0.75,
+   "sonra": 0.8,
    "oyuncular": {},
    "top": [],
    "kombo": [],

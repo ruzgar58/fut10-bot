@@ -32,11 +32,30 @@ def depo_al(ad,yol):
 def reklam(d,g):
     """futjeton.net reklami haftada 3 videoda (seri.REKLAM_GUN); digerleri reklamsiz"""
     import seri; print('reklam:',g.weekday() in seri.REKLAM_GUN); return F.reklam_dosyasi(d.get('ses',F.SES_ADI)) if g.weekday() in seri.REKLAM_GUN else None
-def dil_sirala(x,hz,gun):
-    """hazir sahnenin Ingilizce ve Arapca surumlerini ayri isler olarak siraya koyar"""
-    import ceviri
-    for dil in ('en','ar'):
-        if hz and gun and ceviri.var(hz,dil) and f'{hz}:{dil}' not in (x.get('diller') or []): x.setdefault('planli',[]).append({'islem':'hazir','konu':f'{hz}:{gun}:19:{dil}','sonra':0}); x['diller']=(x.get('diller') or [])[-200:]+[f'{hz}:{dil}']
+def dub_hazirla(yol,gun,rk):
+    """Turkce zaman cizgisini saklar ve ek dil seslerini (Ingilizce, Arapca) ayri is olarak siraya koyar"""
+    try:
+        import dublaj; ad=f"dub-{gun}-{json.load(open(yol))['id']}.zip"; z=os.path.join(F.CIKTI,ad); dublaj.paket(yol,z,rk); depo_koy(z,ad); return ad
+    except Exception as e: print('dublaj paketi:',str(e)[:200])
+def dub_sirala(x,ad,sonra=0):
+    if ad: x.setdefault('planli',[]).append({'islem':'dublaj','konu':ad,'sonra':sonra or time.time()+7200})
+def dublaj_is(ad):
+    """tek video, uc ses: videoyla ayni uzunlukta Ingilizce ve Arapca ses dosyalarini yapip Telegram'a yollar"""
+    F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); sys.path.insert(0,S); import dublaj; d=F.durum_oku(); ad,_,kalan=ad.partition(':'); z=os.path.join(F.CIKTI,ad); depo_al(ad,z); gun=ad[4:14]
+    def al(a,y):
+        try: depo_al(a,y); return True
+        except Exception: return False
+    for dil in (kalan or 'en,ar').split(','):
+        isim={'en':'INGILIZCE','ar':'ARAPCA'}[dil]; y=os.path.join(F.CIKTI,f'{gun}-{isim.lower()}.mp3')
+        try: b,a,tr=dublaj.yap(z,dil,d.get('ses',F.SES_ADI),y,al,depo_koy)
+        except Exception as e:
+            if 'GEMINI_YOGUN' not in str(e): raise
+            if (datetime.now()-datetime.strptime(gun,'%Y-%m-%d')).days>3: F.mesaj(f'{gun} videosunun {isim} sesi yapilamadi, ses hakki yetmiyor.'); return
+            la=datetime.now(ZoneInfo('America/Los_Angeles')); t=(la+timedelta(days=1)).replace(hour=2,minute=30,second=0,microsecond=0); k=ad+':'+('en,ar' if dil=='en' else 'ar') if not kalan else ad+':'+kalan[kalan.index(dil):]
+            guncelle(lambda x:dub_sirala(x,k,t.timestamp())); print('ses hakki dolu, yarin denenecek'); return
+        F.belge_gonder(y,f"{isim} SES | {gun[8:]}.{gun[5:7]} videosu\n{tr}\n\nBaslik: {b}\n\nAciklama: {a}"[:1000])
+    try: rel=F._gh('GET',f'/releases/tags/{ETIKET}').json(); [F._gh('DELETE',f"/releases/assets/{q['id']}") for q in rel['assets'] if q['name']==ad]
+    except Exception as e: print('temizlik:',e)
 def yap(konu):
     F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sd=oku(); gec=list(d.get('gecmis') or [])+list(sd.get('gecmis') or []); sys.path.insert(0,S); import yaz,seslendir,uret,seri
     gun=None; oy=[]; kr={}; et='FORUM SORUSU'; tur=''; hz=None
@@ -55,10 +74,10 @@ def yap(konu):
     else: v=yaz.yaz(not_,gec,yol,kr,oy,et,tur)
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
     if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1))]}. Her gün 19:00'da yeni video."
-    v_=os.path.join(F.CIKTI,'stadyum.mp4'); uret.uret(yol,v_,reklam(d,g) if gun else None)
+    v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); dub=dub_hazirla(yol,gun,rk) if gun else None
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler')}
-    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None); dil_sirala(x,hz,gun)
+    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun} if gun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None); dub_sirala(x,dub)
     guncelle(koy)
     if gun:
         saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}")
@@ -69,11 +88,11 @@ def hazir(konu):
     ad,gun,saat,dil=(konu.split(':')+['tr'])[:4]; F.fontlari_hazirla(); F.ffmpeg_hazirla(); os.makedirs(F.CIKTI,exist_ok=True); d=F.durum_oku(); sys.path.insert(0,S); import seslendir,uret,ceviri
     if dil=='tr': yol=os.path.join(S,'bolumler',ad+'.json'); v=json.load(open(yol))
     else: yol=os.path.join(F.CIKTI,f'{ad}-{dil}.json'); v=ceviri.bolum(ad,dil,yol)
-    seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); v_=os.path.join(F.CIKTI,'hazir.mp4'); uret.uret(yol,v_,reklam(d,datetime.strptime(gun,'%Y-%m-%d').date()) if dil=='tr' else None)
+    seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); v_=os.path.join(F.CIKTI,'hazir.mp4'); rk=reklam(d,datetime.strptime(gun,'%Y-%m-%d').date()) if dil=='tr' else None; uret.uret(yol,v_,rk); dub=dub_hazirla(yol,gun,rk) if dil=='tr' else None
     kucuk=os.path.join(F.CIKTI,'hazir_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=720:-2','-c:v','libx264','-preset','veryfast','-crf','25','-maxrate','4M','-bufsize','8M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     if dil!='tr': dil_ver(v,v_,kucuk,gun,int(saat),dil); return
     depo_koy(v_,'ek.mp4')
-    def koy(x): x.update(ek_onay={'dosya':'ek.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler')},'gun_saat':f'{gun} {int(saat):02d}'}); dil_sirala(x,ad,gun)
+    def koy(x): x.update(ek_onay={'dosya':'ek.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler')},'gun_saat':f'{gun} {int(saat):02d}'}); dub_sirala(x,dub)
     guncelle(koy)
     F.video_gonder(kucuk,f"EK VIDEO | {gun[8:]}.{gun[5:7]} saat {saat}:00 (henuz yuklenmedi)\n{v['baslik']}"); F.mesaj(f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nYuklenmesin: ek sil")
 def dil_ver(v,v_,kucuk,gun,saat,dil):
@@ -116,11 +135,11 @@ def yukle(yuva):
     if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
     def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun')
-    guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
+    guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}\n\nIngilizce ve Arapca sesi eklemek icin:\nhttps://studio.youtube.com/video/{vid}/translations")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
     konu=' '.join(sys.argv[2:]).strip()
-    try: {'yukle':lambda:yukle(konu),'hazir':lambda:hazir(konu),'dene':lambda:dene(konu)}.get(m,lambda:yap(konu))()
+    try: {'yukle':lambda:yukle(konu),'hazir':lambda:hazir(konu),'dublaj':lambda:dublaj_is(konu),'dene':lambda:dene(konu)}.get(m,lambda:yap(konu))()
     except Exception as e:
         if m=='yap' and 'GEMINI_YOGUN' in str(e): print(str(e)[:300]); sirala(konu)
         elif m=='hazir' and 'GEMINI_YOGUN' in str(e):
