@@ -174,6 +174,16 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu.startswith('ham:'):      # kanallarin BUTUN son videolari, suzgecsiz: ham:<kanal,kanal>
+        import kesif; kesif.KANAL=list(dict.fromkeys(kesif.KANAL+konu[4:].split(','))); L=[]; z=datetime.now(ZoneInfo('UTC'))
+        for h in kesif.KANAL:
+            try:
+                i=kesif.kimlik(h,{}); q=kesif.coz(F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text,h,z) if i else []; m=sorted(x['izl'] for x in q)[len(q)//2] if q else 0; print('KANAL',h,len(q),m)
+                for x in q: x['k']=round(x['izl']/max(m,1),1)
+                L+=q
+            except Exception as e: print('KANAL',h,str(e)[:80])
+        for x in sorted(L,key=lambda x:-x['izl']): print('HAM',x['izl'],x['k'],round(x['gun']),x['kanal'],'|',x['baslik'][:110])
+        return
     if konu.startswith('sesler:'):      # ses secimi: butun metin tek istekte, her sahne ayri dosya. sesler:tek-top-cekme,tek-panenka:Charon
         os.makedirs(F.CIKTI,exist_ok=True); import seslendir; _,A,s_,*M=konu.split(':'); seslendir.MODEL=M[0] if M else seslendir.MODEL
         for ad in A.split(','):
