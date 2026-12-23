@@ -1,7 +1,7 @@
 {
  "id": "pas-vermeyen",
  "baslik": "FC 27'de Pas Vermeyen O Arkadaş 😂",
- "aciklama": "Arkadaşın bomboş, kolları havada. Sen kendin vurdun, top tribünde. FC 27'de birlikte oynayan herkes bu anı bilir. Sen olsan pası verir miydin? Yorumlara yaz.",
+ "aciklama": "Arkadaşınız bomboş, kolları havada. Siz kendiniz vurdunuz, top tribünde. FC 27'de birlikte oynayan herkes bu anı bilir. Siz olsanız pası verir miydiniz? Yorumlara yazın.",
  "etiketler": [
   "fc 27 komik",
   "fc 27 komik anlar",
@@ -26,20 +26,19 @@
  },
  "vurgu": [
   "bomboş",
-  "Tribüne",
-  "sessiz"
+  "tribüne"
  ],
  "rakip_savunur": true,
  "ahh": [
   [
    2,
-   "@Tribüne"
+   "@tribüne"
   ]
  ],
  "bolumler": [
   {
-   "metin": "Arkadaşın bomboş, kolları havada.",
-   "yazi": "Arkadaşın bomboş, kolları havada.",
+   "metin": "Arkadaşınız bomboş, kollarını kaldırmış pas bekliyor.",
+   "yazi": "Arkadaşınız bomboş, kollarını kaldırmış pas bekliyor.",
    "kes": true,
    "sonra": 0.7,
    "oyuncular": {
@@ -148,8 +147,8 @@
    "duygu": "heyecan"
   },
   {
-   "metin": "Ama sende başka bir plan var.",
-   "yazi": "Ama sende başka bir plan var.",
+   "metin": "Ama siz kendiniz gitmeye karar veriyorsunuz.",
+   "yazi": "Ama siz kendiniz gitmeye karar veriyorsunuz.",
    "sonra": 0.9,
    "oyuncular": {
     "b10": [
@@ -272,8 +271,8 @@
    "duygu": "gulerek"
   },
   {
-   "metin": "Vurdun. Tribüne.",
-   "yazi": "Vurdun. Tribüne.",
+   "metin": "Vurdunuz, top tribüne gitti.",
+   "yazi": "Vurdunuz, top tribüne gitti.",
    "sonra": 1.5,
    "oyuncular": {
     "b10": [
@@ -387,8 +386,8 @@
    "duygu": "saskin"
   },
   {
-   "metin": "Parti sohbeti sessiz.",
-   "yazi": "Parti sohbeti sessiz.",
+   "metin": "Kulaklıkta kimseden ses çıkmıyor.",
+   "yazi": "Kulaklıkta kimseden ses çıkmıyor.",
    "sonra": 1.2,
    "kes": true,
    "oyuncular": {
@@ -482,8 +481,8 @@
    "duygu": "kuru"
   },
   {
-   "metin": "Sen olsan pası verir miydin?",
-   "yazi": "Sen olsan pası verir miydin?",
+   "metin": "Siz olsanız pası verir miydiniz?",
+   "yazi": "Siz olsanız pası verir miydiniz?",
    "sonra": 0.9,
    "kes": true,
    "oyuncular": {
