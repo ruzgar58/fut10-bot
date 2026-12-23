@@ -630,17 +630,20 @@ def model_sec(tur):
 SON_MODEL = ""
 
 
-def gemini_istek(modeller, govde):
+def gemini_istek(modeller, govde, acele=0):
     """govde sozluk ya da model adini alip sozluk donduren fonksiyon olabilir"""
     if isinstance(modeller, str):
         modeller = [modeller]
     global SON_MODEL
     son = ""
+    bitis = time.time() + acele if acele else 0   # acele: denetim isleri; yogun modelde bekleme, siradakine gec, sure dolunca birak
     for model in modeller:
-        for deneme in range(3):
+        if bitis and time.time() > bitis:
+            break
+        for deneme in range(1 if acele else 3):
             try:
                 r = requests.post(f"{GAPI}/models/{model}:generateContent", json=govde(model) if callable(govde) else govde,
-                                  headers={"x-goog-api-key": GEMINI_KEY}, timeout=150)
+                                  headers={"x-goog-api-key": GEMINI_KEY}, timeout=70 if acele else 150)
             except requests.exceptions.RequestException as e:
                 son = f"{model}: baglanti sorunu ({e.__class__.__name__})"
                 print(son)
@@ -653,7 +656,7 @@ def gemini_istek(modeller, govde):
             son = f"{model}: {r.status_code} {r.text[:160]}"
             print(son)
             if r.status_code in (500, 503):
-                time.sleep(15 * (deneme + 1))
+                time.sleep(1 if acele else 15 * (deneme + 1))
                 continue
             if r.status_code in (404, 400) and ("not found" in r.text.lower() or "no longer available" in r.text.lower()):
                 break

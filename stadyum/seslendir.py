@@ -91,10 +91,12 @@ def dinle(v,d,ses_adi,tur=0):
       try:
         p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme; gulme ve nefes seslerini yazma. Sayilari rakamla degil YAZIYLA yaz (90 yerine doksan gibi, o dilde); L1, R2 gibi tus adlari aynen kalsin. Yalniz JSON dizi: [\"kayit 1\",...]"}]
         for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
-        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}}); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
+        r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}},150); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
         if isinstance(y,dict): y=next((q for q in y.values() if isinstance(q,list)),list(y.values()))
-        y=[' '.join(map(str,q.values())) if isinstance(q,dict) else str(q) for q in y]; assert len(y)==len(v['bolumler']),f'{len(y)} kayit dondu'; break
-      except Exception as e: y=None; print('ses dinleme denemesi',d_+1,type(e).__name__,str(e)[:120]); d_<2 and time.sleep(45)
+        y=[' '.join(map(str,q.values())) if isinstance(q,dict) else str(q) for q in y]; tum=difflib.SequenceMatcher(None,n(' '.join(b['metin'] for b in v['bolumler'])),n(' '.join(y))).ratio(); print('ses tamami uyum',round(tum,2))
+        if tum>=.9: return      # model kayitlari birlestirip/kaydirip yazabiliyor; butunu dogruysa ses dogrudur
+        assert len(y)==len(v['bolumler']),f'{len(y)} kayit dondu'; break
+      except Exception as e: y=None; print('ses dinleme denemesi',d_+1,type(e).__name__,str(e)[:120]); d_<2 and time.sleep(20)
     if y is None: print('ses dinleme atlandi'); SORUN.append('ses kaydi dinlenip dogrulanamadi'); return
     for i,b in enumerate(v['bolumler']):
         o=difflib.SequenceMatcher(None,n(b['metin']),n(str(y[i]))).ratio(); print('ses',i,'uyum',round(o,2),'' if o>.7 else '| duyulan: '+str(y[i])[:160])
