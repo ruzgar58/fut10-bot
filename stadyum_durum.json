@@ -69,7 +69,32 @@
   "tek-frikik-falso",
   "seviye-gol"
  ],
- "ek_onay": null,
+ "ek_onay": {
+  "dosya": "pas-vermeyen.mp4",
+  "veri": {
+   "baslik": "FC 27'de Pas Vermeyen O Arkadaş 😂",
+   "aciklama": "Arkadaşınız bomboş, kolları havada. Siz kendiniz vurdunuz, top tribünde. FC 27'de birlikte oynayan herkes bu anı bilir. Siz olsanız pası verir miydiniz? Yorumlara yazın.",
+   "etiketler": [
+    "fc 27 komik",
+    "fc 27 komik anlar",
+    "fc27 türkçe",
+    "ultimate team komik",
+    "ea fc 27",
+    "fc 27 arkadaşla"
+   ],
+   "diller": {
+    "en": {
+     "title": "That Friend Who Never Passes in FC 27 😂",
+     "description": "Tag that friend."
+    },
+    "ar": {
+     "title": "الصديق الذي لا يمرر في FC 27 😂",
+     "description": "أرسلها لذلك الصديق."
+    }
+   }
+  },
+  "gun_saat": "2026-12-23 22"
+ },
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
  "kanal_kimlik": {
   "BallerEAFC": "UCfGIksaNStsO7lAQkIfWLkw",
