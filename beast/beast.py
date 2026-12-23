@@ -225,8 +225,13 @@ def yap(v, sahte=False):
             ok, x = c[0].read(); c[4] += 1
             if ok: c[5] = x
             else: break
-        x = c[5]; hh, ww = x.shape[:2]; ol = max(W / ww, H / hh) * (1.01 + .06 * (t - B[si]) / max(.1, B[si+1] - B[si])); cl = ((v["shots"][si].get("clip") or [0, 0, .5]) + [1, .5])[:5]; mx = cl[2]; my = cl[4]; ol *= cl[3]; A = np.float32([[ol, 0, min(0, max(W - ww*ol, W/2 - ww*ol*mx))], [0, ol, min(0, max(H - hh*ol, H/2 - hh*ol*my))]])
-        fr = cv2.cvtColor(cv2.warpAffine(x, A, (W, H), flags=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
+        x = c[5]; hh, ww = x.shape[:2]; ol = max(W / ww, H / hh) * (1.01 + .06 * (t - B[si]) / max(.1, B[si+1] - B[si])); cl = ((v["shots"][si].get("clip") or [0, 0, .5]) + [1, .5])[:5]; mx = cl[2]; my = cl[4]; ol *= cl[3]; arka = None
+        if cl[3] < 1:   # hayvanin tamami gorunsun: arkada bulanik dolgu, onde genis kadraj
+            k = cv2.resize(x, (ww // 8, hh // 8), interpolation=cv2.INTER_AREA); o2 = max(270 / k.shape[1], 480 / k.shape[0]); k = cv2.resize(k, None, fx=o2, fy=o2); a0, b0 = (k.shape[0] - 480) // 2, (k.shape[1] - 270) // 2
+            arka = cv2.resize(cv2.GaussianBlur(k[a0:a0+480, b0:b0+270], (0, 0), 9), (W, H)); arka = cv2.convertScaleAbs(arka, alpha=.6); uy_ = int(my * H - hh * ol / 2); A = np.float32([[ol, 0, min(0, max(W - ww*ol, W/2 - ww*ol*mx))], [0, ol, uy_]]); y0, y1 = max(0, uy_ + 1), min(H, int(uy_ + hh * ol) - 1)
+            on = cv2.warpAffine(x, A, (W, H), flags=cv2.INTER_AREA); arka[y0:y1] = on[y0:y1]; cv2.line(arka, (0, y0), (W, y0), (26, 194, 255), 6); cv2.line(arka, (0, y1), (W, y1), (26, 194, 255), 6); fr = cv2.cvtColor(arka, cv2.COLOR_BGR2RGB)
+        else:
+            A = np.float32([[ol, 0, min(0, max(W - ww*ol, W/2 - ww*ol*mx))], [0, ol, min(0, max(H - hh*ol, H/2 - hh*ol*my))]]); fr = cv2.cvtColor(cv2.warpAffine(x, A, (W, H), flags=cv2.INTER_LINEAR), cv2.COLOR_BGR2RGB)
         fr = (fr * GOLGE).astype("u1"); koy(fr, ROZET, 44 + ROZET.width / 2, 120)
         if si in ALT: koy(fr, ALT[si], 50 + ALT[si].width / 2, 246)
         if t < kend:
