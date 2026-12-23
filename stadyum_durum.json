@@ -6,10 +6,11 @@
   "FC 27 Frikik: Duvarın Üstünden Falsolu Gol",
   "FC 27 Klasiği: 90+3'te Boş Kaleye Kaçan Gol 😂",
   "FC 27 Top Kapma: Müdahale Zamanlaması",
-  "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?"
+  "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?",
+  "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳"
  ],
- "son": "mp8H_8PVarA",
- "yayin_gun": "2026-12-22",
+ "son": "ErpvybWLKYo",
+ "yayin_gun": "2026-12-23",
  "planli": [],
  "yayinlar": {
   "v0ASnkCqtow": {
@@ -41,37 +42,15 @@
    "baslik": "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?",
    "gun": "2026-12-23",
    "izl": 0
+  },
+  "ErpvybWLKYo": {
+   "tur": "meydan",
+   "baslik": "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
+   "gun": "2026-12-23",
+   "izl": 0
   }
  },
- "seri_onay": {
-  "dosya": "tek-basina-gol.mp4",
-  "veri": {
-   "baslik": "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
-   "aciklama": "Kendi ceza sahasından başladı, beş kişiyi ve kaleciyi geçip golü attı. FC 27'de siz tek başınıza en fazla kaç kişiyi geçebildiniz? Yorumlara yazın.",
-   "etiketler": [
-    "fc 27 en uzun çalım",
-    "fc 27 solo gol",
-    "fc 27 çalım",
-    "fc 27 goller",
-    "fc 27 challenge",
-    "ultimate team",
-    "fc 27 türkçe",
-    "ea fc 27"
-   ],
-   "diller": {
-    "en": {
-     "title": "Coast-to-Coast Goal Without Passing in FC 27 😳",
-     "description": "Started from his own box, dribbled past five players and the keeper to score. What's the most players you've dribbled past alone in FC 27? Let me know in the comments."
-    },
-    "ar": {
-     "title": "هدف من المرمى للمرمى بدون تمرير في FC 27 😳",
-     "description": "بدأ من منطقة جزائه، راوغ خمسة لاعبين والحارس وسجل. ما هو أكبر عدد من اللاعبين راوغتهم لوحدك في FC 27؟ اكتبوا في التعليقات."
-    }
-   }
-  },
-  "gun": "2026-12-23",
-  "tur": "meydan"
- },
+ "seri_onay": null,
  "konular": [
   "tek-frikik-falso",
   "seviye-gol"
