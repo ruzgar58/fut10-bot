@@ -200,7 +200,7 @@ def dene(konu=''):
             if T: w=os.path.join(F.CIKTI,'ses-'+ad+'.wav'); F.wav_yaz(w,F.sessizlik(.32,T[1]).join(T[0]),T[1]); depo_koy(w,'ses-'+ad+'.wav')
         return
     if konu.startswith('ses:'):      # spiker denemesi: ses:tek-top-cekme:Puck,Fenrir
-        import seslendir; os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); v=json.load(open(os.path.join(S,'bolumler',ad+'.json'))); v['_model']=M[0] if M else ''; v['bolumler']=[v['bolumler'][int(M[1])]] if len(M)>1 else v['bolumler']   # ses:<sahne>:<ses>:<motor>:<tek cumle no>
+        import seslendir; os.makedirs(F.CIKTI,exist_ok=True); _,ad,L,*M=konu.split(':'); y_=os.path.join(S,'bolumler',ad+'.json'); v=json.load(open(y_ if os.path.exists(y_) else os.path.join(S,'metin',ad+'.json'))); v['_model']=M[0] if M else ''; v['bolumler']=[v['bolumler'][int(M[1])]] if len(M)>1 else v['bolumler']   # ses:<sahne>:<ses>:<motor>:<tek cumle no>
         for s_ in L.split(','):
             p=b''; hz=24000
             for i in range(len(v['bolumler'])): q,hz=seslendir.oku(v,i,s_); q=F.sessizlik_kirp(q); print('SES',F.SON_MODEL,s_,i,round(len(q)/2/hz,2),'sn',v['bolumler'][i]['metin']); p+=q+F.sessizlik(.3,hz)
