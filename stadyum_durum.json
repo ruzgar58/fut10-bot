@@ -68,7 +68,34 @@
   "tek-frikik-falso",
   "tek-top-cekme"
  ],
- "ek_onay": null,
+ "ek_onay": {
+  "dosya": "tek-basina-gol.mp4",
+  "veri": {
+   "baslik": "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
+   "aciklama": "Kendi ceza sahasından başladı, beş kişiyi ve kaleciyi geçip golü attı. FC 27'de siz tek başınıza en fazla kaç kişiyi geçebildiniz? Yorumlara yazın.",
+   "etiketler": [
+    "fc 27 en uzun çalım",
+    "fc 27 solo gol",
+    "fc 27 çalım",
+    "fc 27 goller",
+    "fc 27 challenge",
+    "ultimate team",
+    "fc 27 türkçe",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "Coast-to-Coast Goal Without Passing in FC 27 😳",
+     "description": "Started from his own box, dribbled past five players and the keeper to score. What's the most players you've dribbled past alone in FC 27? Let me know in the comments."
+    },
+    "ar": {
+     "title": "هدف من المرمى للمرمى بدون تمرير في FC 27 😳",
+     "description": "بدأ من منطقة جزائه، راوغ خمسة لاعبين والحارس وسجل. ما هو أكبر عدد من اللاعبين راوغتهم لوحدك في FC 27؟ اكتبوا في التعليقات."
+    }
+   }
+  },
+  "gun_saat": "2026-12-23 19"
+ },
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
  "kanal_kimlik": {
   "BallerEAFC": "UCfGIksaNStsO7lAQkIfWLkw",
