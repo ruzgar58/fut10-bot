@@ -57,10 +57,39 @@
    "izl": 871
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27 Akıllı Koşu: Defansı Delme Taktiği",
+   "aciklama": "FC 27'de kapalı defansları açmanın en etkili yolu akıllı koşu başlatmaktır. L1 tuşuyla takım arkadaşınızı öne koşturup doğru zamanda ara pası vererek net pozisyonlar üretebilirsiniz.\n\n📅 Seri: OYNANIŞ DERSİ\n▶️ Yarın: KÖTÜ / İYİ / EN İYİ. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 akıllı koşu",
+    "fc 27 koşu yaptırma",
+    "fc 27 hücum taktikleri",
+    "fc 27 pas taktikleri",
+    "fc 27 l1 koşusu",
+    "fc 27 rehber",
+    "fc 27 gol yolları",
+    "fc 27 ipuçları"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27 Smart Runs: How to Break Any Defense",
+     "description": "The most effective way to unlock parked buses in FC 27 is by triggering smart runs. Use L1 to send your teammate forward and play a through ball at the right time to create clear chances."
+    },
+    "ar": {
+     "title": "الجري الذكي في FC 27: تكتيك اختراق الدفاع",
+     "description": "الطريقة الأفضل لفك الدفاعات المتكتلة في FC 27 هي بدء الجري الذكي. استخدم زر L1 لجعل زميلك يندفع للأمام وأرسل بينية في الوقت المناسب لخلق فرص حقيقية."
+    }
+   }
+  },
+  "gun": "2026-12-24",
+  "tur": "oynanis"
+ },
  "konular": [
   "tek-frikik-falso",
-  "seviye-gol"
+  "seviye-gol",
+  "Akıllı koşu nasıl başlatılır"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
