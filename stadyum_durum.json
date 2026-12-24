@@ -8,10 +8,11 @@
   "FC 27 Top Kapma: Müdahale Zamanlaması",
   "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?",
   "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
-  "FC 27'de Pas Vermeyen O Arkadaş 😂"
+  "FC 27'de Pas Vermeyen O Arkadaş 😂",
+  "FC 27 Akıllı Koşu: Defansı Delme Taktiği"
  ],
- "son": "hP9vyQYiO7w",
- "yayin_gun": "2026-12-23",
+ "son": "ZLYnsjLf_Zc",
+ "yayin_gun": "2026-12-24",
  "planli": [],
  "yayinlar": {
   "v0ASnkCqtow": {
@@ -55,37 +56,15 @@
    "baslik": "FC 27'de Pas Vermeyen O Arkadaş 😂",
    "gun": "2026-12-23",
    "izl": 871
+  },
+  "ZLYnsjLf_Zc": {
+   "tur": "oynanis",
+   "baslik": "FC 27 Akıllı Koşu: Defansı Delme Taktiği",
+   "gun": "2026-12-24",
+   "izl": 0
   }
  },
- "seri_onay": {
-  "dosya": "seri.mp4",
-  "veri": {
-   "baslik": "FC 27 Akıllı Koşu: Defansı Delme Taktiği",
-   "aciklama": "FC 27'de kapalı defansları açmanın en etkili yolu akıllı koşu başlatmaktır. L1 tuşuyla takım arkadaşınızı öne koşturup doğru zamanda ara pası vererek net pozisyonlar üretebilirsiniz.\n\n📅 Seri: OYNANIŞ DERSİ\n▶️ Yarın: KÖTÜ / İYİ / EN İYİ. Her gün 19:00'da yeni video.",
-   "etiketler": [
-    "fc 27 akıllı koşu",
-    "fc 27 koşu yaptırma",
-    "fc 27 hücum taktikleri",
-    "fc 27 pas taktikleri",
-    "fc 27 l1 koşusu",
-    "fc 27 rehber",
-    "fc 27 gol yolları",
-    "fc 27 ipuçları"
-   ],
-   "diller": {
-    "en": {
-     "title": "FC 27 Smart Runs: How to Break Any Defense",
-     "description": "The most effective way to unlock parked buses in FC 27 is by triggering smart runs. Use L1 to send your teammate forward and play a through ball at the right time to create clear chances."
-    },
-    "ar": {
-     "title": "الجري الذكي في FC 27: تكتيك اختراق الدفاع",
-     "description": "الطريقة الأفضل لفك الدفاعات المتكتلة في FC 27 هي بدء الجري الذكي. استخدم زر L1 لجعل زميلك يندفع للأمام وأرسل بينية في الوقت المناسب لخلق فرص حقيقية."
-    }
-   }
-  },
-  "gun": "2026-12-24",
-  "tur": "oynanis"
- },
+ "seri_onay": null,
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
