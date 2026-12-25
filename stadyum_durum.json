@@ -9,10 +9,11 @@
   "FC 27'de Seviye 1'den 100'e Gol: Siz Hangisindesiniz?",
   "FC 27'de Pas Vermeden Kaleden Kaleye Gol 😳",
   "FC 27'de Pas Vermeyen O Arkadaş 😂",
-  "FC 27 Akıllı Koşu: Defansı Delme Taktiği"
+  "FC 27 Akıllı Koşu: Defansı Delme Taktiği",
+  "FC 27 Top Çekme Çalımı: Tek Hareketle Adam Geç"
  ],
- "son": "ZLYnsjLf_Zc",
- "yayin_gun": "2026-12-24",
+ "son": "EPL_xqdvduM",
+ "yayin_gun": "2026-12-25",
  "planli": [],
  "yayinlar": {
   "v0ASnkCqtow": {
@@ -62,36 +63,15 @@
    "baslik": "FC 27 Akıllı Koşu: Defansı Delme Taktiği",
    "gun": "2026-12-24",
    "izl": 876
+  },
+  "EPL_xqdvduM": {
+   "tur": "tek",
+   "baslik": "FC 27 Top Çekme Çalımı: Tek Hareketle Adam Geç",
+   "gun": "2026-12-25",
+   "izl": 0
   }
  },
- "seri_onay": {
-  "dosya": "seri.mp4",
-  "veri": {
-   "baslik": "FC 27 Top Çekme Çalımı: Tek Hareketle Adam Geç",
-   "aciklama": "Top çekme: sağ analogu gitmek istediğin yana basılı tut. En az 2 yıldız çalım yeteneği ister. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi çalımı istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TANIDIK GELDİ Mİ?. Her gün 19:00'da yeni video.",
-   "etiketler": [
-    "fc 27 çalım",
-    "fc 27 çalım nasıl atılır",
-    "fc27 çalım tuşları",
-    "fc 27 skill moves",
-    "ultimate team",
-    "fc 27 türkçe",
-    "ea fc 27"
-   ],
-   "diller": {
-    "en": {
-     "title": "Ball Roll Tutorial FC 27",
-     "description": "Hold the right stick to the side you want to go. Needs 2-star skill moves.\n\nButtons shown for PlayStation, default controls. Which move next?"
-    },
-    "ar": {
-     "title": "مهارة سحب الكرة في FC 27",
-     "description": "ثبّت العصا اليمنى نحو الجهة التي تريدها. تحتاج نجمتين في المهارات.\n\nالأزرار على بلايستيشن بالإعدادات الافتراضية. ما الحركة التالية؟"
-    }
-   }
-  },
-  "gun": "2026-12-25",
-  "tur": "tek"
- },
+ "seri_onay": null,
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
