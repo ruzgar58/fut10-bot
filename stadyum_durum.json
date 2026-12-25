@@ -64,11 +64,39 @@
    "izl": 876
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27 Top Çekme Çalımı: Tek Hareketle Adam Geç",
+   "aciklama": "Top çekme: sağ analogu gitmek istediğin yana basılı tut. En az 2 yıldız çalım yeteneği ister. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi çalımı istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TANIDIK GELDİ Mİ?. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 çalım",
+    "fc 27 çalım nasıl atılır",
+    "fc27 çalım tuşları",
+    "fc 27 skill moves",
+    "ultimate team",
+    "fc 27 türkçe",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "Ball Roll Tutorial FC 27",
+     "description": "Hold the right stick to the side you want to go. Needs 2-star skill moves.\n\nButtons shown for PlayStation, default controls. Which move next?"
+    },
+    "ar": {
+     "title": "مهارة سحب الكرة في FC 27",
+     "description": "ثبّت العصا اليمنى نحو الجهة التي تريدها. تحتاج نجمتين في المهارات.\n\nالأزرار على بلايستيشن بالإعدادات الافتراضية. ما الحركة التالية؟"
+    }
+   }
+  },
+  "gun": "2026-12-25",
+  "tur": "tek"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
-  "Akıllı koşu nasıl başlatılır"
+  "Akıllı koşu nasıl başlatılır",
+  "tek-top-cekme"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
