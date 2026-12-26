@@ -71,12 +71,39 @@
    "izl": 954
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27'de Rakip Kaleci Sana Karşı Nasıl Oynar 😂",
+   "aciklama": "Üç şut, üç kurtarış. Rakip bir kere vuruyor, senin kalecin izliyor. FC 27 oynayan herkes bu maçı yaşadı. Suç kalecide mi, sende mi? Yorumlara yaz.\n\n📅 Seri: TANIDIK GELDİ Mİ?\n▶️ Yarın: KART DERSİ. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 komik",
+    "fc 27 komik anlar",
+    "fc27 türkçe",
+    "ultimate team komik",
+    "ea fc 27",
+    "fc 27 kaleci"
+   ],
+   "diller": {
+    "en": {
+     "title": "Rival Keepers vs Your Keeper in FC 27 😂",
+     "description": "Why is the other keeper always a wall?"
+    },
+    "ar": {
+     "title": "حارس الخصم ضدك في FC 27 😂",
+     "description": "لماذا حارس الخصم جدار دائماً؟"
+    }
+   }
+  },
+  "gun": "2026-12-26",
+  "tur": "komik"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
   "Akıllı koşu nasıl başlatılır",
-  "tek-top-cekme"
+  "tek-top-cekme",
+  "kaleci-duvar"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
