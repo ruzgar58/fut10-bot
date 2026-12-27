@@ -180,13 +180,11 @@ def seri_bos(x,konu):
 def dene(konu=''):
     if konu.startswith('kart:'):
         F.fontlari_hazirla(); os.makedirs(F.CIKTI,exist_ok=True)
-        for k in konu[5:].split(';'): a,b,c=k.split('/'); print('KART',a,b,c,'->',F.futgg_kart(a,b,c))
+        for k in konu[5:].split(';'): a,b,c=k.split('/'); print('KART',a,b,c,'->',F.futgg_kart(a,b,c),'|',(F.FUTGG_VERI.get(a) or {}).get('yazi'))
         return
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
-    if konu.startswith('kart:'):      # FUT.GG gercek kart denemesi: kart:<ad>:<reyting>[:tur]
-        q=konu.split(':')+['']; print('KART',F.futgg_kart(q[1],q[2],q[3]),F.FUTGG_VERI); return
     if konu=='yorum':      # Turk FC kanallarinin yorumlarinda sorulan sorular
         for q in sorular(): print('SORU',q)
         return
