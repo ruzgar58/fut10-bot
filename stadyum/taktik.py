@@ -43,7 +43,8 @@ def don(p): return [round(-p[0]*.80,2),round(47.1-p[1],2)]      # dizilis ekrani
 def sahne(ad):
     v=T[ad]; yer={**v['yer'],**D4,**KL}; hep=list(yer); D={k:don(yer[k]) for k in hep}; al={k:[[0,*D[k]],['son',D[k][0],D[k][1]+.35]] for k in hep}
     isim={'4-3-3 ATAK':'4-3-3 Atak','4-3-3 RÖLANTİ':'4-3-3 Rölanti','4-3-3 DEFANSİF':'4-3-3 Defansif','4-1-2-1-2 DAR':'4-1-2-1-2 Dar'}.get(v['ad'],v['ad']); v={**v,'yazi_ad':isim}
-    kam={"tip":"genis","yon":-1,"kim":[k for k in hep if k!='bgk']+[[0,2.4]],"egim":50,"kadraj":[590,1440]}; mv={k:yer[k][2] for k in hep}; hat=v.get('hat'); ks=v.get('kaynak'); B=[]
+    kam={"tip":"genis","yon":-1,"kim":[k for k in hep if k!='bgk']+[[0,2.4]],"egim":50,"kadraj":[690,1470]}; mv={k:yer[k][2] for k in hep}; hat=v.get('hat'); ks=v.get('kaynak'); B=[]
+    es=lambda a: [k for k in hep if k in a or any(abs(yer[k][0]+yer[z][0])<.1 and abs(yer[k][1]-yer[z][1])<1 for z in a)]      # rol iki kanada birden verilir
     B.append({'metin':oku(v['gir'],v),'yazi':v['gir'],'kes':True,'sonra':.12,'duygu':'heyecan','oyuncular':{'b10':[[0,-3,30],['son',2.5,11]],'b7':[[0,9,31],['son',9.5,13]],'k4':[[0,2.5,14],['son',3.6,7.5]],'k5':[[0,-7,15],['son',-4,8.5]],'k6':[[0,-7.5,31.5],['son',-1.2,14.2]],'gk':[[0,0,2.8],['son',.5,2.6]]},
       'top':[{'t':0,'kim':'b10'}],'kamera':[{'t':0,'tip':'yuz','kim':'b10','aci':.35,'uzak':7,'yuk':2.2,'by':2.1},{'t':'%46','tip':'omuz','kim':'b10','hedef':'kale','uzak':12,'yuk':4.6,'yan':1,'ileri':7,'fov':1.0}],'damga':[{'t':'%30','bit':'son','yazi':v['ad'],'renk':'yesil','y':455}]})
     ust=f'TAKTİK: {ks.upper() if ks!="emreriv9" else "EMRERIV9"}' if ks else 'DİZİLİŞ'
@@ -60,8 +61,8 @@ def sahne(ad):
             elif i and k in v['r'][i-1]['k']: h=[D[k][0],D[k][1]+.35]; oy[k]=[[0,*p],['%55',*h],['son',*h]]      # onceki rolun kosusu biter, yerine doner
             else: h=[p[0]+(.4 if i%2 else -.4)*(1 if hep.index(k)%2 else -1),p[1]+(.3 if i%2 else -.3)]; oy[k]=[[0,*p],['son',*h]]
             son[k]=list(h)
-        R=[{'t':t0+'-0.1','kim':r['ro'],'yazi':r['rol'],'alt':r['od']}]
-        for q in r.get('ro2',[]): R[-1]['bit']='@'+q['kel']+'-0.1'; R.append({'t':'@'+q['kel']+'-0.1','kim':q['ro'],'yazi':q['rol'],'alt':q['od']})
+        R=[{'t':t0+'-0.1','kim':es(r['ro']),'yazi':r['rol'],'alt':r['od']}]
+        for q in r.get('ro2',[]): R[-1]['bit']='@'+q['kel']+'-0.1'; R.append({'t':'@'+q['kel']+'-0.1','kim':es(q['ro']),'yazi':q['rol'],'alt':q['od']})
         B.append({'metin':r['m'],'yazi':r.get('yz',r['m']),'sonra':.18,'duygu':'net' if i else 'merak','oyuncular':oy,'kamera':[kam],'cizim':ck,'tahta':tb(R),'top':[{'t':0,'kim':'b9'}]})
     # 5) macta sonuc
     y='Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.'
@@ -77,7 +78,7 @@ def soru20():
     w=sahne('taktik-4231')['bolumler']; ta=json.loads(json.dumps(w[1])); r=w[2]
     y='Son 20 dakikada 4-2-3-1’e geçin, iki tutucu savunmanın önünü kapatsın.'
     ta.update(metin='Son yirmi dakikada dört iki üç bire geçin, iki tutucu savunmanın önünü kapatsın.',yazi=y,duygu='net')
-    q=ta['tahta'][0]; q['ust']='SON 20 DAKİKA'; q['ayar']=[['OYUN KURMA','DENGELİ',0],['SAVUNMA HATTI','60',.2]]; q['rol']=[{'t':'@tutucu-0.1','bit':'son','kim':['b8'],'yazi':'TUTUCU','alt':'Savun'}]; ta['cizim']=[]
+    q=ta['tahta'][0]; q['ust']='SON 20 DAKİKA'; q['ayar']=[['OYUN KURMA','DENGELİ',0],['SAVUNMA HATTI','60',.2]]; q['rol']=[{'t':'@tutucu-0.1','bit':'son','kim':['b6','b8'],'yazi':'TUTUCU','alt':'Savun'}]; ta['cizim']=[]
     for k in ('b8','b6'):
         a=ta['oyuncular'][k][0][1:]; h=don(T['taktik-4231']['r'][0]['k'][k]); ta['oyuncular'][k]=[[0,*a],['@tutucu-0.1',*a],['%90',*h],['son',*h]]; ta['cizim'].append({'tur':'ok','a':a,'b':h,'renk':'yesil','t':'@tutucu-0.1','bit':'son','ofs':.2,'egri':0})
     B=[{'metin':'İki sıfır öndeyken gol yiyip maçı mı veriyorsunuz?','yazi':'2-0 öndeyken gol yiyip maçı mı veriyorsunuz?','kes':True,'sonra':.9,'duygu':'merak','oyuncular':{'k9':[[0,2.5,24],['%62',.6,11.5],['son',.4,9.2]],'b4':[[0,7,21],['son',4.2,10.5]],'b5':[[0,-6,20],['son',-4.0,10.2]],'k7':[[0,13,24],['son',11,12]],'b6':[[0,-1.5,29],['son',-1.0,15.4]],'bgk':[[0,0,2.8],['%62',0,3.0],['son',2.4,2.2]]},'poz':{'bgk':[['%66','ucussol']]},

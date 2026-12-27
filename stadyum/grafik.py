@@ -167,8 +167,8 @@ def ayarres(ad,de):
     im=levha(446,112,KO,18,cer=(70,84,98),cw=3,al=236); d=ImageDraw.Draw(im); d.text((26,36),ad,font=mont(27,800),fill=(160,174,188),anchor='lm'); d.text((26,80),de,font=anton(52),fill=Y,anchor='lm')
     if de.isdigit(): x0,x1=150,420; d.rounded_rectangle([x0,72,x1,88],8,fill=(48,58,68,255)); x=x0+(x1-x0)*int(de)/100; d.rounded_rectangle([x0,72,x,88],8,fill=(*Y,255)); d.ellipse([x-15,65,x+15,95],fill=(*BE,255))
     return im
-def mevkires(m):
-    f=anton(40); w=max(84,int(f.getlength(m))+34); im=levha(w,56,KO,12,cer=BE,cw=3,al=236); ImageDraw.Draw(im).text((w/2+4,33),m,font=f,fill=BE,anchor='mm'); return im
+def mevkires(m,secili=False):
+    f=anton(40); w=max(84,int(f.getlength(m))+34); im=levha(w,56,Y if secili else KO,12,cer=KO if secili else BE,cw=3,al=250 if secili else 236); ImageDraw.Draw(im).text((w/2+4,33),m,font=f,fill=KO if secili else BE,anchor='mm'); return im
 def rolres(m,rol,odak):
     f=anton(50); g=mont(27,800); e=anton(44); mw=int(e.getlength(m))+36; tw=int(max(f.getlength(rol),g.getlength(odak)))+44; w=mw+tw; im=levha(w,112,Y,16,al=250); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,mw+2,112],13,fill=(*KO,255)); d.text((5+mw/2,61),m,font=e,fill=Y,anchor='mm')
     d.text((mw+22,44 if odak else 61),rol,font=f,fill=KO,anchor='lm')

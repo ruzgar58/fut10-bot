@@ -413,20 +413,21 @@ class Film:
     # --- dizilis ekrani: gercek sahada mevki etiketleri, rol yazilari, taktik ayarlari ---
     def tahta(s,t): return next((q for q in s.tah if q['t']<=t<q['bit']),None)
     def tahtaciz(s,im,cam,q,t):
-        a0=q['t']; k=eo((t-a0)/.3); bas(im,spr(('tb',q['ad']),lambda:tahtabaslik(q['ad'],q.get('ust','DİZİLİŞ'))),W/2,170-90*(1-k),k)
+        a0=q['t']; o=next((x for x in s.tah if abs(x['bit']-a0)<.06 and x['ad']==q['ad']),None); a1=-9 if o else a0      # ayni dizilis suruyorsa etiketler yeniden acilmaz
+        k=eo((t-a1)/.3); bas(im,spr(('tb',q['ad']),lambda:tahtabaslik(q['ad'],q.get('ust','DİZİLİŞ'))),W/2,170-90*(1-k),k)
         n=len(q['ayar'])
         for i,(ad,de,ta_) in enumerate(q['ayar']):
+            if o and ta_<=a0+.01: ta_=-9
             if t>=ta_: h=t-ta_; bas(im,spr(('ta',ad,de),lambda:ayarres(ad,de)),W/2+(i-(n-1)/2)*470,340,1,bk(h/.28)*(1+.07*math.exp(-h*7)))
-        L=[]
+        r=next((r for r in q['rol'] if r['t']<=t<=r['bit']),None); L=[]
         for i,(kk,mv) in enumerate(q['mevki'].items()):
             y=s.yer(kk,t)
             if y is None: continue
-            x,yy,z_=cam.p((y[0],1.95*SC*TK+.35,y[1])); r=next((r for r in q['rol'] if kk in r['kim'] and r['t']<=t<=r['bit']),None); L.append((yy,x,mv,r,i))
-        for yy,x,mv,r,i in sorted(L,key=lambda v:(v[3] is not None,v[0])):
-            g=bk((t-a0-.10-.045*i)/.25)
-            if g<=0: continue
-            if r: sp=spr(('mr',mv,r['yazi'],r.get('alt','')),lambda:rolres(mv,r['yazi'],r.get('alt',''))); w=sp.shape[1]/2; h=t-r['t']; bas(im,sp,cl(x,w+14,W-w-14),yy-52,1,.6+.4*bk(h/.25))
-            else: bas(im,spr(('mv',mv),lambda:mevkires(mv)),x,yy-26,.55 if any(r_['t']<=t<=r_['bit'] for r_ in q['rol']) else 1,g)
+            x,yy,z_=cam.p((y[0],1.95*SC*TK+.35,y[1])); L.append((yy,x,mv,bool(r and kk in r['kim']),i))
+        for yy,x,mv,se,i in sorted(L,key=lambda v:(v[3],v[0])):
+            g=bk((t-a1-.10-.045*i)/.25)
+            if g>0: bas(im,spr(('mv',mv,se),lambda:mevkires(mv,se)),x,yy-26,1 if se or not r else .55,g*(1+.25*math.exp(-(t-r['t'])*6) if se else 1))
+        if r: ms='-'.join(dict.fromkeys(v[2] for v in sorted(L,key=lambda v:v[1]) if v[3])); h=t-r['t']; bas(im,spr(('mr',ms,r['yazi'],r.get('alt','')),lambda:rolres(ms,r['yazi'],r.get('alt',''))),W/2,470,1,.6+.4*bk(h/.25))
     def cimsac(s,im,cam,t):
         """sert vurusta ayagin altindan kopan cim ve toprak"""
         d0=s.donem(t); r_=im.shape[1]/W

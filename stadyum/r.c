@@ -112,7 +112,7 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
    {f R=.13f;for(int q=0;q<3;q++){v3 a=PA[q],ab=nrm(sub(PB[q],PA[q]));f len=q<2?4.4f:12;v3 ao=sub(eye,a);v3 dd=sub(d,mul(ab,dot(d,ab))),oo=sub(ao,mul(ab,dot(ao,ab)));f A=dot(dd,dd),B=dot(dd,oo),C=dot(oo,oo)-R*R,D=B*B-A*C;if(D>0){f t=(-B-sqrtf(D))/A;if(t>0&&t<best){v3 pp=add(eye,mul(d,t));f y1=dot(sub(pp,a),ab);if(y1>-(q==2?.13f:0)&&y1<len+.13f){best=t;kind=4;hn=nrm(sub(sub(pp,a),mul(ab,y1)));}}}}}
    /* LED panolar: arka z=-3, yan |x|=37.5 */
    if(d.z<0){f t=(-3.0f-eye.z)/d.z;v3 p=add(eye,mul(d,t));if(t>0&&t<best&&p.y>0&&p.y<1.15f&&fabsf(p.x)<37.5f){best=t;kind=5;hn=V(0,0,1);hu=(p.x+37.5f)/27.f;hv=1-p.y/1.15f;}}
-   else {f t=(-3.0f-eye.z)/d.z;v3 p=add(eye,mul(d,t));if(t>0&&t<best&&p.y>0&&p.y<1.15f&&fabsf(p.x)<37.5f){best=t;kind=6;}}
+   else if(!(eye.y>14&&eye.z<-3)){f t=(-3.0f-eye.z)/d.z;v3 p=add(eye,mul(d,t));if(t>0&&t<best&&p.y>0&&p.y<1.15f&&fabsf(p.x)<37.5f){best=t;kind=6;}}
    {f X=d.x>0?37.5f:-37.5f;f t=(X-eye.x)/d.x;v3 p=add(eye,mul(d,t));if(t>0&&t<best&&p.y>0&&p.y<1.15f&&p.z>-3&&p.z<108){best=t;kind=5;hn=V(d.x>0?-1:1,0,0);hu=(d.x>0?p.z:108-p.z)/27.f;hv=1-p.y/1.15f;}}
    f sa_=0,sv_=0;int st_=0,sq_=0,se_=0; if(TX[63].w)for(int q=0;q<4;q++){f s0=q==0?-eye.z-10:q==1?eye.x-44:q==2?-eye.x-44:eye.z-114,sd=q==0?-d.z:q==1?d.x:q==2?-d.x:d.z;f a0=q==0||q==3?eye.x:eye.z,ad=q==0||q==3?d.x:d.z; if(s0>0)continue;
      if(sd>1e-5f){f t=-s0/sd,y=eye.y+t*d.y;if(t<best&&y>0&&y<1.9f){best=t;kind=7;st_=0;} t=(20-s0)/sd;y=eye.y+t*d.y;if(t<best&&y>=13.5f&&y<16.6f){best=t;kind=7;st_=2;sa_=(a0+t*ad)*(q>1?-1:1);sv_=(y-13.5f)/3.1f;}}
@@ -140,7 +140,7 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
      v3 al=V(.88f*(1-k)+kr_.x*k,.885f*(1-k)+kr_.y*k,.90f*(1-k)+kr_.z*k);al=mul(al,(1-sm*.55f)*(1-k2*.32f));
      c=shade(p,n,v,al,.38f,0,.35f+.65f*cl(n.y*.7f+.65f,0,1),.9f,x,y);}
    else if(kind==3){f t=best;f fwx=t/fl*2.0f,fwz=fwx/fmaxf(-d.y,.03f);if(fwz>4)fwz=4;f ca=fabsf(d.x),cz=fabsf(d.z),cs=ca+cz+1e-6f;f fx=fwx+(fwz-fwx)*(ca/cs),fz=fwx+(fwz-fwx)*(cz/cs);
-     int on=fabsf(p.x)<37.5f&&p.z>-3;v3 al;f str=ss(-.04f,.04f,sinf(p.z*3.14159f/5.5f)*.5f);f fade=1/(1+fwz*9);
+     int on=fabsf(p.x)<37.5f&&(p.z>-3||(eye.y>14&&eye.z<-3)); /* dizilis ekrani: kale arkasi da cim */v3 al;f str=ss(-.04f,.04f,sinf(p.z*3.14159f/5.5f)*.5f);f fade=1/(1+fwz*9);
      f n1=noi(p.x*.061f,p.z*.061f)-.5f,n2=noi(p.x*.37f+.3f,p.z*.37f)-.5f,n3=noi(p.x*.91f,p.z*.91f+.7f)-.5f;f fib=(n2*.55f+n3*.75f)*fade;
      f br_=.78f+.31f*str+n1*.16f+fib*1.0f;f tel=0;{f k=1/(1+fwz*70);if(k>.06f){f a=noi(p.x*7.3f+p.z*.6f,p.z*2.1f)-.5f,b=noi(p.x*11.f-p.z*.9f+.4f,p.z*3.3f)-.5f;tel=(a+b*.8f)*k;br_+=tel*2.1f;}}{f n4=(noi(p.x*2.9f,p.z*2.3f)-.5f)/(1+fwz*26);br_+=n4*1.1f;br_*=.94f+.10f*ss(-.04f,.04f,sinf(p.x*3.14159f/6.f)*.5f);}f sar=cl(.5f+n1*1.6f+n2*.5f*fade,0,1);al=V((.036f+.022f*sar)*br_,(.106f+.004f*sar)*br_,(.020f-.004f*sar)*br_);if(p.x*p.x>34.8f*34.8f||p.z<-.8f)al=mul(al,.62f);
      v3 n=nrm(V(fib*.9f+tel*1.6f,1,(n3-n2)*.9f*fade+tel*.8f));f ln=lines(p.x,p.z,fx,fz);f lw=cl(ln*(.88f+fib*.8f+tel*.9f),0,1);al=V(al.x*(1-lw)+.80f*lw,al.y*(1-lw)+.83f*lw,al.z*(1-lw)+.80f*lw);
