@@ -1,0 +1,1013 @@
+{
+ "id": "soru-iki-sifir",
+ "baslik": "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?",
+ "aciklama": "Oyuncu sorusu: \"2-0’dan çok maç veriyorum, bir de çok omuz yiyorum.\" FC 27’de öndeyken skoru koruma: oyunu durdurma, topu saklama, omuzdan kaçma ve son 20 dakikada diziliş değişikliği.",
+ "etiketler": [
+  "fc 27 skor koruma",
+  "fc 27 maç kaybetme",
+  "fc 27 taktik",
+  "fc 27 omuz",
+  "weekend league ipuçları",
+  "fc 27 4-2-3-1",
+  "fc 27 savunma",
+  "ultimate team ipuçları",
+  "ea fc 27"
+ ],
+ "ust": [
+  "SORU",
+  "2-0’DAN MAÇ VERME"
+ ],
+ "pano": "2 - 0",
+ "cipler": [],
+ "skor": {
+  "dakika": 68,
+  "saniye": 12,
+  "skor": "2 - 0",
+  "gol": "2 - 1"
+ },
+ "skor_kal": true,
+ "adlar": {
+  "b8": "ORTA SAHA",
+  "b10": "FORVET"
+ },
+ "vurgu": [
+  "L2",
+  "ters",
+  "tutucu"
+ ],
+ "rakip_savunur": true,
+ "kadro_yok": true,
+ "bolumler": [
+  {
+   "metin": "İki sıfır öndeyken gol yiyip maçı mı veriyorsunuz?",
+   "yazi": "2-0 öndeyken gol yiyip maçı mı veriyorsunuz?",
+   "kes": true,
+   "sonra": 0.9,
+   "duygu": "merak",
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      2.5,
+      24
+     ],
+     [
+      "%62",
+      0.6,
+      11.5
+     ],
+     [
+      "son",
+      0.4,
+      9.2
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      7,
+      21
+     ],
+     [
+      "son",
+      4.2,
+      10.5
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -6,
+      20
+     ],
+     [
+      "son",
+      -4.0,
+      10.2
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      13,
+      24
+     ],
+     [
+      "son",
+      11,
+      12
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      -1.5,
+      29
+     ],
+     [
+      "son",
+      -1.0,
+      15.4
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.8
+     ],
+     [
+      "%62",
+      0,
+      3.0
+     ],
+     [
+      "son",
+      2.4,
+      2.2
+     ]
+    ]
+   },
+   "poz": {
+    "bgk": [
+     [
+      "%66",
+      "ucussol"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    },
+    {
+     "t": "%62",
+     "hedef": [
+      -4.3,
+      -2.2
+     ],
+     "sure": 0.5,
+     "yuk": 0.4,
+     "son_yuk": 0.8
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "k9",
+     "hedef": "kale",
+     "uzak": 12,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "%60",
+     "ust": "OYUNCU SORUSU",
+     "yazi": "2-0’dan maç veriyorum, ne yapabilirim?",
+     "y": 440
+    }
+   ],
+   "damga": [
+    {
+     "t": "%62+0.52",
+     "bit": "son",
+     "yazi": "GOL YEDİN",
+     "renk": "kirmizi",
+     "y": 470
+    }
+   ]
+  },
+  {
+   "metin": "Golü yiyince oyunu durdurun, on saniye bekleyip kafanızı toplayın.",
+   "yazi": "Golü yiyince oyunu durdurun, 10 saniye bekleyip kafanızı toplayın.",
+   "kes": true,
+   "sonra": 0.2,
+   "duygu": "net",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      24
+     ],
+     [
+      "son",
+      0.3,
+      23.2
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      4.2,
+      26.5
+     ],
+     [
+      "son",
+      3.8,
+      25.5
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      -5,
+      33
+     ],
+     [
+      "son",
+      -6.5,
+      38
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      -8.5,
+      34
+     ],
+     [
+      "son",
+      -8.8,
+      39
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.8
+     ],
+     [
+      "son",
+      0.2,
+      2.8
+     ]
+    ]
+   },
+   "poz": {
+    "b10": [
+     [
+      0,
+      "yikil"
+     ]
+    ],
+    "k9": [
+     [
+      0,
+      "sevinc"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "hedef": [
+      1.6,
+      21.0
+     ],
+     "sure": 0.01,
+     "yuk": 0,
+     "hafif": true
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "yuz",
+     "kim": "b10",
+     "aci": 2.6,
+     "uzak": 8.5,
+     "yuk": 2.4,
+     "by": 1.9
+    }
+   ],
+   "damga": [
+    {
+     "t": "@durdurun",
+     "bit": "son",
+     "yazi": "10 SANİYE",
+     "renk": "yesil",
+     "y": 455
+    }
+   ]
+  },
+  {
+   "metin": "Sonra acele etmeyin, L iki ile topu saklayıp en yakın adama kısa pas verin.",
+   "yazi": "Sonra acele etmeyin, L2 ile topu saklayıp en yakın adama kısa pas verin.",
+   "kes": true,
+   "sonra": 0.35,
+   "duygu": "net",
+   "oyuncular": {
+    "b8": [
+     [
+      0,
+      2,
+      25
+     ],
+     [
+      "@kısa",
+      2.6,
+      26.2
+     ],
+     [
+      "son",
+      3.4,
+      24.5
+     ]
+    ],
+    "k6": [
+     [
+      0,
+      1.2,
+      22.4
+     ],
+     [
+      "@kısa",
+      1.7,
+      23.8
+     ],
+     [
+      "son",
+      0.2,
+      26
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      -8,
+      29
+     ],
+     [
+      "son",
+      -6.4,
+      27.5
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      -3,
+      17
+     ],
+     [
+      "son",
+      -1.5,
+      15.5
+     ]
+    ],
+    "k8": [
+     [
+      0,
+      -6,
+      20.5
+     ],
+     [
+      "son",
+      -6.6,
+      22.5
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b8"
+    },
+    {
+     "t": "@kısa",
+     "hedef": "b6",
+     "sure": 0.6,
+     "yuk": 0
+    },
+    {
+     "t": "@kısa+0.6",
+     "kim": "b6"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "yan",
+     "kim": [
+      "b8",
+      "k6"
+     ],
+     "uzak": 12,
+     "yuk": 4.2,
+     "aci": 0.9,
+     "by": -0.4
+    },
+    {
+     "t": "@kısa-0.1",
+     "tip": "oyun",
+     "uzak": 23,
+     "yuk": 12,
+     "kay": -1.5,
+     "gec": 0.5
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b8",
+     "t": 0,
+     "bit": "@kısa"
+    }
+   ],
+   "tus": [
+    {
+     "t": "@L2-0.05",
+     "bit": "@kısa-0.05",
+     "tuslar": [
+      "L2"
+     ],
+     "basili": true,
+     "ad": "L2",
+     "alt": "Topu sakla"
+    },
+    {
+     "t": "@kısa",
+     "bit": "son",
+     "tuslar": [
+      "ÇARPI"
+     ],
+     "ad": "ÇARPI",
+     "alt": "Kısa pas"
+    }
+   ]
+  },
+  {
+   "metin": "Omuz yememek için adam yaklaşınca düz koşmayın, topu ters tarafa çekin.",
+   "yazi": "Omuz yememek için adam yaklaşınca düz koşmayın, topu ters tarafa çekin.",
+   "kes": true,
+   "sonra": 0.5,
+   "duygu": "net",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      30
+     ],
+     [
+      "son-1.9",
+      0,
+      21.5
+     ],
+     [
+      "son-1.25",
+      1.5,
+      20.2
+     ],
+     [
+      "son",
+      3.2,
+      14.2
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -1.6,
+      14.5
+     ],
+     [
+      "son-1.9",
+      -0.4,
+      18.9
+     ],
+     [
+      "son-1.2",
+      -1.6,
+      19.6
+     ],
+     [
+      "son",
+      -2.2,
+      20.4
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      11,
+      25
+     ],
+     [
+      "son",
+      10,
+      14
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      8,
+      13
+     ],
+     [
+      "son",
+      7.4,
+      10
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.6,
+      2.6
+     ]
+    ]
+   },
+   "poz": {
+    "k4": [
+     [
+      "son-1.75",
+      "hamle"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.9",
+     "kim": "b10",
+     "calim": "cek"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "k4",
+     "uzak": 10.5,
+     "yuk": 3.8,
+     "yan": 1,
+     "by": -0.3
+    },
+    {
+     "t": "son-1.0",
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 4.0,
+     "yan": 1,
+     "gec": 0.4,
+     "by": -0.1
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b10",
+     "t": 0,
+     "bit": "son"
+    }
+   ],
+   "tus": [
+    {
+     "t": "@ters-0.05",
+     "bit": "son",
+     "tuslar": [
+      "SAĞ ANALOG"
+     ],
+     "basili": true,
+     "sag": [
+      1,
+      0
+     ],
+     "ad": "TOP ÇEKME",
+     "alt": "Yana basılı tut"
+    }
+   ]
+  },
+  {
+   "metin": "Son yirmi dakikada dört iki üç bire geçin, iki tutucu savunmanın önünü kapatsın.",
+   "yazi": "Son 20 dakikada 4-2-3-1’e geçin, iki tutucu savunmanın önünü kapatsın.",
+   "kes": true,
+   "sonra": 0.18,
+   "duygu": "net",
+   "oyuncular": {
+    "b9": [
+     [
+      0,
+      0.0,
+      38.6
+     ],
+     [
+      "son",
+      0.0,
+      38.95
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      -6.8,
+      31.6
+     ],
+     [
+      "son",
+      -6.8,
+      31.950000000000003
+     ]
+    ],
+    "b11": [
+     [
+      0,
+      6.8,
+      31.6
+     ],
+     [
+      "son",
+      6.8,
+      31.950000000000003
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      0.0,
+      28.6
+     ],
+     [
+      "son",
+      0.0,
+      28.950000000000003
+     ]
+    ],
+    "b8": [
+     [
+      0,
+      -4.8,
+      20.1
+     ],
+     [
+      "@tutucu-0.1",
+      -4.8,
+      20.1
+     ],
+     [
+      "%90",
+      -3.6,
+      16.6
+     ],
+     [
+      "son",
+      -3.6,
+      16.6
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      4.8,
+      20.1
+     ],
+     [
+      "@tutucu-0.1",
+      4.8,
+      20.1
+     ],
+     [
+      "%90",
+      3.6,
+      16.6
+     ],
+     [
+      "son",
+      3.6,
+      16.6
+     ]
+    ],
+    "b2": [
+     [
+      0,
+      -13.2,
+      14.1
+     ],
+     [
+      "son",
+      -13.2,
+      14.45
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      -4.64,
+      11.1
+     ],
+     [
+      "son",
+      -4.64,
+      11.45
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      4.64,
+      11.1
+     ],
+     [
+      "son",
+      4.64,
+      11.45
+     ]
+    ],
+    "b3": [
+     [
+      0,
+      13.2,
+      14.1
+     ],
+     [
+      "son",
+      13.2,
+      14.45
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0.0,
+      2.6
+     ],
+     [
+      "son",
+      0.0,
+      2.95
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b9"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "genis",
+     "yon": -1,
+     "kim": [
+      "b9",
+      "b7",
+      "b11",
+      "b10",
+      "b8",
+      "b6",
+      "b2",
+      "b4",
+      "b5",
+      "b3",
+      [
+       0,
+       2.4
+      ]
+     ],
+     "egim": 50,
+     "kadraj": [
+      590,
+      1440
+     ]
+    }
+   ],
+   "tahta": [
+    {
+     "t": 0,
+     "bit": "son",
+     "ad": "4-2-3-1",
+     "ust": "SON 20 DAKİKA",
+     "mevki": {
+      "b9": "SNT",
+      "b7": "MOO",
+      "b11": "MOO",
+      "b10": "MOO",
+      "b8": "MDO",
+      "b6": "MDO",
+      "b2": "SĞB",
+      "b4": "STP",
+      "b5": "STP",
+      "b3": "SLB",
+      "bgk": "KL"
+     },
+     "ayar": [
+      [
+       "OYUN KURMA",
+       "DENGELİ",
+       0
+      ],
+      [
+       "SAVUNMA HATTI",
+       "60",
+       0.2
+      ]
+     ],
+     "rol": [
+      {
+       "t": "@tutucu-0.1",
+       "bit": "son",
+       "kim": [
+        "b8"
+       ],
+       "yazi": "TUTUCU",
+       "alt": "Savun"
+      }
+     ]
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "ok",
+     "a": [
+      -4.8,
+      20.1
+     ],
+     "b": [
+      -3.6,
+      16.6
+     ],
+     "renk": "yesil",
+     "t": "@tutucu-0.1",
+     "bit": "son",
+     "ofs": 0.2,
+     "egri": 0
+    },
+    {
+     "tur": "ok",
+     "a": [
+      4.8,
+      20.1
+     ],
+     "b": [
+      3.6,
+      16.6
+     ],
+     "renk": "yesil",
+     "t": "@tutucu-0.1",
+     "bit": "son",
+     "ofs": 0.2,
+     "egri": 0
+    }
+   ]
+  },
+  {
+   "metin": "Siz en çok hangi skordan maç veriyorsunuz, yorumlara yazın.",
+   "yazi": "Siz en çok hangi skordan maç veriyorsunuz, yorumlara yazın.",
+   "kes": true,
+   "sonra": 0.7,
+   "duygu": "gulerek",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      24
+     ],
+     [
+      "son",
+      1.2,
+      18.5
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      4.4,
+      26
+     ],
+     [
+      "son",
+      4.6,
+      20.4
+     ]
+    ],
+    "b8": [
+     [
+      0,
+      -3.6,
+      27
+     ],
+     [
+      "son",
+      -2.6,
+      21.2
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      8,
+      16
+     ],
+     [
+      "son",
+      8.6,
+      15
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.6
+     ]
+    ]
+   },
+   "poz": {
+    "b10": [
+     [
+      "%35",
+      "sevinc"
+     ]
+    ],
+    "b7": [
+     [
+      "%45",
+      "sevinc"
+     ]
+    ],
+    "b8": [
+     [
+      "%55",
+      "sevinc"
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "%34",
+     "hedef": [
+      -6,
+      20
+     ],
+     "sure": 0.6,
+     "yuk": 0,
+     "hafif": true
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "yuz",
+     "kim": "b10",
+     "aci": 0.45,
+     "uzak": 9,
+     "yuk": 2.4,
+     "by": 1.9
+    }
+   ],
+   "damga": [
+    {
+     "t": 0.25,
+     "bit": "son",
+     "yazi": "SKORU KORUDUN",
+     "renk": "yesil",
+     "y": 1290
+    }
+   ]
+  }
+ ]
+}

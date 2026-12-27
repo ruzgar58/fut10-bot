@@ -161,6 +161,19 @@ def soru(ust,yaz):
 
 def tabela(st,sk):
     im=levha(640,86,KO,16,al=240); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,150,86],12,fill=(*Y,255)); d.text((79,47),st,font=anton(42),fill=KO,anchor='mm'); d.rectangle([166,22,174,72],fill=(245,248,250)); d.text((262,47),METIN[0],font=mont(36,800),fill=BE,anchor='mm'); d.text((384,46),sk,font=anton(50),fill=BE,anchor='mm'); d.text((522,47),METIN[1],font=mont(36,800),fill=BE,anchor='mm'); d.rectangle([622,22,630,72],fill=(235,40,55)); return im
+def tahtabaslik(ad,ust):
+    f=anton(104); g=mont(32,800); w=int(max(f.getlength(ad),g.getlength(ust)))+110; im=levha(w,196,KO,22,cer=Y,cw=5,al=240); d=ImageDraw.Draw(im); d.text((w/2+4,38),ust,font=g,fill=Y,anchor='mm'); d.text((w/2+4,122),ad,font=f,fill=BE,anchor='mm'); return im
+def ayarres(ad,de):
+    im=levha(446,112,KO,18,cer=(70,84,98),cw=3,al=236); d=ImageDraw.Draw(im); d.text((26,36),ad,font=mont(27,800),fill=(160,174,188),anchor='lm'); d.text((26,80),de,font=anton(52),fill=Y,anchor='lm')
+    if de.isdigit(): x0,x1=150,420; d.rounded_rectangle([x0,72,x1,88],8,fill=(48,58,68,255)); x=x0+(x1-x0)*int(de)/100; d.rounded_rectangle([x0,72,x,88],8,fill=(*Y,255)); d.ellipse([x-15,65,x+15,95],fill=(*BE,255))
+    return im
+def mevkires(m):
+    f=anton(40); w=max(84,int(f.getlength(m))+34); im=levha(w,56,KO,12,cer=BE,cw=3,al=236); ImageDraw.Draw(im).text((w/2+4,33),m,font=f,fill=BE,anchor='mm'); return im
+def rolres(m,rol,odak):
+    f=anton(50); g=mont(27,800); e=anton(44); mw=int(e.getlength(m))+36; tw=int(max(f.getlength(rol),g.getlength(odak)))+44; w=mw+tw; im=levha(w,112,Y,16,al=250); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,mw+2,112],13,fill=(*KO,255)); d.text((5+mw/2,61),m,font=e,fill=Y,anchor='mm')
+    d.text((mw+22,44 if odak else 61),rol,font=f,fill=KO,anchor='lm')
+    if odak: d.text((mw+22,90),odak,font=g,fill=KO,anchor='lm')
+    return im
 def oktepe(c):
     s=3; im=Image.new('RGBA',(64*s,50*s)); d=ImageDraw.Draw(im); d.polygon([(6*s,6*s),(58*s,6*s),(32*s,44*s)],fill=(*c,255),outline=(9,14,20,255),width=4*s); return im.resize((64,50),Image.LANCZOS)
 def radarzemin():

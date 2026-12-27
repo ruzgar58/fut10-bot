@@ -62,3 +62,17 @@ def ek_not(L,n=14):
     if not L: return ''
     return '\nSU AN COK IZLENEN KONULAR (baska kanallarda, kendi ortalamalarinin kac kati izlendigi):\n'+'\n'.join(f"- [{q.get('tur','')}] {q['baslik'][:90]} ({q['kat']} kat, {q['gun']:.0f} gunluk)" for q in L[:n])+'\nBugunku ture uyan biri varsa KONUYU ondan sec (yoksa yukaridaki gorevle devam et). Yalniz konu fikridir: basligi, cumleleri kopyalama; bilgiyi ve tuslari kendin baska kaynaktan dogrula.\n'
 def rapor(L,n=14): return 'Su an yukselen konular (kanalin kendi ortalamasina gore):\n\n'+'\n'.join(f"{i+1}. [{q.get('tur','')}] {q['baslik'][:70]}\n   {q['kat']} kat, {q['izl']:,} izlenme, {q['gun']:.0f} gunluk".replace(',','.',0) for i,q in enumerate(L[:n]))+'\n\nBirini istersen: ozel <konu>' if L else 'Su an one cikan yeni konu bulamadim.'
+
+SORU_RE=r"\?|nasıl|neden|niye|ne yap|napa|öneri|önerin|hangi|yardım|veriyorum|yiyorum|alamıyorum|atamıyorum|how do|how to|why do"
+KISA=r"http|@|abone|sub|coin|jeton|küfür|satılık|whatsapp|telegram"
+def yorum_sorulari(belirtec,videolar,n=25):
+    """acik videolarin yorumlarindan oyunla ilgili soru cumleleri; kisi adi alinmaz"""
+    o=[]
+    for v in videolar:
+        r=F.requests.get('https://www.googleapis.com/youtube/v3/commentThreads',params={'part':'snippet','videoId':v,'maxResults':50,'order':'relevance','textFormat':'plainText'},headers={'Authorization':'Bearer '+belirtec},timeout=30)
+        if r.status_code!=200: print('yorum okunamadi',r.status_code,r.text[:160].replace('\n',' ')); 
+        if r.status_code in(401,) or 'insufficient' in r.text.lower(): break
+        for q in r.json().get('items',[]) if r.status_code==200 else []:
+            c=q['snippet']['topLevelComment']['snippet']; t=re.sub(r'\s+',' ',c['textDisplay']).strip()
+            if 15<=len(t)<=180 and re.search(SORU_RE,t,re.I) and not re.search(KISA,t,re.I): o.append((c.get('likeCount',0),t))
+    return [t for _,t in sorted(o,key=lambda q:-q[0])[:n]]

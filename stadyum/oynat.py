@@ -7,6 +7,7 @@ import insan
 PI=math.pi
 SAYI={'bir':1,'iki':2,'üç':3}
 VURGU=set()
+TK=1.75   # dizilis ekraninda oyuncular buyuk cizilir
 class Film:
     def __init__(s,yol,sesdizin=None):
         s.v=json.load(open(yol)); s.B=s.v['bolumler']; s.rek=bool(s.v.get('reklam')); s.sd=sesdizin or os.path.join(KOK,'ses',s.v['id']); n=len(s.B)
@@ -94,7 +95,7 @@ class Film:
                 if w.lower().startswith(kel.lower()): return x+d
         raise ValueError(f'bolum {i}: "{kel}" kelimesi metinde yok')
     def hazirla(s):
-        s.kes=[0.]; s.iz={}; s.poz={}; s.bak={}; s.top=[]; s.kam=[]; s.ciz=[]; s.tus=[]; s.dam=[]; s.kart=[]; s.fkart=[]; s.kmb=[]; s.cipd=[]; s.gol=[]; s.tek_=[]
+        s.kes=[0.]; s.iz={}; s.poz={}; s.bak={}; s.top=[]; s.kam=[]; s.ciz=[]; s.tus=[]; s.dam=[]; s.kart=[]; s.fkart=[]; s.kmb=[]; s.cipd=[]; s.gol=[]; s.tek_=[]; s.tah=[]
         for i,b in enumerate(s.B):
             a=s.SS[i] if i else 0.; T=lambda v: a if v==0 else s.z(i,v)
             if b.get('kes') or i==0: 
@@ -112,6 +113,7 @@ class Film:
                 for q in b.get(ad,[]):
                     t=T(q.get('t',0)); e=q.get('bit',vars_); hed.append({**q,'t':t,'bit':T(e) if e is not None else t+1.7})
             for q in b.get('tekrar',[]): s.tek_.append({**q,'t':T(q['t']),'bit':T(q['bit']),'k':[T(q['kaynak'][0]),T(q['kaynak'][1])]})
+            for q in b.get('tahta',[]): s.tah.append({**q,'t':T(q.get('t',0)),'bit':T(q.get('bit','son')),'ayar':[(x[0],x[1],T(x[2])) for x in q.get('ayar',[])],'rol':[{**r,'t':T(r['t']),'bit':T(r.get('bit','son'))} for r in q.get('rol',[])]})
             for t,k,du in b.get('cip',[]): s.cipd.append((T(t),k,du))
         insan.YAKIN=set(s.iz) if len(s.iz)>1 else None
         for k in s.iz: 
@@ -232,7 +234,8 @@ class Film:
                 elif v>=1.9: pz,fz='kos',yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=0. if top_ is None or pz=='ucus' or (e and e.get('kim')==k) else cl((math.atan2(top_[0]-p[0],top_[2]-p[1])-yw+PI)%(2*PI)-PI,-1.15,1.15),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz))
+            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=0. if top_ is None or pz=='ucus' or (e and e.get('kim')==k) else cl((math.atan2(top_[0]-p[0],top_[2]-p[1])-yw+PI)%(2*PI)-PI,-1.15,1.15),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if s.tahta(t) else {})))
+        if s.tahta(t): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---
     SAV=[(-15,15),(-5.5,13),(5.5,13),(15,15),(-9,22),(0,20.5),(9,22),(-13,33),(1,35),(13,33)]
@@ -359,11 +362,11 @@ class Film:
             if q.get('tekrarda') and rp: q={**q,'t':rp['t'],'bit':rp['bit']}
             if q.get('yazi') and bool(q.get('tekrarda'))==bool(rp) and q['t']<=t<=q['bit']+.2:
                 y=s.nokta(q.get('yer') or q.get('kim') or q['b'],tn_); x,yy,_=cam.p((y[0],float(q.get('yy',.3)),y[1])); sp=spr(('zy',q['yazi'],q.get('renk')),lambda: s.etiket(q['yazi'],RENK[q.get('renk','yesil')])); w=sp.shape[1]/2; bas(im,sp,cl(x,w+20,W-w-20),yy,1-ss(q['bit'],q['bit']+.2,t),bk((t-q['t']-.15)/.25))
-        k=eo((t-.1)/.35); sk=s.v.get('skor',{}); dk=int(sk.get('dakika',62))*60+int(sk.get('saniye',14))+int(t); st=f'{dk//60:02d}:{dk%60:02d}'; skr=sk.get('gol','0 - 1') if any(('GOL' in q['yazi'] or q.get('gol')) and q['t']-.3<=t and (t<=q['bit']+.01 or s.v.get('skor_kal')) for q in s.dam) else sk.get('skor','0 - 0'); skr=f"{sum('GOL' in q['yazi'] and q['t']<=t for q in s.dam)} - 0" if sk.get('say') else skr; bas(im,spr(('us',st,skr),lambda:tabela(st,skr)),W/2,140-120*(1-k),k); None
+        k=eo((t-.1)/.35); sk=s.v.get('skor',{}); dk=int(sk.get('dakika',62))*60+int(sk.get('saniye',14))+int(t); st=f'{dk//60:02d}:{dk%60:02d}'; ta=s.tahta(t); skr=sk.get('gol','0 - 1') if any(('GOL' in q['yazi'] or q.get('gol')) and q['t']-.3<=t and (t<=q['bit']+.01 or s.v.get('skor_kal')) for q in s.dam) else sk.get('skor','0 - 0'); skr=f"{sum('GOL' in q['yazi'] and q['t']<=t for q in s.dam)} - 0" if sk.get('say') else skr; (s.tahtaciz(im,cam,ta,t) if ta else bas(im,spr(('us',st,skr),lambda:tabela(st,skr)),W/2,140-120*(1-k),k))
         for q in s.ciz:
             if q['tur']=='sonraki' and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr('sonr',lambda:oktepe((150,162,176))),x,yy-12,.95,.8)
             if q['tur']=='halka' and not rp and s._tip!='yuz' and q['t']<=t<=q['bit']: y=s.yer(q['kim'],t); x,yy,_=cam.p((y[0],1.95*SC+.35,y[1])); bas(im,spr(('ok',q.get('renk')),lambda:oktepe(RENK[q.get('renk','yesil')])),x,yy-14+5*math.sin(t*7),1)
-        s.radar(im,tn_); s.oyuncukart(im,t)
+        if not ta: s.radar(im,tn_); s.oyuncukart(im,t)
         dm_=any(q['t']<=t<=q['bit'] and float(q.get('y',455))<620 for q in s.dam)
         if rp and not rp.get('kanca') and not dm_: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:8]=im[-8:]=Y
         n=s.B and max(i for i in range(len(s.B)) if t>=s.SS[i]-1e-6 or i==0)
@@ -407,6 +410,23 @@ class Film:
         f=t-s.donem(t)
         if s.donem(t)>0 and f<.12: im=np.clip(im.astype('f4')*(1+1.1*(1-f/.12)),0,255).astype('u1')
         return im
+    # --- dizilis ekrani: gercek sahada mevki etiketleri, rol yazilari, taktik ayarlari ---
+    def tahta(s,t): return next((q for q in s.tah if q['t']<=t<q['bit']),None)
+    def tahtaciz(s,im,cam,q,t):
+        a0=q['t']; k=eo((t-a0)/.3); bas(im,spr(('tb',q['ad']),lambda:tahtabaslik(q['ad'],q.get('ust','DİZİLİŞ'))),W/2,170-90*(1-k),k)
+        n=len(q['ayar'])
+        for i,(ad,de,ta_) in enumerate(q['ayar']):
+            if t>=ta_: h=t-ta_; bas(im,spr(('ta',ad,de),lambda:ayarres(ad,de)),W/2+(i-(n-1)/2)*470,340,1,bk(h/.28)*(1+.07*math.exp(-h*7)))
+        L=[]
+        for i,(kk,mv) in enumerate(q['mevki'].items()):
+            y=s.yer(kk,t)
+            if y is None: continue
+            x,yy,z_=cam.p((y[0],1.95*SC*TK+.35,y[1])); r=next((r for r in q['rol'] if kk in r['kim'] and r['t']<=t<=r['bit']),None); L.append((yy,x,mv,r,i))
+        for yy,x,mv,r,i in sorted(L,key=lambda v:(v[3] is not None,v[0])):
+            g=bk((t-a0-.10-.045*i)/.25)
+            if g<=0: continue
+            if r: sp=spr(('mr',mv,r['yazi'],r.get('alt','')),lambda:rolres(mv,r['yazi'],r.get('alt',''))); w=sp.shape[1]/2; h=t-r['t']; bas(im,sp,cl(x,w+14,W-w-14),yy-52,1,.6+.4*bk(h/.25))
+            else: bas(im,spr(('mv',mv),lambda:mevkires(mv)),x,yy-26,.55 if any(r_['t']<=t<=r_['bit'] for r_ in q['rol']) else 1,g)
     def cimsac(s,im,cam,t):
         """sert vurusta ayagin altindan kopan cim ve toprak"""
         d0=s.donem(t); r_=im.shape[1]/W

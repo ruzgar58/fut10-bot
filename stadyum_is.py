@@ -107,6 +107,15 @@ def yukselen():
         if len(k)>n: guncelle(lambda x:x.update(kanal_kimlik=k))
         return L
     except Exception as e: print('kesif atlandi:',str(e)[:150]); return []
+def sorular():
+    """Turk FC kanallarinin ve kendi videolarimizin altindaki gercek oyuncu sorulari (izin yoksa bos doner)"""
+    try:
+        import kesif; k=dict(oku().get('kanal_kimlik') or {}); V=[]
+        for h in ('emreriv9','DoktorFUT','kobemir','CanerLester'):
+            i=kesif.kimlik(h,k)
+            if i: V+=[q['id'] for q in kesif.coz(F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text,h,datetime.now(ZoneInfo('UTC')))[:4]]
+        return kesif.yorum_sorulari(F.yt_token(),list(oku().get('yayinlar') or {})[-4:]+V)
+    except Exception as e: print('sorular atlandi:',str(e)[:150]); return []
 def fikir():
     sys.path.insert(0,S); import kesif; F.mesaj(kesif.rapor(yukselen()))
 def yap(konu):
@@ -114,7 +123,7 @@ def yap(konu):
     gun=None; oy=[]; kr={}; et='FORUM SORUSU'; tur=''; hz=None
     if konu.startswith('seri:'):      # seri:<tur|oto>:<gun>
         _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); yayin=olc(g); tur=tur if tur in seri.AD else seri.bugun_tur(g,yayin)
-        not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or [],yukselen()); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
+        not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or [],yukselen(),sorular() if tur=='soru' else None); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
         hz=next((k for k in seri.HAZIR.get(tur,[]) if k not in (sd.get('konular') or [])),None)
         if tur in seri.KARTLI and not kr: raise RuntimeError('kart gorseli hazirlanamadi')
     elif konu: not_=konu
@@ -174,6 +183,9 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu=='yorum':      # Turk FC kanallarinin yorumlarinda sorulan sorular
+        for q in sorular(): print('SORU',q)
+        return
     if konu=='kota':      # hangi ses motorunda bugun hak kaldi (motor basina 1 kisa istek) + kendi kanalimizin rakamlari
         for m in [q for q in F.gemini_modeller() if 'tts' in q]:
             r=F.requests.post(f'{F.GAPI}/models/{m}:generateContent',json={'contents':[{'role':'user','parts':[{'text':'Tamam.'}]}],'generationConfig':{'responseModalities':['AUDIO'],'speechConfig':{'voiceConfig':{'prebuiltVoiceConfig':{'voiceName':'Puck'}}}}},headers={'x-goog-api-key':F.GEMINI_KEY},timeout=90); print('KOTA',m,r.status_code,[v.get('quotaId') for x in (r.json().get('error',{}).get('details') or []) for v in x.get('violations',[])] if r.status_code!=200 else 'VAR')

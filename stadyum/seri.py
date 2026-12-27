@@ -5,18 +5,21 @@ import fut10 as F,kesif
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
-UST={'tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
+UST={'taktik','soru','tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
 # 22 Aralik 2026: kanal hep frikik/calim anlatiyordu. 31 kanalin 390 videosu suzgecsiz tarandi: meydan okuma, efsane gol, etkinlik/kart ve komik anlar
 # da cok izleniyor. Artik ayni hafta icinde her gun ayri tur; 'tek hareket' haftada en cok 1.
-TAKVIM=[['tek','etkinlik','meydan','turk','uclu','komik','kart'],['oynanis','totw','meydan','tek','dogruyanlis','komik','etkinlik'],
-        ['tek','kart','meydan','etkinlik','forum','komik','uclu'],['dizilis','totw','meydan','tek','turk','komik','wl']]
+# 27 Aralik 2026 (sahibi istedi): oyunun icine daha cok girilsin. Haftada iki 'taktik' (dizilis, rol, hat ayari) ve iki 'soru' (gercek oyuncu sorusu + cevabi).
+TAKVIM=[['taktik','soru','etkinlik','tek','soru','komik','taktik'],['soru','totw','taktik','oynanis','soru','meydan','taktik'],
+        ['taktik','soru','kart','wl','soru','komik','taktik'],['soru','totw','taktik','tek','soru','turk','taktik']]
 MEYDAN=['seviye-gol']   # elle yazilmis hazir meydan okuma sahneleri
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
 TEK=['tek-top-cekme','tek-asirtma','tek-makas','tek-sert-sut','tek-sahte-sut','tek-panenka','tek-yerden-plase','tek-karsi-karsiya','tek-plase','tek-frikik-fuze','tek-yerden-sert','tek-frikik-falso']   # ayni aile art arda gelmez
-HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN}
+TAKTIK=['taktik-433-defansif','taktik-4312','taktik-433-rolanti','taktik-4213','taktik-41212','taktik-442','taktik-433-atak','taktik-4231']   # taktik.py yazar
+SORU=['soru-iki-sifir']
+HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN,'taktik':TAKTIK,'soru':SORU}
 REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar); diger gunler yalniz saha panolarinda yazar
-AD={'tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+AD={'taktik':'TAKTİK','soru':'OYUNCU SORUSU','tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
@@ -34,6 +37,7 @@ GOREV={
 'uclu':'Ayni pozisyonda uc farkli tercihi karsilastir: {ek}. Kotu tercih, idare eder tercih, en iyi tercih; her birinin tusu ve nedeni.',
 'seviye':'Su seviyedeki oyuncularin en cok zorlandigi TEK oynanis sorununu ve cozumunu bul: {ek}',
 'oynanis':'Su oynanis konusunda en ise yarayan 2-3 somut cozumu bul: {ek}',
+'soru':'Gercek oyuncularin (EA forumlari, Reddit r/EASportsFC ve r/fut, X, Turk FC topluluklari) son haftalarda sordugu TEK somut soruyu ve Elite/ust siralardaki deneyimli oyuncularin verdigi 2-3 cevabi bul. Hazir aday (|| oncesi soru, sonrasi deneyimli oyuncu cevabi): {ek}. Daha guncel ve cok sorulan baska soru bulamazsan ADAYI kullan. "konu" alanina soruyu oyuncunun agzindan, tek cumle, kisi adi olmadan yaz. Ilk bolumde bu soru aynen soru kutusunda gorunsun ve sorun sahnede yasansin; sonraki bolumler cevap.',
 'forum':'Son 10 gunde forumlarda en cok sorulan TEK somut oynanis sorusunu ve deneyimli oyuncularin onerdigi 2-3 cozumu bul.',
 'calim':'Su calim / yetenek hareketi konusunu arastir: {ek}. Tus kombinasyonunu en az iki kaynaktan dogrula; kombinasyondan emin degilsen yalniz sol analogla yapilan yontemi anlat.',
 'dizilis':'Su dizilis / taktik konusunu arastir: {ek}. Kime uygun, zayif yani ne, macta ilk ne yapilir.',
@@ -58,9 +62,16 @@ def sec(tur,gun,kullanilan):
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]
     if not h: return ''
     return k[0] if k else min(h,key=lambda x:max(i for i,y in enumerate(kullanilan) if y==x))
-def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None):
+def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None,yorum=None):
     """(not, oyuncular, tur, konu) dondurur. Arama sonuc vermezse havuzdan guvenli oynanis konusuna gecer."""
     kullanilan=list(kullanilan)
+    if tur=='taktik':
+        k=next((x for x in TAKTIK if x not in kullanilan),None)
+        if k: return '',[],'taktik',k
+        tur='dizilis'   # hazir dizilisler bitti
+    if tur=='soru':
+        k=next((x for x in SORU if x not in kullanilan),None)
+        if k: return '',[],'soru',k
     if tur=='tek':
         k=next((x for x in TEK if x not in kullanilan),None)
         if k: return '',[],'tek',k
@@ -69,17 +80,18 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None):
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     if tur=='meydan': return f'KONU: {ek}\nBu bir MEYDAN OKUMA: ders degil, seyirlik. Gittikce zorlasan denemeler sahada oynanir. Tus, tavsiye, gercek oyuncu ya da kulup adi, rakamsal iddia YOK.',[],'meydan',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
-    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oynanis','forum','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
+    if tur=='soru' and yorum: ek+='\nTURK KANALLARININ YORUMLARINDA BU ARALAR SORULANLAR (oynanisla ilgili, cevabi net olan birini secebilirsin; kisi adi yazma):\n'+'\n'.join('- '+q for q in yorum[:15])
+    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oynanis','forum','soru','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
         r=F.gemini_istek(F.model_sec('text')[:3],{"contents":[{"role":"user","parts":[{"text":p}]}],"tools":[{"google_search":{}}],"generationConfig":{"temperature":.4}})
         y="".join(q.get("text","") for q in r["candidates"][0]["content"].get("parts",[])); m=re.search(r"\{.*\}",y,re.S); s=json.loads(m.group(0)) if m else {}
     except Exception as e: print('seri arastirma:',str(e)[:200])
     oy=[o for o in (s.get('oyuncular') or []) if o.get('ad') and re.search(r'\d\d',str(o.get('reyting','')))][:3]
     if not s or s.get('bulunamadi') or not s.get('konu') or not (s.get('cozumler') or s.get('bilgiler')) or (tur in KARTLI and not oy):
-        t2=tur if tur in KONU and tur not in KARTLI and tur!='calim' else 'oynanis'; k=sec(t2,gun,kullanilan); print('seri: yedek konu',k)
+        t2=tur if tur in KONU and tur not in KARTLI and tur!='calim' else 'oynanis'; k=sec(t2,gun,kullanilan) or sec('oynanis',gun,kullanilan); print('seri: yedek konu',k)
         return f'KONU: {k}\nArastirma sonucu yok: yalniz herkesce bilinen genel oynanis bilgisini kullan, yenilik/yama/rakam iddia etme.',[],t2,k
     n=f"KONU: {s['konu']}\n{s.get('ozet','')}\nDOGRULANMIS BILGILER:\n"+'\n'.join(f'- {x}' for x in (s.get('bilgiler') or [])[:6])+'\nCOZUMLER:\n'+'\n'.join(f'- {x}' for x in (s.get('cozumler') or [])[:4])+'\nKaynaklar: '+', '.join(map(str,(s.get('kaynaklar') or [])[:4]))
-    return F.fiyat_sade(n),oy,tur,ek or s['konu']
+    return F.fiyat_sade(n),oy,tur,ek.split('\n')[0] or s['konu']
 def kart_resimleri(oy):
     """once FUT.GG'deki kart gorseli; yoksa botun kendi cizdigi kart"""
     d={}

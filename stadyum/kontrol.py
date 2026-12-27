@@ -10,7 +10,7 @@ def metin(v):
     if not 12<=len(b)<=88: h.append(f'baslik uzunlugu {len(b)} harf, 15-85 olmali')
     for ad,x in [('baslik',b),('aciklama',str(v.get('aciklama','')))]+[(f'bolum {i}',str(q.get(a,''))) for i,q in enumerate(B) for a in ('metin','yazi')]:
         if re.search(YASAK,x,re.I): h.append(f'{ad}: yasak ifade var: {re.search(YASAK,x,re.I).group(0)}')
-        if re.search(r'  |\s[.,!?]|[,]{2}|(\b\w{4,}\b) \1\b',x): h.append(f'{ad}: yazim hatasi (cift bosluk, bosluklu noktalama ya da tekrar eden kelime): {x[:70]}')
+        if re.search(r'  |\s[.,!?]|[,]{2}|(\b(?!dört)\w{4,}\b) \1\b',x): h.append(f'{ad}: yazim hatasi (cift bosluk, bosluklu noktalama ya da tekrar eden kelime): {x[:70]}')
     if tr:
         for i,q in enumerate(B):
             t=(str(q.get('yazi',''))+' '+' '.join(str(k.get('ad',''))+' '+str(k.get('alt','')) for k in q.get('tus',[]))).replace('İ','i').replace('I','ı').lower(); g={x for k in q.get('tus',[]) for x in k.get('tuslar',[])}
@@ -47,7 +47,7 @@ def ekran(f,adim=.25):
             if id(sp) not in kut:
                 m=np.argwhere(sp[...,3]>170); kut[id(sp)]=(0,0,0,0) if len(m)==0 else (m[:,1].min()-sp.shape[1]/2,m[:,0].min()-sp.shape[0]/2,m[:,1].max()-sp.shape[1]/2,m[:,0].max()-sp.shape[0]/2)
             q=kut[id(sp)]; kay.append((k[0] if isinstance(k,tuple) else k,k,x+q[0]*sc,y+q[1]*sc,x+q[2]*sc,y+q[3]*sc))
-    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi'}
+    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi','tb':'dizilis basligi','ta':'taktik ayari'}
     O.bas,O.spr,O.ciz=bas,spr,lambda *a,**k: np.zeros((O.H,O.W,3),'u1')
     try:
         for t in np.arange(.15,f.TOP-.05,adim):

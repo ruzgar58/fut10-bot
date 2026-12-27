@@ -279,5 +279,31 @@
   "Duvarı kaç kişi yaparsan yap geçen şut",
   "Kendi yarı sahandan tek pasla gol",
   "Hiç pas vermeden kaleden kaleye"
+ ],
+ "soru": [
+  "Çok omuz yiyip top kaybediyorum, ne yapmalıyım? || Savunmacı üstüne gelirken depar atma, L2 ile topu sakla ya da yön değiştir; pası baskı gelmeden ver.",
+  "Kornerlerden sürekli gol yiyorum, nasıl savunulur? || Top havadayken tuşa basıp durma; top kullanılmadan önce boydan güçlü stoperi seç ve ön direğe koy. Oyuncuyu sağ analogla seç.",
+  "Ara pasıyla hep arkama kaçıyorlar, nasıl durdururum? || Savunma hattını 60 civarına indir, topa değil koşuya bak, stoperi öne çıkarma, L2 ile pas yolunu kapat.",
+  "Omuz atıyorum ama topu alamıyorum, neden? || FC 27'de üst üste omuz tuşuna basmak savunmacıyı yavaşlatıyor; önce yan yana gel, bir kez bas.",
+  "Takım baskısı ceza sahamda neden çalışmıyor? || FC 27'de takım baskısı kendi savunma üçte birinde etkisiz; orada L2 ile elle savun.",
+  "R1'e basılı tutunca neden boşluk açılıyor? || R1 takım arkadaşı artık daha uzaktan basıyor; uzun tutunca adam yerinden çıkıyor. Kısa kullan, tehlikeli adamı kendin al.",
+  "Rakip sürekli basınca topu çıkaramıyorum || Forveti sahte 9 yapıp geri çağır, tek pas oyna, basan oyuncunun arkasındaki boşa pas ver; sıkışırsan uzaklaştır.",
+  "Forvetim yalnız kalıyor, nasıl destek götürürüm? || On numarayı gölge santrfor yap ya da kanatları iç forvet rolüne al.",
+  "Hızlı forvetleri savunamıyorum || Uzaktan L2 ile karşıla, depar atıp üstüne dalma, stoperle değil ön liberoyla koş.",
+  "Gol atınca hemen gol yiyorum || Santradan sonra ilk 5-10 saniye adam değiştirip orta sahada bekle, stoperi öne çıkarma.",
+  "Üst üste maç kaybediyorum, devam mı etmeliyim? || İki maç üst üste kaybedince ara ver; aynı taktiği değiştirmeden önce bir sakin maç oyna.",
+  "Kaleciyle karşı karşıya hep kaçırıyorum || Depar tuşunu bırak, kaleci çıkınca yanına yerden, beklerse uzak köşeye vur.",
+  "Savunmacılarım sahadan çıkıyor, orta hep boş kalıyor || Bekleri savunda bırak, iki tutucu orta saha kullan.",
+  "Rakip hep kanattan orta yapıyor, ne yapayım? || Beki topa değil ortanın önüne koy, içeride en uzun stoperi seç.",
+  "Oyuncu değiştirme hep yanlış adama geçiyor || Sağ analogla istediğin adamı seç; L1'i yalnız top yakınındayken kullan.",
+  "Div 2'den yukarı çıkamıyorum, neyi değiştirmeliyim? || Önce savunma: elle savun, rolleri ayarla, hattı 56-60 tut; hücumda acele pas verme.",
+  "Topa hep sahip oluyorum ama gol atamıyorum || Ceza sahası önünde bir pas daha yap, on numarayı koşturup geri pas ver.",
+  "Son dakikada hep gol yiyorum || Son 20 dakikada 4-2-3-1'e geç, yorgun bekleri değiştir, topu köşede değil orta sahada paslaşarak sakla.",
+  "Rakip geri çekilip beşli savunuyor, nasıl açarım? || Topu kanat değiştirerek gez, on numarayı araya sok, uzaktan plase dene.",
+  "Orta sahayı hep kaybediyorum || Üç orta sahalı dizilişe geç, birini tutucu savunda bırak.",
+  "Yavaş oyuncularla hızlı takıma karşı ne yapılır? || Hattı geri al, topu ayağa oyna, kontra yerine kısa pasla yaklaş.",
+  "Ortalarım hep savunmaya takılıyor || Dip çizgiye inip yerden geri pas ver; havadan orta yalnız uzun forvet varken işe yarar.",
+  "Hangi savunma hattı sayısı daha iyi? || 56-60 dengeli en güvenlisi; 65 ve üstü yalnız hızlı stoperle ve gol ararken.",
+  "Ekstrem baskı yapan rakibi nasıl yenerim? || İlk pası çabuk ver, stoperlerin arkasına havadan ara pas at; baskı yapan takım ikinci yarı yorulur."
  ]
 }
