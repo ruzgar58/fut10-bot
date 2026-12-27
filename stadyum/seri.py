@@ -50,7 +50,7 @@ GOREV={
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
 def bugun_tur(gun,yayin=None):
-    t=TAKVIM[gun.isocalendar()[1]%4][gun.weekday()]
+    t=TAKVIM[(gun.toordinal()-1)//7%4][gun.weekday()]
     if t!='esnek': return t
     aday=('duran','calim','oynanis','uclu'); d={}
     for y in (yayin or {}).values():
