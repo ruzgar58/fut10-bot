@@ -170,9 +170,9 @@ def ayarres(ad,de):
 def mevkires(m,secili=False):
     f=anton(40); w=max(84,int(f.getlength(m))+34); im=levha(w,56,Y if secili else KO,12,cer=KO if secili else BE,cw=3,al=250 if secili else 236); ImageDraw.Draw(im).text((w/2+4,33),m,font=f,fill=KO if secili else BE,anchor='mm'); return im
 def rolres(m,rol,odak):
-    f=anton(50); g=mont(27,800); e=anton(44); mw=int(e.getlength(m))+36; tw=int(max(f.getlength(rol),g.getlength(odak)))+44; w=mw+tw; im=levha(w,112,Y,16,al=250); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,mw+2,112],13,fill=(*KO,255)); d.text((5+mw/2,61),m,font=e,fill=Y,anchor='mm')
-    d.text((mw+22,44 if odak else 61),rol,font=f,fill=KO,anchor='lm')
-    if odak: d.text((mw+22,90),odak,font=g,fill=KO,anchor='lm')
+    f=anton(46); g=mont(26,800); e=anton(44); mw=int(e.getlength(m))+36; tw=int(max(f.getlength(rol),g.getlength(odak)))+60; w=mw+tw; im=levha(w,112,Y,16,al=250); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,mw+2,112],13,fill=(*KO,255)); d.text((5+mw/2,61),m,font=e,fill=Y,anchor='mm')
+    d.text((mw+28,42 if odak else 61),rol,font=f,fill=KO,anchor='lm')
+    if odak: d.text((mw+28,84),odak,font=g,fill=KO,anchor='lm')
     return im
 def oktepe(c):
     s=3; im=Image.new('RGBA',(64*s,50*s)); d=ImageDraw.Draw(im); d.polygon([(6*s,6*s),(58*s,6*s),(32*s,44*s)],fill=(*c,255),outline=(9,14,20,255),width=4*s); return im.resize((64,50),Image.LANCZOS)
