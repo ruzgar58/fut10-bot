@@ -198,6 +198,14 @@ def dene(konu=''):
     if konu.startswith('duy:'):      # ses kaydini yaziya doker: duy:ses-Puck.wav
         import base64; os.makedirs(F.CIKTI,exist_ok=True); w=os.path.join(F.CIKTI,'d.wav'); depo_al(konu[4:],w)
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":[{"text":"Bu Turkce kayitta konusulani kelimesi kelimesine yaz; sayilari rakamla degil duydugun gibi YAZIYLA yaz (or. ellinci mi elli birinci mi, dikkatle dinle). Sonra ayri satirda cizirti, kesilme, yanlis okuma varsa saniyesiyle belirt; yoksa SORUN YOK yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYULAN:'," / ".join("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]).split('\n'))); return
+    if konu.startswith('duyv:'):      # hazir videonun bir parcasini 3 kez yaziya doker: duyv:<dosya.mp4>:<bas>:<sure>
+        import base64; _,ad,bs,sr=konu.split(':'); os.makedirs(F.CIKTI,exist_ok=True); F.ffmpeg_hazirla(); m=os.path.join(F.CIKTI,'dv.mp4'); w=os.path.join(F.CIKTI,'dv.wav'); depo_al(ad,m)
+        subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',bs,'-t',sr,'-i',m,'-vn','-ac','1','-ar','24000',w],check=True)
+        for n in range(3):
+            try:
+                r=F.gemini_istek(F.model_sec('text')[n:]+F.model_sec('text')[:n],{"contents":[{"role":"user","parts":[{"text":"Bu Turkce kayitta konusulani harfi harfine, sayilari rakamla degil duydugun gibi YAZIYLA yaz. Ozellikle 'yirmi' kelimesinden sonraki rakami heceleyerek dinle: dort mu, yedi mi, alti mi? Tahmin etme, yalniz duydugunu yaz."},{"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(w,'rb').read()).decode()}}]}],"generationConfig":{"temperature":0}}); print('DUYV',"".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]).replace(chr(10),' '))
+            except Exception as e: print('DUYV hata',str(e)[:120])
+        return
     if konu.startswith('ham:'):      # kanallarin BUTUN son videolari, suzgecsiz: ham:<kanal,kanal>
         import kesif; kesif.KANAL=list(dict.fromkeys(kesif.KANAL+konu[4:].split(','))); L=[]; z=datetime.now(ZoneInfo('UTC'))
         for h in kesif.KANAL:
