@@ -162,7 +162,8 @@ def hazir(konu):
     kucuk=os.path.join(F.CIKTI,'hazir_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=1080:-2:flags=lanczos','-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
     if dil!='tr': dil_ver(v,v_,kucuk,gun,int(saat),dil); return
     depo_koy(v_,ad+'.mp4')
-    def koy(x): x.update(ek_onay={'dosya':ad+'.mp4','veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
+    import seri; tur_=next((t for t,L in seri.HAZIR.items() if ad in L),'komik')
+    def koy(x): x['konular']=[k for k in x.get('konular') or [] if k!=ad]+[ad]; x.update(ek_onay={'dosya':ad+'.mp4','tur':tur_,'veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
     guncelle(koy)
     F.video_gonder(kucuk,f"EK VIDEO | {gun[8:]}.{gun[5:7]} saat {saat}:00 (henuz yuklenmedi)\n{v['baslik']}"); F.mesaj(uyar(sorun).replace('ozel onayla','ek onayla').replace('ozel sil','ek sil') if sorun else f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nYuklenmesin: ek sil")
 def dil_ver(v,v_,kucuk,gun,saat,dil):
