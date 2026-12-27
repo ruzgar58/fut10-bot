@@ -84,9 +84,43 @@
   "seviye-gol",
   "Akıllı koşu nasıl başlatılır",
   "tek-top-cekme",
-  "kaleci-duvar"
+  "kaleci-duvar",
+  "ic-kivrimli-kosu"
  ],
- "ek_onay": null,
+ "ek_onay": {
+  "dosya": "ic-kivrimli-kosu.mp4",
+  "tur": "oyunici",
+  "veri": {
+   "baslik": "FC 27 Kıvrımlı Koşu Nasıl Yapılır",
+   "aciklama": "FC 27 ile gelen kıvrımlı koşu: L1 ve R1 birlikte. Forvet stoperin üstüne değil, etrafından boşluğa çıkıyor. Koşu biraz uzun sürdüğü için pası bekletmek gerekiyor.",
+   "etiketler": [
+    "fc 27 koşu tuşu",
+    "fc 27 kıvrımlı koşu",
+    "fc 27 ara pası",
+    "fc 27 l1 r1",
+    "fc 27",
+    "fc 27 türkçe",
+    "ultimate team",
+    "fc 27 taktik",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "How to Do Curved Runs in FC 27",
+     "description": "The new curved run in FC 27: L1 and R1 together. The striker runs around the center-back into open space instead of running straight into them. Since the run takes a bit longer, you need to delay the pass."
+    },
+    "ar": {
+     "title": "طريقة عمل الجري المنحني في FC 27",
+     "description": "الجري المنحني الجديد في FC 27: اضغط L1 و R1 معاً. المهاجم يلتف حول قلب الدفاع إلى المساحة الفارغة بدلاً من الاصطدام به مباشرة. ولأن الجري يستغرق وقتاً أطول قليلاً، يجب عليك تأخير التمرير."
+    }
+   }
+  },
+  "gun_saat": "2026-12-28 23",
+  "bekle": [
+   "2. cumle yanlis okunmus olabilir: \"FC yirmi dörtte L1 ve R1'e birlikte basın, forvet stoperin etrafından \"",
+   "cumleler farkli ses motorlarindan cikti, ses tonu degisebilir"
+  ]
+ },
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
  "kanal_kimlik": {
   "BallerEAFC": "UCfGIksaNStsO7lAQkIfWLkw",
