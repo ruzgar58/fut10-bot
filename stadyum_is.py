@@ -109,12 +109,14 @@ def yukselen():
     except Exception as e: print('kesif atlandi:',str(e)[:150]); return []
 def sorular():
     """Turk FC kanallarinin ve kendi videolarimizin altindaki gercek oyuncu sorulari (izin yoksa bos doner)"""
+    an=os.environ.get('YT_API_KEY','').strip()
+    if not an: print('YT_API_KEY yok, yorumlar okunmadi'); return []
     try:
         import kesif; k=dict(oku().get('kanal_kimlik') or {}); V=[]
         for h in ('emreriv9','DoktorFUT','kobemir','CanerLester'):
             i=kesif.kimlik(h,k)
             if i: V+=[q['id'] for q in kesif.coz(F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text,h,datetime.now(ZoneInfo('UTC')))[:4]]
-        return kesif.yorum_sorulari(F.yt_token(),list(oku().get('yayinlar') or {})[-4:]+V)
+        return kesif.yorum_sorulari(an,list(oku().get('yayinlar') or {})[-4:]+V)
     except Exception as e: print('sorular atlandi:',str(e)[:150]); return []
 def fikir():
     sys.path.insert(0,S); import kesif; F.mesaj(kesif.rapor(yukselen()))

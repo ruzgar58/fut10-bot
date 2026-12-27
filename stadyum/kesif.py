@@ -65,13 +65,13 @@ def rapor(L,n=14): return 'Su an yukselen konular (kanalin kendi ortalamasina go
 
 SORU_RE=r"\?|nasıl|neden|niye|ne yap|napa|öneri|önerin|hangi|yardım|veriyorum|yiyorum|alamıyorum|atamıyorum|how do|how to|why do"
 KISA=r"http|@|abone|sub|coin|jeton|küfür|satılık|whatsapp|telegram"
-def yorum_sorulari(belirtec,videolar,n=25):
+def yorum_sorulari(anahtar,videolar,n=25):
     """acik videolarin yorumlarindan oyunla ilgili soru cumleleri; kisi adi alinmaz"""
     o=[]
     for v in videolar:
-        r=F.requests.get('https://www.googleapis.com/youtube/v3/commentThreads',params={'part':'snippet','videoId':v,'maxResults':50,'order':'relevance','textFormat':'plainText'},headers={'Authorization':'Bearer '+belirtec},timeout=30)
+        r=F.requests.get('https://www.googleapis.com/youtube/v3/commentThreads',params={'part':'snippet','videoId':v,'maxResults':50,'order':'relevance','textFormat':'plainText'},headers={'x-goog-api-key':anahtar},timeout=30)
         if r.status_code!=200: print('yorum okunamadi',r.status_code,r.text[:160].replace('\n',' ')); 
-        if r.status_code in(401,) or 'insufficient' in r.text.lower(): break
+        if r.status_code in(400,401) or 'quota' in r.text.lower() or 'blocked' in r.text.lower(): break
         for q in r.json().get('items',[]) if r.status_code==200 else []:
             c=q['snippet']['topLevelComment']['snippet']; t=re.sub(r'\s+',' ',c['textDisplay']).strip()
             if 15<=len(t)<=180 and re.search(SORU_RE,t,re.I) and not re.search(KISA,t,re.I): o.append((c.get('likeCount',0),t))
