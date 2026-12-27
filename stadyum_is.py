@@ -125,7 +125,7 @@ def yap(konu):
     gun=None; oy=[]; kr={}; et='FORUM SORUSU'; tur=''; hz=None
     if konu.startswith('seri:'):      # seri:<tur|oto>:<gun>
         _,tur,gun=konu.split(':'); g=datetime.strptime(gun,'%Y-%m-%d').date(); yayin=olc(g); tur=tur if tur in seri.AD else seri.bugun_tur(g,yayin)
-        not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or [],yukselen(),sorular() if tur=='soru' else None); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr))
+        not_,oy,tur,kn=seri.arastir(tur,g,gec,sd.get('konular') or [],yukselen(),sorular() if tur=='soru' else None); et=seri.AD[tur]; kr=seri.kart_resimleri(oy); print('SERI',tur,kn,list(kr)); gd=[o['gercek'] for o in oy if o.get('gercek')]; not_+='\nKARTIN FUT.GG\'DEKI GERCEK DEGERLERI (kartla ilgili sayi soyleyeceksen YALNIZ bunlari kullan, baska deger yazma):\n'+'\n'.join('- '+x for x in gd) if gd else ''
         hz=next((k for k in seri.HAZIR.get(tur,[]) if k not in (sd.get('konular') or [])),None)
         if tur in seri.KARTLI and not kr: raise RuntimeError('kart gorseli hazirlanamadi')
     elif konu: not_=konu
@@ -185,6 +185,8 @@ def dene(konu=''):
     sys.path.insert(0,S)
     if konu=='kaynak':
         import kesif; print(kesif.rapor(yukselen(),25)); return
+    if konu.startswith('kart:'):      # FUT.GG gercek kart denemesi: kart:<ad>:<reyting>[:tur]
+        q=konu.split(':')+['']; print('KART',F.futgg_kart(q[1],q[2],q[3]),F.FUTGG_VERI); return
     if konu=='yorum':      # Turk FC kanallarinin yorumlarinda sorulan sorular
         for q in sorular(): print('SORU',q)
         return

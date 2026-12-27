@@ -1,0 +1,553 @@
+{
+ "id": "ic-kivrimli-kosu",
+ "baslik": "FC 27 Kıvrımlı Koşu Nasıl Yapılır",
+ "aciklama": "FC 27 ile gelen kıvrımlı koşu: L1 ve R1 birlikte. Forvet stoperin üstüne değil, etrafından boşluğa çıkıyor. Koşu biraz uzun sürdüğü için pası bekletmek gerekiyor.",
+ "etiketler": [
+  "fc 27 koşu tuşu",
+  "fc 27 kıvrımlı koşu",
+  "fc 27 ara pası",
+  "fc 27 l1 r1",
+  "fc 27",
+  "fc 27 türkçe",
+  "ultimate team",
+  "fc 27 taktik",
+  "ea fc 27"
+ ],
+ "ust": [
+  "OYUN İÇİ",
+  "KIVRIMLI KOŞU"
+ ],
+ "pano": "L1 + R1",
+ "cipler": [],
+ "skor": {
+  "dakika": 31,
+  "saniye": 10,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "adlar": {
+  "b10": "OYUN KURUCU",
+  "b9": "FORVET"
+ },
+ "vurgu": [
+  "L1",
+  "R1",
+  "Üçgen’e"
+ ],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Forvetinizin koşusu hep stopere mi çarpıyor?",
+   "yazi": "Forvetinizin koşusu hep stopere mi çarpıyor?",
+   "kes": true,
+   "sonra": 0.35,
+   "duygu": "merak",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      3,
+      33
+     ],
+     [
+      "son",
+      2.2,
+      28.5
+     ]
+    ],
+    "b9": [
+     [
+      0,
+      -2.4,
+      24
+     ],
+     [
+      "%60",
+      -2.6,
+      17.2
+     ],
+     [
+      "son",
+      -2.7,
+      16.3
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -3.4,
+      14.5
+     ],
+     [
+      "%60",
+      -3.1,
+      15.0
+     ],
+     [
+      "son",
+      -3.0,
+      14.4
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      5,
+      15
+     ],
+     [
+      "son",
+      4.6,
+      14
+     ]
+    ],
+    "k6": [
+     [
+      0,
+      6,
+      26
+     ],
+     [
+      "son",
+      5.2,
+      24
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.3,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b9",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 4.4,
+     "yan": -1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son",
+     "ust": "OYUNUN İÇİNDEN",
+     "yazi": "Koşular hep stopere mi takılıyor?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "FC yirmi yedide L bir ve R bire birlikte basın, forvet stoperin etrafından kıvrılarak çıkıyor.",
+   "yazi": "FC 27’de L1 ve R1’e birlikte basın, forvet stoperin etrafından kıvrılarak çıkıyor.",
+   "kes": true,
+   "sonra": 0.25,
+   "duygu": "net",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      3,
+      34
+     ],
+     [
+      "son",
+      1.6,
+      29
+     ]
+    ],
+    "b9": [
+     [
+      0,
+      -2.4,
+      21
+     ],
+     [
+      "@basın",
+      -2.6,
+      20.4
+     ],
+     [
+      "%72",
+      -8.0,
+      17.4
+     ],
+     [
+      "son",
+      -9.0,
+      14.8
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -3.2,
+      14.6
+     ],
+     [
+      "son",
+      -4.2,
+      13.6
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      5,
+      15
+     ],
+     [
+      "son",
+      4.4,
+      13.6
+     ]
+    ],
+    "k6": [
+     [
+      0,
+      6.5,
+      27
+     ],
+     [
+      "son",
+      4.6,
+      26
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.6,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "genis",
+     "kim": [
+      "b10",
+      "b9",
+      "k4",
+      "k5"
+     ],
+     "egim": 40,
+     "kadraj": [
+      560,
+      1090
+     ]
+    }
+   ],
+   "tus": [
+    {
+     "t": "@L1-0.05",
+     "bit": "son",
+     "tuslar": [
+      "L1",
+      "R1"
+     ],
+     "basili": true,
+     "ad": "L1 + R1",
+     "alt": "Kıvrımlı koşu"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b10",
+     "t": 0,
+     "bit": "son"
+    },
+    {
+     "tur": "ok",
+     "a": [
+      -2.6,
+      20
+     ],
+     "b": [
+      -9,
+      14.6
+     ],
+     "renk": "yesil",
+     "t": "@etrafından",
+     "bit": "son",
+     "egri": 1.8
+    }
+   ]
+  },
+  {
+   "metin": "Bu koşu biraz uzun sürüyor; pası bekletin, forvet açılınca Üçgen’e basın.",
+   "yazi": "Bu koşu biraz uzun sürüyor; pası bekletin, forvet açılınca Üçgen’e basın.",
+   "kes": false,
+   "sonra": 0.7,
+   "duygu": "gergin",
+   "oyuncular": {
+    "b10": [
+     [
+      "@Üçgen",
+      0.8,
+      26.6
+     ],
+     [
+      "son",
+      0.6,
+      26
+     ]
+    ],
+    "b9": [
+     [
+      "@Üçgen",
+      -9.0,
+      12.8
+     ],
+     [
+      "son",
+      -7.6,
+      10.0
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      -4.8,
+      11.2
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      3.2,
+      11.4
+     ]
+    ],
+    "k6": [
+     [
+      "son",
+      3.6,
+      24.6
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      -1.4,
+      2.4
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@Üçgen",
+     "hedef": "b9",
+     "sure": 0.75,
+     "yuk": 0
+    },
+    {
+     "t": "@Üçgen+0.75",
+     "kim": "b9"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "genis",
+     "kim": [
+      "b10",
+      "b9",
+      "k4",
+      "k5"
+     ],
+     "egim": 40,
+     "kadraj": [
+      560,
+      1090
+     ]
+    }
+   ],
+   "tus": [
+    {
+     "t": "@Üçgen-0.05",
+     "bit": "son",
+     "tuslar": [
+      "ÜÇGEN"
+     ],
+     "basili": true,
+     "ad": "ÜÇGEN",
+     "alt": "Ara pası"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b10",
+     "t": 0,
+     "bit": "@Üçgen+0.3"
+    }
+   ]
+  },
+  {
+   "metin": "Kaleciyle baş başa kaldınız, siz bu koşuyu kullanıyor musunuz?",
+   "yazi": "Kaleciyle baş başa kaldınız, siz bu koşuyu kullanıyor musunuz?",
+   "kes": false,
+   "sonra": 0.9,
+   "duygu": "heyecan",
+   "oyuncular": {
+    "b9": [
+     [
+      0,
+      -7.6,
+      10.0
+     ],
+     [
+      "%45",
+      -5.8,
+      8.0
+     ],
+     [
+      "son",
+      -5.4,
+      7.6
+     ]
+    ],
+    "b10": [
+     [
+      "son",
+      -0.6,
+      17
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      -3.4,
+      8.6
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      2.2,
+      7.6
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      9,
+      21
+     ],
+     [
+      "son",
+      8.6,
+      16
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      -1.4,
+      2.4
+     ],
+     [
+      "%50",
+      -1.8,
+      2.2
+     ],
+     [
+      "son",
+      1.6,
+      1.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b9"
+    },
+    {
+     "t": "%45",
+     "hedef": [
+      4.5,
+      -2.3
+     ],
+     "sure": 0.5,
+     "yuk": 0.2,
+     "son_yuk": 0.7
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b9",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 4.4,
+     "yan": -1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "poz": {
+    "gk": [
+     [
+      "%52",
+      "ucus"
+     ]
+    ]
+   },
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b9",
+     "t": 0,
+     "bit": "%45"
+    }
+   ],
+   "damga": [
+    {
+     "t": "%45+0.5",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 720
+    }
+   ]
+  }
+ ]
+}

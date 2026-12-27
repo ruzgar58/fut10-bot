@@ -5,21 +5,23 @@ import fut10 as F,kesif
 # dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
 # calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
 # UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
-UST={'taktik','soru','tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
+UST={'oyunici','taktik','soru','tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
 # 22 Aralik 2026: kanal hep frikik/calim anlatiyordu. 31 kanalin 390 videosu suzgecsiz tarandi: meydan okuma, efsane gol, etkinlik/kart ve komik anlar
 # da cok izleniyor. Artik ayni hafta icinde her gun ayri tur; 'tek hareket' haftada en cok 1.
 # 27 Aralik 2026 (sahibi istedi): oyunun icine daha cok girilsin. Haftada iki 'taktik' (dizilis, rol, hat ayari) ve iki 'soru' (gercek oyuncu sorusu + cevabi).
-TAKVIM=[['taktik','soru','etkinlik','tek','soru','komik','taktik'],['soru','totw','taktik','oynanis','soru','meydan','taktik'],
-        ['taktik','soru','kart','wl','soru','komik','taktik'],['soru','totw','taktik','tek','soru','turk','taktik']]
+# 27 Aralik 2026 (sahibi istedi): 'oyunici' = FC 27'nin kendi mekanigi, guncellemesi, ayari; konu yaninda dogrulanmis bilgisi durur.
+TAKVIM=[['taktik','oyunici','etkinlik','tek','soru','komik','taktik'],['soru','totw','taktik','oyunici','soru','meydan','taktik'],
+        ['taktik','oyunici','kart','wl','soru','komik','taktik'],['soru','totw','taktik','oyunici','soru','turk','taktik']]
 MEYDAN=['seviye-gol']   # elle yazilmis hazir meydan okuma sahneleri
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
 TEK=['tek-top-cekme','tek-asirtma','tek-makas','tek-sert-sut','tek-sahte-sut','tek-panenka','tek-yerden-plase','tek-karsi-karsiya','tek-plase','tek-frikik-fuze','tek-yerden-sert','tek-frikik-falso']   # ayni aile art arda gelmez
 TAKTIK=['taktik-433-defansif','taktik-4312','taktik-433-rolanti','taktik-4213','taktik-41212','taktik-442','taktik-433-atak','taktik-4231']   # taktik.py yazar
 SORU=['soru-iki-sifir']
-HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN,'taktik':TAKTIK,'soru':SORU}
+OYUNICI=['ic-kivrimli-kosu','ic-kamera-ayari','ic-pas-ver-kos','ic-savunma-sende']   # oyunici.py yazar
+HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN,'taktik':TAKTIK,'soru':SORU,'oyunici':OYUNICI}
 REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar); diger gunler yalniz saha panolarinda yazar
-AD={'taktik':'TAKTİK','soru':'OYUNCU SORUSU','tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
+AD={'oyunici':'OYUNUN İÇİNDEN','taktik':'TAKTİK','soru':'OYUNCU SORUSU','tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
 KONU=json.load(open(os.path.join(KOK,'konular.json')))
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
@@ -34,6 +36,7 @@ Cozumler macta hemen denenebilir olsun: hangi durumda, PlayStation'da hangi tus,
 Uygun ve guvenilir bir sey yoksa "bulunamadi": true dondur. Yalniz su JSON'u yaz:
 {{"konu":"kisa","ozet":"2-3 cumle","bulunamadi":false,"bilgiler":["dogrulanmis bilgi"],"cozumler":["adim: durum, tus, neden"],"kaynaklar":["site adi"],"oyuncular":[{{"ad":"kartta yazan ad","kart":"kart turu","reyting":"91","mevki":"STP","statlar":[["HIZ","80"]]}}]}}"""
 GOREV={
+'oyunici':'FC 27 oyununun kendi mekanigi, guncellemesi ya da ayari: {ek}. || sonrasi EA oyun notlarindan dogrulanmis bilgidir, AYNEN gecerli say, celisen bir sey yazma. Arama ile yalniz daha yeni bir guncellemenin bunu degistirip degistirmedigine bak. Ilk bolumde oyuncunun yasadigi sorun, sonra oyunun nasil calistigi, sonra macta ne yapilacagi.',
 'uclu':'Ayni pozisyonda uc farkli tercihi karsilastir: {ek}. Kotu tercih, idare eder tercih, en iyi tercih; her birinin tusu ve nedeni.',
 'seviye':'Su seviyedeki oyuncularin en cok zorlandigi TEK oynanis sorununu ve cozumunu bul: {ek}',
 'oynanis':'Su oynanis konusunda en ise yarayan 2-3 somut cozumu bul: {ek}',
@@ -72,6 +75,9 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None,yorum=None):
     if tur=='soru':
         k=next((x for x in SORU if x not in kullanilan),None)
         if k: return '',[],'soru',k
+    if tur=='oyunici':
+        k=next((x for x in OYUNICI if x not in kullanilan),None)
+        if k: return '',[],'oyunici',k
     if tur=='tek':
         k=next((x for x in TEK if x not in kullanilan),None)
         if k: return '',[],'tek',k
@@ -79,9 +85,9 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None,yorum=None):
     ek=sec(tur,gun,kullanilan)
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     if tur=='meydan': return f'KONU: {ek}\nBu bir MEYDAN OKUMA: ders degil, seyirlik. Gittikce zorlasan denemeler sahada oynanir. Tus, tavsiye, gercek oyuncu ya da kulup adi, rakamsal iddia YOK.',[],'meydan',ek
-    kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular" bos liste olsun.'
+    kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular": konu bir kart ozelligini ya da oyuncu tipini anlatiyorsa bunu en iyi gosteren TEK guncel gercek karti ver (ad, kart turu, reyting, mevki FUT.GG ile ayni olsun); degilse bos liste.' if tur=='oyunici' else '"oyuncular" bos liste olsun.'
     if tur=='soru' and yorum: ek+='\nTURK KANALLARININ YORUMLARINDA BU ARALAR SORULANLAR (oynanisla ilgili, cevabi net olan birini secebilirsin; kisi adi yazma):\n'+'\n'.join('- '+q for q in yorum[:15])
-    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oynanis','forum','soru','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
+    p=ORTAK.format(tarih=gun.strftime('%d.%m.%Y'),tur=AD[tur],gorev=GOREV[tur].format(ek=ek)+(kesif.ek_not(yukselen) if yukselen and tur in ('oyunici','oynanis','forum','soru','calim','duran','uclu','dizilis') else ''),gecmis='\n'.join(f'- {g}' for g in gecmis[-30:]) or '-',kartkural=kk); s={}
     try:
         r=F.gemini_istek(F.model_sec('text')[:3],{"contents":[{"role":"user","parts":[{"text":p}]}],"tools":[{"google_search":{}}],"generationConfig":{"temperature":.4}})
         y="".join(q.get("text","") for q in r["candidates"][0]["content"].get("parts",[])); m=re.search(r"\{.*\}",y,re.S); s=json.loads(m.group(0)) if m else {}
@@ -102,5 +108,6 @@ def kart_resimleri(oy):
                 k=F.kart_ciz({'tur':'oyuncu','ad':o['ad'],'reyting':str(o.get('reyting','')),'mevki':o.get('mevki',''),'kart':o.get('kart',''),'statlar':o.get('statlar') or []},F.kart_temasi(o.get('kart')))
                 y=os.path.join(F.CIKTI,'kart_'+re.sub(r'\W+','_',F._sade(o['ad']))+'.png'); k.save(y); print('kart cizildi:',o['ad'])
             except Exception as e: print('kart yok:',o['ad'],e); continue
-        d[o['ad']]=y
+        d[o['ad']]=y; g=F.FUTGG_VERI.get(o['ad'])
+        if g: o.update(mevki=g['mevki'] or o.get('mevki',''),statlar=g['statlar'],gercek=g['yazi']); print('gercek deger:',g['yazi'])
     return d

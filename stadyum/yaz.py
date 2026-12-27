@@ -7,7 +7,7 @@ Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: Turk FC YouTuberlarinin kon
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
 2. Yapi: {yapi} 3-4 bolum, TOPLAM 28-44 KELIME (video 12-18 saniye surecek; her bolum tek akici cumle). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
-3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma. Emin olmadigin tusu yazma.
+3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma; FC 27: L1 dokun arkadasini kosuya gonder; L1+R1 kivrimli kosu; L1+R1+Çarpı pas ver ve kos; L2+R2 savunmada hizli kayma; kornerde nisandan sonra R1 basili kalabaliktan siyrilma; L1+R1+Daire sert sut. KONU NOTUNDA dogrulanmis yazan tuslar da kullanilabilir. Emin olmadigin tusu yazma.
 4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
 6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 12 kelimelik tam cumleyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
@@ -23,7 +23,7 @@ ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):
 {konu}
 Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"skor","adlar","cipler","vurgu","bolumler"}}."""
 TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
-def denetle(v,yol,kartlar=None,komik=False):
+def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
     h=[]; B=v.get('bolumler') or []
     if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
@@ -31,7 +31,7 @@ def denetle(v,yol,kartlar=None,komik=False):
     if B and len(str(B[0].get('metin','')).split())>14: h.append('ilk cumle en fazla 12 kelime olmali')
     t=json.dumps(v,ensure_ascii=False)
     if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')
-    if not komik and not any(b.get('tus') for b in B): h.append('hic tus paneli yok')
+    if not komik and not tussuz and not any(b.get('tus') for b in B): h.append('hic tus paneli yok')
     ad={'L2':r'\bL2','R2':r'\bR2','R1':r'\bR1','L1':r'\bL1','ÜÇGEN':r'üçgen','DAİRE':r'daire','ÇARPI':r'çarpı','KARE':r'\bkare','SAĞ ANALOG':r'sağ analog'}
     for i,b in enumerate(B):
         for q in b.get('tus',[]):
@@ -92,7 +92,7 @@ def yaz(konu,gecmis,yol,kartlar=None,oyuncular=None,etiket='FORUM SORUSU',tur=''
         r=F.gemini_istek(F.model_sec('metin'),{"contents":ic,"generationConfig":{"responseMimeType":"application/json","temperature":.7 if d==0 else .3}})
         y="".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])
         try:
-            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar,tur in ('komik','meydan'))
+            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar,tur in ('komik','meydan'),tur=='oyunici')
         except Exception as e: v=None; h=[f'JSON okunamadi: {e}']
         print('senaryo denemesi',d+1,'hata:',h,flush=True)
         if not h: return v

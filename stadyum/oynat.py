@@ -234,8 +234,8 @@ class Film:
                 elif v>=1.9: pz,fz='kos',yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=0. if top_ is None or pz=='ucus' or (e and e.get('kim')==k) else cl((math.atan2(top_[0]-p[0],top_[2]-p[1])-yw+PI)%(2*PI)-PI,-1.15,1.15),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if s.tahta(t) else {})))
-        if s.tahta(t): s._nk=[]; return o
+            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=0. if top_ is None or pz=='ucus' or (e and e.get('kim')==k) else cl((math.atan2(top_[0]-p[0],top_[2]-p[1])-yw+PI)%(2*PI)-PI,-1.15,1.15),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
+        if (s.tahta(t) or {}).get('mevki'): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---
     SAV=[(-15,15),(-5.5,13),(5.5,13),(15,15),(-9,22),(0,20.5),(9,22),(-13,33),(1,35),(13,33)]

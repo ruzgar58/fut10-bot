@@ -1,0 +1,554 @@
+{
+ "id": "ic-pas-ver-kos",
+ "baslik": "FC 27 Pas Ver ve Koş Tuşu",
+ "aciklama": "FC 27 ile gelen pas ver ve koş hareketi: L1 ve R1 basılıyken Çarpı. Pası veren oyuncu kendiliğinden koşuya çıkıyor, ara pasıyla topu geri alıyor.",
+ "etiketler": [
+  "fc 27 pas ver koş",
+  "fc 27 duvar pası",
+  "fc 27 pas taktikleri",
+  "fc 27 koşu tuşu",
+  "fc 27",
+  "fc 27 türkçe",
+  "ultimate team",
+  "fc 27 taktik",
+  "ea fc 27"
+ ],
+ "ust": [
+  "OYUN İÇİ",
+  "PAS VER VE KOŞ"
+ ],
+ "pano": "PAS VE KOŞ",
+ "cipler": [],
+ "skor": {
+  "dakika": 31,
+  "saniye": 10,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "adlar": {
+  "b7": "KANAT",
+  "b10": "OYUN KURUCU"
+ },
+ "vurgu": [
+  "L1",
+  "R1",
+  "Çarpı’ya",
+  "Üçgen’le"
+ ],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Pası verdikten sonra adamınız olduğu yerde mi kalıyor?",
+   "yazi": "Pası verdikten sonra adamınız olduğu yerde mi kalıyor?",
+   "kes": true,
+   "sonra": 0.4,
+   "duygu": "merak",
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      -9,
+      30
+     ],
+     [
+      "%35",
+      -8.6,
+      27.4
+     ],
+     [
+      "son",
+      -8.6,
+      26.4
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      -1,
+      25
+     ],
+     [
+      "son",
+      -0.6,
+      22.6
+     ]
+    ],
+    "k3": [
+     [
+      0,
+      -8,
+      22.5
+     ],
+     [
+      "son",
+      -7.6,
+      22.8
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -2.8,
+      17.5
+     ],
+     [
+      "son",
+      -2.4,
+      17.2
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      4,
+      16
+     ],
+     [
+      "son",
+      3.6,
+      15
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.3,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b7"
+    },
+    {
+     "t": "%35",
+     "hedef": "b10",
+     "sure": 0.5,
+     "yuk": 0
+    },
+    {
+     "t": "%35+0.5",
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "oyun",
+     "uzak": 22,
+     "yuk": 11,
+     "kay": -2
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son",
+     "ust": "OYUNUN İÇİNDEN",
+     "yazi": "Pası veren adam neden duruyor?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "L bir ve R bir basılıyken Çarpı’ya basın, pası veren oyuncu kendiliğinden koşuyor.",
+   "yazi": "L1 ve R1 basılıyken Çarpı’ya basın, pası veren oyuncu kendiliğinden koşuyor.",
+   "kes": true,
+   "sonra": 0.3,
+   "duygu": "net",
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      -9,
+      31
+     ],
+     [
+      "@Çarpı",
+      -8.8,
+      27.4
+     ],
+     [
+      "@Çarpı+0.5",
+      -9.6,
+      25.4
+     ],
+     [
+      "son",
+      -10.8,
+      15.4
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      -1,
+      25.4
+     ],
+     [
+      "son",
+      -1.6,
+      22.8
+     ]
+    ],
+    "k3": [
+     [
+      0,
+      -7.6,
+      22.5
+     ],
+     [
+      "@Çarpı+0.5",
+      -7.4,
+      23.4
+     ],
+     [
+      "son",
+      -7.6,
+      19.6
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      -2.6,
+      17
+     ],
+     [
+      "son",
+      -2.8,
+      18.6
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      4,
+      16
+     ],
+     [
+      "son",
+      3,
+      14.6
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      -0.6,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b7"
+    },
+    {
+     "t": "@Çarpı",
+     "hedef": "b10",
+     "sure": 0.5,
+     "yuk": 0
+    },
+    {
+     "t": "@Çarpı+0.5",
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "oyun",
+     "uzak": 24,
+     "yuk": 13,
+     "kay": -2.5
+    }
+   ],
+   "tus": [
+    {
+     "t": "@L1-0.05",
+     "bit": "son",
+     "tuslar": [
+      "L1",
+      "R1",
+      "ÇARPI"
+     ],
+     "basili": true,
+     "ad": "L1 + R1 + ÇARPI",
+     "alt": "Pas ver ve koş"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b7",
+     "t": 0,
+     "bit": "@Çarpı+0.3"
+    },
+    {
+     "tur": "ok",
+     "a": [
+      -9.6,
+      25
+     ],
+     "b": [
+      -11,
+      15.6
+     ],
+     "renk": "yesil",
+     "t": "@pası",
+     "bit": "son",
+     "egri": 1.2
+    }
+   ]
+  },
+  {
+   "metin": "Koşu açılınca Üçgen’le topu geri verin, savunmanın arkasına geçiyor.",
+   "yazi": "Koşu açılınca Üçgen’le topu geri verin, savunmanın arkasına geçiyor.",
+   "kes": false,
+   "sonra": 0.3,
+   "duygu": "heyecan",
+   "oyuncular": {
+    "b10": [
+     [
+      "@Üçgen",
+      -1.8,
+      21.6
+     ],
+     [
+      "son",
+      -2.2,
+      19.6
+     ]
+    ],
+    "b7": [
+     [
+      "@Üçgen",
+      -10.6,
+      12.8
+     ],
+     [
+      "son",
+      -8.0,
+      8.8
+     ]
+    ],
+    "k3": [
+     [
+      "son",
+      -7.8,
+      13.6
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      -4.2,
+      13.4
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      1.8,
+      10.6
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      -1.6,
+      2.4
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@Üçgen",
+     "hedef": "b7",
+     "sure": 0.7,
+     "yuk": 0
+    },
+    {
+     "t": "@Üçgen+0.7",
+     "kim": "b7"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "oyun",
+     "uzak": 24,
+     "yuk": 13,
+     "kay": -2.5
+    }
+   ],
+   "tus": [
+    {
+     "t": "@Üçgen-0.05",
+     "bit": "son",
+     "tuslar": [
+      "ÜÇGEN"
+     ],
+     "basili": true,
+     "ad": "ÜÇGEN",
+     "alt": "Topu geri ver"
+    }
+   ]
+  },
+  {
+   "metin": "Siz bu hareketi en çok nerede kullanırsınız, yorumlara yazın.",
+   "yazi": "Siz bu hareketi en çok nerede kullanırsınız, yorumlara yazın.",
+   "kes": false,
+   "sonra": 0.8,
+   "duygu": "gulerek",
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      -8.0,
+      8.8
+     ],
+     [
+      "%40",
+      -6.2,
+      7.4
+     ],
+     [
+      "son",
+      -5.8,
+      7.0
+     ]
+    ],
+    "b10": [
+     [
+      "son",
+      -2.0,
+      12.6
+     ]
+    ],
+    "k3": [
+     [
+      "son",
+      -7.8,
+      10.4
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      -3.6,
+      8.6
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      2.0,
+      6.6
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      9,
+      21
+     ],
+     [
+      "son",
+      8.6,
+      16
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      -1.6,
+      2.4
+     ],
+     [
+      "%45",
+      -1.9,
+      2.2
+     ],
+     [
+      "son",
+      1.5,
+      1.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b7"
+    },
+    {
+     "t": "%40",
+     "hedef": [
+      4.4,
+      -2.3
+     ],
+     "sure": 0.5,
+     "yuk": 0.2,
+     "son_yuk": 0.7
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b7",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 4.4,
+     "yan": -1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "poz": {
+    "gk": [
+     [
+      "%48",
+      "ucus"
+     ]
+    ]
+   },
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b7",
+     "t": 0,
+     "bit": "%40"
+    }
+   ],
+   "damga": [
+    {
+     "t": "%40+0.5",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 720
+    }
+   ]
+  }
+ ]
+}

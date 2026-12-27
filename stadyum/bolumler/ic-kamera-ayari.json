@@ -1,0 +1,697 @@
+{
+ "id": "ic-kamera-ayari",
+ "baslik": "FC 27 En İyi Kamera Ayarı",
+ "aciklama": "FC 27 kamera ayarı: Co-op, yükseklik 20, yakınlaştırma 0. Sahanın neredeyse tamamı görünüyor, koşuyu ve boş adamı önceden fark ediyorsunuz. Büyük televizyonda uzaktan oynayanlar yakınlaştırmayı artırabilir.",
+ "etiketler": [
+  "fc 27 kamera ayarı",
+  "fc 27 en iyi ayarlar",
+  "fc 27 ayarlar",
+  "fc 27 co-op kamera",
+  "fc 27",
+  "fc 27 türkçe",
+  "ultimate team",
+  "fc 27 taktik",
+  "ea fc 27"
+ ],
+ "ust": [
+  "OYUN İÇİ",
+  "KAMERA AYARI"
+ ],
+ "pano": "KAMERA AYARI",
+ "cipler": [],
+ "skor": {
+  "dakika": 31,
+  "saniye": 10,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "adlar": {
+  "b10": "OYUN KURUCU"
+ },
+ "vurgu": [
+  "Co-op",
+  "20",
+  "0’da"
+ ],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "metin": "Boştaki arkadaşınızı hep geç mi görüyorsunuz?",
+   "yazi": "Boştaki arkadaşınızı hep geç mi görüyorsunuz?",
+   "kes": true,
+   "sonra": 0.3,
+   "duygu": "merak",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      31
+     ],
+     [
+      "son",
+      0.6,
+      26
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      12,
+      28
+     ],
+     [
+      "son",
+      11.4,
+      20
+     ]
+    ],
+    "b11": [
+     [
+      0,
+      -12,
+      27
+     ],
+     [
+      "son",
+      -11.4,
+      20
+     ]
+    ],
+    "b9": [
+     [
+      0,
+      2,
+      18
+     ],
+     [
+      "son",
+      1.4,
+      14.6
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      3.6,
+      15.6
+     ],
+     [
+      "son",
+      3.2,
+      13
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -3.4,
+      15.8
+     ],
+     [
+      "son",
+      -3.0,
+      13.2
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 8.5,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son",
+     "ust": "OYUNUN İÇİNDEN",
+     "yazi": "Hangi kamera ayarı daha iyi?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "Kamerayı Ko op yapın, sahanın neredeyse tamamı ekrana giriyor.",
+   "yazi": "Kamerayı Co-op yapın, sahanın neredeyse tamamı ekrana giriyor.",
+   "kes": true,
+   "sonra": 0.25,
+   "duygu": "net",
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      0,
+      31
+     ],
+     [
+      "son",
+      0.6,
+      26
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      12,
+      28
+     ],
+     [
+      "son",
+      11.4,
+      20
+     ]
+    ],
+    "b11": [
+     [
+      0,
+      -12,
+      27
+     ],
+     [
+      "son",
+      -11.4,
+      20
+     ]
+    ],
+    "b9": [
+     [
+      0,
+      2,
+      18
+     ],
+     [
+      "son",
+      1.4,
+      14.6
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      3.6,
+      15.6
+     ],
+     [
+      "son",
+      3.2,
+      13
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -3.4,
+      15.8
+     ],
+     [
+      "son",
+      -3.0,
+      13.2
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "oyun",
+     "uzak": 16,
+     "yuk": 7,
+     "kay": -1
+    },
+    {
+     "t": "@Co-op",
+     "tip": "genis",
+     "kim": [
+      "b7",
+      "b11",
+      "b9",
+      "k4",
+      "k5",
+      [
+       0,
+       3
+      ]
+     ],
+     "egim": 44,
+     "kadraj": [
+      560,
+      1430
+     ],
+     "gec": 1.1
+    }
+   ],
+   "tahta": [
+    {
+     "t": "@Co-op",
+     "bit": "son",
+     "ad": "CO-OP",
+     "ust": "KAMERA AYARI",
+     "mevki": {},
+     "ayar": [],
+     "rol": []
+    }
+   ]
+  },
+  {
+   "metin": "Yüksekliği yirmi yapın, yakınlaştırmayı sıfırda bırakın.",
+   "yazi": "Yüksekliği 20 yapın, yakınlaştırmayı 0’da bırakın.",
+   "kes": false,
+   "sonra": 0.3,
+   "duygu": "net",
+   "oyuncular": {
+    "b10": [
+     [
+      "son",
+      1.0,
+      23.6
+     ]
+    ],
+    "b7": [
+     [
+      "son",
+      10.8,
+      16.4
+     ]
+    ],
+    "b11": [
+     [
+      "son",
+      -10.8,
+      16.6
+     ]
+    ],
+    "b9": [
+     [
+      "son",
+      0.6,
+      12.4
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      3.0,
+      11.2
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -2.8,
+      11.4
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      0.5,
+      2.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "genis",
+     "kim": [
+      "b7",
+      "b11",
+      "b9",
+      "k4",
+      "k5",
+      [
+       0,
+       3
+      ]
+     ],
+     "egim": 44,
+     "kadraj": [
+      560,
+      1430
+     ]
+    }
+   ],
+   "tahta": [
+    {
+     "t": 0,
+     "bit": "son",
+     "ad": "CO-OP",
+     "ust": "KAMERA AYARI",
+     "mevki": {},
+     "ayar": [
+      [
+       "YÜKSEKLİK",
+       "20",
+       "@20-0.1"
+      ],
+      [
+       "YAKINLAŞTIRMA",
+       "0",
+       "@0’da-0.1"
+      ]
+     ],
+     "rol": []
+    }
+   ]
+  },
+  {
+   "metin": "Artık kanattaki boş adamı önceden görüp pası zamanında veriyorsunuz.",
+   "yazi": "Artık kanattaki boş adamı önceden görüp pası zamanında veriyorsunuz.",
+   "kes": false,
+   "sonra": 0.4,
+   "duygu": "heyecan",
+   "oyuncular": {
+    "b10": [
+     [
+      "@pası",
+      1.2,
+      22.2
+     ],
+     [
+      "son",
+      1.0,
+      21.2
+     ]
+    ],
+    "b7": [
+     [
+      "@pası",
+      10.2,
+      13.2
+     ],
+     [
+      "son",
+      8.6,
+      9.8
+     ]
+    ],
+    "b11": [
+     [
+      "son",
+      -10,
+      12
+     ]
+    ],
+    "b9": [
+     [
+      "son",
+      -0.8,
+      9.6
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      3.2,
+      9.4
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -2.6,
+      9.6
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      1.4,
+      2.4
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "@pası",
+     "hedef": "b7",
+     "sure": 0.75,
+     "yuk": 0
+    },
+    {
+     "t": "@pası+0.75",
+     "kim": "b7"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "genis",
+     "kim": [
+      "b7",
+      "b11",
+      "b9",
+      "k4",
+      "k5",
+      [
+       0,
+       3
+      ]
+     ],
+     "egim": 44,
+     "kadraj": [
+      560,
+      1430
+     ]
+    }
+   ],
+   "tahta": [
+    {
+     "t": 0,
+     "bit": "son",
+     "ad": "CO-OP",
+     "ust": "KAMERA AYARI",
+     "mevki": {},
+     "ayar": [
+      [
+       "YÜKSEKLİK",
+       "20",
+       0
+      ],
+      [
+       "YAKINLAŞTIRMA",
+       "0",
+       0
+      ]
+     ],
+     "rol": []
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "bolge",
+     "yer": [
+      10.0,
+      12.6
+     ],
+     "r": [
+      2.4,
+      2
+     ],
+     "renk": "yesil",
+     "yazi": "BOŞ ADAM",
+     "t": "@boş",
+     "bit": "@pası+0.5"
+    }
+   ]
+  },
+  {
+   "metin": "Siz hangi kamerayla oynuyorsunuz, yorumlara yazın.",
+   "yazi": "Siz hangi kamerayla oynuyorsunuz, yorumlara yazın.",
+   "kes": false,
+   "sonra": 0.8,
+   "duygu": "gulerek",
+   "oyuncular": {
+    "b7": [
+     [
+      0,
+      8.6,
+      9.8
+     ],
+     [
+      "%42",
+      6.4,
+      8.0
+     ],
+     [
+      "son",
+      6.0,
+      7.6
+     ]
+    ],
+    "b10": [
+     [
+      "son",
+      1.2,
+      14.6
+     ]
+    ],
+    "b11": [
+     [
+      "son",
+      -6.6,
+      8
+     ]
+    ],
+    "b9": [
+     [
+      "son",
+      -1.6,
+      7.4
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      3.8,
+      8.8
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -3.4,
+      7.2
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      -9,
+      24
+     ],
+     [
+      "son",
+      -8.6,
+      18
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      1.4,
+      2.4
+     ],
+     [
+      "%46",
+      1.9,
+      2.2
+     ],
+     [
+      "son",
+      -1.6,
+      1.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b7"
+    },
+    {
+     "t": "%42",
+     "hedef": [
+      -4.4,
+      -2.3
+     ],
+     "sure": 0.5,
+     "yuk": 0.2,
+     "son_yuk": 0.7
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "b7",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "poz": {
+    "gk": [
+     [
+      "%50",
+      "ucus"
+     ]
+    ]
+   },
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b7",
+     "t": 0,
+     "bit": "%42"
+    }
+   ],
+   "damga": [
+    {
+     "t": "%42+0.5",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 720
+    }
+   ]
+  }
+ ]
+}

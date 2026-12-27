@@ -4337,6 +4337,25 @@ def _ad_eslesir(a, b):
     return difflib.SequenceMatcher(None, a, b).ratio() >= 0.72
 
 
+FUTGG_VERI = {}  # ad -> FUT.GG'deki gercek kart degerleri (son bulunan)
+
+
+def futgg_deger(p):
+    """FUT.GG kart kaydindan Turkce, dogrulanmis deger satiri"""
+    mv = {"ST": "SNT", "CAM": "MOO", "CM": "MO", "CDM": "MDO", "CB": "STP", "RB": "SĞB", "LB": "SLB", "RM": "SĞO",
+          "LM": "SLO", "RW": "SĞK", "LW": "SLK", "GK": "KL"}
+    f = p.get("faceStatsV2") or {}
+    if p.get("position") == "GK":
+        d = [("ATLAYIŞ", "gkFaceDiving"), ("EL HAKİMİYETİ", "gkFaceHandling"), ("REFLEKS", "gkFaceReflexes"), ("YER TUTMA", "gkFacePositioning")]
+    else:
+        d = [("HIZ", "facePace"), ("ŞUT", "faceShooting"), ("PAS", "facePassing"), ("DRİPLİNG", "faceDribbling"), ("DEFANS", "faceDefending"), ("FİZİK", "facePhysicality")]
+    st = [[a, str(f[k])] for a, k in d if f.get(k)]
+    return {"mevki": mv.get(p.get("position"), p.get("position") or ""), "statlar": st,
+            "yazi": f"{p.get('commonName') or p.get('cardName')} {p.get('overall')} ({p.get('rarityName')}), mevki {mv.get(p.get('position'), '')}: "
+                    + ", ".join(f"{a} {b}" for a, b in st)
+                    + f"; zayıf ayak {p.get('weakFoot')}, yetenek yıldızı {p.get('skillMoves')}, boy {p.get('height')} cm"}
+
+
 def futgg_kart(ad, reyting, kart=""):
     """Oyuncunun gercek kart gorselini FUT.GG'den bulur, indirir; dosya yolunu dondurur (bulamazsa None).
     Isimle arama yok: ayni reytingdeki kartlar taranir, isim ve kart turu (TOTW, Hero...) ile eslesir."""
@@ -4387,6 +4406,7 @@ def futgg_kart(ad, reyting, kart=""):
             break
     if not en_iyi or en_puan < 3:
         return None
+    FUTGG_VERI[ad] = futgg_deger(en_iyi)
     url = en_iyi["cardImageUrl"].replace("width=300", "width=600")
     try:
         os.makedirs(CIKTI, exist_ok=True)

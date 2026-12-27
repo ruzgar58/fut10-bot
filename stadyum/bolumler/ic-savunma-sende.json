@@ -1,0 +1,552 @@
+{
+ "id": "ic-savunma-sende",
+ "baslik": "FC 27 Savunma Nasıl Yapılır: Yeni Kural",
+ "aciklama": "FC 27’de yapay zekâ savunmacıları topu artık sizin yerinize kapmıyor. L2 ile önünde kalmak bu yıl daha hızlı, ayakta müdahalenin menzili daha uzun. Topun açıldığı anı bekleyip Daire ile alın.",
+ "etiketler": [
+  "fc 27 savunma",
+  "fc 27 savunma nasıl yapılır",
+  "fc 27 gol yememe",
+  "fc 27 l2 savunma",
+  "fc 27",
+  "fc 27 türkçe",
+  "ultimate team",
+  "fc 27 taktik",
+  "ea fc 27"
+ ],
+ "ust": [
+  "OYUN İÇİ",
+  "SAVUNMA SİZDE"
+ ],
+ "pano": "SAVUNMA",
+ "cipler": [],
+ "skor": {
+  "dakika": 31,
+  "saniye": 10,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "adlar": {
+  "b4": "STOPER"
+ },
+ "vurgu": [
+  "L2",
+  "Daire’ye"
+ ],
+ "rakip_savunur": false,
+ "bolumler": [
+  {
+   "metin": "Stoperiniz rakibin yanında duruyor ama topu almıyor mu?",
+   "yazi": "Stoperiniz rakibin yanında duruyor ama topu almıyor mu?",
+   "kes": true,
+   "sonra": 0.35,
+   "duygu": "merak",
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      1,
+      29
+     ],
+     [
+      "%50",
+      0.8,
+      21
+     ],
+     [
+      "son",
+      0.6,
+      16.2
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      4.2,
+      20
+     ],
+     [
+      "%50",
+      3.4,
+      18.4
+     ],
+     [
+      "son",
+      2.9,
+      14.8
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -4.6,
+      18
+     ],
+     [
+      "son",
+      -3.4,
+      13.4
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      11,
+      27
+     ],
+     [
+      "son",
+      10.4,
+      17
+     ]
+    ],
+    "b6": [
+     [
+      0,
+      -3,
+      31
+     ],
+     [
+      "son",
+      -1.8,
+      20.4
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.3,
+      2.8
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "omuz",
+     "kim": "k9",
+     "hedef": "kale",
+     "uzak": 12,
+     "yuk": 4.4,
+     "yan": 1,
+     "ileri": 7,
+     "fov": 1.0
+    }
+   ],
+   "soru": [
+    {
+     "t": 0.05,
+     "bit": "son",
+     "ust": "OYUNUN İÇİNDEN",
+     "yazi": "Stoperim neden topu almıyor?",
+     "y": 440
+    }
+   ]
+  },
+  {
+   "metin": "FC yirmi yedide yapay zekâ topu sizin yerinize kapmıyor, yalnızca yerini tutuyor.",
+   "yazi": "FC 27’de yapay zekâ topu sizin yerinize kapmıyor, yalnızca yerini tutuyor.",
+   "kes": true,
+   "sonra": 0.2,
+   "duygu": "net",
+   "oyuncular": {
+    "k9": [
+     [
+      0,
+      1,
+      31
+     ],
+     [
+      "son",
+      0.4,
+      22.6
+     ]
+    ],
+    "b4": [
+     [
+      0,
+      2.4,
+      19.6
+     ],
+     [
+      "son",
+      1.2,
+      17.4
+     ]
+    ],
+    "b5": [
+     [
+      0,
+      -4.8,
+      18.4
+     ],
+     [
+      "son",
+      -4.0,
+      15.6
+     ]
+    ],
+    "k7": [
+     [
+      0,
+      11,
+      28
+     ],
+     [
+      "son",
+      10,
+      20
+     ]
+    ],
+    "b3": [
+     [
+      0,
+      -11,
+      21
+     ],
+     [
+      "son",
+      -9.6,
+      17.6
+     ]
+    ],
+    "b2": [
+     [
+      0,
+      11.4,
+      20.6
+     ],
+     [
+      "son",
+      9.6,
+      16.8
+     ]
+    ],
+    "bgk": [
+     [
+      0,
+      0,
+      2.6
+     ],
+     [
+      "son",
+      0.2,
+      2.8
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "genis",
+     "kim": [
+      "k9",
+      "b4",
+      "b5",
+      "b3",
+      "b2"
+     ],
+     "egim": 38,
+     "kadraj": [
+      640,
+      1330
+     ]
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "bolge",
+     "yer": [
+      -4.2,
+      16.4
+     ],
+     "r": [
+      2.2,
+      1.8
+     ],
+     "renk": "beyaz",
+     "yazi": "YERİNİ TUTUYOR",
+     "t": "@yalnızca",
+     "bit": "son"
+    }
+   ]
+  },
+  {
+   "metin": "L iki ile önünde kalın, bu yıl L ikideyken daha hızlı hareket ediyorsunuz.",
+   "yazi": "L2 ile önünde kalın, bu yıl L2’deyken daha hızlı hareket ediyorsunuz.",
+   "kes": false,
+   "sonra": 0.2,
+   "duygu": "net",
+   "oyuncular": {
+    "k9": [
+     [
+      "%50",
+      2.0,
+      19.8
+     ],
+     [
+      "son",
+      0.2,
+      17.4
+     ]
+    ],
+    "b4": [
+     [
+      "%50",
+      2.0,
+      16.6
+     ],
+     [
+      "son",
+      0.3,
+      14.4
+     ]
+    ],
+    "b5": [
+     [
+      "son",
+      -3.8,
+      13.2
+     ]
+    ],
+    "k7": [
+     [
+      "son",
+      9.4,
+      15.2
+     ]
+    ],
+    "b3": [
+     [
+      "son",
+      -8.4,
+      14.6
+     ]
+    ],
+    "b2": [
+     [
+      "son",
+      9.4,
+      12.4
+     ]
+    ],
+    "bgk": [
+     [
+      "son",
+      0.1,
+      2.8
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "yan",
+     "kim": [
+      "b4",
+      "k9"
+     ],
+     "uzak": 12,
+     "yuk": 4.2,
+     "aci": 0.5
+    }
+   ],
+   "bak": {
+    "b4": [
+     [
+      0,
+      "top"
+     ]
+    ]
+   },
+   "tus": [
+    {
+     "t": "@L2-0.05",
+     "bit": "son",
+     "tuslar": [
+      "L2"
+     ],
+     "basili": true,
+     "ad": "L2",
+     "alt": "Önünde kal"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "t": 0,
+     "bit": "son"
+    }
+   ]
+  },
+  {
+   "metin": "Top ayağından açıldığı an Daire’ye basın, top sizde.",
+   "yazi": "Top ayağından açıldığı an Daire’ye basın, top sizde.",
+   "kes": false,
+   "sonra": 1.0,
+   "duygu": "heyecan",
+   "oyuncular": {
+    "k9": [
+     [
+      "@Daire",
+      0.2,
+      15.9
+     ],
+     [
+      "son",
+      -0.9,
+      14.9
+     ]
+    ],
+    "b4": [
+     [
+      "@Daire",
+      0.3,
+      13.9
+     ],
+     [
+      "@Daire+0.5",
+      0.5,
+      14.6
+     ],
+     [
+      "son",
+      2.4,
+      17.6
+     ]
+    ],
+    "b5": [
+     [
+      "son",
+      -3.6,
+      12.4
+     ]
+    ],
+    "k7": [
+     [
+      "son",
+      9.0,
+      14.2
+     ]
+    ],
+    "b3": [
+     [
+      "son",
+      -7.8,
+      14.6
+     ]
+    ],
+    "b2": [
+     [
+      "son",
+      9.0,
+      11.2
+     ]
+    ],
+    "bgk": [
+     [
+      "son",
+      0,
+      2.8
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "k9"
+    },
+    {
+     "t": "@Daire+0.15",
+     "hedef": [
+      0.4,
+      14.7
+     ],
+     "sure": 0.3,
+     "yuk": 0
+    },
+    {
+     "t": "@Daire+0.45",
+     "kim": "b4"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "yan",
+     "kim": [
+      "b4",
+      "k9"
+     ],
+     "uzak": 11.5,
+     "yuk": 4.0,
+     "aci": 0.5
+    }
+   ],
+   "poz": {
+    "b4": [
+     [
+      "@Daire",
+      "hamle"
+     ],
+     [
+      "@Daire+0.6",
+      null
+     ]
+    ]
+   },
+   "tus": [
+    {
+     "t": "@Daire-0.05",
+     "bit": "@sizde-0.05",
+     "tuslar": [
+      "DAİRE"
+     ],
+     "basili": true,
+     "ad": "DAİRE",
+     "alt": "Ayakta müdahale"
+    }
+   ],
+   "cizim": [
+    {
+     "tur": "halka",
+     "kim": "b4",
+     "t": 0,
+     "bit": "son"
+    }
+   ],
+   "damga": [
+    {
+     "t": "@sizde",
+     "bit": "son",
+     "yazi": "TOP SİZDE",
+     "renk": "yesil",
+     "y": 1250
+    }
+   ]
+  }
+ ]
+}
