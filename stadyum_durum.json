@@ -92,7 +92,36 @@
    "izl": 901
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27 4-3-1-2 Taktiği: Rol ve Hat Ayarları",
+   "aciklama": "FC 27 Ultimate Team için 4-3-1-2 taktiği: oyun kurma dengeli, savunma hattı 60. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda. Roller en çok kullanılan kadro ayarlarından (FUT.GG) alındı.\n\n📅 Seri: TAKTİK\n▶️ Yarın: OYUNCU SORUSU. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 4-3-1-2",
+    "fc 27 taktik",
+    "fc 27 en iyi taktik",
+    "fc 27 diziliş",
+    "fc 27 roller",
+    "weekend league taktik",
+    "ultimate team taktik",
+    "fc 27 savunma hattı",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27 4-3-1-2 Tactics: Player Roles & Line Settings",
+     "description": "4-3-1-2 tactic for FC 27 Ultimate Team: balanced build-up, 60 defensive line. Which roles to assign to which positions and how they work on the pitch are in the video. Roles taken from the most used squad setups (FUT.GG)."
+    },
+    "ar": {
+     "title": "تكتيك FC 27 4-3-1-2: الأدوار وإعدادات الخط",
+     "description": "تكتيك 4-3-1-2 لـ FC 27 Ultimate Team: بناء اللعب متوازن، خط الدفاع 60. الأدوار المناسبة لكل مركز وتأثيرها في الملعب موضحة في الفيديو. تم أخذ الأدوار من إعدادات التشكيلات الأكثر استخداماً (FUT.GG)."
+    }
+   }
+  },
+  "gun": "2026-12-27",
+  "tur": "taktik"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
@@ -100,7 +129,8 @@
   "tek-top-cekme",
   "kaleci-duvar",
   "ic-kivrimli-kosu",
-  "taktik-433-defansif"
+  "taktik-433-defansif",
+  "taktik-4312"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
