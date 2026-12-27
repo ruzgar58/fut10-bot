@@ -1174,8 +1174,18 @@ def fontlari_hazirla():
     for ad, url in kaynak.items():
         yol = os.path.join(FONT_DIR, ad)
         if not os.path.exists(yol):
-            r = requests.get(url, timeout=60)
-            r.raise_for_status()
+            yedek = url.replace("https://github.com/google/fonts/raw/main/", "https://cdn.jsdelivr.net/gh/google/fonts@main/")
+            for dn in range(8):  # sunucu anlik hata verirse bekleyip yeniden dene, sonra yedek adres
+                try:
+                    r = requests.get(yedek if dn % 2 else url, timeout=60)
+                    r.raise_for_status()
+                    assert len(r.content) > 20000
+                    break
+                except Exception as e:
+                    print("font tekrar:", ad, str(e)[:80])
+                    if dn == 7:
+                        raise
+                    time.sleep(3 + 4 * dn)
             with open(yol, "wb") as f:
                 f.write(r.content)
 
