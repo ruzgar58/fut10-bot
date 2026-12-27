@@ -92,9 +92,39 @@
   "Akıllı koşu nasıl başlatılır",
   "tek-top-cekme",
   "kaleci-duvar",
-  "ic-kivrimli-kosu"
+  "ic-kivrimli-kosu",
+  "taktik-433-defansif"
  ],
- "ek_onay": null,
+ "ek_onay": {
+  "dosya": "taktik-433-defansif.mp4",
+  "tur": "taktik",
+  "veri": {
+   "baslik": "FC 27 4-3-3 Defansif Taktiği: Rol ve Hat Ayarları",
+   "aciklama": "emreriv9'un paylaştığı 4-3-3 Defansif taktiği: oyun kurma kontra, savunma ekstrem. Hangi mevkiye hangi rol verilir, sahada ne işe yarar ve kimlere uygun değil, videoda. Taktiğin sahibi: emreriv9.",
+   "etiketler": [
+    "fc 27 4-3-3 defansif",
+    "fc 27 taktik",
+    "fc 27 en iyi taktik",
+    "fc 27 diziliş",
+    "fc 27 roller",
+    "weekend league taktik",
+    "ultimate team taktik",
+    "fc 27 savunma hattı",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27 4-3-3 Defend Tactics: Player Roles & Line Settings",
+     "description": "4-3-3 Defend custom tactic shared by emreriv9: Counter build-up play, extreme defense. Learn which role to assign to each position, how it works on the pitch, and who it isn't suitable for in the video. Tactic creator: emreriv9."
+    },
+    "ar": {
+     "title": "تكتيك FC 27 4-3-3 دفاعي: أدوار اللاعبين وإعدادات الخط",
+     "description": "تكتيك 4-3-3 دفاعي المشارك من emreriv9: بناء اللعب هجمة مرتدة، والدفاع متطرف. ستعرف في الفيديو الأدوار المناسبة لكل مركز، وظيفتها في الملعب، ولمن لا يناسب هذا التكتيك. صاحب التكتيك: emreriv9."
+    }
+   }
+  },
+  "gun_saat": "2026-12-28 23"
+ },
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
  "kanal_kimlik": {
   "BallerEAFC": "UCfGIksaNStsO7lAQkIfWLkw",
