@@ -99,7 +99,36 @@
    "izl": 926
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?",
+   "aciklama": "Oyuncu sorusu: \"2-0’dan çok maç veriyorum, bir de çok omuz yiyorum.\" FC 27’de öndeyken skoru koruma: oyunu durdurma, topu saklama, omuzdan kaçma ve son 20 dakikada diziliş değişikliği.\n\n📅 Seri: OYUNCU SORUSU\n▶️ Yarın: HAFTANIN TAKIMI. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 skor koruma",
+    "fc 27 maç kaybetme",
+    "fc 27 taktik",
+    "fc 27 omuz",
+    "weekend league ipuçları",
+    "fc 27 4-2-3-1",
+    "fc 27 savunma",
+    "ultimate team ipuçları",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "FC 27: Why Do You Keep Bottling 2-0 Leads?",
+     "description": "Player question: \"I bottle a lot of 2-0 leads, and I keep getting shoulder-barged.\" Holding the lead in FC 27: slowing down the game, shielding the ball, avoiding shoulder barges, and changing formation in the last 20 minutes."
+    },
+    "ar": {
+     "title": "FC 27: لماذا تفرط في تقدمك 2-0؟",
+     "description": "سؤال لاعب: \"أخسر الكثير من المباريات بعد التقدم 2-0، وأتعرض للالتحامات البدنية كثيراً.\" الحفاظ على النتيجة عند التقدم في FC 27: تهدئة اللعب، حماية الكرة، تفادي الالتحامات البدنية، وتغيير الخطة في آخر 20 دقيقة."
+    }
+   }
+  },
+  "gun": "2026-12-28",
+  "tur": "soru"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
@@ -108,7 +137,8 @@
   "kaleci-duvar",
   "ic-kivrimli-kosu",
   "taktik-433-defansif",
-  "taktik-4312"
+  "taktik-4312",
+  "soru-iki-sifir"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
