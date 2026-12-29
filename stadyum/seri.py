@@ -2,16 +2,8 @@
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F,kesif
-# dort haftalik takvim (pazartesi -> pazar). Rakip incelemesi (Aralik 2026): tek teknik gosteren kisa videolar, frikik/penalti,
-# calim, meta dizilis ve Turk oyuncu/Super Lig kartlari en cok izlenenler; fiyat karsilastirmasi ve haber okuma cok az izleniyor.
-# UST = cok izlenen turler; haftanin en az 5 gunu bunlardan olsun
-UST={'oyunici','taktik','soru','tek','calim','kart','turk','oynanis','meydan','etkinlik','komik'}
-# 22 Aralik 2026: kanal hep frikik/calim anlatiyordu. 31 kanalin 390 videosu suzgecsiz tarandi: meydan okuma, efsane gol, etkinlik/kart ve komik anlar
-# da cok izleniyor. Artik ayni hafta icinde her gun ayri tur; 'tek hareket' haftada en cok 1.
-# 27 Aralik 2026 (sahibi istedi): oyunun icine daha cok girilsin. Haftada iki 'taktik' (dizilis, rol, hat ayari) ve iki 'soru' (gercek oyuncu sorusu + cevabi).
-# 27 Aralik 2026 (sahibi istedi): 'oyunici' = FC 27'nin kendi mekanigi, guncellemesi, ayari; konu yaninda dogrulanmis bilgisi durur.
-TAKVIM=[['taktik','oyunici','etkinlik','tek','soru','komik','taktik'],['soru','totw','taktik','oyunici','soru','meydan','taktik'],
-        ['taktik','oyunici','kart','wl','soru','komik','taktik'],['soru','totw','taktik','oyunici','soru','turk','taktik']]
+# Pazartesiden pazara birer yayın. Dış kaynak yoksa planlı seri içinde yedek seçilir.
+TAKVIM=('forum','arama','kart','soru','taktik','komik','oyunici')
 MEYDAN=['seviye-gol']   # elle yazilmis hazir meydan okuma sahneleri
 KOMIK=['kaleci-duvar','tekrar-izleten','pas-vermeyen']   # elle yazilmis hazir komik sahneler; bitince senaryoyu bot yazar
 # elle yazilmis 'tek hareket' sahneleri (tek hareket, ustte tuslar, ~10 sn): en cok izlenen bicim
@@ -20,9 +12,11 @@ TAKTIK=['taktik-433-defansif','taktik-4312','taktik-433-rolanti','taktik-4213','
 SORU=['soru-iki-sifir']
 OYUNICI=['ic-kivrimli-kosu','ic-kamera-ayari','ic-pas-ver-kos','ic-savunma-sende']   # oyunici.py yazar
 HAZIR={'komik':KOMIK,'tek':TEK,'meydan':MEYDAN,'taktik':TAKTIK,'soru':SORU,'oyunici':OYUNICI}
-REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar); diger gunler yalniz saha panolarinda yazar
+REKLAM_GUN=(6,)   # futjeton.net reklam klibi haftada bir (pazar)
 AD={'oyunici':'OYUNUN İÇİNDEN','taktik':'TAKTİK','soru':'OYUNCU SORUSU','tek':'TEK HAREKET','meydan':'MEYDAN OKUMA','komik':'TANIDIK GELDİ Mİ?','uclu':'KÖTÜ / İYİ / EN İYİ','seviye':'SEVİYE DERSİ','oynanis':'OYNANIŞ DERSİ','calim':'ÇALIM DERSİ','dizilis':'DİZİLİŞ DERSİ','duran':'DURAN TOP DERSİ','dogruyanlis':'DOĞRU MU YANLIŞ MI','forum':'FORUM SORUSU','kart':'KART DERSİ','turk':'BİZİM OYUNCULAR','totw':'HAFTANIN TAKIMI','wl':'WEEKEND LEAGUE','etkinlik':'YENİ ETKİNLİK','sbc':'KADRO KURMA GÖREVİ'}
-KONU=json.load(open(os.path.join(KOK,'konular.json')))
+AD.update(forum='FORUM SORUSU',arama='ARAMA REHBERİ',soru='SORU CEVAP')
+with open(os.path.join(KOK,'konular.json'), encoding='utf-8') as _dosya:
+    KONU=json.load(_dosya)
 KARTLI={'kart','turk','totw','etkinlik','sbc'}
 ORTAK="""Bugunun tarihi: {tarih}. Sen EA SPORTS FC 27 Ultimate Team uzerine Turkce OGRETICI YouTube Shorts kanalinin arastirmacisisin. Google aramasini kullan.
 Bakilacak yerler: FUT.GG, EA resmi haber ve oyun notlari, EA forumlari, Reddit (r/EASportsFC, r/fut), taninmis oyun rehberleri. Birden cok kaynagi karsilastir.
@@ -53,13 +47,8 @@ GOREV={
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
 def bugun_tur(gun,yayin=None):
-    t=TAKVIM[(gun.toordinal()-1)//7%4][gun.weekday()]
-    if t!='esnek': return t
-    aday=('duran','calim','oynanis','uclu'); d={}
-    for y in (yayin or {}).values():
-        if y.get('tur') in aday and y.get('izl',0)>0: d.setdefault(y['tur'],[]).append(y['izl'])
-    o={k:sorted(x)[len(x)//2] for k,x in d.items() if len(x)>=2}
-    return max(o,key=o.get) if len(o)>=2 else ('duran','calim')[gun.isocalendar()[1]%2]
+    return TAKVIM[gun.weekday()]
+
 def sec(tur,gun,kullanilan):
     """havuzdan daha once islenmemis konu (liste en cok izlenene gore sirali); hepsi bittiyse en eskisinden baslar"""
     h=KONU.get(tur) or []; k=[x for x in h if x not in kullanilan]

@@ -1,0 +1,187 @@
+"""Haftalık 19.00 serisi. Dış metinler yalnız konu eşleştirmede kullanılır."""
+import json
+from datetime import timedelta
+from pathlib import Path
+from urllib.parse import urlsplit
+
+import fut10 as F
+import kartgunu
+import seri
+import sinyal
+import yaz
+
+_DIZIN = Path(__file__).parent / 'bolumler'
+_KISA = ('SORU CEVAP', 'ARAMA REHBERİ', 'KART DERSİ', 'SİZ SORDUNUZ',
+         'TAKTİK', 'KOMİK ANLAR', 'OYUN İÇİ')
+_SITELER = {'forum': ('forums.ea.com', 'reddit.com', 'forum.donanimhaber.com'),
+            'soru': ('x.com', 'twitter.com')}
+
+
+def yarin(gun, saat=19):
+    return f'YARIN {int(saat):02d}.00 • {_KISA[(gun.weekday()+1)%7]}'
+
+
+def _arama(gun, gecmis):
+    """Yalnız bu kanala izlenme getiren sorgular. Sorgu veya sayıyı dışarı iletme."""
+    if not F.yt_izin():
+        return None
+    try:
+        r = F.requests.get('https://youtubeanalytics.googleapis.com/v2/reports',
+            params=dict(ids='channel==MINE', startDate=str(gun-timedelta(days=29)),
+                        endDate=str(gun-timedelta(days=2)), dimensions='insightTrafficSourceDetail',
+                        filters='insightTrafficSourceType==YT_SEARCH', metrics='views',
+                        sort='-views', maxResults=25),
+            headers={'Authorization': 'Bearer '+F.yt_token()}, timeout=12, allow_redirects=False)
+        if r.status_code != 200:
+            return None
+        for metin, sayi in r.json().get('rows', []):
+            if isinstance(metin, str) and isinstance(sayi, (int,float)) and sayi > 0:
+                aday = sinyal.oner([metin+'?'], [], gecmis)
+                if aday:
+                    return aday[0]['konu']
+    except Exception:
+        print('Kanal arama raporu alınamadı.')
+    return None
+
+
+def _site(web, alanlar):
+    adres = urlsplit(str(web.get('uri') or ''))
+    if adres.scheme != 'https' or not adres.hostname:
+        return False
+    alan = adres.hostname.lower()
+    if alan == 'vertexaisearch.cloud.google.com' and adres.path.startswith('/grounding-api-redirect/'):
+        alan = str(web.get('title','')).lower().strip()
+    return any(alan == x or alan.endswith('.'+x) for x in alanlar)
+
+
+def _web(tur, gun):
+    """Yalnız istenen siteye atıfla desteklenmiş soru cümlelerini say."""
+    alanlar = _SITELER[tur]
+    hedef = ' OR '.join('site:'+x for x in alanlar)
+    p = (f'{gun} itibarıyla son 14 günde ({hedef}) içinde FC 27 Ultimate Team '
+         'oyuncularının gerçekten sorduğu farklı oynanış sorularını ara. Her satırda '
+         'tek kısa soru ve kendi kaynak atfı. Türkçe veya İngilizce. Başlık dışında '
+         'kişisel bilgi, yanıt, bağlantı ya da hesabın adını yazma. Kanıt yoksa boş bırak.')
+    try:
+        r = F.gemini_istek(F.model_sec('text')[:3], {
+            'contents':[{'role':'user','parts':[{'text':p}]}],
+            'tools':[{'google_search':{}}], 'generationConfig':{'temperature':.15}})
+        m = r['candidates'][0]['groundingMetadata']
+        iyi = {i for i, c in enumerate(m['groundingChunks']) if _site(c.get('web',{}), alanlar)}
+        sorular = []
+        for a in m['groundingSupports']:
+            if iyi.intersection(a.get('groundingChunkIndices',[])):
+                sorular.extend(a['segment']['text'].splitlines())
+        return sorular[:30]
+    except Exception:
+        print('Doğrulanmış web sorusu alınamadı.')
+        return []
+
+
+def _hazir(kodlar, kullanilan, gecmis):
+    eski = {sinyal._sade(b) for b in gecmis if isinstance(b,str)}
+    for kod in kodlar:
+        if kod in kullanilan:
+            continue
+        v = json.loads((_DIZIN/(kod+'.json')).read_text(encoding='utf-8'))
+        if sinyal._sade(v['baslik']) not in eski:
+            return v, kod
+    return None
+
+
+def _esles(konu):
+    k = sinyal._sade(konu)
+    for ifade, kod in [('sahte sut','tek-sahte-sut'), ('karsi karsiya','tek-karsi-karsiya'),
+            ('plase','tek-plase'), ('yerden sert','tek-yerden-sert'), ('sert sut','tek-sert-sut'),
+            ('asirtma','tek-asirtma'), ('top cekme','tek-top-cekme'),
+            ('pas verip kos','ic-pas-ver-kos'), ('kamera','ic-kamera-ayari'),
+            ('skoru nasil koru','soru-iki-sifir')]:
+        if ifade in k:
+            return [kod]
+    return []
+
+
+def _soru(tur, gun, gecmis, kullanilan, yukselen, sorular):
+    if tur == 'arama':
+        konu = _arama(gun, gecmis)
+        if konu:
+            return konu, 'YouTube aramasından kanalımıza gelen izlenmeler'
+        aday = sinyal.oner([], yukselen(), gecmis)
+        if aday:
+            return aday[0]['konu'], f"Arama raporu yerine {aday[0]['kanal']} kanalda yükselen konu"
+    else:
+        web = _web(tur,gun)
+        yorumlar = sorular() if tur == 'soru' else []
+        aday = sinyal.oner(web + yorumlar, [], gecmis)
+        if aday:
+            konu = aday[0]['konu']
+            kaynak = []
+            for liste,ad in [(web, 'Forum' if tur=='forum' else 'X'),(yorumlar,'YouTube yorumları')]:
+                if any(a['konu']==konu for a in sinyal.oner(liste, [], gecmis)):
+                    kaynak.append(ad)
+            return konu, ' ve '.join(kaynak) + f" · {aday[0]['yorum']} farklı soru metni"
+    return seri.sec('soru', gun, kullanilan), 'Güncel eşleşme yok · soru arşivi'
+
+
+def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
+    """Senaryo, gerçek bölüm türü, tekrar anahtarı, özel Telegram kaynak notu."""
+    plan = plan or seri.bugun_tur(gun)
+    kullanilan = list(sd.get('konular') or [])
+    def hazir(kodlar):
+        return _hazir(kodlar, kullanilan, gecmis)
+    if plan == 'kart':
+        # Altı ders tüketilince yeni kartlarla rotasyonu sürdür. Aynı oyuncuyu
+        # ve son 28 başlıktaki tekniği kartgunu da ayrıca eler.
+        kart = kartgunu.bolum(kullanilan[-28:], gecmis)
+        if kart:
+            v, kod = kart
+            return v, plan, kod, 'FUT.GG · kart puanları ve sahada şut örneği'
+        kaynak = 'Kart doğrulanamadı veya tekrar · yedek şut dersi'
+        aday = hazir(['tek-yerden-plase','tek-karsi-karsiya','tek-plase','tek-sert-sut','tek-yerden-sert'])
+        if aday:
+            return aday[0], 'tek', aday[1], kaynak
+        konu = 'Şut öncesinde vücut yönü ve kalecinin konumuna göre köşe seçimi'
+        tur = 'oynanis'
+    elif plan in ('forum','soru','arama'):
+        konu,kaynak = _soru(plan,gun,gecmis,kullanilan,yukselen,sorular)
+        if konu in kullanilan[-14:]:
+            konu,kaynak = seri.sec('soru',gun,kullanilan), 'Yakın zamanda işlendi · soru arşivi'
+        tur = 'soru' if 'arşivi' in kaynak else plan
+        aday = hazir(_esles(konu))
+        if aday:
+            return aday[0], tur, aday[1], kaynak
+    else:
+        kodlar = {'taktik':['taktik-4213','taktik-4231','taktik-442',*seri.TAKTIK],
+                  'komik': seri.KOMIK + ['bos-kale','tek-basina-gol'],
+                  'oyunici': ['karar-ikiye-bir',*seri.OYUNICI,'tek-sahte-sut','tek-makas']}
+        aday = hazir(kodlar[plan])
+        if aday:
+            return aday[0], plan, aday[1], 'Sahada anlatım · yeni bölüm'
+        tur = 'dizilis' if plan=='taktik' else plan
+        konu = seri.sec(tur, gun, kullanilan)
+        kaynak = 'Haftalık bölüm havuzu'
+    hedef = ('Bilgi veya tuş öğretme. Tek bir komik maç anı ve beklenmedik son.'
+             if tur=='komik' else
+             'İlk iki saniyede hatayı ya da sonucu göster. Aynı pozisyonda uygulanabilir '
+             'tek çözümü göster. Sonunda iki olası kararı sor. Kaynak ya da popülerlik '
+             'iddiası yok. Yeni yama, gerçek kişi veya kart puanı uydurma.')
+    not_ = f"KONU: {konu}\n{hedef}"
+    try:
+        v = yaz.yaz(not_,gecmis,yol,{},[],seri.AD[tur],tur)
+        if v['baslik'] in gecmis or v['id'] in kullanilan:
+            raise RuntimeError('Bölüm tekrar ediyor')
+        return v, tur, konu, kaynak
+    except RuntimeError:
+        # Yazım kotası veya denetim hatası. Tek bir kalıbı her gün tekrarlama.
+        yedek = {'forum':['ic-savunma-sende','soru-iki-sifir','ic-pas-ver-kos'],
+                 'soru':['ic-pas-ver-kos','soru-iki-sifir','ic-savunma-sende'],
+                 'arama':['tek-sahte-sut','ic-kamera-ayari','tek-makas'],
+                 'kart':['tek-yerden-sert','tek-frikik-fuze'],
+                 'taktik':['ic-savunma-sende','ic-pas-ver-kos'],
+                 'oyunici':seri.TEK, 'komik':seri.MEYDAN}
+        aday = hazir(yedek[plan])
+        if not aday:
+            raise
+        v,kod = aday
+        asil = next((k for k,ids in seri.HAZIR.items() if kod in ids),'oynanis')
+        return v,asil,kod,'Senaryo üretilemedi · sahadan yedek bölüm'

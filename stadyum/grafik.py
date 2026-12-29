@@ -160,6 +160,9 @@ def soru(ust,yaz):
     return im
 
 def tabela(st,sk):
+    if DIL=='tr':
+        from yayin import saat
+        return saat(sk,False,st)
     im=levha(640,86,KO,16,al=240); d=ImageDraw.Draw(im); d.rounded_rectangle([8,8,150,86],12,fill=(*Y,255)); d.text((79,47),st,font=anton(42),fill=KO,anchor='mm'); d.rectangle([166,22,174,72],fill=(245,248,250)); d.text((262,47),METIN[0],font=mont(36,800),fill=BE,anchor='mm'); d.text((384,46),sk,font=anton(50),fill=BE,anchor='mm'); d.text((522,47),METIN[1],font=mont(36,800),fill=BE,anchor='mm'); d.rectangle([622,22,630,72],fill=(235,40,55)); return im
 def tahtabaslik(ad,ust):
     f=anton(104); g=mont(32,800); w=int(max(f.getlength(ad),g.getlength(ust)))+110; im=levha(w,196,KO,22,cer=Y,cw=5,al=240); d=ImageDraw.Draw(im); d.text((w/2+4,38),ust,font=g,fill=Y,anchor='mm'); d.text((w/2+4,122),ad,font=f,fill=BE,anchor='mm'); return im
@@ -201,21 +204,28 @@ def _analog(harf,dx,dy):
     q=np.array([136*s,48*s],float)
     if not(dx or dy): d.ellipse([q[0]-12*s,q[1]-12*s,q[0]+12*s,q[1]+12*s],fill=(24,150,90)); return im.resize((180,96),Image.LANCZOS)
     v=np.array([dx,dy],float); v/=np.linalg.norm(v); n=np.array([-v[1],v[0]]); G_=(24,150,90); d.line([tuple(q-v*34*s),tuple(q+v*8*s)],fill=G_,width=17*s); d.polygon([tuple(q+v*38*s),tuple(q+v*4*s+n*27*s),tuple(q+v*4*s-n*27*s)],fill=G_); return im.resize((180,96),Image.LANCZOS)
-def aboneres():
+def aboneres(yarin=''):
     """son iki saniyedeki abone cagrisi"""
-    a,b={'tr':('HER GÜN YENİ VİDEO','ABONE OL'),'en':('NEW VIDEO EVERY DAY','SUBSCRIBE'),'ar':('فيديو جديد كل يوم','اشترك')}[DIL]; f,g=mont(38,800),anton(50); w1,w2=int(f.getlength(a)),int(g.getlength(b)); w=w1+w2+130; im=levha(w,104,KO,52,al=240); d=ImageDraw.Draw(im)
+    a,b={'tr':(yarin or 'HER GÜN 19.00','ABONE OL'),'en':('NEW VIDEO EVERY DAY','SUBSCRIBE'),'ar':('فيديو جديد كل يوم','اشترك')}[DIL]
+    f,g=mont(38,800),anton(50)
+    if DIL=='tr' and f.getlength(a)>600:
+        f=mont(int(38*595/f.getlength(a)),800)
+    w1,w2=int(f.getlength(a)),int(g.getlength(b)); w=w1+w2+130; im=levha(w,104,KO,52,al=240); d=ImageDraw.Draw(im)
     d.text((44+w1/2,57),a,font=f,fill=BE,anchor='mm'); d.rounded_rectangle([w-w2-58,14,w-6,98],42,fill=(*KI,255)); d.text((w-w2/2-32,56),b,font=g,fill=BE,anchor='mm'); return im
 def kombores(tuslar):
     """ustte buyuk tus dizisi: beyaz hap icinde L1 + R1 + (daire)"""
     F=anton(96); RK={'DAİRE':(232,58,66),'ÇARPI':(74,120,232),'KARE':(224,92,170),'ÜÇGEN':(28,176,120)}; g=[]
     for i,t in enumerate(tuslar):
-        if i: g.append(('+',58))
+        if i: g.append(('sonra',74) if tuslar[i-1:i+1]==['DAİRE','ÇARPI'] else ('+',58))
         g.append((t,180 if t in OKLU else 96 if t in RK else int(F.getlength(t))+16))
     w=sum(x for _,x in g)+18*(len(g)-1)+96; im=Image.new('RGBA',(w+30,190),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle([12,18,w+18,182],58,fill=(0,0,0,110)); d.rounded_rectangle([8,8,w+14,170],56,fill=(250,251,252,255)); x=8+51; y=89
     for t,k in g:
         c=x+k/2
         if t in OKLU:
             im.alpha_composite(_analog(*OKLU[t]),(int(c-90),int(y-48)))
+        elif t=='sonra':
+            d.line([(c-32,y),(c+25,y)],fill=KO,width=11)
+            d.line([(c+5,y-24),(c+30,y),(c+5,y+24)],fill=KO,width=11,joint='curve')
         elif t=='+': d.text((c,y-4),'+',font=mont(74,900),fill=(120,130,140),anchor='mm')
         elif t in RK:
             q=RK[t]; e=40

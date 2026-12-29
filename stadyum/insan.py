@@ -1,6 +1,7 @@
 """Gercek insan oyuncular: dokulu Rocketbox (MIT) govde/kafa + hareket yakalama + prosedurel futbol hareketleri."""
 import numpy as np,os,math
 from math import sin,cos,pi
+from scipy.spatial.transform import Rotation
 KOK=os.path.dirname(os.path.abspath(__file__)); Z=np.load(KOK+'/insan.npz')
 KEM=['Pelvis','Spine','Spine1','Spine2','Neck','Head','L Clavicle','L UpperArm','L Forearm','L Hand','R Clavicle','R UpperArm','R Forearm','R Hand','L Thigh','L Calf','L Foot','L Toe0','R Thigh','R Calf','R Foot','R Toe0']
 UST=[-1,0,1,2,3,4,3,6,7,8,3,10,11,12,0,14,15,16,0,18,19,20]
@@ -65,17 +66,118 @@ CALIM={'cek':([(.90,(0,.12),(-.11,.085,.06),(.11,.085,-.02),(.25,.4,.8),(.25,.4,
 def _ayna(k):
     h,l,fl,fr,al,ar,tl,tr=k; x=lambda f:(-f[0],f[1],f[2]); return (h,(-l[0],l[1]),x(fr),x(fl),ar,al,tr,tl)
 CALIM.update({k+'-':([_ayna(q) for q in K],d) for k,(K,d) in list(CALIM.items())})
+
+def _destek(d, agirlik):
+    """Pelvisi destek ayağına taşı, bilek hedeflerini saha koordinatında koru."""
+    h,l,fl,fr,al,ar,tl,tr,head=d
+    def sabit(f): return f[0]+agirlik,f[1],f[2]
+    D,R=pro((h,l,sabit(fl),sabit(fr),al,ar,tl,tr,head))
+    R[0]=agirlik
+    return D,R
+
+def _sut(p):
+    # Film.vurus topu 0.24 s'de bırakır. Temas karesi SUT anahtarı 2/5.
+    u=min(1.,max(0.,p))
+    temas=.24/.58
+    x=u+(.4-temas)*u*(1-u)/(temas*(1-temas))
+    d=M.mixp(M.SUT,x)
+    yuk=sin(pi*u)**2
+    D,R=_destek(d,.069*yuk)
+    # Omuzlar gerilir, kalça öne dönerken kollar dengeyi sağlar.
+    sal=sin(2*pi*(u-temas))*yuk
+    D[1:4]=rv(np.array([.07*yuk,.19*sal,0.]))@D[1:4]
+    D[6:14]=rv(np.array([0.,.19*sal,.04*yuk]))@D[6:14]
+    D[4:6]=rv(np.array([.19*yuk,0.,0.]))@D[4:6]
+    return D,R
+
+def _dokun(D,R,p):
+    """Film.ayak ile aynı faz. Sol ayağın içi yaklaşır, dokunur ve geri çekilir."""
+    f=(p+.5)%1-.5
+    if abs(f)>=.17: return
+    w=.5+.5*cos(pi*f/.17)
+    h=R+D[0]@OF[14]
+    diz=h+D[14]@OF[15]
+    eski=diz+D[15]@OF[16]
+    hedef=np.array([.100,.194,.128+1.10*f])
+    v=eski+w*(hedef-eski)-h
+    n=nz(v)
+    a,b=AK[15],AK[16]
+    boy=min(a+b-.001,max(abs(a-b)+.001,np.linalg.norm(v)))
+    x=(a*a-b*b+boy*boy)/(2*boy)
+    # Diz yönünü yakalama klibinden al. İki kemiğin de uzunluğu sabit.
+    eksen=nz(eski-h)
+    yon=nz((diz-h)-eksen*((diz-h)@eksen))
+    yon=nz(yon-n*(yon@n))
+    yeni=n*x+yon*math.sqrt(max(0.,a*a-x*x))
+    for k,eski_v,yeni_v in ((14,diz-h,yeni),(15,eski-diz,n*boy-yeni)):
+        u0,u1=nz(eski_v),nz(yeni_v)
+        eks=np.cross(u0,u1)
+        D[k]=rv(nz(eks)*math.atan2(np.linalg.norm(eks),u0@u1))@D[k]
+    ayak=rv(np.array([-.31,-.34,0.]))
+    D[16:18]=orto((1-w)*D[16:18]+w*ayak)
+
+def _denge(D,R,ad,p,v,don,ivme):
+    """Koşu klibinin üstüne diz çekişi, topuk toplama ve kol sürüşü."""
+    top=ad=='sur'
+    faz=2*pi*p
+    hiz=min(1.,max(0.,(v-1.)/7.))
+    guc=.13 if ad=='yuru' else min(1.,max(0.,(v-.65)/2.8))
+    yuk=sin(faz)
+    sal=cos(faz-.10)
+    R[0]+=(.015+.015*guc)*yuk
+    egim=guc*((.16 if top else .085)+.068*hiz+.13*ivme+.022*cos(2*faz))
+    burgu=(.04+.13*guc)*sal
+    cevap=don*.62
+    D[1:4]=rv(np.array([egim,burgu,.06*yuk*guc]))@D[1:4]
+    D[6:14]=rv(np.array([0.,burgu,.06*yuk*guc-cevap*.4]))@D[6:14]
+    for k,s in ((7,1.),(11,-1.)):
+        # Omuz önce yön değiştirir. Dirsek onu biraz arkadan izler.
+        ac=(.10 if top else .035)+abs(don)*.52
+        sprint=0. if top else max(0.,(hiz-.5)*2)
+        cek=guc*(s*sal*(.48+.07*ivme)+.05-.15*sprint)
+        dirsek=guc*(s*cos(faz-.34)*(.46-.29*sprint)-.07-.15*sprint)
+        D[k]=rv(np.array([cek,0.,s*ac-cevap]))@D[k]
+        D[k+1:k+3]=rv(np.array([dirsek,s*.06,s*ac-cevap]))@D[k+1:k+3]
+        # Yalnızca boşta kalan ayağı topla. Yük altındaki bacağın
+        # basış anı klipten gelir, topla teması ise aşağıdaki IK belirler.
+        j=k+7
+        diz=guc*max(0.,s*cos(faz+.40))**2
+        topuk=guc*max(0.,-s*sin(faz+.46))**2
+        D[j]=rv(np.array([-(.115+.035*hiz)*diz,0.,0.]))@D[j]
+        D[j+1]=rv(np.array([(.22-.075*hiz)*topuk+.04*diz,0.,0.]))@D[j+1]
+    D[4:6]=rv(np.array([.12+.07*cos(faz) if top else -.035*guc,0.,-cevap]))@D[4:6]
+    if top: _dokun(D,R,p)
+
+def _savun(p,v):
+    """Alçak savunma duruşu, kısa yan adım ve çapraz kol dengesi."""
+    a=2*pi*p
+    hiz=min(1.,max(0.,v/3.5))
+    yuk=sin(a)
+    gen=.219+.036*hiz
+    def ayak(s):
+        adim=max(0.,s*yuk)**2
+        return (-s*(gen-.064*adim),.085+(.055+.045*hiz)*adim,.042*s+.048*adim)
+    def kol(s):
+        return (.11+s*.31*cos(a-.26),.70+s*.20*yuk,.68-s*.21*cos(a-.43))
+    return _destek((.824-.024*hiz-.023*yuk*yuk,(.053*yuk,.194),
+                    ayak(1),ayak(-1),kol(1),kol(-1),0.,0.,(0.,0.)),
+                   -(.053+.031*hiz)*yuk)
+
 def poz(ad,p,v=4.):
+    if ad=='sut': return _sut(p)
+    if ad in ('sahte','sahte-'):
+        u=min(1.,max(0.,p))
+        return _destek(M.mixp(CALIM[ad][0],u),(.058 if ad=='sahte' else -.058)*sin(pi*u)**2)
     if ad in CALIM: return pro(M.mixp(CALIM[ad][0],p))
     if ad=='kos': return kos(p,v)
     if ad=='sur': return kos(p,min(v,4.4))
     if ad=='yuru': return kos(p,1.2)
     if ad=='bekle':
         D,r=klip('m_idle_breathe_01',p*.45); E,q=pro(M.bekle(p)); w=.45; return D*(1-w)+E*w,r*(1-w)+q*w
-    if ad=='dur': return pro(M.yengec(p))
+    if ad=='dur': return _savun(p,v)
     if ad=='kaleci': return pro(M.KALECI(p))
     if ad=='sevinc': return pro(M.sevin(p))
-    K={'yikil':M.YIKIL,'diz':M.DIZ,'sut':M.SUT,'hamle':M.HAM,'ucus':M.UCUS}[ad]; D,R=pro(M.mixp(K,p))
+    K={'yikil':M.YIKIL,'diz':M.DIZ,'hamle':M.HAM,'ucus':M.UCUS}[ad]; D,R=pro(M.mixp(K,p))
     if ad in('yikil','diz'):   # eller basin iki yaninda
         w=min(1,max(0,(p-.25)/.6)); w=w*w*(3-2*w)
         for k,s in ((7,1),(11,-1)):
@@ -88,24 +190,37 @@ def fk(D,R):
     for k in range(1,22): P[k]=P[UST[k]]+D[UST[k]]@OF[k]
     return P
 _st={}
-def hazir(ad,p,v,bas=0.,anahtar=None,t=None):
-    """son kemik matrisleri; poz degisince .22 sn yumusak gecis, bas topa bakar"""
+def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
+    """Son kemik matrisleri, zamana bağlı geçiş ve dönüşte ayak desteği."""
     D,R=poz(ad,p,v); D=orto(D)
-    if anahtar is not None:
-        s=_st.get(anahtar)
-        if s and 0<=t-s['t']<=.05:
-            gr=lambda a:'k' if a in('kos','sur','yuru') else a
-            if gr(ad)!=gr(s['ad']): s['of']=np.einsum('kij,klj->kil',s['D'],D); s['or']=s['R']-R; s['t0']=s['t']
+    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut') else 0.
+    s=_st.get(anahtar) if anahtar is not None and t is not None else None
+    dt=t-s['t'] if s else None
+    devam=s is not None and 0<=dt<=.10
+    ivme=0.
+    if devam:
+        hedef=max(-1.,min(1.,(v-s['v'])/(12.*max(dt,.001))))
+        ivme=s['ivme']+(hedef-s['ivme'])*(-math.expm1(-8.*dt))
+    if ad in ('kos','sur','yuru'): _denge(D,R,ad,p,v,don,ivme)
+    if anahtar is not None and t is not None:
+        if devam:
+            if ad!=s['ad']:
+                s['of']=Rotation.from_matrix(s['D']@D.transpose(0,2,1)).as_rotvec()
+                s['or']=s['R']-R; s['t0']=s['t']
             if 't0' in s:
-                u=(t-s['t0'])/(.12 if ad in('sut','hamle') else .24); w=1-u*u*(3-2*u) if u<1 else 0
-                if w>0: Q=orto(np.eye(3)*(1-w)+s['of']*w); D=Q@D; R=R+s['or']*w
+                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru') else .24); w=1-u*u*(3-2*u) if u<1 else 0
+                if w>0: D=Rotation.from_rotvec(s['of']*w).as_matrix()@D; R=R+s['or']*w
                 else: s.pop('t0')
-            ba=s['bas']+(bas-s['bas'])*.18
+            ba=s['bas']+(bas-s['bas'])*(-math.expm1(-6.*(t-s['t'])))
         else: s={}; ba=bas
-        s.update(t=t,ad=ad,D=D,R=R,bas=ba); _st[anahtar]=s; bas=ba
+        s.update(t=t,ad=ad,D=D,R=R,bas=ba,v=v,ivme=ivme); _st[anahtar]=s; bas=ba
     D=D.copy(); D[4]=rv(np.array([0,bas*.4,0]))@D[4]; D[5]=rv(np.array([0,bas*.85,0]))@D[5]
-    P=fk(D,R); alt=min(P[17][1],P[21][1],P[16][1]-.085,P[20][1]-.085)
-    if ad not in('ucus','sevinc','kos','sur') or alt<-.02: P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc') else alt
+    P=fk(D,R)
+    # eng.rot yön değiştirmede oyuncuyu tümüyle yatırıyor. Zemini bu son
+    # dönüşte ölç, basan ayağı çime gömmeden koşunun havada kaldığı anı koru.
+    zemin=P[:,1]+math.tan(don)*P[:,0]
+    alt=min(zemin[17],zemin[21],zemin[16]-.085,zemin[20]-.085)
+    P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc') else alt
     M_=np.zeros((22,12),'f4'); T=P-np.einsum('kij,kj->ki',D,BP); M_.reshape(22,3,4)[:,:,:3]=D; M_.reshape(22,3,4)[:,:,3]=T; return M_
 # --- kisi listesi: kafa, govde, forma ---
 BIZ=dict(ust='f3f5f7',kol='f3f5f7',serit='12305c',sort='12305c',corap='f3f5f7',yazi='12305c',syazi='f3f5f7',sponsor='futjeton.net'); RAK=dict(ust='b80f1d',kol='b80f1d',serit='2e060c',gecis='5d0710',sort='b80f1d',corap='b80f1d',yazi='ffffff',sponsor='RAKİP',kontur='2e060c')

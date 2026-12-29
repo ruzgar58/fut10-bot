@@ -1,7 +1,7 @@
 {
  "id": "tek-sahte-sut",
- "baslik": "FC 27 Sahte Şut Nasıl Atılır",
- "aciklama": "Sahte şut: Daire, hemen ardından Çarpı. Sol analogla çıkacağın yönü seç. Her oyuncu yapabilir. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi çalımı istersin? Yorumlara yaz.",
+ "baslik": "FC 27 Sahte Şut | Stoperi tek hareketle nasıl geçersin?",
+ "aciklama": "Daire tuşuna bas, hemen ardından Çarpı’ya dokun. Sol analogla boş tarafa çık. PlayStation klasik kontrol düzeni. Sen olsan sağa mı giderdin, sola mı?",
  "etiketler": [
   "fc 27 çalım",
   "fc 27 çalım nasıl atılır",
@@ -31,10 +31,10 @@
  "rakip_savunur": true,
  "bolumler": [
   {
-   "metin": "Sahte şutu her oyuncuyla yapabilirsiniz, beceri yıldızı gerekmiyor.",
-   "yazi": "Sahte şutu her oyuncuyla yapabilirsiniz, beceri yıldızı gerekmiyor.",
+   "metin": "Şut mu, çalım mı? Stopere dikkat!",
+   "yazi": "Şut mu, çalım mı? Stopere dikkat!",
    "kes": true,
-   "sonra": 0.4,
+   "sonra": 0.15,
    "oyuncular": {
     "b10": [
      [
@@ -116,16 +116,7 @@
      "fov": 1.0
     }
    ],
-   "kombo": [
-    {
-     "t": 0.1,
-     "tuslar": [
-      "DAİRE",
-      "ÇARPI"
-     ],
-     "bit": "son"
-    }
-   ],
+   "kombo": [],
    "bak": {},
    "tekrar": [
     {
@@ -140,26 +131,37 @@
       "tip": "serbest",
       "goz": [
        4.9,
-       2.2,
-       14.2
+       2.6,
+       13.6
       ],
       "bak": [
        0.75,
-       1.75,
+       1.35,
        20.6
       ],
-      "fov": 0.92,
+      "fov": 0.96,
       "odak": 8.2,
-      "bulanik": 0.03
+      "bulanik": 0.03,
+      "goz_son": [
+       4.4,
+       2.45,
+       13.4
+      ],
+      "bak_son": [
+       1.52,
+       1.22,
+       19.5
+      ],
+      "fov_son": 0.9
      }
     }
    ],
-   "duygu": "net"
+   "duygu": "merak"
   },
   {
-   "metin": "Daire'ye basıp hemen ardından Çarpı'ya basıyorsunuz, oyuncu vuracakmış gibi yapıyor.",
-   "yazi": "Daire'ye basıp hemen ardından Çarpı'ya basıyorsunuz, oyuncu vuracakmış gibi yapıyor.",
-   "sonra": 2.75,
+   "metin": "Önce Daire'ye, hemen ardından Çarpı'ya bas.",
+   "yazi": "Önce Daire'ye, hemen ardından Çarpı'ya bas.",
+   "sonra": 2.35,
    "oyuncular": {
     "b10": [
      [
@@ -314,18 +316,44 @@
    ],
    "kamera": [
     {
+     "tip": "serbest",
+     "goz": [
+      5.0,
+      14.6,
+      38
+     ],
+     "bak": [
+      0,
+      -0.5,
+      25
+     ],
+     "goz_son": [
+      4.4,
+      12.6,
+      36.4
+     ],
+     "bak_son": [
+      0,
+      -0.5,
+      22.4
+     ],
+     "fov": 0.97,
+     "fov_son": 0.91
+    },
+    {
      "tip": "omuz",
      "kim": "b10",
      "hedef": [
       0,
       4
      ],
-     "uzak": 10.5,
-     "yuk": 5.0,
-     "by": -1.7,
+     "uzak": 11.2,
+     "yuk": 5.8,
+     "by": -2.1,
      "yan": 1,
      "ileri": 7,
-     "fov": 0.98
+     "fov": 0.98,
+     "t": "son-3.17"
     }
    ],
    "kombo": [
@@ -362,7 +390,7 @@
    ],
    "damga": [
     {
-     "t": "son-0.50",
+     "t": "son-0.49",
      "bit": "son",
      "yazi": "GOL",
      "renk": "yesil",
@@ -372,9 +400,9 @@
    "duygu": "net"
   },
   {
-   "metin": "Bu sırada sol analogu nereye tutarsanız topla o tarafa çıkıyorsunuz.",
-   "yazi": "Bu sırada sol analogu nereye tutarsanız topla o tarafa çıkıyorsunuz.",
-   "sonra": 0.9,
+   "metin": "Sol analogla boş tarafa çık. Sen olsan sağa mı giderdin, sola mı?",
+   "yazi": "Sol analogla boş tarafa çık. Sen olsan sağa mı giderdin, sola mı?",
+   "sonra": 0.22,
    "oyuncular": {},
    "top": [],
    "kombo": [
@@ -397,31 +425,54 @@
    "tekrar": [
     {
      "t": 0,
-     "bit": "son",
+     "bit": "%43",
      "kaynak": [
       -2.72,
-      -1.76
+      -2.32
+     ],
+     "kamera": {
+      "tip": "detay"
+     }
+    },
+    {
+     "t": "%43",
+     "bit": "son",
+     "kaynak": [
+      -2.32,
+      -1.66
      ],
      "kamera": {
       "tip": "serbest",
       "goz": [
-       4.9,
-       2.2,
-       14.2
+       -2.3,
+       7.9,
+       25.6
       ],
       "bak": [
-       0.75,
-       1.75,
-       20.6
+       0.4,
+       0.74,
+       20.2
       ],
-      "fov": 0.92,
-      "odak": 8.2,
-      "bulanik": 0.03
-     }
+      "fov": 1.04,
+      "odak": 9,
+      "bulanik": 0.03,
+      "goz_son": [
+       -1.7,
+       8.3,
+       25.1
+      ],
+      "bak_son": [
+       1.35,
+       0.7,
+       19.4
+      ]
+     },
+     "devam": true
     }
    ],
-   "duygu": "net"
+   "duygu": "heyecan"
   }
  ],
- "kadro_yok": true
+ "kadro_yok": true,
+ "bitiris_kamera": true
 }

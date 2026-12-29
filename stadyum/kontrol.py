@@ -1,12 +1,24 @@
 """Kalite kapisi: video cizilmeden ve yuklenmeden once yazi, tus, gol, skor, ekran cakismasi, goruntu ve ses denetimi."""
-import json,os,re,subprocess,sys
+import json,os,re,subprocess,sys,unicodedata
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 # PlayStation varsayilan ayarlari (birden cok FC 27 rehberinden dogrulandi)
 TUS=[(r'top çek',{'SAĞ ANALOG'}),(r'\bmakas',{'SAĞ ANALOG'}),(r'sahte şut',{'DAİRE','ÇARPI'}),(r'\bplase',{'R1','DAİRE'}),(r'aşırtma',{'L1','DAİRE'}),(r'panenka',{'L1','DAİRE'}),(r'(?<!yerden )sert şut',{'L1','R1','DAİRE'}),(r'\bdepar',{'R2'}),(r'\bara pas',{'ÜÇGEN'})]
-YASAK=r'futbin|lorem|undefined|\bnan\b|\{|\}|\*\*|sızıntı|leak'
+YASAK=r'lorem|undefined|\bnan\b|\{|\}|\*\*|sızıntı|leak'
+def kaynak_adi(veri):
+    """Başlık, etiket, ses ve her derinlikteki ekran yazıları. Yerel dosya yolları hariç."""
+    if isinstance(veri, dict):
+        return any(kaynak_adi(x) for k,x in veri.items() if k != '_kartlar')
+    if isinstance(veri, (list, tuple)):
+        return any(kaynak_adi(x) for x in veri)
+    if not isinstance(veri, str):
+        return False
+    s = unicodedata.normalize("NFKD", veri.casefold()).replace("ı", "i")
+    return bool(re.search(r'fut(?:bin|gg)', re.sub(r'[\W_]+', '', s)))
+
 def metin(v):
     """yazi, tus, skor ve gol mantigi"""
     h=[]; B=v['bolumler']; tr=v.get('dil','tr')=='tr'; b=str(v.get('baslik',''))
+    if kaynak_adi(v): h.append('yasak ifade: kaynak site adini tum gorunen alanlardan kaldir')
     if not 12<=len(b)<=88: h.append(f'baslik uzunlugu {len(b)} harf, 15-85 olmali')
     for ad,x in [('baslik',b),('aciklama',str(v.get('aciklama','')))]+[(f'bolum {i}',str(q.get(a,''))) for i,q in enumerate(B) for a in ('metin','yazi')]:
         if re.search(YASAK,x,re.I): h.append(f'{ad}: yasak ifade var: {re.search(YASAK,x,re.I).group(0)}')
@@ -61,7 +73,7 @@ def ekran(f,adim=.25):
                         if a[0]=='a': 
                             if min(a[4],b[4])-max(a[2],b[2])>10 and a[1]!=b[1]: h.setdefault('altyazi kelimeleri ust uste',t)
                         continue
-                    if a[1]==b[1]: continue
+                    if a[1]==b[1] and a[0] not in ('k','km','q','d','fk','sb'): continue
                     w,y=min(a[4],b[4])-max(a[2],b[2]),min(a[5],b[5])-max(a[3],b[3])
                     if w>8 and y>8 and w*y>.05*min((a[4]-a[2])*(a[5]-a[3]),(b[4]-b[2])*(b[5]-b[3])): h.setdefault(f'{AD[a[0]]} ile {AD[b[0]]} ust uste',t)
     finally: O.bas,O.spr,O.ciz=b0,s0,c0; [setattr(f,k,v) for k,v in ()]
@@ -97,6 +109,6 @@ def goz(mp4,v):
     d=tempfile.mkdtemp(); n=8; dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp4],capture_output=True,text=True).stdout); p=[]
     for i in range(n):
         y=f'{d}/{i}.jpg'; subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{dur*(i+.5)/n:.2f}','-i',mp4,'-frames:v','1','-vf','scale=540:-2','-q:v','4',y],check=True); p.append({"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(open(y,'rb').read()).decode()}})
-    p.insert(0,{"text":"Bunlar bir FC 27 YouTube Shorts videosunun sirayla 8 karesi. Yayin oncesi son denetcisin. Seslendirme: "+' / '.join(b['yazi'] for b in v['bolumler'])+"\nYalniz ACIKCA GORULEN ve videoyu yayinlanamaz yapan hatalari yaz: yanlis yazilmis Turkce kelime, ekrandan tasan ya da ust uste binen yazi, soylenenle ekrandaki tusun farkli olmasi, bozuk/parcalanmis oyuncu. Emin degilsen yazma; kelimelerin sirayla belirmesi, radar, bulanik arka plan, serit gecis hata DEGIL. JSON: {\"ciddi\":[\"...\"]}"})
+    p.insert(0,{"text":"Bunlar bir FC 27 YouTube Shorts videosunun sirayla 8 karesi. Yayin oncesi son denetcisin. Seslendirme: "+' / '.join(b['yazi'] for b in v['bolumler'])+"\nYalniz ACIKCA GORULEN ve videoyu yayinlanamaz yapan hatalari yaz: yanlis yazilmis Turkce kelime, ekrandan tasan ya da ust uste binen yazi, gorunen FUT.GG veya FUTBIN ibaresi, soylenenle ekrandaki tusun farkli olmasi, bozuk/parcalanmis oyuncu. Emin degilsen yazma; kelimelerin sirayla belirmesi, radar, bulanik arka plan, serit gecis hata DEGIL. JSON: {\"ciddi\":[\"...\"]}"})
     try: r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}},150); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return [str(x)[:160] for x in (y.get('ciddi') if isinstance(y,dict) else y) or []]
     except Exception as e: print('goz denetimi atlandi:',str(e)[:120]); return None

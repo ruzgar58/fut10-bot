@@ -200,6 +200,7 @@ ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu
 ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
 fikir -> baska kanallarda su an yukselen konular
 ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
+örnek -> Karar Anı videosunu sadece Telegram'a gönderir. YouTube'a yüklemez.
 tanitim -> futjeton.net tanitim videosu (sitenin gercek sayfalariyla) taslak olarak gelir
 
 Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions > fut10 > Run workflow."""
@@ -208,7 +209,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek", "fikir"}
+                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek", "fikir", "ornek"}
 
 
 def durum_ozeti(d):
@@ -340,6 +341,8 @@ def stadyum_baslat(islem, konu):
         print("stadyum:", r.status_code, r.text[:300])
     elif islem == "dublaj":
         print("dublaj isi basladi")
+    elif islem == "ornek":
+        print("Özel önizleme üretimi başlatıldı.")
     elif islem == "fikir":
         mesaj("Yukselen konulara bakiyorum, liste birkac dakikaya gelir.")
     elif islem == "hazir":
@@ -476,6 +479,8 @@ def komutlari_isle(d):
                 stadyum_baslat("yukle", "ek_onay")
             else:
                 ek_sil((alt.split() or [""])[-1])
+        elif kelime == "ornek":
+            stadyum_baslat("ornek", "karar-ikiye-bir")
         elif kelime == "fikir":
             stadyum_baslat("fikir", "")
         elif kelime == "ozel":
@@ -4034,8 +4039,9 @@ def video_yap(veri, ses_adi, yol, sahte=False):
     p.stdin.close()
     if p.wait() != 0:
         raise RuntimeError("ffmpeg video birlestirme hatasi")
-    if not sahte and not veri.get("_reklam") and tr_simdi().weekday() in (1, 4, 6):  # reklam haftada 3 gun: sali, cuma, pazar
+    if not sahte and not veri.get("_reklam") and tr_simdi().weekday() == 6:  # haftada bir, yalnız pazar
         toplam += reklam_ekle(yol, ses_adi)
+        veri['_tanitim'] = True
     return toplam
 
 
@@ -4127,7 +4133,9 @@ def yt_yukle(yol, veri, gizlilik):
     if "#shorts" not in baslik.lower():
         baslik = (baslik[:90] + " #shorts")[:100]
     etiketler = [str(t)[:30] for t in (veri.get("etiketler") or [])][:15] + ["fut10", "fc27", "ultimate team"]
-    aciklama = (str(veri.get("aciklama", "")) + "\n\n🛒 FC 27 coin: https://futjeton.net"
+    tanitim = bool(veri.get("_tanitim"))
+    ek = "\n\n🛒 FC 27 coin: https://futjeton.net" if tanitim else ""
+    aciklama = (str(veri.get("aciklama", "")) + ek +
                 "\n\n#fc27 #ultimateteam #eafc #fut10 #shorts"
                 "\n\nBu kanal EA veya lisans verenleri tarafindan onaylanmamistir ve onlarla bagli degildir."
                 + ("\nMaç görüntüleri: Pexels (https://www.pexels.com)" if veri.get("_pexels") else ""))
@@ -4144,7 +4152,7 @@ def yt_yukle(yol, veri, gizlilik):
     if diller:  # baslik ve aciklama izleyicinin dilinde gorunur
         meta["localizations"] = {k: {"title": str(x["title"]).replace("<", "").replace(">", "")[:95],
                                      "description": str(x.get("description", "")).replace("<", "").replace(">", "")[:4000]
-                                     + "\n\nhttps://futjeton.net\n#fc27 #eafc #shorts"} for k, x in diller.items()}
+                                     + ("\n\nhttps://futjeton.net" if tanitim else "") + "\n#fc27 #eafc #shorts"} for k, x in diller.items()}
     boyut = os.path.getsize(yol)
     r = requests.post("https://www.googleapis.com/upload/youtube/v3/videos",
                       params={"uploadType": "resumable", "part": "snippet,status" + (",localizations" if diller else "")},

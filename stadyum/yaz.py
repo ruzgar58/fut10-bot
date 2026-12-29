@@ -1,14 +1,16 @@
 """Konudan senaryo yazar ve denetler. Hata varsa modele geri gonderir."""
 import json,os,re,sys
+from pathlib import Path
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
+import kontrol
 TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. gercek insan oyuncularla mac yayini gibi gorunen 3B sahada gecen OGRETICI bir bolum yazacaksin.
 Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: Turk FC YouTuberlarinin konusmasi gibi: izleyiciye "siz" diye, TAM ve AKICI cumlelerle, hizli ve bilgi vererek anlat. Sirasi: hareketin/konunun adi ya da ne ise yaradigi, nasil yapildigi, nerede kullanilacagi. SLOGAN, kopuk iki uc kelimelik cumle, yapmacik unlem ("Oh be", "Vay be", "hazir misin", "iste bu"), alay ve ukalalik YASAK; unlem isareti kullanma. Ornek: "Yapmaniz gereken sadece sag analogu gitmek istediginiz yana basili tutmak.", "Vurmasi biraz uzun suruyor, o yuzden onunuz bosken kullanmaniz lazim."; bilgi ve tus YINE dogru ve acik soylensin. Cocukca espri, "kanka", hakaret, kufur yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
 2. Yapi: {yapi} 3-4 bolum, TOPLAM 28-44 KELIME (video 12-18 saniye surecek; her bolum tek akici cumle). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma; FC 27: L1 dokun arkadasini kosuya gonder; L1+R1 kivrimli kosu; L1+R1+Çarpı pas ver ve kos; L2+R2 savunmada hizli kayma; kornerde nisandan sonra R1 basili kalabaliktan siyrilma; L1+R1+Daire sert sut. KONU NOTUNDA dogrulanmis yazan tuslar da kullanilabilir. Emin olmadigin tusu yazma.
-4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN adini kullanma. EA kurali, ban, risk yazma.
+4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN ve FUT.GG dahil kaynak adlarini baslik, aciklama, etiketler, ses ve ekrandaki hicbir alana yazma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
 6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 12 kelimelik tam cumleyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
    BASLIK (tek teknigi acikca soyle, or. "FC 27 Kornerden Direkt Gol Nasıl Atılır"): 28-50 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
@@ -17,20 +19,66 @@ KURALLAR
 7. Seslendirmede "FC 27" yerine "FC yirmi yedi" yaz; sayilari yaziyla yaz.
 SENARYO DILI
 {rehber}
+YERLESIM: Damga, tus, soru, secim VE kart her zaman liste. Ayni ogeyi iki kez ekleme.
+Soru yalniz ilk bolumde y=440, bit="son-0.3". O bolumde damga gerekirse y=840.
+Damga hep BUYUK, varsayilan y=720, bit="son". Golde t = sut zamani + topun ucus suresi.
+Iki damga gerekiyorsa ilkini ikinciden once bitir. Bir anda tek tus paneli olsun.
+Son bolumde secim varsa tus paneli olmasin. Son iki saniyeyi abone etiketi icin ustte bos birak.
+Kart gorunurken soru, damga veya kombo koyma. Ozellikle "GOL" ve "GOL YEDİN" yazimini koru.
+
 ORNEK BOLUM (bicimi ornek al, konuyu ve kareografiyi KOPYALAMA):
 {ornek}
 {kartlar}KONU VE NOT
 {konu}
 Sadece JSON dondur: ayni alanlarla {{"id","baslik"(en fazla 60 harf),"aciklama","etiketler","ust":[en fazla 9 harf, en fazla 16 harf],"pano"(en fazla 14 harf, BUYUK),"skor","adlar","cipler","vurgu","bolumler"}}."""
 TUS={'L1','L2','R1','R2','ÜÇGEN','DAİRE','ÇARPI','KARE','SOL ANALOG','SAĞ ANALOG','YÖN'}
+_TUS_ADI = {F._sade(t):t for t in TUS}
+
+
+def _duzenle(v):
+    """Sadece üretilen senaryo için biçim onarımı. Tuş ve hareket uydurulmaz."""
+    for b in v.get("bolumler", []):
+        for alan in ("damga", "soru", "secim", "kombo", "kart", "tus"):
+            if alan not in b:
+                continue
+            katmanlar = b[alan]
+            if isinstance(katmanlar, dict):
+                katmanlar = [katmanlar]
+            temiz = []
+            for q in katmanlar:
+                if alan in ("tus", "kombo") and isinstance(q.get("tuslar"), list):
+                    q["tuslar"] = [_TUS_ADI.get(F._sade(t), t) if re.fullmatch(r"[\w ]+", t) else t
+                                   for t in q["tuslar"]]
+                if alan == "damga":
+                    q["yazi"] = F.tr_upper(q["yazi"].strip())
+                    if "renk" in q:
+                        q["renk"] = F._sade(q["renk"])
+                if q not in temiz:
+                    temiz.append(q)
+            b[alan] = temiz
+
+
+def _damga_duzelt(v, hatalar):
+    """Yalnız yerleşim hatasında tekrar dene. Vuruş, gol ve skor zamanını değiştirme."""
+    if not hatalar or not all("damga" in h and ("ust uste" in h or "tasiyor" in h) for h in hatalar):
+        return False
+    degisti = False
+    for b in v.get("bolumler", []):
+        y = 840 if b.get("soru") else 720
+        for q in b.get("damga", []):
+            if q.get("y") != y:
+                q["y"] = y
+                degisti = True
+    return degisti
+
+
 def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
     h=[]; B=v.get('bolumler') or []
     if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
     kel=sum(len(str(b.get('metin','')).split()) for b in B)
     if not (15<=kel<=45 if komik else 24<=kel<=50): h.append(f"toplam {kel} kelime, {'20-38' if komik else '28-44'} olmali")
     if B and len(str(B[0].get('metin','')).split())>14: h.append('ilk cumle en fazla 12 kelime olmali')
-    t=json.dumps(v,ensure_ascii=False)
-    if re.search('futbin',t,re.I): h.append('FUTBIN gecmesin')
+    if kontrol.kaynak_adi(v): h.append('yasak ifade: FUTBIN ve FUT.GG hicbir alanda gecmesin')
     if not komik and not tussuz and not any(b.get('tus') for b in B): h.append('hic tus paneli yok')
     ad={'L2':r'\bL2','R2':r'\bR2','R1':r'\bR1','L1':r'\bL1','ÜÇGEN':r'üçgen','DAİRE':r'daire','ÇARPI':r'çarpı','KARE':r'\bkare','SAĞ ANALOG':r'sağ analog'}
     for i,b in enumerate(B):
@@ -54,7 +102,7 @@ def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
         if not any(q.get('ad')==a for _,q in K): h.append(f"{a} kartini en az bir bolumde goster (kart alani)")
     if kartlar: v['_kartlar']=kartlar
     if h: return h
-    json.dump(v,open(yol,'w'),ensure_ascii=False,indent=1)
+    Path(yol).write_text(json.dumps(v,ensure_ascii=False,indent=1), encoding="utf-8")
     try:
         from oynat import Film,np; f=Film(yol,sesdizin='/yok'); n=0
         for t in np.arange(.1,f.TOP-.1,.4):
@@ -77,7 +125,7 @@ def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
                 if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
     except Exception as e: h.append(f'{type(e).__name__}: {e}')
     if not h:
-        import kontrol; h+=kontrol.senaryo(yol,f)
+        h+=kontrol.senaryo(yol,f)
     return list(dict.fromkeys(h))[:14]
 YAPI={'oyun':'1) sorun, sahnede yasanirken (soru kutusu "ust": "{ad}"), 2-3) dogru teknik, tusuyla, 4) ayni teknik gol ya da top kazandirirken, istersen 5) 4-5 kelimelik soru.',
 'uclu':'1) pozisyonu tanit (soru kutusu "ust": "{ad}"), 2) KOTU tercih sahnede oynanir ve basarisiz olur (damga "KÖTÜ" kirmizi), 3) AYNI pozisyon bastan, idare eder tercih (damga "İDARE EDER"), 4) AYNI pozisyon bastan, en iyi tercih ve gol (damga "EN İYİSİ" yesil), her birinde tusu goster, son bolumde 3-4 kelimelik soru. 2-3-4. bolumlerde kes:true ve ayni baslangic yerleri.',
@@ -85,14 +133,20 @@ YAPI={'oyun':'1) sorun, sahnede yasanirken (soru kutusu "ust": "{ad}"), 2-3) dog
 'meydan':'MEYDAN OKUMA, 5-6 bolum, TOPLAM 25-45 KELIME, tus ve ogretme YOK. Her bolum yeni ve bir oncekinden zor bir deneme: kes:true, damga "SEVİYE n" sonra "GOL" (ya da "KAÇTI"), her bolumde kamera ve sut yeri FARKLI. "skor" icine "say":true koy. Son bolum: tekrar ve izleyiciye tam cumleyle soru.',
 'kart':'1) merak uyandiran giris (soru kutusu "ust": "{ad}", kart YOK), 2) karti adini soyleyerek goster, tek cumlede neden iyi, 3) sahada o ozelligin tusuyla kullanimi (varsa ikinci kart ayni sekilde), 4) kime uygun degil ya da kisa soru.'}
 def yaz(konu,gecmis,yol,kartlar=None,oyuncular=None,etiket='FORUM SORUSU',tur=''):
-    ornek=open(os.path.join(KOK,'bolumler','bos-kale.json' if tur=='komik' else 'seviye-gol.json' if tur=='meydan' else 'stoper-izliyor.json')).read(); ornek=json.dumps(json.loads(ornek),ensure_ascii=False)
+    ad = 'bos-kale.json' if tur=='komik' else 'seviye-gol.json' if tur=='meydan' else 'stoper-izliyor.json'
+    ornek=json.dumps(json.loads((Path(KOK)/'bolumler'/ad).read_text(encoding='utf-8')), ensure_ascii=False)
     kt='' if not kartlar else 'KARTLAR (ekranda gercek kart gorseli cikar; yalniz bunlar): '+'; '.join(f"{o['ad']} | {o.get('kart','')} | {o.get('reyting','')} | {o.get('mevki','')}" for o in oyuncular if o['ad'] in kartlar)+'\nBolume su alani ekle: "kart":[{"t":"@Oyuncuadi","bit":"son","ad":"listedeki ad aynen","yer":"orta"}] (iki kart yan yanaysa sol/sag). Kart ekrandayken cizim koyma; cumlede oyuncunun adini soyle.\n'
-    p=TALIMAT.format(yapi=YAPI['kart' if kartlar else tur if tur in YAPI else 'oyun'].replace('{ad}',etiket),kartlar=kt,gecmis='; '.join(gecmis[-25:]) or '-',rehber=open(os.path.join(KOK,'REHBER.md')).read(),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
+    p=TALIMAT.format(yapi=YAPI['kart' if kartlar else tur if tur in YAPI else 'oyun'].replace('{ad}',etiket),kartlar=kt,gecmis='; '.join(gecmis[-25:]) or '-',rehber=(Path(KOK)/'REHBER.md').read_text(encoding='utf-8'),ornek=ornek,konu=konu); ic=[{"role":"user","parts":[{"text":p}]}]; h=[]
     for d in range(4):
         r=F.gemini_istek(F.model_sec('metin'),{"contents":ic,"generationConfig":{"responseMimeType":"application/json","temperature":.7 if d==0 else .3}})
         y="".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])
         try:
-            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'; h=denetle(v,yol,kartlar,tur in ('komik','meydan'),tur=='oyunici')
+            v=json.loads(re.search(r"\{.*\}",y,re.S).group(0)); v['id']=re.sub(r'[^a-z0-9-]','',F._sade(str(v.get('id') or 'bolum')).replace(' ','-'))[:40] or 'bolum'
+            _duzenle(v)
+            args = (v, yol, kartlar, tur in ('komik','meydan'), tur=='oyunici')
+            h = denetle(*args)
+            if _damga_duzelt(v, h):
+                h = denetle(*args)
         except Exception as e: v=None; h=[f'JSON okunamadi: {e}']
         print('senaryo denemesi',d+1,'hata:',h,flush=True)
         if not h: return v

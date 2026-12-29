@@ -87,7 +87,7 @@ def board():
     im=Image.new('RGB',(6144,256),(3,10,14)); d=ImageDraw.Draw(im)
     G=(57,255,136); O=(255,170,40)
     x=0
-    for t,bg,fg,w in (('FUT10',(6,20,16),G,900),('futjeton.net',(255,150,30),(16,12,8),1400),(PANO,(6,14,24),(245,248,255),1344),('FC 27 COINS',(10,96,52),(250,252,255),1300),('futjeton.net',(12,14,18),(255,170,40),1200)):
+    for t,bg,fg,w in (('FUT10',(6,20,16),G,900),('19.00  •  FUT10',(21,36,55),(218,241,255),1400),(PANO,(6,14,24),(245,248,255),1344),('FC 27',(10,96,52),(250,252,255),1300),('FUT10',(12,14,18),G,1200)):
         d.rectangle([x,0,x+w,256],fill=bg); d.text((x+w/2,128),t,font=anton(190) if anton(190).getlength(t)<w-60 else anton(int(190*(w-60)/anton(190).getlength(t))),fill=fg,anchor='mm'); x+=w
     return np.ascontiguousarray(np.array(im))
 BO=board()
@@ -98,7 +98,7 @@ if os.environ.get('SEYIRCI')!='0':
     _s=np.ascontiguousarray(cv2.imread(_y,-1)[...,[2,1,0,3]]); L.set_doku(63,_s.shape[1],_s.shape[0],_s.ctypes.data,None,0,0)
 def pankart():
     """taraftarin elinde tuttugu pankartlar: 2x4 atlas"""
-    im=Image.new('RGB',(2048,1024)); d=ImageDraw.Draw(im); P={'tr':('HAYDİ FUT10!','futjeton.net','GOOOL!','FC 27 COINS','10 NUMARA','ABONE OL','HER GÜN 19:00','ŞAMPİYON BİZİZ'),'en':('COME ON FUT10!','futjeton.net','GOOOAL!','FC 27 COINS','NUMBER 10','SUBSCRIBE','EVERY DAY','CHAMPIONS'),'ar':('FUT10','futjeton.net','GOOOAL!','FC 27 COINS','FUT10','futjeton.net','FC 27 COINS','FUT10')}[DIL]
+    im=Image.new('RGB',(2048,1024)); d=ImageDraw.Draw(im); P={'tr':('HAYDİ FUT10!','FUT10','GOOOL!','FC 27','10 NUMARA','ABONE OL','HER GÜN 19:00','ŞAMPİYON BİZİZ'),'en':('COME ON FUT10!','FUT10','GOOOAL!','FC 27','NUMBER 10','SUBSCRIBE','EVERY DAY','CHAMPIONS'),'ar':('FUT10','FUT10','GOOOAL!','FC 27','FUT10','FUT10','FC 27','FUT10')}[DIL]
     R=((244,246,248),(18,48,92)),((255,160,34),(18,14,8)),((196,18,32),(255,255,255)),((12,104,56),(255,255,255)),((18,48,92),(255,255,255)),((255,255,255),(200,16,30)),((20,22,28),(57,255,136)),((240,200,40),(24,20,10))
     for i,(t,(z,y)) in enumerate(zip(P,R)):
         x0,y0=(i&1)*1024,(i>>1)*256; d.rectangle([x0,y0,x0+1023,y0+255],fill=z); d.rectangle([x0+10,y0+10,x0+1013,y0+245],outline=y,width=7); s=190; f=ImageFont.truetype(FD+'Anton-Regular.ttf',s)
@@ -125,7 +125,7 @@ def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,u
     """poz: ad (faz: dongu ya da ilerleme) ya da mesh numarasi. an,t: ayni oyuncunun kareler arasi yumusak gecisi icin anahtar ve saniye"""
     i=Inst()
     if isinstance(poz,str):
-        kit=kit if kit in IN.KISI else ('bgk' if kit[0]=='b' else 'gk') if kit[1:] in('1','gk') else kit[0]+'8'; m=kisi(kit); M_=IN.hazir(poz,faz,hiz,bas,an,t); k=100+_sr[0]%120; _sr[0]+=1; nv=len(m['V'])
+        kit=kit if kit in IN.KISI else ('bgk' if kit[0]=='b' else 'gk') if kit[1:] in('1','gk') else kit[0]+'8'; m=kisi(kit); M_=IN.hazir(poz,faz,hiz,bas,an,t,don=roll); k=100+_sr[0]%120; _sr[0]+=1; nv=len(m['V'])
         if YUVA.get(k,(None,))[0]!=kit:
             v,n=np.empty((nv,3),'f4'),np.empty((nv,3),'f4'); YUVA[k]=(kit,v,n); L.set_mesh(k,nv,len(m['T']),v.ctypes.data,n.ctypes.data,m['A'].ctypes.data,m['A'].ctypes.data,m['T'].ctypes.data); L.set_uv(k,m['UV'].ctypes.data,.8)
         _,v,n=YUVA[k]; L.derile(nv,m['V'].ctypes.data,m['N'].ctypes.data,m['I'].ctypes.data,m['W'].ctypes.data,M_.ctypes.data,v.ctypes.data,n.ctypes.data); i.mesh=k; i.doku=m['d']; i.kes=m['kes']; i.num=-1; i.pal[:]=KIT[kit][0]; sc=sc*m['s']

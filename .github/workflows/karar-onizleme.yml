@@ -1,0 +1,18 @@
+name: Fut10 Karar Anı önizlemesi
+on:
+  push:
+    branches: [main]
+    paths:
+      - stadyum/bolumler/karar-ikiye-bir.json
+permissions:
+  actions: write
+jobs:
+  onizle:
+    if: "contains(github.event.head_commit.message, '[fut10-preview]') && github.run_attempt == 1"
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Yalnızca Telegram için sesli önizleme iste
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run stadyum.yml --repo "$GITHUB_REPOSITORY" --ref main -f islem=ornek -f konu=karar-ikiye-bir

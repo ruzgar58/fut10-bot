@@ -1,0 +1,694 @@
+{
+ "id": "karar-ikiye-bir",
+ "baslik": "FC 27 | İkiye bir kontrada pası ne zaman verirsin?",
+ "aciklama": "Stoper iki oyuncunun arasında kalınca topu hemen çıkarma. Sana doğru ilk adımı attığı anda pas yolunu kontrol et. Bu pozisyonda sen şutu mu seçerdin, pası mı?",
+ "etiketler": [
+  "fc 27 kontra atak",
+  "fc 27 hücum",
+  "ikiye bir",
+  "fc 27 pas",
+  "ultimate team",
+  "fc 27 türkçe"
+ ],
+ "ust": [
+  "KARAR ANI",
+  "İKİYE BİR"
+ ],
+ "pano": "KARAR ANI",
+ "cipler": [],
+ "skor": {
+  "dakika": 90,
+  "saniye": 0,
+  "skor": "1 - 1",
+  "gol": "2 - 1"
+ },
+ "skor_kal": true,
+ "adlar": {},
+ "vurgu": [],
+ "rakip_savunur": true,
+ "kadro_yok": true,
+ "bitiris_kamera": true,
+ "yayin": "karar",
+ "bolumler": [
+  {
+   "metin": "Son atak. Şut mu, pas mı?",
+   "yazi": "Son atak. Şut mu, pas mı?",
+   "duygu": "merak",
+   "sonra": 0.15,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      -4.8,
+      35
+     ],
+     [
+      "%50",
+      -3.6,
+      27.3
+     ],
+     [
+      "son",
+      -3.4,
+      25.3
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      6.9,
+      36.6
+     ],
+     [
+      "%50",
+      6.6,
+      28
+     ],
+     [
+      "son",
+      6.5,
+      25.9
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      1.5,
+      22.5
+     ],
+     [
+      "%50",
+      0.9,
+      20.8
+     ],
+     [
+      "son",
+      0.7,
+      20.2
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0,
+      1.6
+     ],
+     [
+      "son",
+      -0.25,
+      2.2
+     ]
+    ],
+    "k6": [
+     [
+      0,
+      -14,
+      40
+     ],
+     [
+      "son",
+      -9,
+      32
+     ]
+    ],
+    "k8": [
+     [
+      0,
+      4,
+      41
+     ],
+     [
+      "son",
+      1,
+      35
+     ]
+    ],
+    "b8": [
+     [
+      0,
+      0,
+      43
+     ],
+     [
+      "son",
+      -1,
+      36.6
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "serbest",
+     "goz": [
+      -10,
+      4,
+      41.4
+     ],
+     "bak": [
+      -4.15,
+      1.4,
+      34.2
+     ],
+     "goz_son": [
+      -9.5,
+      4.4,
+      34.4
+     ],
+     "bak_son": [
+      -2.95,
+      1.4,
+      26.6
+     ],
+     "fov": 0.91,
+     "fov_son": 0.86,
+     "bulanik": 0.022
+    },
+    {
+     "t": "%49",
+     "tip": "serbest",
+     "goz": [
+      1,
+      25,
+      45
+     ],
+     "bak": [
+      1,
+      0,
+      24
+     ],
+     "goz_son": [
+      1,
+      23,
+      43
+     ],
+     "bak_son": [
+      1,
+      0,
+      23
+     ],
+     "fov": 1.01,
+     "fov_son": 1.01,
+     "bulanik": 0.022
+    }
+   ],
+   "kes": true,
+   "bak": {
+    "k4": [
+     [
+      0,
+      "b10"
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      "top"
+     ]
+    ]
+   }
+  },
+  {
+   "metin": "Hemen pas verme. Stoperi üzerine çek.",
+   "yazi": "Hemen pas verme. Stoperi üzerine çek.",
+   "duygu": "gergin",
+   "sonra": 0.25,
+   "oyuncular": {
+    "b10": [
+     [
+      "%35",
+      -3.25,
+      24.4
+     ],
+     [
+      "%74",
+      -3.06,
+      21.8
+     ],
+     [
+      "son",
+      -2.55,
+      18.2
+     ]
+    ],
+    "b7": [
+     [
+      "%35",
+      6.3,
+      24.45
+     ],
+     [
+      "%74",
+      6.7,
+      21.4
+     ],
+     [
+      "son",
+      6,
+      17.45
+     ]
+    ],
+    "k4": [
+     [
+      "%35",
+      0.5,
+      19.5
+     ],
+     [
+      "%74",
+      -0.42,
+      17.5
+     ],
+     [
+      "son",
+      -2.45,
+      15.2
+     ]
+    ],
+    "gk": [
+     [
+      "son",
+      -1.2,
+      4.3
+     ]
+    ],
+    "k6": [
+     [
+      "son",
+      -7.1,
+      23.8
+     ]
+    ],
+    "k8": [
+     [
+      "son",
+      3.5,
+      26.1
+     ]
+    ],
+    "b8": [
+     [
+      "son",
+      -1.2,
+      25.6
+     ]
+    ]
+   },
+   "top": [],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "serbest",
+     "goz": [
+      1,
+      23,
+      43
+     ],
+     "bak": [
+      1,
+      0,
+      23
+     ],
+     "goz_son": [
+      1,
+      18,
+      36
+     ],
+     "bak_son": [
+      1,
+      0,
+      18
+     ],
+     "fov": 1.01,
+     "fov_son": 0.99,
+     "bulanik": 0.022
+    }
+   ]
+  },
+  {
+   "metin": "Şimdi pası bırak. Tek vuruş!",
+   "yazi": "Şimdi pası bırak. Tek vuruş!",
+   "duygu": "heyecan",
+   "sonra": 1.15,
+   "oyuncular": {
+    "b10": [
+     [
+      0.5,
+      -2,
+      16.3
+     ],
+     [
+      1.6,
+      -1.8,
+      12.5
+     ],
+     [
+      "son",
+      -2,
+      10
+     ]
+    ],
+    "b7": [
+     [
+      0.68,
+      5.5,
+      13.8
+     ],
+     [
+      1.2,
+      4.4,
+      11.55
+     ],
+     [
+      1.93,
+      3.5,
+      8.75
+     ],
+     [
+      "son",
+      5.3,
+      6.1
+     ]
+    ],
+    "k4": [
+     [
+      0.21,
+      -2.9,
+      15.4
+     ],
+     [
+      0.64,
+      -2.8,
+      15.2
+     ],
+     [
+      1.33,
+      0,
+      13.2
+     ],
+     [
+      "son",
+      2,
+      9.4
+     ]
+    ],
+    "gk": [
+     [
+      0.4,
+      -0.05,
+      4.4
+     ],
+     [
+      1.19,
+      1.68,
+      4.5
+     ],
+     [
+      1.45,
+      1.25,
+      4.2
+     ],
+     [
+      1.86,
+      -0.85,
+      3.8
+     ],
+     [
+      "son",
+      -1.38,
+      3.6
+     ]
+    ],
+    "k6": [
+     [
+      "son",
+      -5.9,
+      14
+     ]
+    ],
+    "k8": [
+     [
+      "son",
+      6.2,
+      16
+     ]
+    ],
+    "b8": [
+     [
+      "son",
+      -0.4,
+      16
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "hedef": "b7",
+     "sure": 0.68,
+     "yuk": 0.08,
+     "falso": 0.24
+    },
+    {
+     "t": 0.68,
+     "kim": "b7"
+    },
+    {
+     "t": 1.2,
+     "hedef": [
+      -4.15,
+      -2.1
+     ],
+     "sure": 0.54,
+     "son_yuk": 1.28,
+     "yuk": 0.38,
+     "falso": -0.32
+    }
+   ],
+   "kamera": [
+    {
+     "t": 0,
+     "tip": "serbest",
+     "goz": [
+      1,
+      18,
+      36
+     ],
+     "bak": [
+      1,
+      0,
+      18
+     ],
+     "goz_son": [
+      2.9,
+      15.25,
+      31
+     ],
+     "bak_son": [
+      2.5,
+      0,
+      14
+     ],
+     "fov": 0.99,
+     "fov_son": 0.95,
+     "bulanik": 0.022
+    },
+    {
+     "t": 0.69,
+     "tip": "serbest",
+     "goz": [
+      8.4,
+      4.9,
+      22
+     ],
+     "bak": [
+      3.6,
+      0.2,
+      11.6
+     ],
+     "goz_son": [
+      7.2,
+      4.6,
+      21.2
+     ],
+     "bak_son": [
+      0.25,
+      0.2,
+      6.4
+     ],
+     "fov": 0.93,
+     "fov_son": 0.93,
+     "bulanik": 0.022
+    },
+    {
+     "t": 2.2,
+     "tip": "serbest",
+     "goz": [
+      11.4,
+      3.35,
+      4.4
+     ],
+     "bak": [
+      4.15,
+      1.65,
+      8.55
+     ],
+     "goz_son": [
+      12,
+      3.7,
+      5.4
+     ],
+     "bak_son": [
+      5,
+      1.75,
+      6.6
+     ],
+     "fov": 1.03,
+     "fov_son": 1.03,
+     "bulanik": 0.022
+    }
+   ],
+   "bak": {
+    "k4": [
+     [
+      0.43,
+      "kos"
+     ]
+    ],
+    "b10": [
+     [
+      0,
+      "b7"
+     ],
+     [
+      0.5,
+      "kos"
+     ]
+    ],
+    "b7": [
+     [
+      0.86,
+      [
+       -4.1,
+       0
+      ]
+     ],
+     [
+      1.75,
+      "kos"
+     ]
+    ]
+   },
+   "poz": {
+    "k4": [
+     [
+      0.09,
+      "hamle"
+     ]
+    ],
+    "gk": [
+     [
+      1.3,
+      "ucus"
+     ]
+    ]
+   },
+   "damga": [
+    {
+     "t": 1.74,
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil"
+    }
+   ]
+  },
+  {
+   "metin": "Bak, stoper sana dönünce pas yolu açılıyor. Sen ne yapardın?",
+   "yazi": "Bak, stoper sana dönünce pas yolu açılıyor. Sen ne yapardın?",
+   "duygu": "net",
+   "sonra": 0.05,
+   "oyuncular": {},
+   "top": [],
+   "kamera": [],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "%60",
+     "kaynak": [
+      "b1:%46",
+      "b2:+0.70"
+     ],
+     "kamera": {
+      "t": 0,
+      "tip": "serbest",
+      "goz": [
+       1,
+       28.5,
+       22.5
+      ],
+      "bak": [
+       1,
+       0,
+       19.5
+      ],
+      "goz_son": [
+       1,
+       26.3,
+       21.5
+      ],
+      "bak_son": [
+       1,
+       0,
+       16.5
+      ],
+      "fov": 1.02,
+      "fov_son": 0.97,
+      "bulanik": 0.022
+     }
+    },
+    {
+     "t": "%60",
+     "bit": "son",
+     "kaynak": [
+      "b2:+0.70",
+      "b2:+1.90"
+     ],
+     "devam": true,
+     "kamera": {
+      "t": 0,
+      "tip": "takip",
+      "goz": [
+       16.8,
+       6.3,
+       21.4
+      ],
+      "bak": [
+       4.5,
+       1.2,
+       12
+      ],
+      "goz_son": [
+       8.5,
+       5.4,
+       15.2
+      ],
+      "bak_son": [
+       -2.5,
+       1,
+       1.3
+      ],
+      "fov": 0.8,
+      "fov_son": 0.95,
+      "bulanik": 0.022
+     }
+    }
+   ]
+  }
+ ]
+}

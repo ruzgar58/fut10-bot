@@ -8,7 +8,12 @@ def uret(yol,cikti,reklam=None,is_=None):
     subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from seskur import *;karistir(Film({yol!r}),{tmp+'/mix.wav'!r})"],env=ort,check=True)
     is_=is_ or os.cpu_count() or 2; ps=[]; t0=time.time()
     for k in range(is_): ps.append(subprocess.Popen(py('ciz',yol,str(N*k//is_),str(N*(k+1)//is_),f'{tmp}/p{k}.mp4'),env=ort))
-    if any(p.wait() for p in ps): raise RuntimeError('cizim hatasi')
+    # Önce bütün işçilerin bitmesini bekle. Bellek baskısı yüzünden kesilen
+    # parçaları tek tek ve yalnızca bir kez yeniden üret.
+    eksik = [p for p in ps if p.wait()]
+    for p in eksik:
+        print('Yeniden çizilen kare aralığı', p.args[-3:-1], flush=True)
+        subprocess.run(p.args,env=ort,check=True)
     print('cizim',round(time.time()-t0),'sn',N,'kare',flush=True); open(tmp+'/l.txt','w').write(''.join(f"file 'p{k}.mp4'\n" for k in range(is_)))
     ff=['ffmpeg','-y','-loglevel','error']; kod='-c:v libx264 -preset medium -crf 17 -maxrate 45M -bufsize 90M -pix_fmt yuv420p -r 30 -c:a aac -b:a 192k -ar 48000 -ac 2 -movflags +faststart'.split()
     a=ff+['-f','concat','-safe','0','-i',tmp+'/l.txt','-i',tmp+'/mix.wav']; ln='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'
