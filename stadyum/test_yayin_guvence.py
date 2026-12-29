@@ -2,11 +2,10 @@
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
-import io
+import json
 import math
 import os
 import subprocess
-import sys
 import tempfile
 import unittest
 from unittest.mock import patch, mock_open
@@ -19,6 +18,20 @@ import oynat
 
 
 class Guvence(unittest.TestCase):
+    def test_taktik_her_dizilisin_sorusu_ve_vurus_tusu(self):
+        from stadyum import taktik, sinyal
+        sorular=set()
+        for kod in taktik.T:
+            v=taktik.sahne(kod)
+            kayit=Path(__file__).parent/'bolumler'/(kod+'.json')
+            self.assertEqual(v,json.loads(kayit.read_text(encoding='utf-8')))
+            self.assertFalse(kontrol.metin(v))
+            self.assertTrue(sinyal.yayin_uygun(v))
+            son=v['bolumler'][-1]
+            self.assertEqual(son['top'][-1].get('ps'),'DAİRE')
+            self.assertNotIn(son['yazi'],sorular)
+            sorular.add(son['yazi'])
+
     def test_ters_govdeyi_yakala(self):
         f=oynat.Film(str(Path(__file__).parent/'bolumler'/'karar-ikiye-bir.json'),'/yok')
         h,n=kontrol.yon_kontrol(f)

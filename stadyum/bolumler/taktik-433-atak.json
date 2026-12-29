@@ -1,11 +1,10 @@
 {
  "id": "taktik-433-atak",
- "baslik": "FC 27 4-3-3 Atak Taktiği: Rol ve Hat Ayarları",
- "aciklama": "FC 27 Ultimate Team için 4-3-3 Atak taktiği: oyun kurma dengeli, savunma hattı 57. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda. Roller en çok kullanılan kadro ayarlarından (FUT.GG) alındı.",
+ "baslik": "FC 27 Ultimate Team | 4-3-3 Atak | Kanattan içeri kat edince boşluğa kim koşar?",
+ "aciklama": "FC 27 Ultimate Team için 4-3-3 Atak taktiği: oyun kurma dengeli, savunma hattı 57. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda.",
  "etiketler": [
   "fc 27 4-3-3 atak",
   "fc 27 taktik",
-  "fc 27 en iyi taktik",
   "fc 27 diziliş",
   "fc 27 roller",
   "weekend league taktik",
@@ -930,8 +929,8 @@
    ]
   },
   {
-   "metin": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
-   "yazi": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
+   "metin": "Burada kanattan içeri mi girersin, pas mı verirsin?",
+   "yazi": "Burada kanattan içeri mi girersin, pas mı verirsin?",
    "kes": true,
    "sonra": 1.0,
    "duygu": "gulerek",
@@ -1067,7 +1066,8 @@
      ],
      "sure": 0.6,
      "yuk": 0.9,
-     "son_yuk": 2.0
+     "son_yuk": 2.0,
+     "ps": "DAİRE"
     }
    ],
    "kamera": [

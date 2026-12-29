@@ -5,7 +5,7 @@ D4={'b2':(16.5,33,'SĞB'),'b4':(5.8,36,'STP'),'b5':(-5.8,36,'STP'),'b3':(-16.5,3
 # x saga pozitif; kale z=0
 T={
 'taktik-433-defansif':dict(ad='4-3-3 DEFANSİF',ok='dört üç üç defansif',kur='KONTRA',sav='EKSTREM',kaynak='emreriv9',yer={'b9':(0,9,'SNT'),'b11':(-16,12.5,'SLK'),'b7':(16,12.5,'SĞK'),'b10':(0,21,'MO'),'b8':(7.5,27,'MDO'),'b6':(-7.5,26.5,'MDO')},
-  gir='Div 2’de takılan bir oyuncu bu taktikle ilk kez Elite oldu.',ayar_c='Oyun kurma kontra, savunma ekstrem; rakibe kendi sahasında basıyorsunuz.',
+  gir='Önde basarken arkada boşluk mu bırakıyorsunuz? 4-3-3 Defansif’i deneyin.',ayar_c='Oyun kurma kontra, savunma ekstrem; rakibe kendi sahasında basıyorsunuz.',
   r=[dict(m='Forvet sahte dokuz, geri gelip stoperi çekiyor; iç forvetler boşluğa koşuyor.',yz='Forvet sahte 9, geri gelip stoperi çekiyor; iç forvetler boşluğa koşuyor.',k={'b9':(0,13.6),'b7':(7.5,8),'b11':(-7.5,8)},rol='SAHTE 9',od='Oyun Kur',kel='sahte',ro=['b9'],ro2=[dict(kel='iç',ro=['b7'],rol='İÇ FORVET',od='Gezici')]),
      dict(m='Ters kanat bekleri hücuma çıkarken iki tutucu arkanızı kapatıyor.',k={'b2':(11,22),'b3':(-11,22),'b8':(5,30.5),'b6':(-5,30.5)},rol='TERS KANAT BEKİ',od='Hücum Yap',kel='Ters',ro=['b2'],ro2=[dict(kel='tutucu',ro=['b6'],rol='TUTUCU',od='Savun')]),
      dict(m='Bu baskı takımı yorar, hızlı stoperiniz yoksa savunmayı dengeliye çekin.',k={'b4':(5,32),'b5':(-5,32)},rol='DEFANS OYUNCUSU',od='Savun',kel='hızlı',ro=['b4'])],bit='kanat'),
@@ -14,7 +14,7 @@ T={
   r=[dict(m='Kanatları iç forvet yapın, topu alınca içeri kesip şut açısı buluyorlar.',k={'b7':(8.5,11),'b11':(-8.5,11)},rol='İÇ FORVET',od='Dengeli',kel='iç',ro=['b7']),
      dict(m='On numarayı gölge santrfor yapın, forvetin açtığı boşluğa o koşuyor.',k={'b10':(1.2,9.5),'b9':(-5,7.5)},rol='GÖLGE SANTRFOR',od='Hücum Yap',kel='gölge',ro=['b10'])],bit='kanat'),
 'taktik-4312':dict(ad='4-3-1-2',ok='dört üç bir iki',kur='DENGELİ',hat=60,yer={'b9':(4.6,9,'SNT'),'b7':(-4.6,9,'SNT'),'b10':(0,16.5,'MOO'),'b8':(9.5,24,'MO'),'b11':(-9.5,24,'MO'),'b6':(0,28,'MO')},
-  gir='Şu an FC 27’de en çok kullanılan diziliş 4-3-1-2.',
+  gir='İki forvetin arasına üçüncü bir koşu istiyorsanız 4-3-1-2’yi deneyin.',
   r=[dict(m='Ortadaki orta sahayı tutucu yapın, savunmanın önünden ayrılmıyor.',k={'b6':(0,30.5)},rol='TUTUCU',od='Savun',kel='tutucu',ro=['b6']),
      dict(m='On numara gölge santrfor olsun, iki forvetin arasından ceza sahasına giriyor.',k={'b10':(0,8.6),'b9':(8,8),'b7':(-8,8)},rol='GÖLGE SANTRFOR',od='Hücum Yap',kel='gölge',ro=['b10'])],bit='orta'),
 'taktik-4213':dict(ad='4-2-1-3',ok='dört iki bir üç',kur='DENGELİ',hat=60,yer={'b9':(0,9,'SNT'),'b11':(-16,12,'SLK'),'b7':(16,12,'SĞK'),'b10':(0,18.5,'MOO'),'b8':(6.5,27,'MDO'),'b6':(-6.5,27,'MDO')},
@@ -38,8 +38,23 @@ T={
   r=[dict(m='İki ön liberoyu tutucu yapın, ceza sahasının önü kapanıyor.',k={'b8':(4.5,30.5),'b6':(-4.5,30.5)},rol='TUTUCU',od='Savun',kel='tutucu',ro=['b8']),
      dict(m='Yanlardaki on numaralar gölge santrfor olsun, kontrada forveti yalnız bırakmıyorlar.',k={'b7':(5.2,8.5),'b11':(-5.2,8.5),'b9':(0,6)},rol='GÖLGE SANTRFOR',od='Hücum Yap',kel='gölge',ro=['b7'])],bit='orta')}
 SAYI={56:'elli altı',57:'elli yedi',60:'altmış'}
-def oku(s,v): return s.replace(v['yazi_ad'],v['ok']).replace('FC 27’de','FC yirmi yedide').replace('Div 2’de','Div ikide')
+def oku(s,v):
+    return (s.replace(v['yazi_ad'],v['ok']).replace('FC 27’de','FC yirmi yedide')
+            .replace('dört üç bir iki’yi','dört üç bir ikiyi')
+            .replace('? dört üç üç defansif’i','? Dört üç üç defansifi'))
 def don(p): return [round(-p[0]*.80,2),round(47.1-p[1],2)]      # dizilis ekrani: kaleci kendi kalesinde (z=0), hucum yukari
+
+# Dizilişin sahada çözdüğü soru ve o derse özgü kapanış.
+SORULAR={
+    'taktik-41212': ('Merkezde kısa pas için kime koşu verirsin?', 'Dar alanda kısa pas mı, kanada çıkış mı?'),
+    'taktik-4213': ('Topu kaybedince beklerin nerede kalıyor?', 'Sen iki beki de geride tutar mısın?'),
+    'taktik-4231': ('Bir gol öndeyken merkezi nasıl kapatırsın?', 'Tek farkla öndesin. Pres mi, geri çekilmek mi?'),
+    'taktik-4312': ('İki forvetin arasına kim koşmalı?', 'Senin on numaran koşu mu yapıyor, pas mı dağıtıyor?'),
+    'taktik-433-atak': ('Kanattan içeri kat edince boşluğa kim koşar?', 'Burada kanattan içeri mi girersin, pas mı verirsin?'),
+    'taktik-433-defansif': ('Önde basarken savunmanın arkasını kim kapatır?', 'Sen bu kadroyla önde basar mıydın?'),
+    'taktik-433-rolanti': ('Sahte dokuz stoperi nasıl peşinden çeker?', 'Sen sahte dokuzla mı, koşucu forvetle mi oynarsın?'),
+    'taktik-442': ('İki forvete kanatlardan nasıl destek verirsin?', 'Sen kanatları çizgide mi tutarsın, içeri mi çekersin?'),
+}
 def sahne(ad):
     v=T[ad]; yer={**v['yer'],**D4,**KL}; hep=list(yer); D={k:don(yer[k]) for k in hep}; al={k:[[0,*D[k]],['son',D[k][0],D[k][1]+.35]] for k in hep}
     isim={'4-3-3 ATAK':'4-3-3 Atak','4-3-3 RÖLANTİ':'4-3-3 Rölanti','4-3-3 DEFANSİF':'4-3-3 Defansif','4-1-2-1-2 DAR':'4-1-2-1-2 Dar'}.get(v['ad'],v['ad']); v={**v,'yazi_ad':isim}
@@ -65,13 +80,13 @@ def sahne(ad):
         for q in r.get('ro2',[]): R[-1]['bit']='@'+q['kel']+'-0.1'; R.append({'t':'@'+q['kel']+'-0.1','kim':es(q['ro']),'yazi':q['rol'],'alt':q['od']})
         B.append({'metin':r['m'],'yazi':r.get('yz',r['m']),'sonra':.18,'duygu':'net' if i else 'merak','oyuncular':oy,'kamera':[kam],'cizim':ck,'tahta':tb(R),'top':[{'t':0,'kim':'b9'}]})
     # 5) macta sonuc
-    y='Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.'
+    baslik,y=SORULAR[ad]
     if v['bit']=='kanat': oy={'b7':[[0,15,17],['%22',11,12.5],['%42',6.6,12.6],['son',5.4,12.0]],'b9':[[0,-1,10],['son',-3,6.5]],'b10':[[0,-3,19],['son',-1.5,12.5]],'k3':[[0,12.6,12.5],['%22',9.0,10.3],['son',8.8,9.6]],'k4':[[0,2.6,8.5],['son',1.8,7.8]],'k5':[[0,-4,8.6],['son',-4.8,5]],'gk':[[0,1.6,2.4],['%46',.8,2.4],['%62',-2.6,1.9],['son',-2.6,1.9]]}; at='b7'
     else: oy={'b10':[[0,-1,20],['%22',.4,15.5],['%42',.9,12.0],['son',.8,11.0]],'b9':[[0,5,12],['son',6.4,7]],'b7':[[0,-6,12],['son',-6.6,7]],'k4':[[0,4,11.5],['son',5,7.8]],'k5':[[0,-3.8,11],['son',-4.9,7.6]],'k6':[[0,-3.6,22],['son',-1.8,14.4]],'gk':[[0,0,2.8],['%46',0,2.8],['%62',-2.6,2],['son',-2.6,2]]}; at='b10'
-    B.append({'metin':y,'yazi':y,'kes':True,'sonra':1.0,'duygu':'gulerek','oyuncular':oy,'poz':{'gk':[['%46','ucus']]},'top':[{'t':0,'kim':at},{'t':'%42','hedef':[-4.5,-2.3],'sure':.6,'yuk':.9,'son_yuk':2.0}],
+    B.append({'metin':y,'yazi':y,'kes':True,'sonra':1.0,'duygu':'gulerek','oyuncular':oy,'poz':{'gk':[['%46','ucus']]},'top':[{'t':0,'kim':at},{'t':'%42','hedef':[-4.5,-2.3],'sure':.6,'yuk':.9,'son_yuk':2.0,'ps':'DAİRE'}],
       'kamera':[{'t':0,'tip':'omuz','kim':at,'hedef':'kale','uzak':11,'yuk':4.0,'yan':1,'ileri':7,'fov':1.0}],'cizim':[{'tur':'halka','kim':at,'t':0,'bit':'%60'}],'damga':[{'t':'%42+0.62','bit':'son','yazi':'GOL','renk':'yesil','y':720}]})
-    return {'id':ad,'baslik':f"FC 27 {isim} Taktiği: Rol ve Hat Ayarları",'aciklama':(f"emreriv9'un paylaştığı {isim} taktiği: oyun kurma kontra, savunma ekstrem. " if ks else f"FC 27 Ultimate Team için {isim} taktiği: oyun kurma dengeli, savunma hattı {hat}. ")+("Hangi mevkiye hangi rol verilir, sahada ne işe yarar ve kimlere uygun değil, videoda. Taktiğin sahibi: emreriv9." if ks else "Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda. Roller en çok kullanılan kadro ayarlarından (FUT.GG) alındı."),
-      'etiketler':[f'fc 27 {isim.lower()}','fc 27 taktik','fc 27 en iyi taktik','fc 27 diziliş','fc 27 roller','weekend league taktik','ultimate team taktik','fc 27 savunma hattı','ea fc 27'],
+    return {'id':ad,'baslik':f"FC 27 Ultimate Team | {isim} | {baslik}",'aciklama':(f"emreriv9'un paylaştığı {isim} taktiği: oyun kurma kontra, savunma ekstrem. " if ks else f"FC 27 Ultimate Team için {isim} taktiği: oyun kurma dengeli, savunma hattı {hat}. ")+("Hangi mevkiye hangi rol verilir, sahada ne işe yarar ve kimlere uygun değil, videoda. Taktiğin sahibi: emreriv9." if ks else "Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda."),
+      'etiketler':[f'fc 27 {isim.lower()}','fc 27 taktik','fc 27 diziliş','fc 27 roller','weekend league taktik','ultimate team taktik','fc 27 savunma hattı','ea fc 27'],
       'ust':['TAKTİK',v['ad'][:16]],'pano':v['ad'][:14],'cipler':[],'skor':{'dakika':12,'saniye':20,'skor':'0 - 0','gol':'1 - 0'},'adlar':{at:'FORVET'},'vurgu':[r['kel'] for r in v['r']]+([str(hat)] if hat else ['kontra','ekstrem']),'rakip_savunur':True,'kadro_yok':True,'bolumler':B}
 def soru20():
     """oyuncu sorusu: 2-0'dan mac verme"""

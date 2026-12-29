@@ -1,11 +1,10 @@
 {
  "id": "taktik-4231",
- "baslik": "FC 27 4-2-3-1 Taktiği: Rol ve Hat Ayarları",
- "aciklama": "FC 27 Ultimate Team için 4-2-3-1 taktiği: oyun kurma dengeli, savunma hattı 60. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda. Roller en çok kullanılan kadro ayarlarından (FUT.GG) alındı.",
+ "baslik": "FC 27 Ultimate Team | 4-2-3-1 | Bir gol öndeyken merkezi nasıl kapatırsın?",
+ "aciklama": "FC 27 Ultimate Team için 4-2-3-1 taktiği: oyun kurma dengeli, savunma hattı 60. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda.",
  "etiketler": [
   "fc 27 4-2-3-1",
   "fc 27 taktik",
-  "fc 27 en iyi taktik",
   "fc 27 diziliş",
   "fc 27 roller",
   "weekend league taktik",
@@ -957,8 +956,8 @@
    ]
   },
   {
-   "metin": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
-   "yazi": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
+   "metin": "Tek farkla öndesin. Pres mi, geri çekilmek mi?",
+   "yazi": "Tek farkla öndesin. Pres mi, geri çekilmek mi?",
    "kes": true,
    "sonra": 1.0,
    "duygu": "gulerek",
@@ -1089,7 +1088,8 @@
      ],
      "sure": 0.6,
      "yuk": 0.9,
-     "son_yuk": 2.0
+     "son_yuk": 2.0,
+     "ps": "DAİRE"
     }
    ],
    "kamera": [

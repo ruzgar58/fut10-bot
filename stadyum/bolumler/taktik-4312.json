@@ -1,11 +1,10 @@
 {
  "id": "taktik-4312",
- "baslik": "FC 27 4-3-1-2 Taktiği: Rol ve Hat Ayarları",
- "aciklama": "FC 27 Ultimate Team için 4-3-1-2 taktiği: oyun kurma dengeli, savunma hattı 60. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda. Roller en çok kullanılan kadro ayarlarından (FUT.GG) alındı.",
+ "baslik": "FC 27 Ultimate Team | 4-3-1-2 | İki forvetin arasına kim koşmalı?",
+ "aciklama": "FC 27 Ultimate Team için 4-3-1-2 taktiği: oyun kurma dengeli, savunma hattı 60. Hangi mevkiye hangi rol verilir ve sahada ne işe yarar, videoda.",
  "etiketler": [
   "fc 27 4-3-1-2",
   "fc 27 taktik",
-  "fc 27 en iyi taktik",
   "fc 27 diziliş",
   "fc 27 roller",
   "weekend league taktik",
@@ -37,8 +36,8 @@
  "kadro_yok": true,
  "bolumler": [
   {
-   "metin": "Şu an FC yirmi yedide en çok kullanılan diziliş dört üç bir iki.",
-   "yazi": "Şu an FC 27’de en çok kullanılan diziliş 4-3-1-2.",
+   "metin": "İki forvetin arasına üçüncü bir koşu istiyorsanız dört üç bir ikiyi deneyin.",
+   "yazi": "İki forvetin arasına üçüncü bir koşu istiyorsanız 4-3-1-2’yi deneyin.",
    "kes": true,
    "sonra": 0.12,
    "duygu": "heyecan",
@@ -924,8 +923,8 @@
    ]
   },
   {
-   "metin": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
-   "yazi": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
+   "metin": "Senin on numaran koşu mu yapıyor, pas mı dağıtıyor?",
+   "yazi": "Senin on numaran koşu mu yapıyor, pas mı dağıtıyor?",
    "kes": true,
    "sonra": 1.0,
    "duygu": "gulerek",
@@ -1056,7 +1055,8 @@
      ],
      "sure": 0.6,
      "yuk": 0.9,
-     "son_yuk": 2.0
+     "son_yuk": 2.0,
+     "ps": "DAİRE"
     }
    ],
    "kamera": [

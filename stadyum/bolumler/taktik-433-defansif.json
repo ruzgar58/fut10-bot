@@ -1,11 +1,10 @@
 {
  "id": "taktik-433-defansif",
- "baslik": "FC 27 4-3-3 Defansif Taktiği: Rol ve Hat Ayarları",
+ "baslik": "FC 27 Ultimate Team | 4-3-3 Defansif | Önde basarken savunmanın arkasını kim kapatır?",
  "aciklama": "emreriv9'un paylaştığı 4-3-3 Defansif taktiği: oyun kurma kontra, savunma ekstrem. Hangi mevkiye hangi rol verilir, sahada ne işe yarar ve kimlere uygun değil, videoda. Taktiğin sahibi: emreriv9.",
  "etiketler": [
   "fc 27 4-3-3 defansif",
   "fc 27 taktik",
-  "fc 27 en iyi taktik",
   "fc 27 diziliş",
   "fc 27 roller",
   "weekend league taktik",
@@ -39,8 +38,8 @@
  "kadro_yok": true,
  "bolumler": [
   {
-   "metin": "Div ikide takılan bir oyuncu bu taktikle ilk kez Elite oldu.",
-   "yazi": "Div 2’de takılan bir oyuncu bu taktikle ilk kez Elite oldu.",
+   "metin": "Önde basarken arkada boşluk mu bırakıyorsunuz? Dört üç üç defansifi deneyin.",
+   "yazi": "Önde basarken arkada boşluk mu bırakıyorsunuz? 4-3-3 Defansif’i deneyin.",
    "kes": true,
    "sonra": 0.12,
    "duygu": "heyecan",
@@ -1326,8 +1325,8 @@
    ]
   },
   {
-   "metin": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
-   "yazi": "Siz hangi dizilişle oynuyorsunuz, yorumlara yazın.",
+   "metin": "Sen bu kadroyla önde basar mıydın?",
+   "yazi": "Sen bu kadroyla önde basar mıydın?",
    "kes": true,
    "sonra": 1.0,
    "duygu": "gulerek",
@@ -1463,7 +1462,8 @@
      ],
      "sure": 0.6,
      "yuk": 0.9,
-     "son_yuk": 2.0
+     "son_yuk": 2.0,
+     "ps": "DAİRE"
     }
    ],
    "kamera": [
