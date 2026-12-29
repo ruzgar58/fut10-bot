@@ -15,10 +15,11 @@
   "FC 27 Kıvrımlı Koşu Nasıl Yapılır",
   "FC 27 4-3-3 Defansif Taktiği: Rol ve Hat Ayarları",
   "FC 27 4-3-1-2 Taktiği: Rol ve Hat Ayarları",
-  "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?"
+  "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?",
+  "FC 27 Aşırtma Golü Nasıl Atılır"
  ],
- "son": "l0ZdJPDoyTo",
- "yayin_gun": "2026-12-28",
+ "son": "JZ-xMZQFo4U",
+ "yayin_gun": "2026-12-29",
  "planli": [],
  "yayinlar": {
   "v0ASnkCqtow": {
@@ -104,36 +105,15 @@
    "baslik": "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?",
    "gun": "2026-12-28",
    "izl": 996
+  },
+  "JZ-xMZQFo4U": {
+   "tur": "tek",
+   "baslik": "FC 27 Aşırtma Golü Nasıl Atılır",
+   "gun": "2026-12-29",
+   "izl": 0
   }
  },
- "seri_onay": {
-  "dosya": "seri.mp4",
-  "veri": {
-   "baslik": "FC 27 Aşırtma Golü Nasıl Atılır",
-   "aciklama": "Kaleci çıktı mı, üstünden aşır. L1 ve Daire. Kaleci çıkmadıysa sakın deneme. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi hareketi istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TAKTİK. Her gün 19:00'da yeni video.",
-   "etiketler": [
-    "fc 27 aşirtma",
-    "fc27 tuşlar",
-    "fc 27 taktik",
-    "fc 27 şut",
-    "ultimate team",
-    "fc 27 türkçe",
-    "ea fc 27"
-   ],
-   "diller": {
-    "en": {
-     "title": "Chip Shot Tutorial FC 27",
-     "description": "Keeper off his line? Hold L1, press Circle.\n\nButtons shown for PlayStation, default controls. Which move next?"
-    },
-    "ar": {
-     "title": "طريقة اللوب في FC 27",
-     "description": "خرج الحارس؟ اضغط L1 مع الدائرة.\n\nالأزرار على بلايستيشن بالإعدادات الافتراضية. ما الحركة التالية؟"
-    }
-   }
-  },
-  "gun": "2026-12-29",
-  "tur": "tek"
- },
+ "seri_onay": null,
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
