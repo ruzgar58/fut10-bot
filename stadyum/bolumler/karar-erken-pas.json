@@ -1,0 +1,113 @@
+{
+  "id": "karar-erken-pas",
+  "baslik": "FC 27 FUT Champions | 90+2'de ikiye biriz. Bu pas kime gider?",
+  "aciklama": "FUT Champions'ta 90+2. Skor 1-1, sağ kanat bomboş. Pası erken verince asist rakibe gitti. Sen hangi anda pas verirdin? Bir sonraki bölümde aynı hücumu başka türlü oynuyoruz.",
+  "etiketler": ["fc 27", "fut champions", "ultimate team", "fc 27 komik anlar", "ikiye bir", "pas zamanlaması"],
+  "ust": ["KARAR ANI", "ERKEN PAS"],
+  "pano": "KARAR ANI",
+  "cipler": [],
+  "skor": {"dakika": 91, "saniye": 42, "skor": "1 - 1"},
+  "skor_kal": true,
+  "adlar": {"b10": "OYUN KURUCU", "b7": "BOŞTA", "k4": "RAKİP STOPER"},
+  "vurgu": ["bomboş", "rakibe"],
+  "rakip_savunur": true,
+  "kadro_yok": true,
+  "bolumler": [
+    {
+      "metin": "İkiye biriz. Bu pas kime gider?",
+      "yazi": "İkiye biriz. Bu pas kime gider?",
+      "duygu": "merak",
+      "sonra": 0.12,
+      "kes": true,
+      "oyuncular": {
+        "b10": [[0,-4.8,35],["%50",-3.6,27.3],["son",-3.4,25.3]],
+        "b7": [[0,6.9,36.6],["%50",6.6,28],["son",6.5,25.9]],
+        "k4": [[0,1.5,22.5],["%50",0.9,20.8],["son",0.7,20.2]],
+        "gk": [[0,0,1.6],["son",-0.25,2.2]],
+        "k6": [[0,-14,40],["son",-9,32]],
+        "k8": [[0,4,41],["son",1,35]],
+        "b8": [[0,0,43],["son",-1,36.6]]
+      },
+      "bak": {"k4": [[0,"b10"]], "gk": [[0,"top"]]},
+      "top": [{"t": 0, "kim": "b10"}],
+      "kamera": [
+        {"t": 0, "tip": "saha", "kim": "b10"},
+        {"t": 1.08, "tip": "serbest", "goz": [1,24.3,46], "bak": [1,0.3,25.5], "goz_son": [1,22,42], "bak_son": [1,0.3,22.5], "fov": 1.01, "bulanik": 0.018}
+      ],
+      "cizim": [{"t": 1.08, "bit": "son", "tur": "halka", "kim": "b10", "renk": "yesil"}]
+    },
+    {
+      "metin": "Yedi numara bomboş. Verdim!",
+      "yazi": "7 numara bomboş. Verdim!",
+      "duygu": "heyecan",
+      "sonra": 0.61,
+      "oyuncular": {
+        "b10": [["@Verdim",-3.16,23.34],["son",-2.82,21.18]],
+        "b7": [["@Verdim",6.33,22.05],["@Verdim+0.42",6.08,20.16],["son",5.78,18.55]],
+        "k4": [["@Verdim",0.75,20.35],["@Verdim+0.40",0.77,21.5],["son",1.32,22.95]],
+        "gk": [["@Verdim",-0.52,2.9],["son",-0.24,3.04]],
+        "k6": [["@Verdim",-7.2,28.6],["son",-6.4,26.8]],
+        "k8": [["@Verdim",3.5,31],["son",5.2,29.42]],
+        "b8": [["@Verdim",-0.7,33.7],["son",-1.1,31]]
+      },
+      "bak": {
+        "b10": [["@Verdim-0.25","b7"],["@Verdim+0.34","k4"]],
+        "k4": [["@Verdim+0.40","kos"]]
+      },
+      "poz": {"k4": [["@Verdim+0.19","hamle"],["@Verdim+0.54",null]]},
+      "top": [
+        {"t": "@Verdim", "hedef": "k4", "ps": "ÇARPI", "sure": 0.4, "yuk": 0.045},
+        {"t": "@Verdim+0.40", "kim": "k4"}
+      ],
+      "kamera": [
+        {"t": 0, "tip": "serbest", "goz": [1,22,42], "bak": [1,0.3,22.5], "goz_son": [1.3,17,37], "bak_son": [1.3,0.3,20.5], "fov": 1.01, "fov_son": 0.99, "bulanik": 0.018},
+        {"t": "@Verdim+0.29", "tip": "takip", "goz": [-5.2,3.65,28.4], "goz_son": [-4.2,3.1,30.2], "fov": 0.91}
+      ],
+      "cizim": [
+        {"t": 0, "bit": "@Verdim+0.12", "tur": "halka", "kim": "b7", "renk": "yesil"},
+        {"t": 0.05, "bit": "@Verdim", "tur": "ok", "a": "b10", "b": "b7", "kesik": true, "renk": "beyaz", "kalin": 0.25}
+      ],
+      "damga": [{"t": "@Verdim+0.43", "bit": "b2:%32", "yazi": "PAS İSABETLİ!", "renk": "yesil", "y": 395}]
+    },
+    {
+      "metin": "Asisti rakibe yaptık. Helal bize!",
+      "yazi": "Asisti rakibe yaptık. Helal bize!",
+      "duygu": "kuru",
+      "sonra": 0.25,
+      "oyuncular": {
+        "b10": [["%36",-2.62,20.38],["son",-2.6,20.34]],
+        "b7": [["%36",5.54,17.75],["son",5.5,17.69]],
+        "k4": [["%36",2.2,26.3],["son",2.65,31.45]],
+        "gk": [["%36",0.04,2.77],["son",0.4,2.1]],
+        "k6": [["%36",-6.2,27.2],["son",-6,30.35]],
+        "k8": [["%36",6.5,31.2],["son",8.2,36.3]],
+        "b8": [["%36",-0.9,30.7],["son",-0.24,31.88]]
+      },
+      "poz": {"b10": [["%21","diz"]], "b7": [[0,"yikil"]]},
+      "bak": {"b10": [[0,[2.65,31.45]]], "b7": [[0,"b10"]]},
+      "top": [],
+      "kamera": [
+        {"t": 0, "tip": "takip", "goz": [-4.2,3.1,30.2], "goz_son": [-3.65,2.71,33.4], "fov": 0.91},
+        {"t": "%40", "tip": "yuz", "kim": "b10", "aci": 0.24, "uzak": 6.85, "yuk": 2.02, "by": 1.39, "fov": 0.83}
+      ],
+      "damga": [{"t": "%43", "bit": "%94", "yazi": "AMA RAKİBE!", "renk": "kirmizi", "y": 379}]
+    },
+    {
+      "metin": "Şut mu, biraz daha beklemek mi? Çözüm bir sonraki bölümde.",
+      "yazi": "Şut mu, biraz daha beklemek mi? Çözüm bir sonraki bölümde.",
+      "duygu": "merak",
+      "sonra": 0.12,
+      "tekrar": [
+        {
+          "t": 0, "bit": "son", "kaynak": ["b1:@Verdim-0.80","b1:@Verdim+0.68"],
+          "kamera": {"tip": "serbest", "goz": [1.22,27.1,26.9], "bak": [1.22,0,25.1], "goz_son": [1.6,25.7,25.8], "bak_son": [1.6,0,24.9], "fov": 0.98, "bulanik": 0.014}
+        }
+      ],
+      "cizim": [
+        {"tur": "halka", "kim": "k4", "renk": "kirmizi", "tekrarda": true},
+        {"tur": "cizgi", "a": "b10", "b": "b7", "renk": "beyaz", "tekrarda": true}
+      ],
+      "secim": [{"t": "%27", "yazi": "SEN NE YAPARDIN?", "sik": [["A","ŞUT"],["B","BEKLE"]]}]
+    }
+  ]
+}

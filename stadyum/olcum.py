@@ -1,5 +1,7 @@
-"""Fut10 için günlük herkese açık ölçümler. Ağ hatası yayın akışını durdurmaz."""
+"""Günlük ölçümler ve isteğe bağlı özel haftalık rapor. Ağ hatası yayını durdurmaz."""
+import math
 import os
+import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -73,7 +75,70 @@ def _rapor(yayinlar, gun, gunler):
     return '\n'.join(satir)
 
 
-def guncel(sd, gun, rss):
+def _aboneler(kanal, yayinlar, gun):
+    """Özel Telegram metni. Asla durum dosyasına, günlüğe veya içerik istemine ekleme."""
+    # https://developers.google.com/youtube/analytics/channel_reports#top-videos
+    # "video" kırılımında yalnızca izleme sayfasında kazanılan aboneler sayılır.
+    ilk, son = gun - timedelta(days=29), gun - timedelta(days=2)
+    ust = (f"Abone kazandıran videolar • 28 günlük dönem ({ilk:%d.%m}–{son:%d.%m})\n"
+           "YouTube’un bildirdiği izleme sayfası abonelikleri")
+    yok = "Video bazında abone ölçümü alınamadı."
+    if not re.fullmatch(r'UC[A-Za-z0-9_-]{22}', kanal or '') or not yayinlar:
+        return "Abone analizi için kayıtlı kanal veya video bilgisi eksik."
+    try:
+        if not F.yt_izin():
+            return "YouTube bağlantısı yok. Video bazında abone ölçümü yapılamadı."
+        token = F.yt_token()
+        if not token:
+            return yok
+        r = F.requests.get(
+            'https://youtubeanalytics.googleapis.com/v2/reports',
+            params=dict(ids='channel==' + kanal, startDate=str(ilk), endDate=str(son),
+                        dimensions='video', metrics='subscribersGained,averageViewPercentage,views',
+                        sort='-subscribersGained', maxResults=200),
+            headers={'Authorization': 'Bearer ' + token}, timeout=12, allow_redirects=False)
+        if r.status_code in (401, 403):
+            return "YouTube Analytics erişimi reddedildi. Video bazında abone ölçümü yapılamadı."
+        if r.status_code != 200:
+            return yok
+        veri = r.json()
+        sutun = [k['name'] for k in veri.get('columnHeaders', [])]
+        if len(set(sutun)) != len(sutun):
+            return yok
+        aday = {}
+        for satir in veri.get('rows') or []:
+            if not isinstance(satir, list) or len(satir) != len(sutun):
+                continue
+            m = dict(zip(sutun, satir))
+            vid = m.get('video')
+            if not isinstance(vid, str) or vid not in yayinlar:
+                continue
+            ad = yayinlar[vid].get('baslik')
+            abone, izlenme = _sayi(m.get('subscribersGained')), _sayi(m.get('views'))
+            if not isinstance(ad, str) or not ad.strip() or abone is None or izlenme is None:
+                continue
+            # Kısa bir video tekrar oynatıldığında yüzde 100'ün üstü de geçerli.
+            oran = m.get('averageViewPercentage')
+            yuzde = "izlenme oranı yok"
+            if type(oran) in (int, float) and math.isfinite(oran) and oran >= 0:
+                yuzde = f"ortalama izlenen kısım %{oran:.1f}".replace('.', ',')
+            aday[vid] = (abone, izlenme, ' '.join(ad.split())[:80], yuzde)
+        if not aday:
+            return "YouTube Analytics’te bu 28 günlük dönem için eşleşen video ölçümü yok."
+        liste = sorted(aday.values(), key=lambda a: (-a[0], -a[1], a[2]))
+        basliklar = [a for a in liste if a[0] > 0]
+        if not basliklar:
+            ust = (f"Ölçülen videoların izleme sayfalarından yeni abone gelmedi ({ilk:%d.%m}–{son:%d.%m})\n"
+                   "En çok izlenenler")
+            basliklar = liste
+        return '\n'.join([ust] + [f"{ad}\n{n} yeni abone · {v} izlenme · {oran}"
+                                   for n, v, ad, oran in basliklar[:3]])
+    except Exception:
+        # API yanıtı veya belirteç içerebilecek istisnaları yazdırma.
+        return yok
+
+
+def guncel(sd, gun, rss, *, ozel=False):
     """(Güncel alanlar, pazartesi raporu). Gün, ölçümün İstanbul takvim tarihidir."""
     kanal = sd.get('kanal')
     takip = sd.get('abone_takip') or {}
@@ -126,4 +191,9 @@ def guncel(sd, gun, rss):
                 and 'izl' in taze and 'ertesi' not in v):
             v['ertesi'] = dict(taze, gun=bugun, yas_saat=round(yas, 1))
     patch = {'yayinlar': yayinlar, 'abone_takip': {'kanal': kanal, 'son': bugun, 'gunler': gunler}}
-    return patch, _rapor(yayinlar, gun, gunler) if gun.weekday() == 0 else ''
+    if gun.weekday() != 0:
+        return patch, ''
+    rapor = _rapor(yayinlar, gun, gunler)
+    if ozel:
+        rapor += '\n\n' + _aboneler(kanal, yayinlar, gun)
+    return patch, rapor

@@ -63,3 +63,16 @@ def takip(film,c,t,u):
                    axis=0,weights=(1,2,1))
     g=top+np.array([0,.78,0])
     return [e,g,float(c.get('fov',.86)),float(np.linalg.norm(e-g)),.021,0.]
+
+
+def saha(film,c,t,u):
+    """Çimden omza yükselen arkadan takip. Adım salınımını kameraya aktarma."""
+    k=c['kim']
+    d=film.donem(t)
+    b=min([a-.003 for a in film.kes if a>d+.001]+[film.TOP])
+    p=np.average([film.yer(k,min(b,max(d,t+dt))) for dt in (-.15,0,.15)],axis=0,weights=(1,4,1))
+    l=u*u*(3-2*u)
+    taraf=float(c.get('taraf',-1))
+    e=np.array([p[0]+taraf*(2.22+1.55*l),1.01+1.26*l,p[1]+4.96+.56*l])
+    g=np.array([p[0]-.13*taraf,1.02+.11*l,p[1]-.55])
+    return [e,g,1.015-.055*l,float(np.linalg.norm(e-g))-.34,.106,.008*(1-l)*taraf]

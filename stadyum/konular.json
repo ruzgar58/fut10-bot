@@ -251,6 +251,10 @@
   "Son dakikada topu saklamanın üç yolu"
  ],
  "komik": [
+  "İki oyuncu seken topu birbirine bırakıyor. İkisi de dönünce rakip aralarından topu alıyor",
+  "Kaleci rakibin iki şutunu çıkarıyor. Üçüncüde kendi stoperinin sırtından dönen topu izliyor",
+  "Forvet gol sevincine koşuyor. Direkten dönen top hâlâ çizgide",
+  "Rakibi geçmek için durup bekleyen kanat oyuncusu kendi bekini çalımlıyor",
   "Skor 3-0 iken rakip oyundan çıkıyor, sen golü göremiyorsun",
   "Kendi kalene gol atıp bir de rakibin sevinmesi",
   "Kayarak müdahale edip hakeme bakan stoper",
@@ -281,6 +285,18 @@
   "Hiç pas vermeden kaleden kaleye"
  ],
  "soru": [
+  "Şutumu neden hep blokluyorlar? || Stoperin tam önünde vurunca top bacağına çarpıyor. Aynı pozisyonda tek dokunuşla yana çıkıp açılan köşeyi göster.",
+  "Kendi kornerimden sonra kontrayı nasıl durdururum? || Uzaklaştırılan topu alan rakibin önünde iki seçenek var. En gerideki oyuncuyla topa çıkınca açılan koşu yolunu ve geride kalınca kapanan pası göster.",
+  "Sırtı dönük forvetle dönmeli miyim, topu bırakmalı mıyım? || Stoper forvetin sırtına kadar geldiyse topu geriden gelen orta sahaya bırak. Stoperin yanından gelen koşuyu göster.",
+  "Arka direkte boş kalan oyuncuyu nasıl savunurum? || Orta yapılmadan önce arka direkteki koşucuyu işaretle. Bekin topa doğru kaydığı ve koşucuyla kale arasında kaldığı iki anı karşılaştır.",
+  "İkiye birde stoper pası kapatırsa şut mu, pas mı? || Stoper bu kez topa gelmesin. Diğer forvete giden yolu kapattığında kaleye giden boş koridoru göster. Şut açılırsa pası zorlama.",
+  "Kale vuruşunda iki forvet basınca kime pas vermeliyim? || İki stoper de markajdaysa kalecinin kısa pasını kesen forveti göster. Aynı baskıda kenarda boş kalan beke doğru yeni pas açısını çiz.",
+  "Kaleciden seken topa kim koşmalı? || İki forvet aynı direğe gidince uzak taraftaki seken top boşta kalıyor. Birinin diğer köşeye yöneldiği tekrarı göster.",
+  "Bek ileride kaldığında kanadı kim kapatmalı? || Rakip çizgiden hızlanırken stoperi oraya çekince merkezde açılan boşluğu göster. Yakındaki orta saha oyuncusunu kanada kaydırıp stoperi merkezde bırak.",
+  "Pas neden yanlış oyuncuya gidiyor? || İki takım arkadaşının aynı hizada kaldığı anı durdur. Yana bir adım atınca iki ayrı pas açısı oluştuğunu üst kameradan göster.",
+  "Kapanan rakibi açmak için ilk pası nereye atmalıyım? || Ortadaki dar alana atılan pası rakip kesiyor. Tekrarda çizgiye açılan oyuncuyu bul ve rakip bek ona çıkınca arkasında açılan alanı göster.",
+  "Zayıf ayağıma gelen topta düzeltmeli miyim, vurmalı mıyım? || Savunmacının yaklaşma mesafesini işaretle. Fazladan dokunuşta şutun kapandığı ve alan varken ayağını değiştirebildiğin iki anı göster.",
+  "Ön liberoyla topa mı gitmeliyim, pas yoluna mı? || Rakip on numara iki hattın arasında top istiyor. Ön libero topa koşarken ona açılan pası, sonra bağlantı kesilince yana dönen hücumu göster.",
   "Çok omuz yiyip top kaybediyorum, ne yapmalıyım? || Savunmacı üstüne gelirken depar atma, L2 ile topu sakla ya da yön değiştir; pası baskı gelmeden ver.",
   "Kornerlerden sürekli gol yiyorum, nasıl savunulur? || Top havadayken tuşa basıp durma; top kullanılmadan önce boydan güçlü stoperi seç ve ön direğe koy. Oyuncuyu sağ analogla seç.",
   "Ara pasıyla hep arkama kaçıyorlar, nasıl durdururum? || Savunma hattını 60 civarına indir, topa değil koşuya bak, stoperi öne çıkarma, L2 ile pas yolunu kapat.",

@@ -33,17 +33,45 @@ static f noi(f x,f y){x=x-floorf(x);y=y-floorf(y);f X=x*NS,Y=y*NS;int i=(int)X,j
  return (noise[j*NS+i]*(1-a)+noise[j*NS+i1]*a)*(1-b)+(noise[j1*NS+i]*(1-a)+noise[j1*NS+i1]*a)*b;}
 static v3 env(v3 d,int blur){f u=atan2f(d.x,-d.z)/6.2831853f+.5f,w=.5f-asinf(cl(d.y,-1,1))/3.14159265f;f X=u*PW,Y=w*PH;int i=(int)X,j=(int)Y;f a=X-i,b=Y-j;i=((i%PW)+PW)%PW;if(j<0)j=0;if(j>PH-2)j=PH-2;int i1=(i+1)%PW;
  f*A=pano+blur*(size_t)PW*PH*3;f o[3];for(int c=0;c<3;c++)o[c]=(A[(j*PW+i)*3+c]*(1-a)+A[(j*PW+i1)*3+c]*a)*(1-b)+(A[((j+1)*PW+i)*3+c]*(1-a)+A[((j+1)*PW+i1)*3+c]*a)*b;return V(o[0],o[1],o[2]);}
-static f shadow(int k,v3 p,f bias,int sx,int sy){Lt*l=&L[k];v3 q=sub(p,l->c);f x=(dot(q,l->r)/l->ext*.5f+.5f)*SM,y=(dot(q,l->u)/l->ext*.5f+.5f)*SM,z=dot(q,l->d)-bias;
- if(x<6||y<6||x>SM-7||y>SM-7)return 1;static const f PD[12][2]={{-.33,-.41},{-.84,-.07},{-.7,.46},{-.2,.62},{.96,-.19},{.47,-.48},{.52,.77},{.19,-.89},{.51,.06},{.9,.41},{-.32,-.93},{-.79,-.6}};
- f an=((sx*73856093u^sy*19349663u)&255)*.0245f,ca=cosf(an),sa=sinf(an);f o=0;f R=.10f/l->ext*.5f*SM; {static const int Q[4]={1,4,6,7};int h=0;for(int j=0;j<4;j++){int i=Q[j];f a=(PD[i][0]*ca-PD[i][1]*sa)*R*1.25f,b=(PD[i][0]*sa+PD[i][1]*ca)*R*1.25f;h+=smap[k][(int)(y+b)*SM+(int)(x+a)]>z;}if(h==0)return 0;if(h==4)return 1;} for(int i=0;i<12;i++){f a=(PD[i][0]*ca-PD[i][1]*sa)*R,b=(PD[i][0]*sa+PD[i][1]*ca)*R;o+=smap[k][(int)(y+b)*SM+(int)(x+a)]>z;}return o/12;}
+/* Filter the occlusion test, not the blocker depth. Sub-texel coverage
+   keeps the penumbra stable when the camera or the light origin moves. */
+static inline f coverage(const f *map,f x,f y,f z){
+ int i=(int)x,j=(int)y;
+ f a=x-i,b=y-j;
+ const f *m=map+j*SM+i;
+ return ((m[0]>z)*(1-a)+(m[1]>z)*a)*(1-b)
+       +((m[SM]>z)*(1-a)+(m[SM+1]>z)*a)*b;
+}
+static f shadow(int k,v3 p,f bias){
+ Lt*l=&L[k];v3 q=sub(p,l->c);
+ f x=(dot(q,l->r)/l->ext*.5f+.5f)*SM-.5f;
+ f y=(dot(q,l->u)/l->ext*.5f+.5f)*SM-.5f,z=dot(q,l->d)-bias;
+ if(x<9||y<9||x>SM-10||y>SM-10)return 1;
+ f R=fminf(6.8f,(k?.164f:.123f)/l->ext*.5f*SM);
+ const f *m=smap[k];
+ int X=(int)(x+.5f),Y=(int)(y+.5f),r=(int)(R*.79f+.5f);
+ int c=Y*SM+X;
+ int h=(m[c]>z)+(m[c+r]>z)+(m[c-r]>z)+(m[c+r*SM]>z)+(m[c-r*SM]>z);
+ if(h==5)return 1;
+ if(h==0)return 0;
+ /* Three concentric rings, with the sample pattern fixed to the pitch. */
+ static const f disk[16][2]={
+   { .22f, .09f},{-.22f,-.09f},{ .09f,-.22f},{-.09f, .22f},
+   { .47f, .33f},{-.47f,-.33f},{ .33f,-.47f},{-.33f, .47f},
+   { .86f, .18f},{-.86f,-.18f},{ .18f,-.86f},{-.18f, .86f},
+   { .49f, .72f},{-.49f,-.72f},{ .72f,-.49f},{-.72f, .49f}};
+ f light=0;
+ for(int i=0;i<16;i++)light+=coverage(m,x+R*disk[i][0],y+R*disk[i][1],z);
+ return light*(1.f/16.f);
+}
 static f ggx(f nh,f a){f a2=a*a,d=nh*nh*(a2-1)+1;return a2/(3.14159f*d*d+1e-6f);}
 static const v3 LC[2]={{3.5f,3.29f,2.95f},{.71f,.93f,1.34f}};
 static v3 IC[12];
-static v3 shade(v3 p,v3 n,v3 v,v3 alb,f rough,f metal,f ao,f coat,int sx,int sy){
+static v3 shade(v3 p,v3 n,v3 v,v3 alb,f rough,f metal,f ao,f coat,f reflectance){
  v3 o; f up=n.y*.5f+.5f; v3 amb=V(.07f+.11f*up,.10f+.14f*up,.10f+.23f*up); o=V(alb.x*amb.x*ao*(1-metal),alb.y*amb.y*ao*(1-metal),alb.z*amb.z*ao*(1-metal));
  f nv=cl(dot(n,v),0,1),fr=powf(1-nv,5);
- for(int k=0;k<2;k++){v3 l=mul(L[k].d,-1);f nl=dot(n,l);if(nl<=0)continue;f s=shadow(k,add(p,mul(n,.10f)),.11f,sx,sy)*ss(0,.14f,nl);if(s<=0)continue;v3 h=nrm(add(l,v));f nh=cl(dot(n,h),0,1);
-  f sp=ggx(nh,rough*rough)*.045f*nl*(1-metal); f sc=coat*ggx(nh,.02f)*.012f*nl; f me=metal*ggx(nh,rough*rough)*.25f*nl; f a=ao*.4f+.6f;
+ for(int k=0;k<2;k++){v3 l=mul(L[k].d,-1);f nl=dot(n,l);if(nl<=0)continue;f s=shadow(k,add(p,mul(n,.10f)),.11f)*ss(0,.14f,nl);if(s<=0)continue;v3 h=nrm(add(l,v));f nh=cl(dot(n,h),0,1);
+  f sp=ggx(nh,rough*rough)*reflectance*nl*(1-metal); f sc=coat*ggx(nh,.02f)*.012f*nl; f me=metal*ggx(nh,rough*rough)*.25f*nl; f a=ao*.4f+.6f;
   o.x+=s*a*LC[k].x*(alb.x*nl*.62f*(1-metal)+cl(sp+sc,0,3)+me*alb.x);o.y+=s*a*LC[k].y*(alb.y*nl*.62f*(1-metal)+cl(sp+sc,0,3)+me*alb.y);o.z+=s*a*LC[k].z*(alb.z*nl*.62f*(1-metal)+cl(sp+sc,0,3)+me*alb.z);}
  if(coat<=0&&metal<=0)return o;
  v3 rf=sub(mul(n,2*dot(n,v)),v);v3 e=env(rf,1);if(rf.y<0){f g=cl(-rf.y*3,0,1);e=V(e.x*(1-g)+.02f*g,e.y*(1-g)+.06f*g,e.z*(1-g)+.02f*g);}
@@ -91,7 +119,21 @@ static v3 tribun(v3 eye,v3 d,f best,int q,int e,f sa,f sv,f pxu,f zaman,f cosku)
    for(int j=-nn;j<=nn&&A<.96f;j++){int c=c0+j;int bl=((c%26)+26)%26;if(bl<2)continue;f h1=hsh(c,r,q*7+e);if(h1<.05f)continue;f h2=hsh(c,r,q*7+e+31),h3=hsh(c,r,q*7+e+77);f cx=(c+.5f-of+(h2-.5f)*.18f)*SW;f u=(aa-cx)/(2*yw)+.5f;if(u<=.01f||u>=.99f)continue;
      f zp=h3>.62f?(.20f+.22f*cosku)*fabsf(sinf(zaman*(3.4f+h2*1.6f)+h1*40)):.035f*sinf(zaman*2.1f+h1*40)+.40f*cosku*fabsf(sinf(zaman*(4.2f+h2*1.8f)+h1*40));f v=(h-zp)/(HP*(.92f+.14f*h2));if(v<=.01f||v>=.99f)continue;int id=(int)(h2*127.99f);if(h3>.5f)u=1-u;f z[4];tsam(tx,((id&15)+u)/16.f,((id>>4)+1-v)/8.f,l,z);if(z[3]<.02f)continue;
      f g=(.42f+.62f*hsh(c,r,q+99))*(.50f+.55f*cl(v*1.35f,0,1));f w=(1-A);for(int m=0;m<3;m++){f y_=z[m]/z[3];o[m]+=w*z[3]*powf(cl(y_,0,1),2.2f)*g;}A+=w*z[3];}}}
- f rr=sv/D-r1;f bs=rr<.28f?.050f:.020f;int bl=(((int)floorf(sa/SW)%26)+26)%26;if(bl<2)bs=rr<.5f?.10f:.055f;f w=1-A;f g=.62f;return V((o[0]+w*bs*.8f)*g,(o[1]+w*bs*.95f)*g,(o[2]+w*bs*1.25f)*g*1.05f);}
+ f rr=sv/D-r1;f bs=rr<.28f?.050f:.020f;int bl=(((int)floorf(sa/SW)%26)+26)%26;if(bl<2)bs=rr<.5f?.10f:.055f;f w=1-A;f g=(.29f+.12f*cosku)*(e?.60f:1.f);
+ /* Banked seats in shadow, lit by the stadium fascia. */
+ f edge=expf(-.46f*fabsf(sv-(e?0.f:20.f)));
+ f blink=0;
+ if(sa>-130&&sa<130&&sv>1.1f){
+    f dx=remainderf(sa,1.1f),dy=remainderf(sv,.94f);
+    f id=hsh((int)roundf(sa/1.1f),(int)roundf(sv/.94f),q);
+    if(id<.034f+cosku*.037f){
+      f R=.048f+cl(pxu*best,0,.13f);
+      f pulse=fmaxf(0,cosf(4.1f*zaman+id*2308.f));
+      blink=cl(1-(dx*dx+dy*dy)/(R*R),0,1)*pulse*pulse*2.3f;
+    }
+ }
+ return add(V((o[0]+w*bs*.7f)*g*.77f,(o[1]+w*bs*.95f)*g,(o[2]+w*bs*1.25f)*g*1.23f),
+            V(.78f*blink+.001f,.91f*blink+.004f+.013f*edge,blink+.011f+.023f*edge));}
 int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
  int w=W*2,h=H*2; if(CW!=W){CW=W;CH=H;gb=malloc(sizeof(G)*(size_t)w*h);col=malloc(sizeof(f)*3*(size_t)W*H);dep=malloc(sizeof(f)*(size_t)W*H);for(int k=0;k<2;k++)smap[k]=malloc(sizeof(f)*SM*SM);
   int c=0;f t=1.618034f;for(int a=-1;a<2;a+=2)for(int b=-1;b<2;b+=2){IC[c++]=nrm(V(0,a,b*t));IC[c++]=nrm(V(a,b*t,0));IC[c++]=nrm(V(b*t,0,a));}}
@@ -154,58 +196,105 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
       if(lod<4.2f&&!sacmi){f nn[4];tsam(&TX[64+T->doku-1],uu,vv,fmaxf(0,lod-log2f((f)tx->h/TX[64+T->doku-1].h)+.5f),nn);f nx=nn[0]*2-1,ny=nn[1]*2-1;f gu=(4.2f-cl(lod,1.2f,4.2f))/3.f*1.25f;
         v3 A_=V(m->v[t[0]*3],m->v[t[0]*3+1],m->v[t[0]*3+2]),E1=sub(V(m->v[t[1]*3],m->v[t[1]*3+1],m->v[t[1]*3+2]),A_),E2=sub(V(m->v[t[2]*3],m->v[t[2]*3+1],m->v[t[2]*3+2]),A_);f du1=U[t[1]*2]-U[t[0]*2],dv1=U[t[1]*2+1]-U[t[0]*2+1],du2=U[t[2]*2]-U[t[0]*2],dv2=U[t[2]*2+1]-U[t[0]*2+1];f de=du1*dv2-du2*dv1;if(fabsf(de)>1e-12f){v3 tg=mul(sub(mul(E1,dv2),mul(E2,dv1)),1/de),bt=mul(sub(mul(E2,du1),mul(E1,du2)),1/de);f ta[3]={tg.x,tg.y,tg.z},ba[3]={bt.x,bt.y,bt.z};v3 tw=nrm(xn(T,ta)),bw_=nrm(xn(T,ba));n=nrm(add(n,add(mul(tw,nx*gu),mul(bw_,-ny*gu))));}}
       f mt=q[3];ro=mt<.45f?.80f:mt<.8f?.50f:.36f;co=mt<.45f?.06f:mt<.8f?.17f:.5f;if(sacmi){ro=.6f;co=.12f;} ao=.55f+.45f*cl(n.y*.5f+.6f,0,1); f cil=mt>=.45f&&mt<.8f?1:0;
-      c=shade(p,n,v,al,ro,0,ao,co,x,y); if(!cil&&mt<.45f){f w=1-cl(dot(n,v),0,1);w=w*w*w*.10f;c=add(c,V(w*(al.x+.15f),w*(al.y+.15f),w*(al.z+.18f)));} if(cil){f w=cl(dot(n,mul(L[0].d,-1))*.5f+.5f,0,1);c=add(c,V(al.x*.11f*w,al.y*.045f*w,al.z*.03f*w));}}
-     else{c=shade(p,n,v,al,ro,me,ao,co,x,y);c=add(c,pt==6?V(T->glow[0],T->glow[1],T->glow[2]):V(0,0,0));}}
+      c=shade(p,n,v,al,ro,0,ao,co,.045f); if(!cil&&mt<.45f){f w=1-cl(dot(n,v),0,1);w=w*w*w*.10f;c=add(c,V(w*(al.x+.15f),w*(al.y+.15f),w*(al.z+.18f)));} if(cil){f w=cl(dot(n,mul(L[0].d,-1))*.5f+.5f,0,1);c=add(c,V(al.x*.11f*w,al.y*.045f*w,al.z*.03f*w));}}
+     else{c=shade(p,n,v,al,ro,me,ao,co,.045f);c=add(c,pt==6?V(T->glow[0],T->glow[1],T->glow[2]):V(0,0,0));}}
    else if(kind==2){v3 n=nrm(sub(p,bc));f*R=S->ballR;v3 q=V(R[0]*n.x+R[3]*n.y+R[6]*n.z,R[1]*n.x+R[4]*n.y+R[7]*n.z,R[2]*n.x+R[5]*n.y+R[8]*n.z);f m1=-1,m2=-1;for(int i=0;i<12;i++){f k=dot(q,IC[i]);if(k>m1){m2=m1;m1=k;}else if(k>m2)m2=k;}
      f fwp=best/fl*2/br;f ang=acosf(cl(m1,-1,1));int ic=0;for(int i=1;i<12;i++)if(dot(q,IC[i])>dot(q,IC[ic]))ic=i;v3 tb=nrm(crs(IC[ic],fabsf(IC[ic].y)<.8f?V(0,1,0):V(1,0,0))),bb=crs(IC[ic],tb);f az=atan2f(dot(q,bb),dot(q,tb));
-     f yr=.235f+.135f*cosf(3*az+ang*7.5f);f k=1-ss(yr-fwp,yr+fwp,ang);f yr2=yr+.055f,k2=(1-ss(yr2-fwp,yr2+fwp,ang))*(1-k);f sm=1-ss(.010f,.018f+fwp,fabsf(m1-m2)*.6f);v3 kr_=ic%3==0?V(.02f,.42f,.16f):ic%3==1?V(.015f,.03f,.12f):V(.75f,.20f,.02f);
+     f yr=.275f+.110f*cosf(3*az+ang*7.5f);f k=1-ss(yr-fwp,yr+fwp,ang);f yr2=yr+.055f,k2=(1-ss(yr2-fwp,yr2+fwp,ang))*(1-k);f sm=1-ss(.010f,.018f+fwp,fabsf(m1-m2)*.6f);v3 kr_=ic%3==0?V(.003f,.26f,.29f):ic%3==1?V(.004f,.014f,.049f):V(.99f,.182f,.012f);
      v3 al=V(.88f*(1-k)+kr_.x*k,.885f*(1-k)+kr_.y*k,.90f*(1-k)+kr_.z*k);al=mul(al,(1-sm*.55f)*(1-k2*.32f));
-     c=shade(p,n,v,al,.38f,0,.35f+.65f*cl(n.y*.7f+.65f,0,1),.9f,x,y);}
+     c=shade(p,n,v,al,.38f,0,.35f+.65f*cl(n.y*.7f+.65f,0,1),.9f,.045f);}
    else if(kind==3){f t=best;f fwx=t/fl*2.0f,fwz=fwx/fmaxf(-d.y,.03f);if(fwz>4)fwz=4;f ca=fabsf(d.x),cz=fabsf(d.z),cs=ca+cz+1e-6f;f fx=fwx+(fwz-fwx)*(ca/cs),fz=fwx+(fwz-fwx)*(cz/cs);
      int on=fabsf(p.x)<37.5f&&(p.z>-3||(eye.y>14&&eye.z<-3)); /* dizilis ekrani: kale arkasi da cim */
-     /* Stripes and brushed grass stay in pitch coordinates as the camera
-        follows the ball. NS=1024, attenuate each octave at its pixel scale. */
-     f patch=noi(p.x*.00038f+.24f,p.z*.00058f+.17f)-.5f;
-     f edge=.065f+.27f*fz;
-     f band=ss(-edge,edge,sinf((p.z+.053f*patch)*(3.14159f/6.5f)));
-     f brush=(noi(p.x*.006f+.4f,p.z*.00095f)-.5f)/(1+fx*5.f+fz);
-     f turf=(noi(p.x*.017f,p.z*.012f+.6f)-.5f)/(1+fx*13.f+fz*9.f);
-     f detail=1-ss(.008f,.105f,fx+.45f*fz);
-     f blade=detail>0?(noi(p.x*.105f+p.z*.009f,p.z*.038f+.35f)-.5f)*detail:0;
-     f fib=.15f*turf+.24f*blade;
-     f light=.835f+.30f*band+.14f*patch+.17f*brush+fib;
-     f tint=.005f*patch+.0025f*brush;
-     v3 al=mul(V(.024f+tint+.003f*band,.105f+.005f*band,.023f-.5f*tint),light);
-     if(fabsf(p.x)>34.8f||p.z<-.8f)al=mul(al,.72f);
-     v3 n=nrm(V(.18f*turf+.33f*blade,1,.12f*brush-.25f*blade+.025f*(band-.5f)));
-     f lw=cl(lines(p.x,p.z,fx,fz)*(.87f+.6f*fib),0,1);
+     /* Cut direction follows the field. Long and transverse passes, wheel
+        seams, blades and wear are filtered in world space, even in replays. */
+     f patch=noi(p.x*.00058f+.24f,p.z*.00086f+.17f)-.5f;
+     f brush=(noi(p.x*.0011f+.4f,p.z*.007f)-.5f)/(1+fz*6.f+fx);
+     f turf=(noi(p.x*.018f,p.z*.016f+.6f)-.5f)/(1+fx*11.f+fz*11.f);
+     f detail=1-ss(.005f,.062f,fx+.36f*fz);
+     f blade=detail>0?(noi(p.x*.075f+p.z*.009f,p.z*.033f+.35f)-.5f)*detail:0;
+     f stripe=sinf((p.z+.067f*patch+.025f*brush)*(3.14159f/5.5f));
+     f edge=.044f+.32f*fz;
+     f band=ss(-edge,edge,stripe);
+     f cross=ss(-.045f-.30f*fx,.045f+.30f*fx,
+                sinf((p.x+.05f*patch)*(3.14159f/6.8f)));
+     f seam=(1-ss(0,.036f+.66f*fz,fabsf(stripe)))/(1+8*fz);
+     f fib=.35f*turf+.69f*blade;
+     f light=fmaxf(.25f,.704f+.395f*band+.155f*cross+.26f*patch+.25f*brush+.105f*seam+fib);
+     f tint=.009f*patch+.004f*brush;
+     v3 al=mul(V(.012f+tint+.007f*band,.088f+.004f*band,.028f-.7f*tint),light);
+     /* Frayed grass close to the goal and spot, without painting on the line. */
+     if(p.z<13.f&&fabsf(p.x)<8.f){
+       f goal=p.x*p.x*.020f+(p.z-1.8f)*(p.z-1.8f)*.074f;
+       f spot=p.x*p.x*.28f+(p.z-11.f)*(p.z-11.f)*.58f;
+       f wear=(1-ss(.02f,1.f,fminf(goal,spot)))*cl(.225f+.66f*patch+1.f*turf+.62f*blade,0,.75f);
+       al=add(mul(al,1-wear),mul(V(.082f,.085f,.029f),wear));
+     }
+     if(fabsf(p.x)>34.8f||p.z<-.8f)al=mul(al,.66f);
+     v3 n=nrm(V(.31f*turf+.60f*blade,1,.17f*brush-.40f*blade+.046f*(band-.5f)));
+     f lw=cl(lines(p.x,p.z,fx,fz)*(.83f+.51f*fib),0,1);
      al=add(mul(al,1-lw),mul(V(.75f,.78f,.73f),lw));
-     f hk[4]={0,0,0,0};f ao=1;for(int q=0;q<S->ni;q++){f dx=p.x-I[q].pos[0],dz=p.z-I[q].pos[2],R=.42f*I[q].scale;if(I[q].halka>0){f rr=hypotf(dx,dz)-.40f*I[q].scale,fw=fmaxf(fx,fz);f A=I[q].halka*cl((.055f+fw*.5f-fabsf(rr))/fw,0,1)*cl(.11f/fw,0,1);A=fmaxf(A,I[q].halka*.22f*(rr<0?1:0));hk[3]=hk[3]*(1-A)+A;for(int k=0;k<3;k++)hk[k]=hk[k]*(1-A)+I[q].pal[6][k]*A;R=.16f*I[q].scale;}f e=hypotf(dx,dz)-R;if(e<1.2f&&I[q].pos[1]<1){f k=.62f*expf(-fmaxf(e,0)*3.2f)*(1-cl(I[q].pos[1],0,1));ao*=1-k;}}
+     f hk[4]={0,0,0,0};f ao=1;for(int q=0;q<S->ni;q++){f dx=p.x-I[q].pos[0],dz=p.z-I[q].pos[2],R=.42f*I[q].scale;if(I[q].halka>0){f rr=hypotf(dx,dz)-.40f*I[q].scale,fw=fmaxf(fx,fz);f A=I[q].halka*cl((.055f+fw*.5f-fabsf(rr))/fw,0,1)*cl(.11f/fw,0,1);A=fmaxf(A,I[q].halka*.22f*(rr<0?1:0));hk[3]=hk[3]*(1-A)+A;for(int k=0;k<3;k++)hk[k]=hk[k]*(1-A)+I[q].pal[6][k]*A;R=.16f*I[q].scale;}f d2=dx*dx+dz*dz;
+       if(d2<4.f&&I[q].pos[1]<1){
+         /* The broad contact patch has no flat, black disk under a runner. */
+         f w=.42f+R*R;
+         ao*=1-.54f*expf(-d2/w)*(1-cl(I[q].pos[1],0,1));
+       }
+     }
      if(br>0){f e=hypotf(p.x-bc.x,p.z-bc.z),hh=bc.y-br;ao*=1-.65f*expf(-e*e/(br*br)*1.6f)*cl(1-hh/(3*br),0,1);}
      if(on){
-       c=shade(p,n,v,al,.93f,0,ao,.0f,x,y);
-       /* Soft shade at the edge of the stands, independent of camera aim. */
-       f sun=1-.14f*ss(23.f,38.f,fabsf(p.x))-.09f*(1-ss(-2.f,6.f,p.z));
-       c=mul(c,sun*(.84f+.16f*ao));
-     }else{c=shade(p,V(0,1,0),v,V(.030f,.036f,.042f),.9f,0,1,0,x,y);c=mul(c,.45f);}
+       /* Matte turf catches a narrow layer of cool reflected light. Keep
+          the larger pools of warm and cool light fixed to the floodlights. */
+       c=shade(p,n,v,al,.94f,0,ao,.0f,.019f);
+       f X=p.x-.21f*(p.z-18.f),Z=p.z-21.f;
+       f spread=1-ss(0,1,X*X*.00175f+Z*Z*.00275f);
+       f sun=.835f+.37f*spread-.22f*ss(22.f,37.f,fabsf(p.x))
+             -.13f*(1-ss(-2.f,6.f,p.z));
+       f warm=ss(-10.f,19.f,p.x-.24f*Z);
+       c.x*=.85f+.18f*warm; c.z*=1.07f-.18f*warm;
+       c=mul(c,sun*(.73f+.27f*ao));
+     }else{c=shade(p,V(0,1,0),v,V(.030f,.036f,.042f),.9f,0,1,0,.045f);c=mul(c,.45f);}
      if(p.z<3.5f&&p.z>-3&&fabsf(p.x)<37.5f){f k=expf(-(p.z+3)*.8f)*.22f;c.x+=k*.2f*al.x*4;c.y+=k*al.y*3;c.z+=k*.5f*al.z*5;}
      if(hk[3]>0){f l=.35f+.65f*ao;c=V(c.x*(1-hk[3])+hk[0]*1.25f*l,c.y*(1-hk[3])+hk[1]*1.25f*l,c.z*(1-hk[3])+hk[2]*1.25f*l);}
      /* zemine isikla cizim */
      f gu=(p.x-S->gl[0])/(S->gl[2]-S->gl[0]),gv=(p.z-S->gl[1])/(S->gl[3]-S->gl[1]);if(gu>0&&gu<1&&gv>0&&gv<1){f X=gu*(S->gw-1),Y=gv*(S->gh-1);int i=X,j=Y;f a=X-i,b=Y-j;if(i>S->gw-2)i=S->gw-2;if(j>S->gh-2)j=S->gh-2;uint8_t*q=gt+((size_t)j*S->gw+i)*4;int rw=S->gw*4;f e[4];for(int k=0;k<4;k++)e[k]=((q[k]*(1-a)+q[4+k]*a)*(1-b)+(q[rw+k]*(1-a)+q[rw+4+k]*a)*b)/255.f;
-       f A=e[3]*(.92f+fib*.6f);f lum=ao*.4f+.6f;c.x=c.x*(1-A)+e[0]*e[0]*1.7f*A*lum;c.y=c.y*(1-A)+e[1]*e[1]*1.7f*A*lum;c.z=c.z*(1-A)+e[2]*e[2]*1.7f*A*lum;}}
+       f A=e[3]*cl(.92f+fib*.3f,0,1);f lum=ao*.4f+.6f;c.x=c.x*(1-A)+e[0]*e[0]*1.7f*A*lum;c.y=c.y*(1-A)+e[1]*e[1]*1.7f*A*lum;c.z=c.z*(1-A)+e[2]*e[2]*1.7f*A*lum;}}
    else if(kind==7){if(st_==1)c=tribun(eye,d,best,sq_,se_,sa_,sv_,1.f/fl*2.f,S->bordt/.012f,S->cosku);
-     else if(st_==3){f k=fabsf(sa_/7.f-roundf(sa_/7.f))*7.f,j=fabsf(sv_/6.f-roundf(sv_/6.f))*6.f;f m=(k<.22f||j<.16f)?.030f:.012f;c=V(m,m*1.12f,m*1.35f);if(sv_<2.6f){f u_=sa_/2.4f;u_-=floorf(u_);f z_=sv_/1.3f;z_-=floorf(z_);f bl=sa_/16.f;bl-=floorf(bl);if(bl<.62f&&hypotf((u_-.5f)*2.4f,(z_-.5f)*1.3f)<.50f)c=V(9.f,9.4f,10.f);}}
-     else if(st_==4){f k=sv_>.44f&&sv_<.56f?.55f:.02f;c=V(k*.10f+.012f,k*.9f+.016f,k*.42f+.02f);}
-     else if(st_==2){f U=sa_/75.f;U-=floorf(U);if(sv_>.12f&&sv_<.62f){int i=U*(BW-1),j=(1-(sv_-.12f)/.5f)*(BH-1);uint8_t*q=bord+(j*BW+i)*3;c=V(q[0]*q[0]/65025.f*.8f+.004f,q[1]*q[1]/65025.f*.8f+.004f,q[2]*q[2]/65025.f*.8f+.004f);}else c=V(.03f,.034f,.042f);}
+     else if(st_==3){
+       /* Cantilever ribs, cross braces and twin banks of white match lights. */
+       f x0=fabsf(remainderf(sa_,6.5f)),y0=fabsf(remainderf(sv_,4.2f));
+       f rib=1-ss(.085f,.17f,fminf(x0,fminf(y0,fabsf(x0-.78f*y0))));
+       c=mul(V(.019f,.031f,.057f),.67f+1.64f*rib);
+       if(sv_<3.2f&&fabsf(remainderf(sa_,13.f))<4.8f){
+         f x1=remainderf(sa_,.78f),y1=remainderf(sv_-.55f,1.10f);
+         f lit=1-ss(.23f,.37f,sqrtf(x1*x1+.77f*y1*y1));
+         c=add(c,mul(V(.77f,.91f,1.f),.43f+8.9f*lit));
+       }
+     }
+     else if(st_==4){
+       f line=1-ss(.023f,.072f,fabsf(fabsf(sv_-.5f)-.34f));
+       c=add(V(.009f,.024f,.051f),mul(V(.10f,1.36f,1.53f),line));
+     }
+     else if(st_==2){
+       f U=sa_/74.f-S->bordt*.75f;U-=floorf(U);
+       if(sv_>.17f&&sv_<.70f){
+         int i=U*(BW-1),j=cl(1-(sv_-.17f)/.53f,0,1)*(BH-1);
+         uint8_t*q=bord+(j*BW+i)*3;
+         c=V(q[0]*q[0]/65025.f+.003f,q[1]*q[1]/65025.f+.004f,q[2]*q[2]/65025.f+.009f);
+       }else {
+         f zone=1-ss(.023f,.052f,fabsf(fabsf(sv_-.45f)-.34f));
+         f prog=.65f+.32f*cosf(sa_*.28f+S->bordt*86);
+         c=add(V(.006f,.013f,.033f),mul(V(.035f,.64f,.76f),zone*prog));
+       }
+     }
      else c=V(.018f,.022f,.03f);}
-   else if(kind==4){c=shade(p,hn,v,V(.88f,.89f,.9f),.3f,0,.6f+.4f*cl(p.y,0,1),1,x,y);}
+   else if(kind==4){c=shade(p,hn,v,V(.88f,.89f,.9f),.3f,0,.6f+.4f*cl(p.y,0,1),1,.045f);}
    else if(kind==5){f U=hu+S->bordt;U-=floorf(U);f X=U*(BW-1),Y=hv*(BH-1);int i=X,j=Y;if(j>BH-2)j=BH-2;if(i>BW-2)i=BW-2;f a=X-i,b=Y-j;uint8_t*q=bord+(j*BW+i)*3;f e[3];for(int k=0;k<3;k++){e[k]=((q[k]*(1-a)+q[3+k]*a)*(1-b)+(q[BW*3+k]*(1-a)+q[BW*3+3+k]*a)*b)/255.f;e[k]=e[k]*e[k]*1.15f+.004f;}c=V(e[0],e[1],e[2]);}
    else c=V(.012f,.014f,.02f);
    /* file */
    if(kind!=0||1){f hx=6,hy=4.4f,dp=2.6f;for(int q=0;q<4;q++){f t=-1,a=0,b=0;v3 pp;if(q==0){t=(-dp-eye.z)/d.z; if(t>0){pp=add(eye,mul(d,t));f bg=S->nett*expf(-((pp.x-S->netk[0])*(pp.x-S->netk[0])+(pp.y-S->netk[1])*(pp.y-S->netk[1]))*.5f);t=(-dp-bg-eye.z)/d.z;pp=add(eye,mul(d,t));if(fabsf(pp.x)>hx||pp.y<0||pp.y>hy*.93f)t=-1;a=pp.x+.21f;b=pp.y;}}
       else if(q<3){f X=q==1?-hx:hx;t=(X-eye.x)/d.x;if(t>0){pp=add(eye,mul(d,t));if(pp.z>0||pp.z<-dp||pp.y<0||pp.y>hy*.96f)t=-1;a=pp.z;b=pp.y;}}
       else{t=(hy*.95f-eye.y)/d.y;if(t>0){pp=add(eye,mul(d,t));if(pp.z>0||pp.z<-dp||fabsf(pp.x)>hx)t=-1;a=pp.x+.21f;b=pp.z;}}
-      if(t>0&&t<best){f A=netpat(a,b,t/fl*2.6f)*.8f;f lm=.75f;c=V(c.x*(1-A)+lm*A,c.y*(1-A)+lm*A,c.z*(1-A)+lm*A);}}}
+      if(t>0&&t<best){f A=netpat(a,b,t/fl*2.6f)*.79f;f lm=.82f;c=V(c.x*(1-A)+lm*A,c.y*(1-A)+lm*A,c.z*(1-A)+lm*A);}}}
    if(kind&&zz<139){f fg=1-expf(-best*.0018f);c=V(c.x*(1-fg)+.035f*fg,c.y*(1-fg)+.060f*fg,c.z*(1-fg)+.085f*fg);}
    acc[0]+=fminf(c.x,9)/ns;acc[1]+=fminf(c.y,9)/ns;acc[2]+=fminf(c.z,9)/ns;zacc+=(1/zz)/ns;}
   size_t o=(size_t)y*W+x;col[o*3]=acc[0];col[o*3+1]=acc[1];col[o*3+2]=acc[2];dep[o]=1/zacc;}

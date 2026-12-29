@@ -83,7 +83,7 @@ def tg(metod, **kw):
         r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/{metod}", timeout=60, **kw)
         return r.json()
     except Exception as e:
-        print("telegram hatasi:", e)
+        print("telegram hatasi:", type(e).__name__)
         return None
 
 
@@ -115,12 +115,13 @@ def tr_duzelt(metin):
     return metin
 
 
-def mesaj(metin, chat=None):
+def mesaj(metin, chat=None, gizli=False):
     metin = tr_duzelt(metin)
     chat = chat or TG_CHAT
     if chat:
         tg("sendMessage", data={"chat_id": chat, "text": metin[:4000], "disable_web_page_preview": True})
-    print("[TG]", metin)
+    if not gizli:
+        print("[TG]", metin)
 
 
 def belge_gonder(yol, aciklama):
@@ -200,6 +201,9 @@ ozel -> yeni nesil 3B video: bot forumlarda en cok sorulan konuyu bulur, videoyu
 ozel <konu> -> 3B videoyu senin konunla yapar (ornek: ozel kornerde nasil savunma yapilir)
 fikir -> baska kanallarda su an yukselen konular
 ozel onayla / ozel sil -> 3B taslagi YouTube'a yukle / sil
+program -> Bu haftanın FUT konuları ve yayın saati.
+kontrol -> Son videonun ses, yön ve PlayStation kontrolleri.
+performans -> İzlenme ve erişilebilen abone ölçümleri.
 örnek -> Karar Anı videosunu sadece Telegram'a gönderir. YouTube'a yüklemez.
 tanitim -> futjeton.net tanitim videosu (sitenin gercek sayfalariyla) taslak olarak gelir
 
@@ -209,7 +213,7 @@ Not: Komutlar en gec 1 saat icinde islenir. Hemen islemek icin GitHub > Actions 
 BILINEN_KOMUTLAR = {"start", "yardim", "help", "komutlar", "deneme", "yayinla", "yukle", "haber", "tahmin", "konu",
                     "arastir", "arastirma", "arat", "onayla", "onay", "evet", "reddet", "iptal", "hayir", "yenile",
                     "tekrar", "saat", "durdur", "baslat", "gizli", "acik", "sil", "durum", "taslak",
-                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek", "fikir", "ornek"}
+                    "maskot", "stil", "ritim", "balon", "tanitim", "ozel", "ek", "fikir", "ornek", "kontrol", "program", "performans"}
 
 
 def durum_ozeti(d):
@@ -302,11 +306,14 @@ def seri_adimi(d, simdi):
         return True
     if s.get("seri_sil") == gun:
         return True  # kullanici bugunku videoyu istemedi
+    if s.get("kalite_blok") == gun:
+        d["bekleyen_yayin"] = False
+        return True
     if s.get("seri_bos") == gun:
         return False  # 3B yapilamadi: yayin saatinde eski tarz video
     if s.get("seri_basla") == gun:
-        # hazirlaniyor; yayin saatinden sonra 2 saat daha bekle, sonra eski tarza gec
-        return dk < (saat + 2) * 60
+        # Tamamlanmamış render, kalite denetimini atlayan ikinci bir yayına dönüşmesin.
+        return True
     if dk >= 690 and dk <= (saat + 1) * 60 and dk < 22 * 60:
         s["seri_basla"] = gun
         with open(STADYUM_DURUM, "w", encoding="utf-8") as f:
@@ -479,6 +486,16 @@ def komutlari_isle(d):
                 stadyum_baslat("yukle", "ek_onay")
             else:
                 ek_sil((alt.split() or [""])[-1])
+        elif kelime in ("program", "kontrol", "performans"):
+            try:
+                from stadyum import tgbilgi
+                with open(STADYUM_DURUM, encoding="utf-8") as fh:
+                    sd = json.load(fh)
+                yanit = tgbilgi.yanit(kelime, d, sd, tr_simdi())
+            except Exception as hata:
+                print("Telegram rapor hatası", type(hata).__name__)
+                yanit = "Rapor şu anda okunamadı. Yayın planı değişmedi."
+            mesaj(yanit, gizli=True)
         elif kelime == "ornek":
             stadyum_baslat("ornek", "karar-ikiye-bir")
         elif kelime == "fikir":
@@ -4883,7 +4900,14 @@ def uret(d, yukle):
                 break
     is_["gecmis"] = d["gecmis"]
     mesaj(f"Video hazirlaniyor ({'yayin' if yukle else 'deneme'})... Konu: {is_['not'][:120]}")
+    from stadyum import sinyal
     veri = metin_uret(is_)
+    if not sinyal.yayin_uygun(veri):
+        if is_.get("_guncel") or is_.get("tur") == "konu":
+            veri = metin_uret({"tur":"konu", "gecmis":d["gecmis"],
+                               "not":"FC 27 Ultimate Team Rivals maçında presi kısa pasla aşmayı anlat. PlayStation klasik düzende kısa pas Çarpı. Sadece saha içi oyun."})
+        if not sinyal.yayin_uygun(veri):
+            raise RuntimeError("FUT dışı içerik veya paket konusu engellendi.")
     try:
         veri["_ea_resimler"] = ea_gorsel_topla()
     except Exception as e:

@@ -75,19 +75,63 @@ def _destek(d, agirlik):
     R[0]=agirlik
     return D,R
 
+# Son adım, kurma, topa değme, bacağın yükselmesi, gövdeyi çevirip
+# vuran ayağın üstüne iniş. Burada ayak konumları kalçadan bağımsızdır.
+_VURUS = [
+    (.90,(.02,.14),(-.13,.12,.34),(.10,.24,-.36),(-.55,.35,1.),(.60,.35,1.),-.15,.7),
+    (.83,(-.09,.04),(-.16,.085,.24),(.19,.69,-.64),(1.16,1.05,.54),(-.98,.58,.86),.0,1.24),
+    (.86,(-.11,.09),(-.15,.085,.08),(.05,.145,.43),(.65,1.34,.42),(-.82,.61,.72),.0,.13),
+    (.91,(-.105,.17),(-.13,.105,-.065),(-.075,.65,.72),(-.91,.99,.71),(1.15,.52,.64),.22,-.34),
+    (.94,(-.02,.21),(-.12,.17,-.16),(-.18,.78,.60),(-1.0,.66,.72),(1.26,.38,.84),.55,-.02),
+    (.895,(.03,.18),(-.11,.26,-.24),(.03,.11,.38),(-.30,.45,.9),(.45,.40,.9),.75,-.10)]
+
 def _sut(p):
     # Film.vurus topu 0.24 s'de bırakır. Temas karesi SUT anahtarı 2/5.
     u=min(1.,max(0.,p))
     temas=.24/.58
     x=u+(.4-temas)*u*(1-u)/(temas*(1-temas))
-    d=M.mixp(M.SUT,x)
+    d=M.mixp(_VURUS,x)
     yuk=sin(pi*u)**2
     D,R=_destek(d,.069*yuk)
     # Omuzlar gerilir, kalça öne dönerken kollar dengeyi sağlar.
     sal=sin(2*pi*(u-temas))*yuk
-    D[1:4]=rv(np.array([.07*yuk,.19*sal,0.]))@D[1:4]
-    D[6:14]=rv(np.array([0.,.19*sal,.04*yuk]))@D[6:14]
-    D[4:6]=rv(np.array([.19*yuk,0.,0.]))@D[4:6]
+    D[1:4]=rv(np.array([.065*yuk,.25*sal,0.]))@D[1:4]
+    D[6:14]=rv(np.array([0.,.44*sal,.08*yuk]))@D[6:14]
+    D[4:6]=rv(np.array([.28*yuk-.13*sal,0.,0.]))@D[4:6]
+    return D,R
+
+# Kalecinin sağa atlayışı. Dış ayakla itiş, önce alttaki elin uzanması,
+# üstteki dizin toplanması ve düşüşte omuzla darbe sönümleme.
+_ATLAYIS = [
+    (.765,(0.,.14),(-.24,.085,.05),(.24,.085,.05),(.60,.82,.70),(.60,.82,.70),0.,0.),
+    (.72,(.115,.19),(-.34,.085,-.08),(.22,.16,.21),(.74,.60,.98),(.75,1.21,.48),.14,.15),
+    (.83,(.135,.12),(-.25,.105,-.22),(.15,.23,.15),(1.42,.43,.84),(1.94,1.10,.32),.56,.53),
+    (.89,(.085,.065),(-.20,.285,-.30),(.14,.185,.02),(2.18,.22,.66),(2.60,.66,.24),.93,.60),
+    (.89,(.035,.04),(-.25,.37,-.25),(.11,.12,-.07),(2.68,.01,.32),(2.92,.31,.14),1.02,.64),
+    (.89,(.005,.04),(-.27,.405,-.29),(.115,.11,-.13),(2.88,-.12,.25),(3.00,.09,.11),.98,.73),
+    (.87,(.005,.155),(-.27,.45,-.27),(.075,.175,-.25),(1.68,-.12,1.0),(2.59,-.035,.65),.92,.56)]
+
+def _ucus(p,roll):
+    yan=1. if roll>=0 else -1.
+    # İlk beş aralık havada. Son aralıkta Film dönüşü sürdürürken
+    # faz 1'de sabit kalır. Bu yüzden inişi açısal konuma bağla.
+    inis=min(1.,max(0.,(abs(roll)-1.29)/.21))
+    q=M.mixp(_ATLAYIS,(5*min(1.,max(0.,p))+inis)/6.)
+    if yan<0: q=(*_ayna(q[:8]),q[8])
+    D,R=pro(q)
+    D[4:6]=rv(np.array([.06,-.39*yan*p,-.31*yan*p]))@D[4:6]
+    return D,R
+
+_MUDAHALE = [
+    M.HAM[0],
+    (.755,(.045,.215),(-.22,.085,-.075),(.24,.25,.38),(.55,.88,.76),(.29,.86,.66),.19,-.26),
+    (.66,(.03,.18),(-.20,.11,-.21),(.24,.205,.62),(.96,.98,.74),(-.54,.90,.77),.49,-.18),
+    (.53,(-.12,.115),(-.21,.095,-.35),(.25,.11,.76),(1.12,1.0,.46),(-.85,.99,.66),.77,-.15)]
+
+def _hamle(p):
+    D,R=_destek(M.mixp(_MUDAHALE,p),.095*p)
+    D[1:4]=rv(np.array([0.,.28*p,.11*p]))@D[1:4]
+    D[4:6]=rv(np.array([.21*p,0.,0.]))@D[4:6]
     return D,R
 
 def _dokun(D,R,p):
@@ -163,8 +207,10 @@ def _savun(p,v):
                     ayak(1),ayak(-1),kol(1),kol(-1),0.,0.,(0.,0.)),
                    -(.053+.031*hiz)*yuk)
 
-def poz(ad,p,v=4.):
+def poz(ad,p,v=4.,don=0.):
     if ad=='sut': return _sut(p)
+    if ad=='ucus': return _ucus(p,don)
+    if ad=='hamle': return _hamle(p)
     if ad in ('sahte','sahte-'):
         u=min(1.,max(0.,p))
         return _destek(M.mixp(CALIM[ad][0],u),(.058 if ad=='sahte' else -.058)*sin(pi*u)**2)
@@ -177,7 +223,7 @@ def poz(ad,p,v=4.):
     if ad=='dur': return _savun(p,v)
     if ad=='kaleci': return pro(M.KALECI(p))
     if ad=='sevinc': return pro(M.sevin(p))
-    K={'yikil':M.YIKIL,'diz':M.DIZ,'hamle':M.HAM,'ucus':M.UCUS}[ad]; D,R=pro(M.mixp(K,p))
+    K={'yikil':M.YIKIL,'diz':M.DIZ}[ad]; D,R=pro(M.mixp(K,p))
     if ad in('yikil','diz'):   # eller basin iki yaninda
         w=min(1,max(0,(p-.25)/.6)); w=w*w*(3-2*w)
         for k,s in ((7,1),(11,-1)):
@@ -192,8 +238,9 @@ def fk(D,R):
 _st={}
 def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     """Son kemik matrisleri, zamana bağlı geçiş ve dönüşte ayak desteği."""
-    D,R=poz(ad,p,v); D=orto(D)
-    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut') else 0.
+    D,R=poz(ad,p,v,don); D=orto(D)
+    yat=don
+    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle') else 0.
     s=_st.get(anahtar) if anahtar is not None and t is not None else None
     dt=t-s['t'] if s else None
     devam=s is not None and 0<=dt<=.10
@@ -208,7 +255,7 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
                 s['of']=Rotation.from_matrix(s['D']@D.transpose(0,2,1)).as_rotvec()
                 s['or']=s['R']-R; s['t0']=s['t']
             if 't0' in s:
-                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru') else .24); w=1-u*u*(3-2*u) if u<1 else 0
+                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru','ucus') else .24); w=1-u*u*(3-2*u) if u<1 else 0
                 if w>0: D=Rotation.from_rotvec(s['of']*w).as_matrix()@D; R=R+s['or']*w
                 else: s.pop('t0')
             ba=s['bas']+(bas-s['bas'])*(-math.expm1(-6.*(t-s['t'])))
@@ -221,6 +268,12 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     zemin=P[:,1]+math.tan(don)*P[:,0]
     alt=min(zemin[17],zemin[21],zemin[16]-.085,zemin[20]-.085)
     P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc') else alt
+    if ad=='ucus' and abs(yat)>1.:
+        # Yere inişte omuz ya da eldiven çimin altına girmesin.
+        # Dünya dikeyini ters dönüşle uygula, yanal uzanış sabit kalır.
+        dik=np.array([sin(yat),cos(yat),0.])
+        alt=min(P[[7,8,9,11,12,13,15,16,17,19,20,21]]@dik)
+        P+=max(0.,-.086-alt)*min(1.,(abs(yat)-1.)/.36)**2*dik
     M_=np.zeros((22,12),'f4'); T=P-np.einsum('kij,kj->ki',D,BP); M_.reshape(22,3,4)[:,:,:3]=D; M_.reshape(22,3,4)[:,:,3]=T; return M_
 # --- kisi listesi: kafa, govde, forma ---
 BIZ=dict(ust='f3f5f7',kol='f3f5f7',serit='12305c',sort='12305c',corap='f3f5f7',yazi='12305c',syazi='f3f5f7',sponsor='futjeton.net'); RAK=dict(ust='b80f1d',kol='b80f1d',serit='2e060c',gecis='5d0710',sort='b80f1d',corap='b80f1d',yazi='ffffff',sponsor='RAKİP',kontur='2e060c')

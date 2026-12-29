@@ -1,8 +1,9 @@
 {
  "id": "karar-ikiye-bir",
- "baslik": "FC 27 | İkiye bir kontrada pası ne zaman verirsin?",
+ "baslik": "FC 27 Champions | İkiye bir kaldın. Pası ne zaman verirsin?",
  "aciklama": "Stoper iki oyuncunun arasında kalınca topu hemen çıkarma. Sana doğru ilk adımı attığı anda pas yolunu kontrol et. Bu pozisyonda sen şutu mu seçerdin, pası mı?",
  "etiketler": [
+  "FC 27 Ultimate Team Champions",
   "fc 27 kontra atak",
   "fc 27 hücum",
   "ikiye bir",
@@ -145,30 +146,8 @@
    "kamera": [
     {
      "t": 0,
-     "tip": "serbest",
-     "goz": [
-      -10,
-      4,
-      41.4
-     ],
-     "bak": [
-      -4.15,
-      1.4,
-      34.2
-     ],
-     "goz_son": [
-      -9.5,
-      4.4,
-      34.4
-     ],
-     "bak_son": [
-      -2.95,
-      1.4,
-      26.6
-     ],
-     "fov": 0.91,
-     "fov_son": 0.86,
-     "bulanik": 0.022
+     "tip": "saha",
+     "kim": "b10"
     },
     {
      "t": "%49",
@@ -332,8 +311,8 @@
    ]
   },
   {
-   "metin": "Şimdi pası bırak. Tek vuruş!",
-   "yazi": "Şimdi pası bırak. Tek vuruş!",
+   "metin": "Şimdi pası bırak. Uzak köşeye!",
+   "yazi": "Şimdi pası bırak. Uzak köşeye!",
    "duygu": "heyecan",
    "sonra": 1.15,
    "oyuncular": {
@@ -453,7 +432,8 @@
      "hedef": "b7",
      "sure": 0.68,
      "yuk": 0.08,
-     "falso": 0.24
+     "falso": 0.24,
+     "ps": "ÇARPI"
     },
     {
      "t": 0.68,
@@ -468,7 +448,8 @@
      "sure": 0.54,
      "son_yuk": 1.28,
      "yuk": 0.38,
-     "falso": -0.32
+     "falso": -0.32,
+     "ps": "DAİRE"
     }
    ],
    "kamera": [
@@ -530,28 +511,28 @@
      "t": 2.2,
      "tip": "serbest",
      "goz": [
-      11.4,
-      3.35,
+      10.5,
+      1.65,
       4.4
      ],
      "bak": [
-      4.15,
-      1.65,
-      8.55
+      4.05,
+      1.1,
+      8.3
      ],
      "goz_son": [
-      12,
-      3.7,
-      5.4
+      10.6,
+      1.55,
+      4.95
      ],
      "bak_son": [
-      5,
-      1.75,
-      6.6
+      5.08,
+      1.33,
+      6.1
      ],
-     "fov": 1.03,
-     "fov_son": 1.03,
-     "bulanik": 0.022
+     "fov": 1.0,
+     "fov_son": 1.02,
+     "bulanik": 0.107
     }
    ],
    "bak": {

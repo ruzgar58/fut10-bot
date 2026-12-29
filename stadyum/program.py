@@ -78,12 +78,42 @@ def _web(tur, gun):
         return []
 
 
+def _icerik(v):
+    import sinyal
+    return sinyal.yayin_uygun(v)
+
+
+def arsiv(gun,kullanilan,gecmis):
+    # Hafta boyunca değişen ihtiyaçlar. Yakın tarihteki dersi başka isimle tekrarlama.
+    konu = [
+        'KKG kartı ilk on birimde hangi boşluğu doldurur? || Önce aynı mevkide kimi keseceğini göster. '
+        'Sonra aynı hücumu iki farklı oyuncu rolüyle göster. Güncel görev ve maliyet iddia etme.',
+        'Bütçeli kadroda ilk hangi mevkiyi güçlendirmeliyim? || Rivals maçında iki golü aynı boşluktan '
+        'yiyorsan önce o mevkide alternatif dene. Fiyat, isim veya reyting verme.',
+        'Champions maçında tek pasla baskıyı nasıl kırarsın? || İkinci rakip yaklaşınca geri dönüp boş kanada çık.',
+        'İki kartı kıyaslarken hangisi oyunuma daha uygun? || Arkaya koşan ve sırtı dönük pas alan forveti aynı hücumda göster.',
+        'Rivals maçında topu kazanınca ilk nereye bakarsın? || Bir riskli pas ve yakındaki boş oyuncu üzerinden güvenli çıkış göster.',
+        'KKG için yedek oyuncumu vermeli miyim? || Oyuna sonradan girecek yedek olmadan kanatta kalan boşluğu göster.'
+    ]
+    bas=(gun.isocalendar().week*3+{0:0,1:1,3:2}.get(gun.weekday(),0))%len(konu)
+    havuz=konu[bas:]+konu[:bas]+list(seri.KONU.get('soru',[]))
+    yakin = {sinyal.tema(b) for b in list(gecmis)[-14:]+kullanilan[-14:]}-{None}
+    kalan=[k for k in havuz if k not in kullanilan and sinyal.uygun(k.split('||')[0])]
+    return next((k for k in kalan if sinyal.tema(k) not in yakin),None) or (kalan or [seri.sec('soru',gun,kullanilan)])[0]
+
+
 def _hazir(kodlar, kullanilan, gecmis):
     eski = {sinyal._sade(b) for b in gecmis if isinstance(b,str)}
+    yakin = {sinyal.tema(b) for b in list(gecmis)[-14:]} - {None}
     for kod in kodlar:
         if kod in kullanilan:
             continue
         v = json.loads((_DIZIN/(kod+'.json')).read_text(encoding='utf-8'))
+        if not _icerik(v):
+            continue
+        # Aynı olayın ikinci bölümünde sonuç değişir. Diğerlerinde yakın temayı atla.
+        if kod!='karar-ikiye-bir' and sinyal.tema(v['baslik']) in yakin and kod.startswith('tek-'):
+            continue
         if sinyal._sade(v['baslik']) not in eski:
             return v, kod
     return None
@@ -120,7 +150,7 @@ def _soru(tur, gun, gecmis, kullanilan, yukselen, sorular):
                 if any(a['konu']==konu for a in sinyal.oner(liste, [], gecmis)):
                     kaynak.append(ad)
             return konu, ' ve '.join(kaynak) + f" · {aday[0]['yorum']} farklı soru metni"
-    return seri.sec('soru', gun, kullanilan), 'Güncel eşleşme yok · soru arşivi'
+    return arsiv(gun,kullanilan,gecmis), 'Güncel eşleşme yok · soru arşivi'
 
 
 def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
@@ -133,8 +163,10 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
         # Altı ders tüketilince yeni kartlarla rotasyonu sürdür. Aynı oyuncuyu
         # ve son 28 başlıktaki tekniği kartgunu da ayrıca eler.
         kart = kartgunu.bolum(kullanilan[-28:], gecmis)
-        if kart:
+        if kart and _icerik(kart[0]):
             v, kod = kart
+            if v['id'].startswith('kiyas-'):
+                return v, plan, kod, 'FUT.GG · aynı mevkideki iki kartın şut puanları'
             return v, plan, kod, 'FUT.GG · kart puanları ve sahada şut örneği'
         kaynak = 'Kart doğrulanamadı veya tekrar · yedek şut dersi'
         aday = hazir(['tek-yerden-plase','tek-karsi-karsiya','tek-plase','tek-sert-sut','tek-yerden-sert'])
@@ -145,14 +177,14 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
     elif plan in ('forum','soru','arama'):
         konu,kaynak = _soru(plan,gun,gecmis,kullanilan,yukselen,sorular)
         if konu in kullanilan[-14:]:
-            konu,kaynak = seri.sec('soru',gun,kullanilan), 'Yakın zamanda işlendi · soru arşivi'
+            konu,kaynak = arsiv(gun,kullanilan,gecmis), 'Yakın zamanda işlendi · soru arşivi'
         tur = 'soru' if 'arşivi' in kaynak else plan
         aday = hazir(_esles(konu))
         if aday:
             return aday[0], tur, aday[1], kaynak
     else:
         kodlar = {'taktik':['taktik-4213','taktik-4231','taktik-442',*seri.TAKTIK],
-                  'komik': seri.KOMIK + ['bos-kale','tek-basina-gol'],
+                  'komik': (['karar-erken-pas'] if hazir(['karar-ikiye-bir']) else []) + seri.KOMIK + ['bos-kale','tek-basina-gol'],
                   'oyunici': ['karar-ikiye-bir',*seri.OYUNICI,'tek-sahte-sut','tek-makas']}
         aday = hazir(kodlar[plan])
         if aday:
@@ -165,10 +197,13 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
              'İlk iki saniyede hatayı ya da sonucu göster. Aynı pozisyonda uygulanabilir '
              'tek çözümü göster. Sonunda iki olası kararı sor. Kaynak ya da popülerlik '
              'iddiası yok. Yeni yama, gerçek kişi veya kart puanı uydurma.')
-    not_ = f"KONU: {konu}\n{hedef}"
+    not_ = (f"KONU: {konu}\n{hedef}\nSadece FC 27 Ultimate Team. Pozisyonu Rivals veya FUT Champions içinden "
+            "bir kullanıcının kararına bağla. Paket, ödül, oyuncu seçim paketi, başka mod ya da canlı piyasa "
+            "fiyatı yok. İki farklı tercihin sonuçlarını sahada göster. Başlıkta maç durumunu açıkça belirt. "
+            "Uygulanabilen hareketlerde klasik PlayStation tuşunu göster, sadece kadro kararlarında tuş uydurma.")
     try:
         v = yaz.yaz(not_,gecmis,yol,{},[],seri.AD[tur],tur)
-        if v['baslik'] in gecmis or v['id'] in kullanilan:
+        if not _icerik(v) or v['baslik'] in gecmis or v['id'] in kullanilan:
             raise RuntimeError('Bölüm tekrar ediyor')
         return v, tur, konu, kaynak
     except RuntimeError:

@@ -50,7 +50,7 @@ def sahne(f):
 def ekran(f,adim=.25):
     """yazilar birbirini ya da ekran kenarini kesiyor mu (3B cizilmeden, yalniz grafik katmani)"""
     import numpy as np,oynat as O
-    h={}; kay=[]; ad={}; kut={}; b0,s0,c0=O.bas,O.spr,O.ciz
+    h={}; kay=[]; ad={}; kut={}; gorunen=set(); b0,s0,c0=O.bas,O.spr,O.ciz
     def spr(k,fn):
         r=s0(k,fn); ad[id(r)]=k; return r
     def bas(im,sp,x,y,al=1.,sc=1.):
@@ -59,11 +59,17 @@ def ekran(f,adim=.25):
             if id(sp) not in kut:
                 m=np.argwhere(sp[...,3]>170); kut[id(sp)]=(0,0,0,0) if len(m)==0 else (m[:,1].min()-sp.shape[1]/2,m[:,0].min()-sp.shape[0]/2,m[:,1].max()-sp.shape[1]/2,m[:,0].max()-sp.shape[0]/2)
             q=kut[id(sp)]; kay.append((k[0] if isinstance(k,tuple) else k,k,x+q[0]*sc,y+q[1]*sc,x+q[2]*sc,y+q[3]*sc))
-    AD={'us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi','tb':'dizilis basligi','ta':'taktik ayari','mr':'rol yazisi'}
+    AD={'ps':'PlayStation tuşu','us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi','tb':'dizilis basligi','ta':'taktik ayari','mr':'rol yazisi'}
     O.bas,O.spr,O.ciz=bas,spr,lambda *a,**k: np.zeros((O.H,O.W,3),'u1')
     try:
-        for t in np.arange(.15,f.TOP-.05,adim):
+        # Zaman örneklerine her işaretli temas karesini de ekle.
+        olaylar = [q for q in f.top if q.get('ps')]
+        for t in sorted(set(np.arange(.15,f.TOP-.05,adim)) | {q['t'] for q in olaylar}):
             kay.clear(); f.kare(float(t)); L=[q for q in kay if q[0] in AD]
+            gorunen.update(q[1][1] for q in L if q[0]=='ps')
+            for olay in olaylar:
+                if (t==olay['t'] and not any(q[0]=='ps' and q[1][1]==olay['ps'] and q[1][2] for q in L)):
+                    h.setdefault('Temas anında PlayStation tuşu eksik veya yanlış', t)
             for q in L:
                 if q[2]<6 or q[4]>O.W-6 or q[3]<0 or q[5]>O.H: h.setdefault(f'{AD[q[0]]} ekrandan tasiyor',t)
             for i in range(len(L)):
@@ -77,12 +83,54 @@ def ekran(f,adim=.25):
                     w,y=min(a[4],b[4])-max(a[2],b[2]),min(a[5],b[5])-max(a[3],b[3])
                     if w>8 and y>8 and w*y>.05*min((a[4]-a[2])*(a[5]-a[3]),(b[4]-b[2])*(b[5]-b[3])): h.setdefault(f'{AD[a[0]]} ile {AD[b[0]]} ust uste',t)
     finally: O.bas,O.spr,O.ciz=b0,s0,c0; [setattr(f,k,v) for k,v in ()]
+    if hasattr(f,'kalite'):
+        f.kalite['ps']=len(f.tus)+len(f.kmb)+len(gorunen)
     return [f'{k} ({t:.1f}. sn)' for k,t in h.items()]
+def yon_kontrol(f):
+    """Normal top sürüşünde gövdeyi, hareketi ve topun göreli konumunu ölç."""
+    import math
+    import numpy as np
+    hatalar = {}
+    once = None
+    ters = n = 0
+    for i in range(f.N):
+        t = i / 30
+        q = f.sahip(t) or {}
+        k = q.get('kim')
+        if (not k or k not in f.iz or q.get('calim') or t-q['t'] < .20 or
+                any(0 <= a['t']-t < .30 and 'hedef' in a for a in f.top)):
+            once = None
+            ters = 0
+            continue
+        v = f.hiz(k,t)
+        hiz = float(np.linalg.norm(v))
+        if hiz < .85:
+            once = None
+            ters = 0
+            continue
+        n += 1
+        aci = f.govde_yonu(k,t)
+        bakis = np.array([math.sin(aci),math.cos(aci)])
+        top = f.topyer(t)[[0,2]]-f.yer(k,t)
+        if not np.isfinite([*top,*bakis,*v]).all():
+            hatalar.setdefault('Geçersiz yön koordinatı',t)
+        if once is not None and once[0] is q and hiz > 1.4 and once[1] @ bakis < -.65:
+            hatalar.setdefault('Top sürerken ani ters dönüş', t)
+        ters = ters+1 if (v @ bakis < -.25*hiz or top @ bakis < -.15) else 0
+        if ters >= 3:
+            hatalar.setdefault('Gövde koşuya ters veya top arkada', t-2/30)
+        once = (q,bakis)
+    return [f'{ad} ({t:.2f}. sn)' for ad,t in hatalar.items()], n
+
+
 def senaryo(yol,f=None):
     """cizimden onceki tum denetimler"""
     v=json.load(open(yol))
     if f is None: from oynat import Film; f=Film(yol,'/yok')
-    return metin(v)+sahne(f)+ekran(f)
+    yon,n=yon_kontrol(f)
+    f.kalite={'yon_kare':n, 'ps':len(f.tus)+len(f.kmb)+sum(bool(q.get('ps')) for q in f.top),
+              'sure':round(f.N/30,2)}
+    return metin(v)+sahne(f)+yon+ekran(f)
 def video(mp4,sure=None):
     """bitmis dosya: olcu, sure, siyah/donuk kare, sessizlik, ses siddeti, ses-goruntu farki"""
     h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}
@@ -90,7 +138,7 @@ def video(mp4,sure=None):
     V,A=S['video'],S['audio']
     if (V['width'],V['height']) not in ((1080,1920),(1440,2560)): h.append(f"olcu {V['width']}x{V['height']}")
     dv,da=float(V.get('duration') or 0),float(A.get('duration') or 0)
-    if abs(dv-da)>.12: h.append(f'ses ile goruntu suresi farkli: {dv:.2f} / {da:.2f}')
+    if abs(dv-da)>.045: h.append(f'ses ile goruntu suresi farkli: {dv:.2f} / {da:.2f}')
     if not 6<=dv<=59.5: h.append(f'sure {dv:.1f} sn')
     if sure and abs(dv-sure)>.15: h.append(f'sure {dv:.2f}, beklenen {sure:.2f}')
     y=subprocess.run(['ffmpeg','-hide_banner','-i',mp4,'-vf','scale=270:-2,blackdetect=d=0.15:pix_th=0.08,freezedetect=n=0.0008:d=0.9','-af','silencedetect=n=-45dB:d=1.6,volumedetect','-f','null','-'],capture_output=True,text=True).stderr

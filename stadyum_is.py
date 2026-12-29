@@ -93,7 +93,7 @@ def olc(g=None):
     except Exception:
         print('YouTube RSS alınamadı, veri API’si deneniyor.')
     try:
-        patch, rapor = olcum.guncel(sd, gun, rss)
+        patch, rapor = olcum.guncel(sd, gun, rss, ozel=True)
         if not patch:
             return yayinlar
         yazildi = False
@@ -119,20 +119,34 @@ def olc(g=None):
             yazildi = True
         yayinlar = guncelle(koy).get('yayinlar') or {}
         if yazildi and rapor:
-            F.mesaj(rapor)
+            F.mesaj(rapor, gizli=True)
     except Exception:
         print('Ölçüm kaydı veya haftalık bildirim tamamlanamadı.')
     return yayinlar
+_KALITE={}
+def kalite_raporu(uret):
+    ses=getattr(uret,'SON_SENKRON',None)
+    return {**_KALITE,**(ses if isinstance(ses,dict) else {})}
+
 def cizim_oncesi(yol):
     """gercek ses surelerine gore son kez denetler"""
     import kontrol,seslendir
     from oynat import Film
-    h=kontrol.senaryo(yol,Film(yol)); print('sahne denetimi:',h or 'temiz'); return h+[x for x in seslendir.SORUN]
+    _KALITE.clear()
+    film=Film(yol)
+    h=kontrol.senaryo(yol,film)
+    _KALITE.update(film.kalite)
+    print('Sahne ölçümleri',_KALITE,flush=True)
+    print('sahne denetimi:',h or 'temiz'); return h+[x for x in seslendir.SORUN]
 def cizim_sonrasi(mp4,v,h):
     """bitmis videoyu olcer ve gozle denetler; donen liste bossa kendiliginden yuklenebilir"""
     import kontrol
     h=h+kontrol.video(mp4); g=kontrol.goz(mp4,v)
-    if g: g=kontrol.goz(mp4,v)      # ayni sikayet iki bakista da varsa ciddiye al
+    if g is None:
+        g=['Görsel denetim tamamlanamadı, elle kontrol gerekli.']
+    elif g:
+        tekrar=kontrol.goz(mp4,v)
+        if tekrar is not None: g=tekrar
     h=h+(g or []); print('KALITE:',h or 'temiz'); return h
 def uyar(h): return 'KONTROLDE TAKILDI, sen onaylamadan yuklenmeyecek:\n- '+'\n- '.join(h[:5])+'\n\nVideoya bak. Sorun yoksa: ozel onayla\nIstemiyorsan: ozel sil'
 def numarala(v,sd):
@@ -155,9 +169,9 @@ def sorular():
     if not an: print('YT_API_KEY yok, yorumlar okunmadi'); return []
     try:
         import kesif; k=dict(oku().get('kanal_kimlik') or {}); V=[]
-        for h in ('emreriv9','DoktorFUT','kobemir','CanerLester'):
+        for h in kesif.TR_KANAL:
             i=kesif.kimlik(h,k)
-            if i: V+=[q['id'] for q in kesif.coz(F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text,h,datetime.now(ZoneInfo('UTC')))[:4]]
+            if i: V+=[q['id'] for q in kesif.coz(F.requests.get('https://www.youtube.com/feeds/videos.xml',params={'channel_id':i},timeout=30).text,h,datetime.now(ZoneInfo('UTC')),fut=True)[:4]]
         return kesif.yorum_sorulari(an,list(oku().get('yayinlar') or {})[-4:]+V)
     except Exception as e: print('sorular atlandi:',str(e)[:150]); return []
 def fikir():
@@ -176,6 +190,8 @@ def yap(konu):
         v,tur,kn,kaynak=program.hazirla(g,sd,gec,yol,yukselen,sorular,**({'plan':'arama'} if konu.startswith('seri:arama:') else {}))
         et=seri.AD[tur]
         v['yarin']=program.yarin(g,d.get('saat',19))
+        if kn=='karar-erken-pas':
+            v['yarin']=f"YARIN {d.get('saat',19):02d}.00 • PASIN ZAMANI"
         yol=numarala(v,sd)
         print('SERI',tur,kaynak)
     elif konu.startswith('seri:'):      # açıkça istenen seri
@@ -195,15 +211,23 @@ def yap(konu):
             hz=next((k for k in seri.TEK if k not in (sd.get('konular') or [])),None) if gun and 'denetim' in str(e) else None
             if not hz: raise
             print('yedek hazir sahne:',hz,'|',e); tur='tek'; et=seri.AD[tur]; kn=hz; v=json.load(open(os.path.join(S,'bolumler',hz+'.json'))); yol=numarala(v,sd)
+    if gun:
+        import sinyal
+        if not sinyal.yayin_uygun(v):
+            raise RuntimeError('FUT kapsamı dışında bir konu engellendi.')
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); sorun=cizim_oncesi(yol)
-    if gun: v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {seri.AD[seri.bugun_tur(g+timedelta(days=1),yayin)]}. Her gün {d.get('saat',19):02d}.00."
+    if gun:
+        sonraki='Aynı atakta doğru pas zamanı' if kn=='karar-erken-pas' else seri.AD[seri.bugun_tur(g+timedelta(days=1),yayin)]
+        v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {sonraki}. Her gün {d.get('saat',19):02d}.00."
     v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); sorun=cizim_sonrasi(v_,v,sorun); v['diller']=baslik_cevir(v)
     import kontrol
     if kontrol.kaynak_adi(v['diller']): v['diller']=None
     kucuk=os.path.join(F.CIKTI,'stadyum_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=1080:-2:flags=lanczos','-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
+    uret.senkron(yol,kucuk)
     ad='seri.mp4' if gun else 'video.mp4'; yuva='seri_onay' if gun else 'onay'; depo_koy(v_,ad); veri={k:v.get(k) for k in('baslik','aciklama','etiketler','diller')}
     if gun: veri['_tanitim']=bool(rk)
-    def koy(x): x[yuva]={'dosya':ad,'veri':veri,**({'gun':gun,'tur':tur} if gun else {}),**({'bekle':sorun[:5]} if sorun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
+    kalite=kalite_raporu(uret)
+    def koy(x): x[yuva]={'dosya':ad,'kalite':kalite,'veri':veri,**({'gun':gun,'tur':tur} if gun else {}),**({'bekle':sorun[:5]} if sorun else {})}; x['konular']=((x.get('konular') or [])+([kn] if gun else []))[-220:]; x.pop('bekleyen',None)
     guncelle(koy)
     if gun:
         saat=d.get('saat',19); oto=not d.get('taslak_mod'); F.video_gonder(kucuk,f"{et} | {gun[8:]}.{gun[5:7]} videosu (henuz yuklenmedi)\n{v['baslik']}" + (f"\nKonu seçimi · {kaynak}" if kaynak else ''))
@@ -217,10 +241,11 @@ def hazir(konu):
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); sorun=cizim_oncesi(yol); v_=os.path.join(F.CIKTI,'hazir.mp4'); rk=None; uret.uret(yol,v_,rk); sorun=cizim_sonrasi(v_,v,sorun)
     if dil=='tr': v['diller']=baslik_cevir(v)
     kucuk=os.path.join(F.CIKTI,'hazir_tg.mp4'); subprocess.run(['ffmpeg','-y','-loglevel','error','-i',v_,'-vf','scale=1080:-2:flags=lanczos','-c:v','libx264','-preset','medium','-crf','20','-maxrate','12M','-bufsize','24M','-c:a','copy','-movflags','+faststart',kucuk],check=True)
+    uret.senkron(yol,kucuk)
     if dil!='tr': dil_ver(v,v_,kucuk,gun,int(saat),dil); return
     depo_koy(v_,ad+'.mp4')
     import seri; tur_=next((t for t,L in seri.HAZIR.items() if ad in L),'komik')
-    def koy(x): x['konular']=[k for k in x.get('konular') or [] if k!=ad]+[ad]; x.update(ek_onay={'dosya':ad+'.mp4','tur':tur_,'veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
+    def koy(x): x['konular']=[k for k in x.get('konular') or [] if k!=ad]+[ad]; x.update(ek_onay={'dosya':ad+'.mp4','kalite':kalite_raporu(uret),'tur':tur_,'veri':{k:v.get(k) for k in('baslik','aciklama','etiketler','diller')},'gun_saat':f'{gun} {int(saat):02d}',**({'bekle':sorun[:5]} if sorun else {})})
     guncelle(koy)
     F.video_gonder(kucuk,f"EK VIDEO | {gun[8:]}.{gun[5:7]} saat {saat}:00 (henuz yuklenmedi)\n{v['baslik']}"); F.mesaj(uyar(sorun).replace('ozel onayla','ek onayla').replace('ozel sil','ek sil') if sorun else f"Bu video {gun[8:]}.{gun[5:7]} saat {saat}:00'da kendiliginden yuklenecek.\nYuklenmesin: ek sil")
 def dil_ver(v,v_,kucuk,gun,saat,dil):
@@ -257,7 +282,12 @@ def ornek(konu):
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',video,'-vf','scale=1080:-2:flags=lanczos',
                     '-c:v','libx264','-crf','19','-maxrate','12M','-bufsize','24M','-c:a','copy',
                     '-movflags','+faststart',kucuk],check=True)
-    baslik="Fut10 • Karar anı • İkiye bir\nÇok açılı kontra atak ve pas yolu analizi. YouTube yayınına eklenmedi."
+    # Telegram'a gidecek yeniden kodlanmış kopyayı da ses kaydıyla eşleştir.
+    uret.senkron(yol,kucuk)
+    rapor=kalite_raporu(uret)
+    baslik="Fut10 • İkiye bir • PlayStation\nSol analogla stoperi çek, ✕ ile pas ver, ○ ile bitir.\nÖzel önizleme. YouTube yayınına eklenmedi."
+    if 'ses_ms' in rapor:
+        baslik+=f"\nEn yüksek ses kayması {rapor['ses_ms']:.1f} ms."
     if sorun: baslik+="\nKontrol uyarısı · "+' / '.join(sorun[:3])
     if not F.video_gonder(kucuk,baslik):
         raise RuntimeError("Telegram örneği teslim almadı.")
@@ -344,7 +374,7 @@ def yukle(yuva):
     if b in (sd.get('gecmis') or []): guncelle(lambda x:x.update({yuva:None})); F.mesaj('Bu video zaten yuklenmis, ikinci kez yuklemedim: '+b); return
     vid=F.yt_yukle(y,o['veri'],d.get('gizlilik','public')); print('YUKLENDI',vid)
     zaman = datetime.now(ZoneInfo('Europe/Istanbul'))
-    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun'); x['kanal']=F.SON_KANAL or x.get('kanal'); Y=x.setdefault('yayinlar',{}); Y[vid]={'tur':o.get('tur') or ('komik' if yuva in('ek_onay','ek2_onay') else 'ozel'),'baslik':b,'gun':zaman.date().isoformat(),'yayin_zamani':zaman.isoformat(),'izl':0}; x['yayinlar']=dict(list(Y.items())[-80:])
+    def bit(x): x[yuva]=None; x['gecmis']=(x.get('gecmis') or [])[-40:]+[b]; x['son']=vid; x['yayin_gun']=o.get('gun') or x.get('yayin_gun'); x['kanal']=F.SON_KANAL or x.get('kanal'); Y=x.setdefault('yayinlar',{}); Y[vid]={'kalite':o.get('kalite',{}),'tur':o.get('tur') or ('komik' if yuva in('ek_onay','ek2_onay') else 'ozel'),'baslik':b,'gun':zaman.date().isoformat(),'yayin_zamani':zaman.isoformat(),'izl':0}; x['yayinlar']=dict(list(Y.items())[-80:])
     guncelle(bit); F.mesaj(f"3B video YouTube'a yuklendi:\n{b}\nhttps://youtube.com/shorts/{vid}")
 if __name__=='__main__':
     m=sys.argv[1] if len(sys.argv)>1 else 'yap'
@@ -354,5 +384,11 @@ if __name__=='__main__':
         if m=='yap' and 'GEMINI_YOGUN' in str(e): print(str(e)[:300]); sirala(konu)
         elif m=='hazir' and 'GEMINI_YOGUN' in str(e):
             la=datetime.now(ZoneInfo('America/Los_Angeles')); z=(la+timedelta(days=1)).replace(hour=0,minute=50,second=0,microsecond=0); guncelle(lambda x:x.setdefault('planli',[]).append({'islem':'hazir','konu':konu,'sonra':z.timestamp()})); F.mesaj('Google ses hakki dolu, ek videoyu hak yenilenince yapacagim.')
-        elif m=='yap' and konu.startswith('seri:'): guncelle(lambda x:seri_bos(x,konu)); F.mesaj(f'Bugunku 3B seri videosu yapilamadi, saat gelince eski tarz video cikacak. Sebep: {str(e)[:300]}'); raise
+        elif m=='yap' and konu.startswith('seri:'):
+            def durdur(x):
+                x.pop('bekleyen',None)
+                x['kalite_blok']=konu.split(':')[2]
+            guncelle(durdur)
+            F.mesaj('3B video tamamlanamadı. Bugün yedek video otomatik yayımlanmayacak. '+str(e)[:250],gizli=True)
+            raise
         else: F.mesaj(f'3B video hatasi: {str(e)[:500]}'); raise
