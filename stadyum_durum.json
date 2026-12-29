@@ -106,7 +106,34 @@
    "izl": 996
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "veri": {
+   "baslik": "FC 27 Aşırtma Golü Nasıl Atılır",
+   "aciklama": "Kaleci çıktı mı, üstünden aşır. L1 ve Daire. Kaleci çıkmadıysa sakın deneme. Tuşlar PlayStation kolunun varsayılan ayarına göre. Hangi hareketi istersin? Yorumlara yaz.\n\n📅 Seri: TEK HAREKET\n▶️ Yarın: TAKTİK. Her gün 19:00'da yeni video.",
+   "etiketler": [
+    "fc 27 aşirtma",
+    "fc27 tuşlar",
+    "fc 27 taktik",
+    "fc 27 şut",
+    "ultimate team",
+    "fc 27 türkçe",
+    "ea fc 27"
+   ],
+   "diller": {
+    "en": {
+     "title": "Chip Shot Tutorial FC 27",
+     "description": "Keeper off his line? Hold L1, press Circle.\n\nButtons shown for PlayStation, default controls. Which move next?"
+    },
+    "ar": {
+     "title": "طريقة اللوب في FC 27",
+     "description": "خرج الحارس؟ اضغط L1 مع الدائرة.\n\nالأزرار على بلايستيشن بالإعدادات الافتراضية. ما الحركة التالية؟"
+    }
+   }
+  },
+  "gun": "2026-12-29",
+  "tur": "tek"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
@@ -116,7 +143,8 @@
   "ic-kivrimli-kosu",
   "taktik-433-defansif",
   "taktik-4312",
-  "soru-iki-sifir"
+  "soru-iki-sifir",
+  "tek-asirtma"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
