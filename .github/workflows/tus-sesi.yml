@@ -1,4 +1,4 @@
-name: FUT10 tuş denetimi 3
+name: FUT10 tuş denetimi 4
 on:
   push:
     branches: [codex/turkce-tus-sesi-20261230]
