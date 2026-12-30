@@ -1,4 +1,4 @@
-name: FUT10 Türkçe tuş seslerini kontrol et
+name: FUT10 tuş denetimi 2
 on:
   push:
     branches: [codex/turkce-tus-sesi-20261230]
