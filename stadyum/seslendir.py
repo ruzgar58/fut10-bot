@@ -89,13 +89,19 @@ def dinle(v,d,ses_adi,tur=0):
     y=None; yeni=False
     for d_ in range(3):
       try:
-        p=[{"text":f"Asagida sirayla {len(v['bolumler'])} {DA} ses kaydi var. Her birinde soyleneni kelimesi kelimesine yaz; duzeltme, tahmin ekleme; gulme ve nefes seslerini yazma. Sayilari rakamla degil YAZIYLA yaz (90 yerine doksan gibi, o dilde); L1, R2 gibi tus adlari aynen kalsin. Yalniz JSON dizi: [\"kayit 1\",...]"}]
-        for i in range(len(v['bolumler'])): p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(open(os.path.join(d,f's{i}.wav'),'rb').read()).decode()}})
+        p=[{"text":f"{DA} ses kliplerini klip numarasına göre bire bir deşifre et. Her numara için sadece o sesin kelimeleri. Sayıları yazıyla yaz, L1 ve R2 gibi tuş adlarını koru. Açıklama, tamamlama, örnek ve tahmin ekleme. Boş klipte boş metin ver. Yalnızca sıralı JSON metin dizisi döndür."}]
+        for i in range(len(v['bolumler'])):
+            p.append({"text":f"Klip {i+1}"})
+            with open(os.path.join(d,f's{i}.wav'),'rb') as wav:
+                p.append({"inlineData":{"mimeType":"audio/wav","data":base64.b64encode(wav.read()).decode()}})
         r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}},150); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"]))
         if isinstance(y,dict): y=next((q for q in y.values() if isinstance(q,list)),list(y.values()))
         y=[' '.join(map(str,q.values())) if isinstance(q,dict) else str(q) for q in y]; tum=difflib.SequenceMatcher(None,n(' '.join(b['metin'] for b in v['bolumler'])),n(' '.join(y))).ratio(); print('ses tamami uyum',round(tum,2))
         if tum>=.9: return      # model kayitlari birlestirip/kaydirip yazabiliyor; butunu dogruysa ses dogrudur
-        assert len(y)==len(v['bolumler']),f'{len(y)} kayit dondu'; break
+        if len(y)!=len(v['bolumler']) or any(difflib.SequenceMatcher(None,n(' '.join(b['metin'] for b in v['bolumler'])),n(q)).ratio()>=.9 for q in y):
+            # Birleşik deşifreye fazladan satır eklenmişse ses parçalarını boş yere tekrar üretme.
+            raise ValueError('Klip sınırları güvenilir değil')
+        break
       except Exception as e: y=None; print('ses dinleme denemesi',d_+1,type(e).__name__,str(e)[:120]); d_<2 and time.sleep(20)
     if y is None: print('ses dinleme atlandi'); SORUN.append('ses kaydi dinlenip dogrulanamadi'); return
     for i,b in enumerate(v['bolumler']):
@@ -107,7 +113,6 @@ def dinle(v,d,ses_adi,tur=0):
             except Exception as e:
                 print('  yeniden okunamadi',str(e)[:80])
                 if o<.7: SORUN.append(f'{i+1}. cumle yanlis okunmus olabilir: "{str(y[i])[:70]}"')
-                yeni=False
     if yeni: dinle(v,d,ses_adi,1)
 def butun(v,d,ses_adi):
     """butun cumleleri TEK ses motoruna okutur. Motorun gunluk hakki yarida biterse siradaki motorla bastan baslar; hicbiri yetmezse is sonraya kalir."""

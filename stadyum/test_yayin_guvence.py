@@ -90,3 +90,40 @@ class Guvence(unittest.TestCase):
                     with self.assertRaises(RuntimeError):
                         uret.senkron('',hedef)
                     self.assertFalse(uret.SON_SENKRON)
+    def test_349_kare_ses_sonunu_esitle(self):
+        # Gerçek örnekteki 349 kare, parçalı AAC kodlama ve Telegram kopyası.
+        r=48000
+        x=np.random.default_rng(84).normal(0,.06,r//2).astype('f4')
+        f=SimpleNamespace(ses=[(x,r)]*4,S=[.25,2.1,4.82,8.25])
+        with tempfile.TemporaryDirectory() as d, patch.object(oynat,'Film',return_value=f):
+            y=np.zeros(349*1600,'f4')
+            for an in f.S:
+                i=int(an*r)
+                y[i:i+len(x)]=x
+            ana=os.path.join(d,'ana.mp4')
+            tg=os.path.join(d,'tg.mp4')
+            ff=['ffmpeg','-v','error','-y']
+            subprocess.run(ff+['-f','lavfi','-i','color=s=64x64:r=30','-f','f32le','-ar',str(r),
+                '-ac','1','-i','pipe:0','-vf','trim=end_frame=349','-af',uret.miks_filtresi(349),
+                '-c:v','libx264','-c:a','aac','-ar',str(r),'-ac','2',ana],input=y.tobytes(),check=True)
+            subprocess.run(ff+['-i',ana,'-c:v','libx264','-c:a','copy',tg],check=True)
+            for mp4 in (ana,tg):
+                self.assertLess(uret.senkron('',mp4)['ses_ms'],1)
+                sure=[float(q['duration']) for q in json.loads(subprocess.check_output(
+                    ['ffprobe','-v','error','-show_streams','-of','json',mp4]))['streams']]
+                self.assertLess(abs(sure[0]-sure[1]),.002)
+
+    def test_birlesmis_dikteyi_tekrar_dinle(self):
+        from stadyum import seslendir as s
+        b=['Son atak. Şut mu pas mı?', 'Stoperi üzerine çek.', 'Şimdi pası bırak.', 'Uzak köşeye.']
+        def cevap(y):
+            return {'candidates':[{'content':{'parts':[{'text':json.dumps(y)}]}}]}
+        with tempfile.TemporaryDirectory() as d, patch.object(s.F,'model_sec',return_value=['deneme']), \
+             patch.object(s.F,'gemini_istek',side_effect=[cevap([' '.join(b),'Başka bir konu anlatılıyor','Klip numarası hatalı','Tekrar dinle']),cevap(b)]) as dinle, \
+             patch.object(s,'oku') as oku,patch.object(s.time,'sleep'),patch.object(s,'SORUN',[]):
+            for i in range(len(b)):
+                (Path(d)/f's{i}.wav').write_bytes(b'a')
+            s.dinle({'bolumler':[{'metin':x} for x in b]},d,'Puck')
+            self.assertEqual(dinle.call_count,2)
+            oku.assert_not_called()
+            self.assertFalse(s.SORUN)

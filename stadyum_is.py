@@ -276,7 +276,14 @@ def ornek(konu):
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI))
     sorun=cizim_oncesi(yol)
     video=os.path.join(F.CIKTI,'ornek.mp4')
-    uret.uret(yol,video)
+    # Özel önizleme, Telegram teslim boyutunda çizilir. Asıl yayın 1440x2560 kalır.
+    eski=os.environ.get('OLCEK')
+    try:
+        os.environ['OLCEK']='1'
+        uret.uret(yol,video)
+    finally:
+        if eski is None: os.environ.pop('OLCEK',None)
+        else: os.environ['OLCEK']=eski
     sorun=cizim_sonrasi(video,v,sorun)
     kucuk=os.path.join(F.CIKTI,'ornek_tg.mp4')
     subprocess.run(['ffmpeg','-y','-loglevel','error','-i',video,'-vf','scale=1080:-2:flags=lanczos',
