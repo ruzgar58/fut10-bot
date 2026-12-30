@@ -1,0 +1,40 @@
+name: FUT10 tek seferlik yayın
+on:
+  push:
+    branches: [codex/fut10-30aralik-pas]
+    paths: ['.github/workflows/yayin30.yml']
+permissions:
+  contents: read
+jobs:
+  yayin:
+    if: "contains(github.event.head_commit.message, '[tek-yayin]') && github.run_attempt == 1"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Tek kullanımlık alıcı
+        run: |
+          umask 077
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$RUNNER_TEMP/alici" 2>/dev/null
+          openssl pkey -in "$RUNNER_TEMP/alici" -pubout -out alici.pub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alici
+          path: alici.pub
+          retention-days: 1
+      - run: pip install -q requests pillow cryptography
+      - name: Yalnızca onaylı dosyayı doğrula
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python teslim30.py ac
+      - name: FUT10 kanalına tek yükleme
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_API_KEY: ${{ secrets.YT_API_KEY }}
+        run: python -u teslim30.py yayin
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/alici" hazir30.mp4
