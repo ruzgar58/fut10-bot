@@ -1,0 +1,543 @@
+{
+ "id": "karar-sut-acisi",
+ "baslik": "FC 27 | Şutun 96, yine kaleciye mi takılıyorsun?",
+ "aciklama": "Aynı hücumu iki kez dene. Kaleci yakın direği tutarken sol analogla içeri çık. Uzak köşe açıldığında klasik PlayStation düzeninde R1'e basılı tutup Daire'ye bas. Forvet seçerken bitiriciliği, zayıf ayağı ve kullandığın vuruşa uygun oyun tarzlarını da incele. Görüntüler temsili.",
+ "etiketler": [
+  "fc 27 plase",
+  "fc 27 gol",
+  "fc 27 şut açısı",
+  "fc 27 ultimate team",
+  "fc 27 türkçe",
+  "fut10"
+ ],
+ "ust": [
+  "KARAR ANI",
+  "ŞUT AÇISI"
+ ],
+ "pano": "ŞUT AÇISI",
+ "cipler": [],
+ "skor": {
+  "dakika": 23,
+  "saniye": 12,
+  "skor": "0 - 0",
+  "gol": "1 - 0"
+ },
+ "skor_kal": true,
+ "adlar": {},
+ "vurgu": [],
+ "rakip_savunur": true,
+ "bolumler": [
+  {
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      8,
+      23
+     ],
+     [
+      "son-1.32",
+      6.2,
+      15.6
+     ],
+     [
+      "son",
+      5.9,
+      14.8
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0.45,
+      2.5
+     ],
+     [
+      "son-1.32",
+      1.82,
+      2.3
+     ],
+     [
+      "son",
+      2.23,
+      2.22
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      13,
+      23
+     ],
+     [
+      "son",
+      11.6,
+      15.8
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -8,
+      18
+     ],
+     [
+      "son",
+      -6.8,
+      11.4
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      -11,
+      24
+     ],
+     [
+      "son",
+      -9,
+      16
+     ]
+    ]
+   },
+   "kes": true,
+   "sonra": 0.47,
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 5.6,
+     "yan": 1,
+     "ileri": 8,
+     "fov": 1.04
+    }
+   ],
+   "metin": "Şutun doksan altı. Peki bunu niye kaçırdın?",
+   "yazi": "Şutun 96. Peki bunu niye kaçırdın?",
+   "duygu": "net",
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.32",
+     "hedef": [
+      2.12,
+      2.75
+     ],
+     "sure": 0.45,
+     "son_yuk": 1.66,
+     "yuk": 0.22
+    },
+    {
+     "t": "son-0.87",
+     "hedef": [
+      7.3,
+      7.4
+     ],
+     "sure": 0.76,
+     "yuk": 0.6,
+     "son_yuk": 0.3,
+     "kay": 2
+    }
+   ],
+   "damga": [
+    {
+     "t": "son-0.84",
+     "bit": "son",
+     "yazi": "KAPALI KÖŞE",
+     "y": 430,
+     "renk": "kirmizi"
+    }
+   ],
+   "cizim": [
+    {
+     "t": 0.12,
+     "bit": "son-1.28",
+     "tur": "ok",
+     "a": "b10",
+     "b": [
+      2.4,
+      2.8
+     ],
+     "renk": "kirmizi",
+     "kesik": true
+    }
+   ]
+  },
+  {
+   "oyuncular": {},
+   "top": [],
+   "sonra": 0.18,
+   "kamera": [
+    {
+     "tip": "oyun",
+     "uzak": 20,
+     "yuk": 9
+    }
+   ],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kaynak": [
+      "b0:son-1.62",
+      "b0:son-0.52"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       -3,
+       4.7,
+       12
+      ],
+      "bak": [
+       1.8,
+       1.4,
+       2.8
+      ],
+      "fov": 1.13,
+      "odak": 10,
+      "bulanik": 0.012
+     }
+    }
+   ],
+   "metin": "Kaleci yakın direği kapattı. Sen de üstüne vurdun.",
+   "yazi": "Kaleci yakın direği kapattı. Sen de üstüne vurdun.",
+   "duygu": "net"
+  },
+  {
+   "kes": true,
+   "oyuncular": {
+    "b10": [
+     [
+      0,
+      8,
+      23
+     ],
+     [
+      "son",
+      6.2,
+      15.6
+     ]
+    ],
+    "gk": [
+     [
+      0,
+      0.45,
+      2.5
+     ],
+     [
+      "son",
+      2.0,
+      2.3
+     ]
+    ],
+    "k4": [
+     [
+      0,
+      13,
+      23
+     ],
+     [
+      "son",
+      11.6,
+      15.8
+     ]
+    ],
+    "k5": [
+     [
+      0,
+      -8,
+      18
+     ],
+     [
+      "son",
+      -6.8,
+      11.4
+     ]
+    ],
+    "b7": [
+     [
+      0,
+      -11,
+      24
+     ],
+     [
+      "son",
+      -9,
+      16
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 11,
+     "yuk": 5.6,
+     "yan": 1,
+     "ileri": 8,
+     "fov": 1.04
+    }
+   ],
+   "sonra": 0.2,
+   "damga": [
+    {
+     "t": 0.08,
+     "bit": 1.72,
+     "yazi": "AYNI POZİSYON",
+     "renk": "yesil",
+     "y": 419
+    }
+   ],
+   "cizim": [
+    {
+     "t": "%45",
+     "bit": "son",
+     "tur": "halka",
+     "kim": "gk",
+     "renk": "kirmizi"
+    }
+   ],
+   "metin": "Kart seçerken bitiriciliğe ve zayıf ayağa da bak. Şimdi kaleciyi izle.",
+   "yazi": "Kart seçerken bitiriciliğe ve zayıf ayağa da bak. Şimdi kaleciyi izle.",
+   "duygu": "net"
+  },
+  {
+   "metin": "Sol analogla içeri çık. Uzak köşe açılınca R1'e basılı tut, Daire'yle plase vur.",
+   "yazi": "Sol analogla içeri çık. Uzak köşe açılınca R1'e basılı tut, Daire'yle plase vur.",
+   "sonra": 1.85,
+   "oyuncular": {
+    "b10": [
+     [
+      "%25",
+      5.9,
+      14.55
+     ],
+     [
+      "son-1.64",
+      2.15,
+      12.6
+     ],
+     [
+      "son",
+      1.42,
+      11.6
+     ]
+    ],
+    "gk": [
+     [
+      "son-1.6",
+      1.3,
+      2.4
+     ],
+     [
+      "son",
+      -2.1,
+      1.8
+     ]
+    ],
+    "k4": [
+     [
+      "son",
+      7.5,
+      10.7
+     ]
+    ],
+    "k5": [
+     [
+      "son",
+      -5.9,
+      7.3
+     ]
+    ],
+    "b7": [
+     [
+      "son",
+      -8.4,
+      12
+     ]
+    ]
+   },
+   "poz": {
+    "gk": [
+     [
+      "son-1.42",
+      "ucus"
+     ]
+    ]
+   },
+   "bak": {
+    "b10": [
+     [
+      0,
+      [
+       -4.7,
+       -6
+      ]
+     ]
+    ]
+   },
+   "top": [
+    {
+     "t": 0,
+     "kim": "b10"
+    },
+    {
+     "t": "son-1.6",
+     "hedef": [
+      -4.85,
+      -2.2
+     ],
+     "sure": 0.62,
+     "son_yuk": 2.25,
+     "yuk": 0.35,
+     "falso": -0.68
+    }
+   ],
+   "kamera": [
+    {
+     "tip": "omuz",
+     "kim": "b10",
+     "hedef": "kale",
+     "uzak": 10,
+     "yuk": 4.7,
+     "yan": 1,
+     "ileri": 8,
+     "fov": 1.04,
+     "gec": 0.4
+    }
+   ],
+   "kombo": [
+    {
+     "t": "%39",
+     "tuslar": [
+      "R1",
+      "DAİRE"
+     ],
+     "bit": "son-1.05"
+    }
+   ],
+   "tus": [
+    {
+     "t": 0.01,
+     "bit": "%33",
+     "tuslar": [
+      "SOL ANALOG"
+     ],
+     "sol": [
+      -1,
+      -0.3
+     ],
+     "ad": "İÇERİ ÇIK",
+     "alt": "Açıyı genişlet"
+    },
+    {
+     "t": "%39",
+     "bit": "son-1.05",
+     "tuslar": [
+      "R1",
+      "DAİRE"
+     ],
+     "basili": true,
+     "sol": [
+      0.5,
+      1
+     ],
+     "ad": "PLASE ŞUT",
+     "alt": "R1 basılıyken vur"
+    }
+   ],
+   "damga": [
+    {
+     "t": "son-0.98",
+     "bit": "son",
+     "yazi": "GOL",
+     "renk": "yesil",
+     "y": 520
+    }
+   ],
+   "duygu": "net",
+   "cizim": [
+    {
+     "t": 0.04,
+     "bit": "%30",
+     "tur": "ok",
+     "a": "b10",
+     "b": [
+      1.3,
+      12.2
+     ],
+     "renk": "yesil"
+    },
+    {
+     "t": "%34",
+     "bit": "son-1.56",
+     "tur": "ok",
+     "a": "b10",
+     "b": [
+      -4.56,
+      0.45
+     ],
+     "renk": "yesil",
+     "egri": -0.55,
+     "kesik": true
+    }
+   ]
+  },
+  {
+   "metin": "Aynı forvet, aynı şut puanı. Farkı gördün mü?",
+   "yazi": "Aynı forvet, aynı şut puanı. Farkı gördün mü?",
+   "sonra": 0.35,
+   "oyuncular": {},
+   "top": [],
+   "kamera": [
+    {
+     "tip": "oyun",
+     "uzak": 20,
+     "yuk": 9
+    }
+   ],
+   "tekrar": [
+    {
+     "t": 0,
+     "bit": "son",
+     "kaynak": [
+      "b3:son-1.80",
+      "b3:son-0.67"
+     ],
+     "kamera": {
+      "tip": "serbest",
+      "goz": [
+       3.8,
+       3.4,
+       10.5
+      ],
+      "bak": [
+       -1.55,
+       1.55,
+       0.5
+      ],
+      "fov": 1.14,
+      "odak": 10,
+      "bulanik": 0.012
+     }
+    }
+   ],
+   "duygu": "net"
+  }
+ ],
+ "kadro_yok": true,
+ "bitiris_kamera": true
+}
