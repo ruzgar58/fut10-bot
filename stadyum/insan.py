@@ -190,7 +190,15 @@ def _denge(D,R,ad,p,v,don,ivme):
         D[j]=rv(np.array([-(.115+.035*hiz)*diz,0.,0.]))@D[j]
         D[j+1]=rv(np.array([(.22-.075*hiz)*topuk+.04*diz,0.,0.]))@D[j+1]
     D[4:6]=rv(np.array([.12+.07*cos(faz) if top else -.035*guc,0.,-cevap]))@D[4:6]
-    if top: _dokun(D,R,p)
+    if top:
+        # Topa basışta baş sakin, boş kol virajın dışına açılır.
+        # Leğen kemiğini ve destek ayağını sabit bırak.
+        denge = -.46*don
+        D[1:4] = rv(np.array([0.,-.28*burgu,denge])) @ D[1:4]
+        D[4:6] = rv(np.array([-.045*cos(faz),0.,-.28*don])) @ D[4:6]
+        dis = 7 if don < 0 else 11
+        D[dis:dis+3] = rv(np.array([0.,0.,-1.2*don])) @ D[dis:dis+3]
+        _dokun(D,R,p)
 
 def _savun(p,v):
     """Alçak savunma duruşu, kısa yan adım ve çapraz kol dengesi."""

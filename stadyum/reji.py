@@ -33,8 +33,9 @@ def bitiris(film, c, t):
     k = min(1.,max(0.,(t-c['t'])/c['sure']))
     k = k*k*(3-2*k)
     e = np.array([-math.copysign(3.2, hedef), 4.6-.45*k, 13.4-.5*k])
-    top = film.topyer(t)
-    g = np.array([.72*top[0]+.28*hedef, max(.65, top[1]*.8), max(.2,top[2]*.85)])
+    # Ağın ilk geri sekmesini kameraya taşımadan kale köşesine yerleş.
+    top = film.topyer(min(t,c['t']+c['sure']))
+    g = np.array([.54*top[0]+.46*hedef, max(.85, top[1]*.8), max(.2,top[2]*.66)])
     return [e, g, .94-.12*k, float(np.linalg.norm(e-g)), .018, 0.]
 
 
@@ -56,13 +57,16 @@ def bitiris_ekle(film):
 
 def takip(film,c,t,u):
     """Kale yanındaki hareketli maç kamerası topu uçuş boyunca izler."""
-    e = np.array(c['goz'])+(np.array(c['goz_son'])-np.array(c['goz']))*u
+    k = u*u*(3-2*u)
+    e = np.array(c['goz'])+(np.array(c['goz_son'])-np.array(c['goz']))*k
     a=film.donem(t)
     b=min([x-.002 for x in film.kes if x>a+1e-6]+[film.TOP])
-    top=np.average([film.topyer(min(b,max(a,t+dt))) for dt in (-.1,0,.1)],
-                   axis=0,weights=(1,2,1))
+    top=np.average([film.topyer(min(b,max(a,t+dt))) for dt in (-.18,-.09,0,.09,.18)],
+                   axis=0,weights=(1,4,6,4,1))
     g=top+np.array([0,.78,0])
-    return [e,g,float(c.get('fov',.86)),float(np.linalg.norm(e-g)),.021,0.]
+    fov = float(c.get('fov',.86))
+    fov += k*(float(c.get('fov_son',fov))-fov)
+    return [e,g,fov,float(np.linalg.norm(e-g)),.016,0.]
 
 
 def saha(film,c,t,u):
@@ -73,6 +77,19 @@ def saha(film,c,t,u):
     p=np.average([film.yer(k,min(b,max(d,t+dt))) for dt in (-.15,0,.15)],axis=0,weights=(1,4,1))
     l=u*u*(3-2*u)
     taraf=float(c.get('taraf',-1))
-    e=np.array([p[0]+taraf*(2.22+1.55*l),1.01+1.26*l,p[1]+4.96+.56*l])
+    e=np.array([p[0]+taraf*(2.55+1.85*l),1.14+1.44*l,p[1]+5.18+.68*l])
     g=np.array([p[0]-.13*taraf,1.02+.11*l,p[1]-.55])
-    return [e,g,1.015-.055*l,float(np.linalg.norm(e-g))-.34,.106,.008*(1-l)*taraf]
+    return [e,g,1.025-.045*l,float(np.linalg.norm(e-g))-.16,.057,.002*(1-l)*taraf]
+
+
+def sabitle(goz, hedef, roll, t, olaylar, bas):
+    """Darbeyi kendi başlangıcına bağla. Mutlak saatin fazını değiştirme."""
+    darbe = 0.
+    for an in olaylar:
+        if bas <= an <= t < an+.75:
+            dt = t-an
+            darbe += math.sin(24*dt)*math.exp(-8*dt)
+    darbe = max(-1.,min(1.,darbe))
+    # Kamera ve hedef beraber hareket eder. Yakın planlarda perspektif sıçramaz.
+    kay = np.array([.009*math.sin(1.9*t), .006*math.sin(2.4*t)+.035*darbe, 0.])
+    return goz+kay, hedef+.78*kay, roll+.0007*math.sin(1.3*t)+.0025*darbe

@@ -60,6 +60,18 @@ def ekran(f,adim=.25):
                 m=np.argwhere(sp[...,3]>170); kut[id(sp)]=(0,0,0,0) if len(m)==0 else (m[:,1].min()-sp.shape[1]/2,m[:,0].min()-sp.shape[0]/2,m[:,1].max()-sp.shape[1]/2,m[:,0].max()-sp.shape[0]/2)
             q=kut[id(sp)]; kay.append((k[0] if isinstance(k,tuple) else k,k,x+q[0]*sc,y+q[1]*sc,x+q[2]*sc,y+q[3]*sc))
     AD={'ps':'PlayStation tuşu','us':'skor tabelasi','km':'tus hapi','abone':'abone yazisi','srk':'dizi rozeti','tkr':'TEKRAR etiketi','c':'adim kutusu','q':'soru kutusu','d':'damga','k':'tus paneli','sb':'secmeli soru','sk':'secenek','a':'altyazi','fk':'kart','okr':'oyuncu etiketi','tb':'dizilis basligi','ta':'taktik ayari','mr':'rol yazisi'}
+    # Katman testi için iskelet ve ekran konumu yeterli. Her işçiye
+    # 22 oyuncunun renk/normal dokularını ve C ağlarını yükleme.
+    fig0 = O.fig
+    def figur(kit, poz, x, z, yaw, **kw):
+        if not isinstance(poz, str):
+            return fig0(kit, poz, x, z, yaw, **kw)
+        O.insan.hazir(poz, kw.get('faz',0.), kw.get('hiz',4.), kw.get('bas',0.),
+                      kw.get('an'), kw.get('t'), don=kw.get('roll',0.))
+        fig = O.Inst()
+        fig.pos[:] = x, kw.get('y',0.), z
+        return fig
+    O.fig = figur
     O.bas,O.spr,O.ciz=bas,spr,lambda *a,**k: np.zeros((O.H,O.W,3),'u1')
     try:
         # Zaman örneklerine her işaretli temas karesini de ekle.
@@ -82,10 +94,58 @@ def ekran(f,adim=.25):
                     if a[1]==b[1] and a[0] not in ('k','km','q','d','fk','sb'): continue
                     w,y=min(a[4],b[4])-max(a[2],b[2]),min(a[5],b[5])-max(a[3],b[3])
                     if w>8 and y>8 and w*y>.05*min((a[4]-a[2])*(a[5]-a[3]),(b[4]-b[2])*(b[5]-b[3])): h.setdefault(f'{AD[a[0]]} ile {AD[b[0]]} ust uste',t)
-    finally: O.bas,O.spr,O.ciz=b0,s0,c0; [setattr(f,k,v) for k,v in ()]
+    finally:
+        O.bas,O.spr,O.ciz,O.fig=b0,s0,c0,fig0
     if hasattr(f,'kalite'):
         f.kalite['ps']=len(f.tus)+len(f.kmb)+len(gorunen)
     return [f'{k} ({t:.1f}. sn)' for k,t in h.items()]
+
+
+# Saha birimi/saniye ve saha birimi. Hazır ve üretilen sahneler aynı sınırları kullanır.
+OYUNCU_HIZI = 11.5
+OYUNCU_ARALIGI = .8
+TOP_HIZI = 95.
+
+
+def fizik(f):
+    """Her kaynak karesini ölç. Kesmede konumlar bağımsız, kamera değişiminde sürekli."""
+    import numpy as np
+    from itertools import combinations
+    from grafik import FPS
+
+    hatalar = {}
+    onceki = None
+    for i in range(f.N):
+        t = i / FPS
+        donem = f.donem(t)
+        gorunen = next(k for bas, k in reversed(f.iz['sahne']) if bas <= t + 1e-6)
+        yerler = {}
+        for k in sorted(gorunen):
+            p = f.yer(k, t)
+            if p is None:
+                hatalar.setdefault(f'{k} konumu eksik', t)
+                continue
+            hiz = np.linalg.norm(f.hiz(k, t))
+            if not np.isfinite(p).all() or not np.isfinite(hiz):
+                hatalar.setdefault(f'{k} geçersiz konum veya hız', t)
+                continue
+            if hiz > OYUNCU_HIZI:
+                hatalar.setdefault(f'{k} çok hızlı', t)
+            yerler[k] = p
+        for a, b in combinations(yerler, 2):
+            if np.linalg.norm(yerler[a] - yerler[b]) < OYUNCU_ARALIGI:
+                hatalar.setdefault(f'{a} ile {b} iç içe', t)
+
+        top = f.topyer(t)
+        if not np.isfinite(top).all():
+            hatalar.setdefault('Geçersiz top koordinatı', t)
+        elif onceki is not None and onceki[0] == donem:
+            if np.linalg.norm(top - onceki[1]) * FPS > TOP_HIZI:
+                hatalar.setdefault('Top ışınlanıyor', t)
+        onceki = donem, top
+    return [f'{ad} ({t:.2f}. sn)' for ad, t in hatalar.items()]
+
+
 def yon_kontrol(f):
     """Normal top sürüşünde gövdeyi, hareketi ve topun göreli konumunu ölç."""
     import math
@@ -125,12 +185,14 @@ def yon_kontrol(f):
 
 def senaryo(yol,f=None):
     """cizimden onceki tum denetimler"""
-    v=json.load(open(yol))
     if f is None: from oynat import Film; f=Film(yol,'/yok')
-    yon,n=yon_kontrol(f)
-    f.kalite={'yon_kare':n, 'ps':len(f.tus)+len(f.kmb)+sum(bool(q.get('ps')) for q in f.top),
+    sorun = fizik(f)
+    f.kalite={'fizik_kare': f.N, 'fizik_hata': len(sorun), 'yon_kare':0, 'ps':len(f.tus)+len(f.kmb)+sum(bool(q.get('ps')) for q in f.top),
               'sure':round(f.N/30,2)}
-    return metin(v)+sahne(f)+yon+ekran(f)
+    if sorun:
+        return sorun + metin(f.v) + sahne(f)
+    yon, f.kalite['yon_kare'] = yon_kontrol(f)
+    return metin(f.v)+sahne(f)+yon+ekran(f)
 def video(mp4,sure=None):
     """bitmis dosya: olcu, sure, siyah/donuk kare, sessizlik, ses siddeti, ses-goruntu farki"""
     h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}

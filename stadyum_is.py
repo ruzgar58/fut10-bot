@@ -137,7 +137,10 @@ def cizim_oncesi(yol):
     h=kontrol.senaryo(yol,film)
     _KALITE.update(film.kalite)
     print('Sahne ölçümleri',_KALITE,flush=True)
-    print('sahne denetimi:',h or 'temiz'); return h+[x for x in seslendir.SORUN]
+    print('sahne denetimi:',h or 'temiz')
+    if film.kalite.get('fizik_hata'):
+        raise RuntimeError('Fizik denetimi başarısız: ' + ' | '.join(h[:5]))
+    return h + list(seslendir.SORUN)
 def cizim_sonrasi(mp4,v,h):
     """bitmis videoyu olcer ve gozle denetler; donen liste bossa kendiliginden yuklenebilir"""
     import kontrol

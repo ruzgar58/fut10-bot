@@ -117,6 +117,15 @@ class Film:
             for q in b.get('tekrar',[]): s.tek_.append({**q,'t':T(q['t']),'bit':T(q['bit']),'k':[T(q['kaynak'][0]),T(q['kaynak'][1])]})
             for q in b.get('tahta',[]): s.tah.append({**q,'t':T(q.get('t',0)),'bit':T(q.get('bit','son')),'ayar':[(x[0],x[1],T(x[2])) for x in q.get('ayar',[])],'rol':[{**r,'t':T(r['t']),'bit':T(r.get('bit','son'))} for r in q.get('rol',[])]})
             for t,k,du in b.get('cip',[]): s.cipd.append((T(t),k,du))
+        # Bitişik bölümlerdeki aynı tuşu iki kez üst üste çizme.
+        kombo = []
+        for q in sorted(s.kmb, key=lambda q: q['t']):
+            if (kombo and kombo[-1]['tuslar'] == q['tuslar']
+                    and abs(q['t']-kombo[-1]['bit']) < .005):
+                kombo[-1]['bit'] = q['bit']
+            else:
+                kombo.append(q)
+        s.kmb = kombo
         insan.YAKIN=set(s.iz) if len(s.iz)>1 else None
         for k in s.iz: 
             if k!='sahne': s.iz[k].sort(key=lambda q:q[0])
@@ -170,8 +179,11 @@ class Film:
     def ayak(s,k,t):
         v=s.hiz(k,t); n=float(np.linalg.norm(v)); y=s._surus(k,t)
         z,w=s.vurus_yonu(k,t,y)
-        h=np.array([math.sin(z),math.cos(z)]); fr=(s.yolu(k,t)/2.8)%1
-        p=s.yer(k,t)+h*(.72+(.70*math.sin(PI*fr)**.85)*min(1,n/3))
+        h=np.array([math.sin(z),math.cos(z)]); fr=s.adim(k,t)%1
+        # Dokunuşta ileri it, sonraki adıma dek yuvarlanarak yavaşla.
+        # En kısa adımda da geri kaymasın (4 * .53 < 2.35).
+        pay = .53 * ss(.45, 3.8, n)
+        p = s.yer(k,t) + h*(.72 + pay*4*fr*(1-fr))
         if w:
             vur=s.yer(k,t)+np.array([1.15*math.sin(z)-.19*math.cos(z),1.15*math.cos(z)+.19*math.sin(z)])
             p=mix(p,vur,w)
@@ -199,9 +211,29 @@ class Film:
             if u<1 and s.top.index(e)>0 and s.top[s.top.index(e)-1]['t']>=s.donem(t)-1e-6: return mix(s._son(e['t']-.001),p,ss(0,1,u))
             return p
         if 'yer' in e: return np.array([e['yer'][0],.30,e['yer'][1]])
-        a=s._son(e['t']-.001); sure=float(e.get('sure',.6)); u=(t-e['t'])/sure; k=s.nokta(e['hedef'],e['t']+sure) ; yb=float(e.get('son_yuk',.30)); b=np.array([k[0],yb,k[1]]); yk=float(e.get('yuk',0))
-        if u<=1:
-            w=1-(1-u)**(1.25 if not yk else 1); p=mix(a,b,w); p[1]+=4*yk*u*(1-u); p[0]+=4*float(e.get('falso',0))*u*(1-u); return p
+        sure = float(e.get('sure', .6))
+        once = s.sahip(e['t']-.001)
+        a = s.ayak(once['kim'], e['t']) if once and 'kim' in once else s._son(e['t']-.001)
+        u = max(0., (t-e['t'])/sure)
+        hedef = e['hedef']
+        varis = e['t'] + sure
+        k = s.nokta(hedef, varis)
+        # Takım arkadaşına pası ayak önüne gönder. Araya girişte konumu koru.
+        if (isinstance(hedef,str) and once and once.get('kim','')[:1] == hedef[:1]
+                and (s.sahip(varis) or {}).get('kim') == hedef):
+            y = s._surus(hedef, varis)
+            k = k + .57*np.array([math.sin(y), math.cos(y)])
+        yb = float(e.get('son_yuk',.30))
+        b = np.array([k[0],yb,k[1]])
+        yk = float(e.get('yuk',0))
+        if u <= 1:
+            # Yerde sürtünme, havada düşük direnç. Süreyi ve bitiş noktasını koru.
+            direnc = .22 - .17*ss(0., .5, yk)
+            w = u + direnc*u*(1-u)
+            p = mix(a,b,w)
+            p[1] = a[1] + (yb-a[1])*u + 4*yk*u*(1-u)
+            p[0] += 4*float(e.get('falso',0))*u*(1-u)
+            return p
         h=t-e['t']-sure; 
         if b[2]<-.5:
             if abs(b[0])<5.7 and yb<3.9:
@@ -212,7 +244,7 @@ class Film:
                 ziplama=max(0.,(h-dus)*(min(.38,dus*.68)-(h-dus))*4.9)
                 return np.array([b[0]*(1-.047*geri),max(.30,yb-4.9*h*h)+ziplama,b[2]-darbe+geri])
             return np.array([b[0],max(.30,yb-4.9*h*h),b[2]+min(.35,h*.5)])
-        d=(b-a)/np.linalg.norm(b-a); r=float(e.get('kay',0))*(1-math.exp(-h*1.8)); return np.array([b[0]+d[0]*r,max(.30,yb-4.9*h*h),b[2]+d[2]*r])
+        d=(b-a)/max(1e-9,np.linalg.norm(b-a)); r=float(e.get('kay',0))*(1-math.exp(-h*1.8)); return np.array([b[0]+d[0]*r,max(.30,yb-4.9*h*h),b[2]+d[2]*r])
     def _son(s,t):
         e=s.sahip(t); return s.ayak(e['kim'],t) if 'kim' in e else s.topyer(t)
     def _surus(s,k,t):
@@ -279,14 +311,20 @@ class Film:
         else:
             d0=s.donem(t)
             d1=min([x-.002 for x in s.kes if x>d0+1e-6]+[s.TOP])
-            # Topu alırken ve bıraktıktan sonra gövdeyi yumuşakça çevir.
-            a=[s.yon(k,cl(t+dt,d0,d1)) for dt in (-.16,-.08,0,.08,.16)]
-            y=a[0]; once=a[0]; toplam=y
-            for yon in a[1:]:
-                y+=(yon-once+PI)%(2*PI)-PI
-                toplam+=y
-                once=yon
-            y=toplam/5.
+            # Sabit zaman ızgarası ve yumuşak pencere. Sert bakış komutlarında
+            # beş ayrı sıçrama yerine tek bir sürekli dönüş üret.
+            if not hasattr(s, '_bakis'): s._bakis = {}
+            veri = s._bakis.setdefault((k,d0), {})
+            merkez = (t-d0)*FPS
+            ilk = math.floor(merkez)-8
+            acilar = []
+            agirlik = []
+            for i in range(ilk,ilk+18):
+                if i not in veri:
+                    veri[i] = s.yon(k,cl(d0+i/FPS,d0,d1))
+                acilar.append(veri[i])
+                agirlik.append(1+math.cos(PI*(i-merkez)/9))
+            y = float(np.average(np.unwrap(acilar), weights=agirlik))
             gecis=min([abs(t-q['t']) for i,q in enumerate(s.top) if d0<=q['t']<=d1 and
                        (q.get('kim')==k or (i and s.top[i-1]['t']>=d0 and s.top[i-1].get('kim')==k))]+[1.])
             if gecis<.28:
@@ -294,12 +332,42 @@ class Film:
                 y=kos+ss(0,.28,gecis)*((y-kos+PI)%(2*PI)-PI)
         return s.vurus_yonu(k,t,y)[0]
 
+    def _adimlar(s,k,t):
+        """Kesit başına uzaklık ve adım fazı. Hız değiştiğinde faz atlamaz."""
+        if not hasattr(s, '_yl'): s._yl = {}
+        bas = s.donem(t)
+        if (k,bas) not in s._yl:
+            son = min([x-.001 for x in s.kes if x > bas]+[s.TOP])
+            q = np.linspace(bas, son, max(2, 1+math.ceil((son-bas)*60)))
+            p = np.array([s.yer(k,x) for x in q])
+            d = np.linalg.norm(np.diff(p,axis=0),axis=1)
+            hiz = d / np.maximum(1.e-6, np.diff(q))
+            boy = np.interp(hiz, [0,2,4,6,9], [2.35,2.45,2.8,3.35,4.05])
+            s._yl[k,bas] = q, np.r_[0.,np.cumsum(d)], np.r_[0.,np.cumsum(d/boy)]
+        return s._yl[k,bas]
+
     def yolu(s,k,t):
-        """oyuncunun kat ettigi yol: adimlar kaymasin diye kosu dongusu buna bagli"""
-        if not hasattr(s,'_yl'): s._yl={}
-        if k not in s._yl:
-            q=np.arange(0,s.TOP+.1,1/60); P=[s.yer(k,x) for x in q]; d=[0.]+[0. if a is None or b is None or np.linalg.norm(b-a)>.6 else float(np.linalg.norm(b-a)) for a,b in zip(P,P[1:])]; s._yl[k]=(q,np.cumsum(d))
-        return float(np.interp(t,*s._yl[k]))
+        q,yol,_ = s._adimlar(k,t)
+        return float(np.interp(t,q,yol))
+
+    def adim(s,k,t):
+        q,_,faz = s._adimlar(k,t)
+        return float(np.interp(t,q,faz))
+
+    def bas_yonu(s,k,t,yaw,poz,top):
+        """Topu sürerken pas yönünü önceden tara. Gövdeyi koşu ekseninde tut."""
+        if top is None or poz == 'ucus': return 0.
+        if (s.sahip(t) or {}).get('kim') == k:
+            son = min([x-.002 for x in s.kes if x>t]+[s.TOP])
+            hedef = s._surus(k,min(son,t+.22))
+            olay = next((q for q in s.top if t < q['t'] <= min(son,t+.72)),None)
+            if olay and 'hedef' in olay and not olay.get('hafif'):
+                vur = s.vurus_yonu(k,olay['t'],hedef)[0]
+                hedef += ss(.72,.25,olay['t']-t)*((vur-hedef+PI)%(2*PI)-PI)
+            return cl((hedef-yaw+PI)%(2*PI)-PI,-.58,.58)
+        dx,dz = top[[0,2]]-s.yer(k,t)
+        return cl((math.atan2(dx,dz)-yaw+PI)%(2*PI)-PI,-1.15,1.15)
+
     def vurus(s,k,t):
         """pas/sut aninda otomatik vurus: temas tam topun ciktigi kare"""
         for q in s.top:
@@ -338,13 +406,13 @@ class Film:
             if pz in('oto','dur','bekle','kaleci'):
                 ac=abs((math.atan2(V_[0],V_[1])-yw+PI)%(2*PI)-PI) if v>.3 else 0; yakin=top_ is not None and np.hypot(top_[0]-p[0],top_[2]-p[1])<8.5
                 if 'gk' in k and v<3: pz,fz='kaleci',yl/1.2+t*.55+f
-                elif e and e.get('kim')==k and pz!='dur': pz,fz=('sur',yl/2.8) if v>.7 else ('bekle',t*.6+f)
+                elif e and e.get('kim')==k and pz!='dur': pz,fz=('sur',s.adim(k,t)) if v>.7 else ('bekle',t*.6+f)
                 elif pz!='dur' and .5<v<1.9 and ac<.9: pz,fz='yuru',yl/2.0
                 elif pz=='dur' or v>.35 and (v<1.9 or ac>1.05): pz,fz='dur',yl/1.5+t*.45+f
                 elif v>=1.9: pz,fz='kos',yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=0. if top_ is None or pz=='ucus' or (e and e.get('kim')==k) else cl((math.atan2(top_[0]-p[0],top_[2]-p[1])-yw+PI)%(2*PI)-PI,-1.15,1.15),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
+            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
         if (s.tahta(t) or {}).get('mevki'): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---
@@ -434,8 +502,8 @@ class Film:
         s._rp=bool(rp)
         if rp: u_=(t-rp['t'])/(rp['bit']-rp['t']); t=rp['k'][0]+(rp['k'][1]-rp['k'][0])*u_; c={'gec':0,**rp['kamera'],'t':rp['k'][0]}; (e,g,fov,fo,ap_,ro)=s.tek(c,t,rp['k'][1])
         else: (e,g,fov,fo,ap_,ro),c=s.kamera(t)
-        e=e.copy(); g=g.copy(); z=Zem(); sa=sum(math.exp(-(t-x)*7)*(t>=x) for x in s.sars); el=(.008+.014*sa) if rp or c['tip'] in ('bitiris','detay','saha') else (.026+.12*sa); w_=t*(1+2.5*min(1,sa))
-        e+=np.array([math.sin(w_*2.1)+.6*math.sin(w_*3.7+1),.7*math.sin(w_*2.6+2)+.5*math.sin(w_*4.3),.5*math.sin(w_*1.7+3)])*el; g+=np.array([math.sin(w_*1.9+4),.8*math.sin(w_*2.9+1),0])*el*.8; ro+=.002*math.sin(t*1.3)+.009*sa*math.sin(t*31); e[1]=max(.9,e[1])
+        z=Zem()
+        e,g,ro = reji.sabitle(e,g,ro,t,s.sars,s.donem(t))
         if c['tip']=='genis' and s.top: b_=s.topyer(t); m_=(np.array([b_[0],0,b_[2]])-g)*np.array([.16,0,.10]); m_=np.clip(m_,-1.1,1.1); e+=m_*.8; g+=m_
         if s.v.get('yayin')=='karar' and s.v.get('id')=='karar-ikiye-bir':
             import yayin
@@ -459,12 +527,12 @@ class Film:
         if not s.v.get('yayin') and np.linalg.norm(bl-pb)>1.9 and np.linalg.norm(bl-pb)<9: z.yol([(pb[0],pb[2]),(bl[0],bl[2])],BE,1,ok=False,w=.30,al=.45)
         v=[q for q in s.top if 'hedef' in q and not isinstance(q['hedef'],str) and q['hedef'][1]<-.5 and q['t']+q.get('sure',.6)<=t and q['t']>=s.donem(t)-1e-6]
         if v: h=t-v[-1]['t']-v[-1].get('sure',.6); net=(v[-1]['hedef'][0],v[-1].get('son_yuk',.9),.69*math.exp(-h*4.65)*math.sin(h*14))
-        s._uz=c['tip'] in('oyun','genis'); yol=s.yolboy(t); cam=Kam(e,g,fov,roll=ro); m=c['tip'] in('genis','oyun'); mk=g if m else (e+g)/2
+        s._uz=c['tip'] in('oyun','genis'); cam=Kam(e,g,fov,roll=ro); m=c['tip'] in('genis','oyun'); mk=g if m else (e+g)/2
         # isik merkezi: bakilan nokta zemin izdusumu
         F_=s.oyuncular(t)
         if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
         ck=max([math.exp(-max(0,T_-x-1.2)*.8)*ss(-.05,.35,T_-x) for x in [q['t'] for q in s.dam if ('GOL' in q['yazi'] or q.get('gol') or 'GOAL' in q['yazi'] or 'هدف' in q['yazi'])] if T_>=x-.05]+[0.])
-        im=ciz(cam,F_,bl,topR(yol,s.topyon(t)),z.out(),GL,focus=fo,apert=ap_*(.68 if c['tip'] in ('saha','yuz','takip','bitiris') else .42),net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
+        im=ciz(cam,F_,bl,s.top_donusu(t),z.out(),GL,focus=fo,apert=ap_*(.68 if c['tip'] in ('saha','yuz','takip','bitiris') else .42),net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
         s.cimsac(im,cam,t)
         if 'alt' not in CACHE: y=np.arange(im.shape[0])*H/im.shape[0]; a=np.ones((len(y),1,1),'f4'); a[:,0,0]=1-.36*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
         im=(im*CACHE['alt']).astype('u1')
@@ -578,14 +646,25 @@ class Film:
         b=s.topyer(t); cv2.circle(im,pt((b[0],b[2])),int(5*K_),(255,235,60),-1,cv2.LINE_AA,4)
     def etiket(s,m,col):
         f=anton(54); w=int(f.getlength(m))+56; im=levha(w,84,KO,16,cer=col,cw=4,al=235); ImageDraw.Draw(im).text((w/2+4,45),m,font=f,fill=col,anchor='mm'); return im
-    def topyon(s,t):
-        a,b=s.topyer(max(0,t-.06)),s.topyer(t); d=b-a
-        if np.hypot(d[0],d[2])<.01: return getattr(s,'_ty',PI)
-        s._ty=math.atan2(d[0],d[2]); return s._ty
-    def yolboy(s,t):
-        if not hasattr(s,'_yb'):
-            q=np.arange(0,s.TOP+.2,.05); P=np.array([s.topyer(x) for x in q]); d=np.linalg.norm(np.diff(P,axis=0),axis=1); d[d>2.5]=0; s._yb=(q[1:],np.cumsum(d))
-        return float(np.interp(t,*s._yb))
+    def top_donusu(s,t):
+        """Yatay hareketi dünya ekseninde biriktir. Duran top ve tekrar aynı pozu verir."""
+        from scipy.spatial.transform import Rotation, Slerp
+        if not hasattr(s,'_spin'): s._spin = {}
+        bas = s.donem(t)
+        if bas not in s._spin:
+            son = min([x-.00001 for x in s.kes if x>bas]+[s.TOP])
+            q = np.linspace(bas,son,max(2,1+math.ceil((son-bas)*90)))
+            p = np.array([s.topyer(x) for x in q])
+            dx,_,dz = np.diff(p,axis=0).T
+            # Uçan topa düşey hareketten yuvarlanma ekleme.
+            katsayi = np.interp(p[1:,1],[.30,.75],[1.,.28]) / .22
+            adim = Rotation.from_rotvec(np.column_stack((dz*katsayi, np.zeros(len(dx)), -dx*katsayi)))
+            poz = [Rotation.identity()]
+            for r in adim:
+                poz.append(r*poz[-1])
+            s._spin[bas] = son,Slerp(q, Rotation.concatenate(poz))
+        son,don = s._spin[bas]
+        return don(cl(t,bas,son)).as_matrix()
     def altyazi(s,im,t,y=1530):
         vur=set(s.v.get('vurgu',[]))
         for j,c in enumerate(s.OB):
@@ -630,7 +709,6 @@ class Film:
         f=min([abs(t-(s.SS[k]-.1)) if t>=s.SS[k]-.1 else 9 for k in (1,2)])
         if f<.12: im=np.clip(im.astype('f4')*(1+1.1*(1-f/.12)),0,255).astype('u1')
         return im
-def topR(yol,yaw=PI): return rot(yaw)@rot(0,yol/.22)
 def kaide():
     import mesh as M
     for j,h in enumerate((.8,1.9,3.1)):
