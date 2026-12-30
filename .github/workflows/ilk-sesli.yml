@@ -1,0 +1,62 @@
+name: FUT10 sesli taslak
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ilk-sesli.yml']
+permissions:
+  contents: read
+jobs:
+  taslak:
+    if: "contains(github.event.head_commit.message, '[ilk-sesli]') && github.run_attempt == 1"
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow requests numpy scipy scikit-image opencv-python-headless
+      - run: ldconfig -p | grep -q libfribidi || (sudo apt-get update -qq && sudo apt-get install -y -qq libfribidi0)
+      - name: Ses, görüntü ve senkron kontrolü
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PYTHONUNBUFFERED: '1'
+          OLCEK: '1'
+        run: python -m stadyum.onizle 2026-12-30
+      - name: Önizlemeyi yalnız alıcının açabileceği şekilde paketle
+        run: |
+          cat > "$RUNNER_TEMP/teslim.crt" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEDzCCAnegAwIBAgIUAvMvv+b3On6Zn5ENaK8WzsuqHR8wDQYJKoZIhvcNAQEL
+          BQAwFzEVMBMGA1UEAwwMRnV0MTBQcmV2aWV3MB4XDTI2MTIzMDAwMzY1MloXDTI3
+          MDEwMjAwMzY1MlowFzEVMBMGA1UEAwwMRnV0MTBQcmV2aWV3MIIBojANBgkqhkiG
+          9w0BAQEFAAOCAY8AMIIBigKCAYEAnQ9TQrVRyaoiE7Mu9AqNpdYyD1PorxMsIB3b
+          hwLwG7B7RCXFcEC23M1yqz6Rdujj8DUbM03ZB+esGQi8Nf2PB1wVGcuWuHGzr+IU
+          PGYHxMqvlqWlbELT+XtOM9aSA3BzgsB1crWcX056/JBwUtO4zlxc4dlWVPsmy8Iz
+          SluTXjtFYhFgV/IpH6ou8E9sK7ADhQYdpHywZcixbco0YpG7P4zU3mawHfK5YI2a
+          K0wKL8C8djVaBf7eRS5ZCc6Gu/nxy4628Cpw3ri7SaCfKdY9J9TJhVM8u2BQmwkO
+          avBIuoFwW9cU9HLLXDmGQKYwt45KMhc3+PUPYaiRm6SqQZoar18rJElL3AF+prF2
+          J/qZ0V51XnamK1O5OpUwa+DAr4t3zvLkXPzj9R9QNXSgvvcFGL7XRSV+YKN/A0Go
+          R4mD2nnlPN0P3vt2U1+SRyED+++TeFP13d9WFHka8Y/PMEpwL7ZzU0lI+FvgNdRb
+          W3c5m1GsLz/nhZYpW/eCJtb3v4LFAgMBAAGjUzBRMB0GA1UdDgQWBBRuB0lLLd92
+          2ekfEPRrTjdZrPc6YzAfBgNVHSMEGDAWgBRuB0lLLd922ekfEPRrTjdZrPc6YzAP
+          BgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQB7sF5K5bjTd8m6AeXK
+          fqbaXvi4k/4FHi/3+3BV3YBeO7YByC6gE25agsZkCzvaT/66FVKGCTdAICwsqoQX
+          GQQEA8rlMu+NBO1ASn5PKE24zkYQbSJ15/qkTGm0PfhgBXvGXYmP587Y4z6iYbW6
+          mqoNdJYerdpUpyd2tKr26B4vmlWlz9/88KCs9aEYhPO4lE9/WC/TAx9rSHEwQp39
+          4PFd6cCyzdehFqTJu2TAhF1WKUCvdZqIMGkABDLyr9U/YvPhQ+tTHzbPmKmV+tLh
+          YcIhaqqm+awNlo+MR2AvGpKp3M21hpGWDq+VXydecKteuISKnjPxVkfJ2YaVgJ7Q
+          PQPOhU1NAz8xUtc2iGjueyszpW3j27Z8SM3PLkobkSdPwQn7WYI7jS/FKRGpxMl2
+          MybbA9ZYJO/1XWV/lW/xyQkXHsOc70/PvQ6ZcZajX/azxZ5TKQ7MwfS+J32VKYgZ
+          VRD8T75AsaYI+3mdxtvduf7+TFGtIUoTmbV0yG2q1TU6a0A=
+          -----END CERTIFICATE-----
+          CERT
+          tar -C cikti -cf - ilk.mp4 bilgi.json | openssl cms -encrypt -binary -aes-256-cbc -outform DER -out taslak.cms "$RUNNER_TEMP/teslim.crt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sesli-onizleme
+          path: taslak.cms
+          if-no-files-found: error
+          retention-days: 1

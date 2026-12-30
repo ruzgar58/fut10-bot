@@ -11,6 +11,7 @@ _BOLUM = {
     "kart": "Kart özelliklerini sahada deneme",
     "soru": "X ve YouTube yorumlarından soru",
     "taktik": "Diziliş ve taktik",
+    "tek": "Tek hareket",
     "komik": "Komik maç anı",
     "oyunici": "Maç içinde karar anı",
 }
@@ -27,13 +28,15 @@ def _tarih(s):
         return ''
 
 
-def program(d, gun):
+def program(d, gun, sd=None):
     saat = olcum._sayi(d.get("saat", 19))
     vakit = f"{saat:02d}.00 Türkiye saati" if saat is not None and saat < 24 else "Saat doğrulanamadı"
     mod = ("Yayın duraklatıldı" if d.get('aktif') is False else
            "Önce onay bekleniyor" if d.get('taslak_mod') else "Otomatik yayın")
     satir = ["Fut10 • FC 27 Ultimate Team", f"{vakit} · {mod}", ""]
-    for i, tur in enumerate(seri.TAKVIM):
+    satir.append("7 günlük tahmin · kayıtlı izlenmelerle, yeni ölçüm ve kaynaklarla değişebilir.")
+    for tarih, tur in seri.hafta(gun, sd or {}):
+        i = tarih.weekday()
         ek = " + Futjeton.net tanıtımı" if i in seri.REKLAM_GUN else ""
         bugun = " (bugün)" if gun.weekday() == i else ""
         satir.append(f"{_GUN[i]}{bugun} · {_BOLUM.get(tur, tur)}{ek}")
@@ -133,7 +136,7 @@ def yanit(komut, d, sd, simdi):
         simdi = simdi.date()
     k = str(komut).lower().strip().lstrip('/')
     if k == 'program':
-        metin = program(d, simdi)
+        metin = program(d, simdi, sd)
     elif k == 'kontrol':
         metin = kontrol(d, sd)
     elif k == 'performans':

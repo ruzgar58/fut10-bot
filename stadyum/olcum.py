@@ -75,6 +75,41 @@ def _rapor(yayinlar, gun, gunler):
     return '\n'.join(satir)
 
 
+def tutma(kanal, yayinlar, gun):
+    """Yetki varsa 28 günlük özel ölçümü yalnız seçim sırasında kullan."""
+    if not yayinlar or not isinstance(kanal, str) or not re.fullmatch(r'UC[A-Za-z0-9_-]{22}', kanal):
+        return {}
+    try:
+        token = F.yt_izin() and F.yt_token()
+        if not token:
+            return {}
+        r = F.requests.get(
+            'https://youtubeanalytics.googleapis.com/v2/reports',
+            params=dict(ids='channel==' + kanal, startDate=str(gun-timedelta(days=29)),
+                        endDate=str(gun-timedelta(days=2)), dimensions='video',
+                        metrics='views,averageViewPercentage', sort='-views', maxResults=200),
+            headers={'Authorization':'Bearer ' + token}, timeout=12, allow_redirects=False)
+        if r.status_code != 200:
+            return {}
+        veri = r.json()
+        kolon = [k['name'] for k in veri['columnHeaders']]
+        if len(set(kolon)) != len(kolon):
+            return {}
+        oranlar = {}
+        for row in veri.get('rows') or []:
+            if not isinstance(row, list) or len(row) != len(kolon):
+                continue
+            m = dict(zip(kolon, row))
+            vid, oran = m.get('video'), m.get('averageViewPercentage')
+            if (isinstance(vid, str) and vid in yayinlar and _sayi(m.get('views'))
+                    and type(oran) in (float, int) and 0 <= oran < 1e20 and math.isfinite(oran)):
+                oranlar[vid] = oran
+        return oranlar
+    except Exception:
+        # Anahtar, API yanıtı veya özel ölçüm günlüğe düşmesin.
+        return {}
+
+
 def _aboneler(kanal, yayinlar, gun):
     """Özel Telegram metni. Asla durum dosyasına, günlüğe veya içerik istemine ekleme."""
     # https://developers.google.com/youtube/analytics/channel_reports#top-videos

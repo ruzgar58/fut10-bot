@@ -190,9 +190,17 @@ def yap(konu):
         gun=konu.split(':')[2]
         g=datetime.strptime(gun,'%Y-%m-%d').date()
         yayin=olc(g)
-        v,tur,kn,kaynak=program.hazirla(g,sd,gec,yol,yukselen,sorular,**({'plan':'arama'} if konu.startswith('seri:arama:') else {}))
+        from stadyum import olcum
+        simdi = olcum._simdi().date()
+        olcum_gunu = min(g, simdi)
+        oranlar = olcum.tutma(sd.get('kanal'), yayin, olcum_gunu) if konu.startswith('seri:oto:') else {}
+        model = seri.performans.hesapla(olcum_gunu, yayin, oranlar)
+        plan = 'arama' if konu.startswith('seri:arama:') else None
+        v,tur,kn,kaynak=program.hazirla(g,sd,gec,yol,yukselen,sorular,plan=plan,model=model)
         et=seri.AD[tur]
-        v['yarin']=program.yarin(g,d.get('saat',19))
+        yarin_tur = seri.bugun_tur(g+timedelta(days=1), model=model, ek=[(g, tur)],
+                                  kullanilan=[*(sd.get('konular') or []), kn])
+        v['yarin']=program.yarin(g,d.get('saat',19),yarin_tur)
         if kn=='karar-erken-pas':
             v['yarin']=f"YARIN {d.get('saat',19):02d}.00 • PASIN ZAMANI"
         yol=numarala(v,sd)
@@ -220,7 +228,10 @@ def yap(konu):
             raise RuntimeError('FUT kapsamı dışında bir konu engellendi.')
     seslendir.seslendir(yol,d.get('ses',F.SES_ADI)); sorun=cizim_oncesi(yol)
     if gun:
-        sonraki='Aynı atakta doğru pas zamanı' if kn=='karar-erken-pas' else seri.AD[seri.bugun_tur(g+timedelta(days=1),yayin)]
+        if not otomatik:
+            yarin_tur = seri.bugun_tur(g+timedelta(days=1), yayin, ek=[(g, tur)],
+                                      kullanilan=[*(sd.get('konular') or []), kn])
+        sonraki='Aynı atakta doğru pas zamanı' if kn=='karar-erken-pas' else seri.AD[yarin_tur]
         v['aciklama']=str(v.get('aciklama',''))+f"\n\n📅 Seri: {et}\n▶️ Yarın: {sonraki}. Her gün {d.get('saat',19):02d}.00."
     v_=os.path.join(F.CIKTI,'stadyum.mp4'); rk=reklam(d,g) if gun else None; uret.uret(yol,v_,rk); sorun=cizim_sonrasi(v_,v,sorun); v['diller']=baslik_cevir(v)
     import kontrol

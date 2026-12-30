@@ -2,7 +2,9 @@ name: fut10
 
 on:
   schedule:
-    - cron: "47 8,12,16 * * *"
+    - cron: "47 8,12 * * *"
+    - cron: "0 16 * * *"  # Türkiye saati 19.00
+    - cron: "47 16 * * *"  # Önceki kontrol gecikirse yedek
   workflow_dispatch:
     inputs:
       mod:

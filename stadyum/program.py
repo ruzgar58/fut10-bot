@@ -17,7 +17,10 @@ _SITELER = {'forum': ('forums.ea.com', 'reddit.com', 'forum.donanimhaber.com'),
             'soru': ('x.com', 'twitter.com')}
 
 
-def yarin(gun, saat=19):
+def yarin(gun, saat=19, tur=None):
+    if tur:
+        ad = dict(zip(seri.TAKVIM, _KISA)).get(tur, seri.AD[tur])
+        return f'YARIN {int(saat):02d}.00 • {ad}'
     return f'YARIN {int(saat):02d}.00 • {_KISA[(gun.weekday()+1)%7]}'
 
 
@@ -102,7 +105,9 @@ def arsiv(gun,kullanilan,gecmis):
     return next((k for k in kalan if sinyal.tema(k) not in yakin),None) or (kalan or [seri.sec('soru',gun,kullanilan)])[0]
 
 
-def _hazir(kodlar, kullanilan, gecmis):
+def _hazir(kodlar, kullanilan, gecmis, model=None):
+    adaylar = []
+    son = {sinyal.tema(b) for b in list(gecmis)[-3:]} - {None}
     eski = {sinyal._sade(b) for b in gecmis if isinstance(b,str)}
     yakin = {sinyal.tema(b) for b in list(gecmis)[-14:]} - {None}
     for kod in kodlar:
@@ -114,8 +119,14 @@ def _hazir(kodlar, kullanilan, gecmis):
         # Aynı olayın ikinci bölümünde sonuç değişir. Diğerlerinde yakın temayı atla.
         if kod!='karar-ikiye-bir' and sinyal.tema(v['baslik']) in yakin and kod.startswith('tek-'):
             continue
-        if sinyal._sade(v['baslik']) not in eski:
+        if sinyal._sade(v['baslik']) in eski:
+            continue
+        if not model or not model.etkin or kod in (seri.ILK, seri.DEVAM):
             return v, kod
+        tema = sinyal.tema(v['baslik'])
+        adaylar.append((tema not in son, model.tema.get(tema, 0.), v, kod))
+    if adaylar:
+        return max(adaylar, key=lambda a: a[:2])[2:]
     return None
 
 
@@ -131,32 +142,60 @@ def _esles(konu):
     return []
 
 
-def _soru(tur, gun, gecmis, kullanilan, yukselen, sorular):
+def _en_iyi(aday, model):
+    # Kaynak desteği eşitse kanalın aynı konuda aldığı sonuçları kullan.
+    if not model or not model.etkin:
+        return aday[0]
+    return max(aday, key=lambda a: (2*a['yorum'] + a['kanal'], a['kanal'],
+                                     model.tema.get(a['konu'], 0.)))
+
+
+def _soru(tur, gun, gecmis, kullanilan, yukselen, sorular, model=None):
     if tur == 'arama':
         konu = _arama(gun, gecmis)
         if konu:
             return konu, 'YouTube aramasından kanalımıza gelen izlenmeler'
         aday = sinyal.oner([], yukselen(), gecmis)
         if aday:
-            return aday[0]['konu'], f"Arama raporu yerine {aday[0]['kanal']} kanalda yükselen konu"
+            secim = _en_iyi(aday, model)
+            return secim['konu'], f"Arama raporu yerine {secim['kanal']} kanalda yükselen konu"
     else:
         web = _web(tur,gun)
         yorumlar = sorular() if tur == 'soru' else []
         aday = sinyal.oner(web + yorumlar, [], gecmis)
         if aday:
-            konu = aday[0]['konu']
+            secim = _en_iyi(aday, model)
+            konu = secim['konu']
             kaynak = []
             for liste,ad in [(web, 'Forum' if tur=='forum' else 'X'),(yorumlar,'YouTube yorumları')]:
                 if any(a['konu']==konu for a in sinyal.oner(liste, [], gecmis)):
                     kaynak.append(ad)
-            return konu, ' ve '.join(kaynak) + f" · {aday[0]['yorum']} farklı soru metni"
+            return konu, ' ve '.join(kaynak) + f" · {secim['yorum']} farklı soru metni"
     return arsiv(gun,kullanilan,gecmis), 'Güncel eşleşme yok · soru arşivi'
 
 
-def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
+def sahne(plan, gun, model, kullanilan, gecmis):
+    """Ağ veya üretim çağrısı olmadan uygun hazır sahneyi bul."""
+    if plan == 'komik':
+        baslat = seri.ikili(gun, model, kullanilan) and _hazir([seri.DEVAM], kullanilan, gecmis)
+        kodlar = ([seri.ILK] if baslat else []) + seri.KOMIK + ['bos-kale','tek-basina-gol']
+    elif plan == 'oyunici':
+        devam = [seri.DEVAM] if not model.etkin or seri.ILK in kullanilan else []
+        kodlar = [*devam, *seri.OYUNICI, 'tek-sahte-sut', 'tek-makas']
+    elif plan == 'taktik':
+        kodlar = ['taktik-4213', 'taktik-4231', 'taktik-442', *seri.TAKTIK]
+    elif plan == 'tek':
+        kodlar = seri.TEK
+    else:
+        return None
+    return _hazir(dict.fromkeys(kodlar), kullanilan, gecmis, model)
+
+
+def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None, model=None):
     """Senaryo, gerçek bölüm türü, tekrar anahtarı, özel Telegram kaynak notu."""
-    plan = plan or seri.bugun_tur(gun)
     kullanilan = list(sd.get('konular') or [])
+    model = model or seri.performans.hesapla(gun, sd.get('yayinlar'))
+    plan = plan or seri.bugun_tur(gun, model=model, kullanilan=kullanilan)
     def hazir(kodlar):
         return _hazir(kodlar, kullanilan, gecmis)
     if plan == 'kart':
@@ -175,7 +214,7 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
         konu = 'Şut öncesinde vücut yönü ve kalecinin konumuna göre köşe seçimi'
         tur = 'oynanis'
     elif plan in ('forum','soru','arama'):
-        konu,kaynak = _soru(plan,gun,gecmis,kullanilan,yukselen,sorular)
+        konu,kaynak = _soru(plan,gun,gecmis,kullanilan,yukselen,sorular,model)
         if konu in kullanilan[-14:]:
             konu,kaynak = arsiv(gun,kullanilan,gecmis), 'Yakın zamanda işlendi · soru arşivi'
         tur = 'soru' if 'arşivi' in kaynak else plan
@@ -183,13 +222,10 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
         if aday:
             return aday[0], tur, aday[1], kaynak
     else:
-        kodlar = {'taktik':['taktik-4213','taktik-4231','taktik-442',*seri.TAKTIK],
-                  'komik': (['karar-erken-pas'] if hazir(['karar-ikiye-bir']) else []) + seri.KOMIK + ['bos-kale','tek-basina-gol'],
-                  'oyunici': ['karar-ikiye-bir',*seri.OYUNICI,'tek-sahte-sut','tek-makas']}
-        aday = hazir(kodlar[plan])
+        aday = sahne(plan, gun, model, kullanilan, gecmis)
         if aday:
             return aday[0], plan, aday[1], 'Sahada anlatım · yeni bölüm'
-        tur = 'dizilis' if plan=='taktik' else plan
+        tur = {'taktik':'dizilis', 'tek':'calim'}.get(plan, plan)
         konu = seri.sec(tur, gun, kullanilan)
         kaynak = 'Haftalık bölüm havuzu'
     hedef = ('Bilgi veya tuş öğretme. Tek bir komik maç anı ve beklenmedik son.'
@@ -213,7 +249,7 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None):
                  'arama':['tek-sahte-sut','ic-kamera-ayari','tek-makas'],
                  'kart':['tek-yerden-sert','tek-frikik-fuze'],
                  'taktik':['ic-savunma-sende','ic-pas-ver-kos'],
-                 'oyunici':seri.TEK, 'komik':seri.MEYDAN}
+                 'oyunici':seri.TEK, 'komik':seri.MEYDAN, 'tek':seri.OYUNICI}
         aday = hazir(yedek[plan])
         if not aday:
             raise

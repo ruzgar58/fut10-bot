@@ -2,6 +2,7 @@
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F,kesif
+from stadyum import performans
 # Pazartesiden pazara birer yayın. Dış kaynak yoksa planlı seri içinde yedek seçilir.
 TAKVIM=('forum','arama','kart','soru','taktik','komik','oyunici')
 MEYDAN=['seviye-gol']   # elle yazilmis hazir meydan okuma sahneleri
@@ -46,8 +47,50 @@ GOREV={
 'wl':'Weekend League (Champions) icin mac kazandiran TEK konu: hazirlik, dizilis, mac yonetimi, son dakika, art arda maglubiyet gibi. {ek}',
 'etkinlik':'Son 5 gunde gelen en yeni etkinlik/promosyon/oyun notunu bul: ne geldi, oyuncunun isine yarayan ne var, 1-3 one cikan kart ve macta kullanimi.',
 'sbc':'Su an acik, one cikan TEK kadro kurma gorevini (SBC) bul: ne istiyor, ne zaman bitiyor (kaynakta varsa), yapmaya deger mi, istenen kadro nasil akilli kurulur, odul karti macta nasil kullanilir. Yaklasik toplam maliyeti yalniz kaynakta varsa K/milyon olarak yukari yuvarla.'}
-def bugun_tur(gun,yayin=None):
-    return TAKVIM[gun.weekday()]
+ILK, DEVAM = 'karar-erken-pas', 'karar-ikiye-bir'
+
+
+def ikili(gun, model, kullanilan, ek=()):
+    """Yarın devam bölümüne yer yoksa bugün iki parçalı hikâyeyi başlatma."""
+    if ILK in kullanilan or DEVAM in kullanilan:
+        return False
+    if not model.etkin:
+        return True
+    yakin = [(g, t) for g,t in (*model.gecmis, *ek)
+             if t in (*TAKVIM, 'tek') and 0 <= (gun - g).days <= 5]
+    oyun = [(gun - g).days for g,t in yakin if t == 'oyunici']
+    turler = {t for _,t in yakin} | {'komik'}
+    sayi = len(set(yakin) | {(gun, 'komik')})
+    return not oyun or (len(oyun) == 1 and oyun[0] >= 2 and len(turler) >= 5
+                        and sayi - len(turler) < 2)
+
+
+def bugun_tur(gun, yayin=None, *, model=None, ek=(), kullanilan=()):
+    model = model or performans.hesapla(gun, yayin)
+    if model.etkin and kullanilan and kullanilan[-1] == ILK and DEVAM not in kullanilan:
+        once = gun - datetime.timedelta(days=1)
+        if (once, 'komik') in (*model.gecmis, *ek):
+            return 'oyunici'
+    return performans.sec(gun, TAKVIM, model, ek, tek=any(k not in kullanilan for k in TEK))
+
+
+def hafta(gun, sd, model=None):
+    """Aynı ölçümle yedi gün. Yeni izlenme veya yayın kaydı uydurmaz."""
+    model = model or performans.hesapla(gun, sd.get('yayinlar'))
+    ek = []
+    kullanilan = list(sd.get('konular') or [])
+    for i in range(7):
+        g = gun + datetime.timedelta(days=i)
+        tur = bugun_tur(g, model=model, ek=ek, kullanilan=kullanilan)
+        ek.append((g, tur))
+        if tur == 'tek':
+            kullanilan.append(next(k for k in TEK if k not in kullanilan))
+        elif tur == 'komik' and ikili(g, model, kullanilan, ek):
+            kullanilan.append(ILK)
+        elif tur == 'oyunici' and ILK in kullanilan and DEVAM not in kullanilan:
+            kullanilan.append(DEVAM)
+    return ek
+
 
 def sec(tur,gun,kullanilan):
     """havuzdan daha once islenmemis konu (liste en cok izlenene gore sirali); hepsi bittiyse en eskisinden baslar"""
