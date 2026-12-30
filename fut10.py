@@ -1014,7 +1014,11 @@ OKUNUS = [
     (r"\bFC\b", "Ef Si"), (r"\bFUT10\b", "Fut On"), (r"\bFut10\b", "Fut On"),
     (r"\bUltimate Team\b", "Altimeyt Tim"), (r"\bUT\b", "Yu Ti"), (r"\bSBC\b", "Es Bi Si"),
     (r"\bTOTW\b", "haftanın takımı"), (r"\bICON\b", "ikon"), (r"\b[Jj]ockey\b", "cokey"),
-    (r"\bL1\b", "El bir"), (r"\bL2\b", "El iki"), (r"\bR1\b", "Ar bir"), (r"\bR2\b", "Ar iki"),
+    # Sadece Türkçe ses metni. Kol simgeleri ve altyazılarda R1, L1 vb. kalır.
+    (r"(?i)\b([LR][12]) ve ([LR][12])['’]y?e (?=(?:birlikte )?basılı tut)", r"\1 ve \2 tuşlarını "),
+    (r"(?i)\b([LR][12])['’]y?e (?=basılı tut)", r"\1 tuşunu "),
+    (r"(?i)\bL\s?1\b", "le bir"), (r"(?i)\bL\s?2\b", "le iki"),
+    (r"(?i)\bR\s?1\b", "re bir"), (r"(?i)\bR\s?2\b", "re iki"),
     (r"\bKKG\b", "Ka Ka Ge"), (r"\bPC\b", "Pi Si"),
     (r"\bLT\b", "El Ti"), (r"\bRT\b", "Ar Ti"), (r"\bLB\b", "El Bi"), (r"\bRB\b", "Ar Bi"),
 ]
