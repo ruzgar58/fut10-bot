@@ -17,7 +17,8 @@
   "FC 27 4-3-1-2 Taktiği: Rol ve Hat Ayarları",
   "FC 27: 2-0 Öndeyken Neden Maç Veriyorsunuz?",
   "FC 27 Aşırtma Golü Nasıl Atılır",
-  "FC 27 | Şutun 96, yine kaleciye mi takılıyorsun?"
+  "FC 27 | Şutun 96, yine kaleciye mi takılıyorsun?",
+  "FC 27 | Pası verdin, şimdi boşluğa nasıl koşarsın?"
  ],
  "son": "v_za_Bn54gQ",
  "yayin_gun": "2026-12-30",
@@ -127,6 +128,21 @@
    "gun": "2026-12-30",
    "yayin_zamani": "2026-12-30T04:32:04+03:00",
    "izl": 0
+  },
+  "oXnXVFheyzk": {
+   "kalite": {
+    "fizik_kare": 531,
+    "fizik_hata": 0,
+    "yon_kare": 130,
+    "ps": 2,
+    "sure": 17.7,
+    "ses_ms": 0
+   },
+   "tur": "oyunici",
+   "baslik": "FC 27 | Pası verdin, şimdi boşluğa nasıl koşarsın?",
+   "gun": "2026-12-30",
+   "yayin_zamani": "2026-12-30T19:00:00+03:00",
+   "izl": 0
   }
  },
  "seri_onay": null,
@@ -142,7 +158,8 @@
   "soru-iki-sifir",
   "tek-asirtma",
   "tek-plase",
-  "karar-sut-acisi"
+  "karar-sut-acisi",
+  "ic-pas-ver-kos"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
