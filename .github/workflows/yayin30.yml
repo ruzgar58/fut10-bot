@@ -1,4 +1,4 @@
-name: FUT10 tek seferlik yayın
+name: FUT10 19.00 Pas Ver ve Takip Et
 on:
   push:
     branches: [codex/fut10-30aralik-pas]
