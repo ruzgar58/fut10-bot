@@ -8,32 +8,35 @@ import fut10 as F
 
 _DIZIN = Path(__file__).parent / "bolumler"
 _API = "https://www.fut.gg/api/fut/players/v2/27/"
-# Sahne kimliği, video başlığı, ilk pozisyonda izleyiciye sorulan soru.
+# Seçim önce maçtaki ihtiyacı, sonra o ihtiyaca uygun iki kart özelliğini belirler.
 _DERSLER = [
-    ("tek-plase", "Çaprazdan plase", "Çaprazdan hangi köşeye vurursunuz?"),
-    ("tek-sert-sut", "Uzaktan sert şut", "Uzaktan sert şutu ne zaman denersiniz?"),
-    ("tek-karsi-karsiya", "Kaleciyle karşı karşıya", "Kaleciyi geçmek için sert vurmak şart mı?"),
-    ("tek-yerden-sert", "Yerden sert şut", "Topu alt köşeye nasıl indirirsiniz?"),
-    ("tek-yerden-plase", "Yerden plase", "Yerden plase için hangi tuşa iki kez basarsınız?"),
-    ("tek-asirtma", "Aşırtma", "Kaleci çıkınca aşırtmayı nasıl yaparsınız?"),
+    ("tek-plase", "Çaprazdan plase", "Uzak köşe kapalıysa yine plase dener misin?"),
+    ("ic-pas-ver-kos", "Pas ver ve koş", "Duvar pasında koşuyu kim başlatacak?"),
+    ("tek-sahte-sut", "Sahte şut", "Stoper önünü kapattı, şut açısını nasıl bulursun?"),
+    ("tek-sert-sut", "Uzaktan sert şut", "Rakip yaklaşırken sert şuta vaktin var mı?"),
+    ("tek-makas", "Makas çalımı", "Bek üstüne gelirken hangi tarafa çıkarsın?"),
+    ("tek-karsi-karsiya", "Kaleciyle karşı karşıya", "Kaleci açıyı daraltırken nereye vurursun?"),
+    ("tek-top-cekme", "Top çekme", "Stoper hamle yaptığında topu nasıl kaçırırsın?"),
+    ("tek-yerden-sert", "Yerden sert şut", "Ceza yayı boşken alt köşeyi nasıl bulursun?"),
+    ("tek-yerden-plase", "Yerden plase", "Kaleci yakın direği tuttuğunda ne yaparsın?"),
+    ("tek-asirtma", "Aşırtma", "Kalecinin hangi adımında aşırtma denersin?"),
 ]
-_ARA = {
-    "tek-plase": r"(?<!yerden )\bplase",
-    "tek-sert-sut": r"(?<!yerden )\bsert sut",
-    "tek-karsi-karsiya": r"\bkarsi karsiya",
-    "tek-yerden-sert": r"\byerden (sert|fuze)",
-    "tek-yerden-plase": r"\byerden plase",
-    "tek-asirtma": r"\basirtma",
+# Her dersin kontrolü, anlatımı ve vuruş anı aynı kaynaktan gelir.
+_PLAN = {
+    "tek-plase": (r"(?<!yerden )\bplase", "ŞUT", "DRİPLİNG", "Plase için güçlü ayağını ve kalecinin yerini de kontrol et."),
+    "ic-pas-ver-kos": (r"duvar pas|pas ver (?:ve )?kos", "PAS", "HIZ", "Pası verdikten sonra koşu yolunu izle. Stoper araya girdiyse dönüş pasını zorlama."),
+    "tek-sahte-sut": (r"sahte sut", "DRİPLİNG", "ŞUT", "Stoper hamle yapınca boş tarafa çık, sonra vur."),
+    "tek-sert-sut": (r"(?<!yerden )\bsert sut", "ŞUT", "FİZİK", "Şut gücünü de incele. Rakip yakındaysa uzun hazırlık riskli."),
+    "tek-makas": (r"makas", "DRİPLİNG", "HIZ", "Beceri yıldızını kontrol et. Bek dönerken boşluğa hızlan."),
+    "tek-karsi-karsiya": (r"karsi karsiya", "HIZ", "ŞUT", "Savunmadan sıyrıldıktan sonra bitiriciliği ve zayıf ayağı karşılaştır."),
+    "tek-top-cekme": (r"top cek", "DRİPLİNG", "FİZİK", "Temas gelmeden topu boş tarafa çek."),
+    "tek-yerden-sert": (r"yerden (sert|fuze)", "ŞUT", "PAS", "Rakip yaklaşırsa şutu zorlama, boştaki arkadaşını gör."),
+    "tek-yerden-plase": (r"yerden plase", "ŞUT", "DRİPLİNG", "Plase için falsoyu ve uygun oyun tarzını da kontrol et."),
+    "tek-asirtma": (r"asirtma", "HIZ", "ŞUT", "Kaleci çizgide kaldıysa aşırtmayı zorlama."),
 }
-_DETAY = {
-    "tek-plase": "Bak, top uzak köşeye kıvrılıyor.",
-    "tek-sert-sut": "Vuruştan önceki boşluğa dikkat et.",
-    "tek-karsi-karsiya": "Kaleci çıkarken alt köşeye bak.",
-    "tek-yerden-sert": "Şutun yerden gidişine dikkat et.",
-    "tek-yerden-plase": "Bak, top yerden kıvrılıyor.",
-    "tek-asirtma": "Aşırtmadan önce kalecinin konumuna bak.",
-}
-_BIRLER = ("", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz")
+_AD = {"ŞUT":"şut", "HIZ":"hız", "PAS":"pas", "DRİPLİNG":"top sürme", "FİZİK":"fizik"}
+_ROL = {"ŞUT":"Vuruş için", "HIZ":"Boş alana koşu için", "PAS":"Oyun kurmak için",
+        "DRİPLİNG":"Dar alanda dönüş için", "FİZİK":"Omuz omuza mücadele için"}
 
 
 def _yerel(p, ad):
@@ -50,7 +53,7 @@ def _yerel(p, ad):
     }
 
 
-def _aday(p, son):
+def _aday(p, son, alanlar=("ŞUT","DRİPLİNG")):
     if not isinstance(p, dict) or p.get("position") not in ("ST", "LW", "RW", "CAM", "LM", "RM"):
         return None
     ad = p.get("commonName") or p.get("cardName")
@@ -71,7 +74,7 @@ def _aday(p, son):
     stat = dict(d["statlar"])
     if len(stat) != 6 or not all(re.fullmatch("[1-9][0-9]?", x) for x in stat.values()):
         return None
-    if int(stat["ŞUT"]) < 85:
+    if "ŞUT" in alanlar and int(stat["ŞUT"]) < 85:
         return None
     # Kimlik sadece aynı oyuncunun farklı sürümlerini ayıklamak için.
     kimlik = p.get("basePlayerId") or p.get("baseId") or p.get("eaPlayerId")
@@ -79,8 +82,8 @@ def _aday(p, son):
                 yerel=_yerel(p, ad), oyuncu=str(kimlik) if kimlik else None)
 
 
-def _sut(kart):
-    return int(dict(kart["statlar"])["ŞUT"])
+def _deger(kart, alan):
+    return int(dict(kart["statlar"])[alan])
 
 
 def _farkli(a, b):
@@ -91,13 +94,7 @@ def _farkli(a, b):
     return x != y and not x.endswith(" "+y) and not y.endswith(" "+x)
 
 
-def _puan(n):
-    # Doğrulanan şut değerleri 85–99 ve iki kart arasındaki fark 1–14.
-    onlar = {0:"", 1:"on", 8:"seksen", 9:"doksan"}
-    return (onlar[n//10]+" "+_BIRLER[n%10]).strip()
-
-
-def _sec(son):
+def _sec(son, alanlar=("ŞUT","DRİPLİNG")):
     # Sadece sayısal bilgi ve isim. Harici resim URL'leri kullanılmaz.
     r = F.requests.get(_API, params={"overall__gte": 88, "page": 1},
                        headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (fut10 bot)"},
@@ -107,21 +104,28 @@ def _sec(son):
     veri = r.json()
     if not isinstance(veri, dict) or not isinstance(veri.get("data"), list):
         return None
-    adaylar = [k for p in veri["data"][:100] if (k := _aday(p, son))]
+    adaylar = [k for p in veri["data"][:100] if (k := _aday(p, son, alanlar))]
     if not adaylar:
         return None
-    # Eşit puanlarda üstünlük iddiası yok. Eşleşme bulunamazsa tek kart anlatılır.
+    def farklar(a,b):
+        return tuple(_deger(a,x)-_deger(b,x) for x in alanlar)
+
+    def oncelik(c):
+        x,y = farklar(*c)
+        # İki oyuncunun farklı işlerde öne çıkması gerçek bir tercih sunar.
+        return (x*y < 0, sum(k["yerel"] for k in c), min(abs(x),abs(y)),
+                abs(x)+abs(y), sum(k["reyting"] for k in c))
+
     ciftler = ((a,b) for a,b in combinations(adaylar, 2) if a["mevki"] == b["mevki"]
-               and _sut(a) != _sut(b) and _farkli(a,b))
-    cift = max(ciftler, key=lambda c: (sum(k["yerel"] for k in c),
-               abs(_sut(c[0])-_sut(c[1])), sum(k["reyting"] for k in c)), default=None)
+               and any(farklar(a,b)) and _farkli(a,b))
+    cift = max(ciftler, key=oncelik, default=None)
     if cift:
         return cift
-    return (max(adaylar, key=lambda a: (a["yerel"], _sut(a), a["reyting"])),)
+    return (max(adaylar, key=lambda a: (a["yerel"], min(_deger(a,x) for x in alanlar),
+                                         a["reyting"])),)
 
 
-def _levha(kart, renk, yol):
-    """Yalnızca karşılaştırılan değer ve kart kimliği. Harici grafik veya portre yok."""
+def _levha(kart, renk, yol, alanlar):
     im = F.Image.new("RGBA", (780, 484))
     d = F.ImageDraw.Draw(im)
     koyu, beyaz = (9, 17, 28), (246, 249, 252)
@@ -134,92 +138,87 @@ def _levha(kart, renk, yol):
     boy = min(110, int(110*690/max(1,F.anton(110).getlength(ad))))
     d.text((44,186), ad, font=F.anton(boy), anchor="lm", fill=beyaz)
     d.line((44,278,736,278), fill=(53,69,86), width=4)
-    d.text((44,369), "ŞUT", font=F.mont(69,900), anchor="lm", fill=beyaz)
-    d.text((733,364), str(_sut(kart)), font=F.anton(139), anchor="rm", fill=renk)
+    for i,alan in enumerate(alanlar):
+        x = 44 + 355*i
+        d.text((x,325), alan, font=F.mont(40,800), anchor="lm", fill=beyaz)
+        d.text((x,410), str(_deger(kart,alan)), font=F.anton(89), anchor="lm", fill=renk)
     im.save(yol)
 
 
-def _kiyas(v, cift, kn):
-    a,b = cift
-    fark = abs(_sut(a)-_sut(b))
-    kazanan = max(cift, key=_sut)
-    kod = "kiyas-" + kn.removeprefix("tek-") + "-" + "-".join(
-        F._sade(k["ad"]).replace(" ", "-")+"-"+str(_sut(k)) for k in cift)
+def _sonuc(a,b,alanlar):
+    x,y = alanlar
+    bir,iki = sorted((a,b), key=lambda k:_deger(k,x), reverse=True)
+    if _deger(bir,x) == _deger(iki,x):
+        onde = max((a,b),key=lambda k:_deger(k,y))
+        return f"İki kartın {_AD[x]} puanı eşit. {_ROL[y]} {onde['ad']} önde."
+    if _deger(iki,y) > _deger(bir,y):
+        return f"{_ROL[x]} {bir['ad']}, {_ROL[y].lower()} {iki['ad']} önde."
+    if _deger(bir,y) == _deger(iki,y):
+        return f"{_ROL[x]} {bir['ad']} önde. İki kartın {_AD[y]} puanı eşit."
+    return f"{bir['ad']} bu iki değerde önde. Senin oyununa hangi rol uyuyor?"
+
+
+def _kartli(v, secim, ders):
+    kod, baslik, soru = ders
+    _, x, y, ipucu = _PLAN[kod]
+    alanlar = (x,y)
+    cift = len(secim) == 2
+    adlar = ' ve '.join(k['ad'] for k in secim)
+    kimlik = ('kiyas-' if cift else 'kart-') + kod + '-' + '-'.join(
+        F._sade(k['ad']).replace(' ','-') + '-' + str(k['reyting']) for k in secim)
+    Path(F.CIKTI).mkdir(parents=True,exist_ok=True)
     yollar = {}
-    Path(F.CIKTI).mkdir(parents=True, exist_ok=True)
-    for n,(k,renk) in enumerate(zip(cift, ((43,245,208),(255,174,61)))):
-        yol = Path(F.CIKTI) / f"{kod}-{n}.png"
-        _levha(k, renk, yol)
+    for i,k in enumerate(secim):
+        yol = Path(F.CIKTI) / f"{kimlik}-{i}.png"
+        if cift:
+            _levha(k, ((43,245,208),(255,174,61))[i], yol, alanlar)
+        else:
+            veri = {a:k[a] for a in ("ad","reyting","mevki","statlar")}
+            veri["kart"] = k["kart"] if len(k["kart"]) <= 12 else "ÖZEL"
+            F.kart_ciz(veri, F.kart_temasi(k["kart"])).save(yol)
         yollar[k["ad"]] = str(yol)
-    ozet = " ".join(f'{k["ad"]} ({k["kart"]}, {k["reyting"]} GEN) {_sut(k)} şut.' for k in cift)
-    v.update(id=kod, bitiris_kamera=True, _kartlar=yollar,
-             baslik=f'FC 27 | {a["ad"]} ve {b["ad"]} | Şut puanı kimde daha yüksek?',
-             ust=["KART KIYASI", "ŞUT"], pano="KART KIYASI", adlar={},
-             aciklama=f'{ozet} {kazanan["ad"]} şut puanında {fark} puan önde. '
-                      "Sahne temsili. Yalnız kart üzerindeki şut değerleri karşılaştırıldı.",
-             etiketler=[f'fc 27 {k["ad"]}' for k in cift]+["fc 27 şut", "ultimate team", "fut10"])
-    v.pop("seri", None)
-    ilk,sonuc,tekrar = v["bolumler"]
-    for b_ in v["bolumler"]:
-        for alan in ("soru", "cizim"):
-            b_.pop(alan, None)
-    # Asıl vuruşta dersin PlayStation tuşları ve zamanlaması korunur.
-    for b_ in (ilk, tekrar):
-        b_.pop("kombo", None)
-        b_.pop("tus", None)
-    soru = f'{a["ad"]} ve {b["ad"]}. Şut puanı kimde daha yüksek?'
-    ilk.update(metin=soru, yazi=soru, duygu="merak",
-               kart=[dict(t="%30", bit="son-0.3", ad=k["ad"], yer=yer)
-                     for k,yer in zip(cift, ("sol","sag"))])
-    def cevap(oku):
-        return f'{a["ad"]} {oku(_sut(a))}, {b["ad"]} {oku(_sut(b))}.'
-    sonuc.update(metin=cevap(_puan), yazi=cevap(str), duygu="net")
-    tekrar.update(metin=f'{kazanan["ad"]} {_puan(fark)} puan önde. {_DETAY[kn]}',
-                  yazi=f'{kazanan["ad"]} {fark} puan önde. {_DETAY[kn]}', duygu="net")
-    return v, kn
+
+    ozet = " ".join(f"{k['ad']} ({k['kart']}, {k['reyting']} GEN) "
+                    f"{_deger(k,x)} {_AD[x]}, {_deger(k,y)} {_AD[y]}." for k in secim)
+    sonuc = _sonuc(*secim, alanlar) if cift else f"{adlar} için {_AD[x]} ve {_AD[y]} değerlerini birlikte incele."
+    v.update(id=kimlik, bitiris_kamera=True, _kartlar=yollar,
+             baslik=f"FC 27 | {baslik} | {adlar}",
+             ust=["KART VE OYUN", F.tr_upper(baslik)], pano="KART VE OYUN", adlar={},
+             aciklama=f"{ozet} {sonuc} {ipucu} Temsili pozisyon. " + v['aciklama'],
+             etiketler=[f"fc 27 {k['ad']}" for k in secim]+v['etiketler'])
+    v.pop("seri",None)
+    ilk, son = v["bolumler"][0], v["bolumler"][-1]
+    for alan in ("kombo","soru","tus","damga","cizim"):
+        ilk.pop(alan,None)
+    giris = f"{soru} {_AD[x].capitalize()} ve {_AD[y]} puanlarına bak."
+    ilk.update(metin=giris, yazi=giris, duygu="merak",
+               kart=[dict(t="%13",bit="son-0.3",ad=k["ad"],yer=yer)
+                     for k,yer in zip(secim,("sol","sag"))])
+    # Hareket anlatımı, zaman işaretleri ve PlayStation tuşları korunur.
+    if son.get('tekrar'):
+        son.pop('kombo',None)
+    bitis = (sonuc+" " if cift else "") + ipucu
+    son.update(metin=bitis,yazi=bitis,duygu="net")
+    return v,kod
+
+
+def ders_sec(kullanilan, gecmis):
+    son = "\n".join(F._sade(b) for b in list(gecmis or [])[-28:] if isinstance(b,str))
+    ders = next((d for d in _DERSLER if d[0] not in (kullanilan or ())
+                 and not re.search(_PLAN[d[0]][0], son)),None)
+    return ders, son
 
 
 def bolum(kullanilan, gecmis):
-    """Kullanılmamış ders ve doğrulanabilir oyuncu varsa (senaryo, ders kimliği)."""
-    son = "\n".join(F._sade(b) for b in list(gecmis or [])[-28:] if isinstance(b, str))
-    ders = next((d for d in _DERSLER if d[0] not in (kullanilan or ())
-                 and not re.search(_ARA[d[0]], son)), None)
+    ders, son = ders_sec(kullanilan, gecmis)
     if not ders:
         return None
-    kn, baslik, soru = ders
     try:
-        secim = _sec(son)
+        secim = _sec(son, _PLAN[ders[0]][1:3])
         if not secim:
             return None
-        v = json.loads((_DIZIN / (kn + ".json")).read_text(encoding="utf-8"))
-        if len(secim) == 2:
-            return _kiyas(v, secim, kn)
-        kart = secim[0]
-        ad, tur, gen = kart["ad"], kart["kart"], kart["reyting"]
-        sut = _sut(kart)
-        okunus = _puan(sut)
-        kod = "kart-" + kn.removeprefix("tek-") + "-" + F._sade(ad).replace(" ", "-") + "-" + str(sut)
-        yol = Path(F.CIKTI) / (kod + ".png")
-        yol.parent.mkdir(parents=True, exist_ok=True)
-        # Kart rozetinde kesik sürüm adı göstermeyelim. Tam adı açıklamada kalır.
-        veri = {k:kart[k] for k in ("ad","reyting","mevki","statlar")}
-        veri["kart"] = tur if len(tur) <= 12 else "FC 27"
-        resim = F.kart_ciz(veri, F.kart_temasi(tur))
-        resim.save(yol)
-        v.update(id=kod, bitiris_kamera=True, baslik=f"FC 27 | {ad} · {sut} ŞUT | {baslik}",
-                 aciklama=f"{ad} ({tur}, {gen} GEN) kartında şut puanı {sut}. "
-                          "Vuruşu Fut10'un 3B canlandırmasında gösteriyoruz. "
-                          + v["aciklama"],
-                 ust=["KART DERSİ", f"{sut} ŞUT"], _kartlar={ad: str(yol)})
-        v["etiketler"] = [f"fc 27 {ad}", *v["etiketler"]]
-        v.pop("seri", None)
-        giris = v["bolumler"][0]
-        for alan in ("kombo", "soru", "tus", "damga", "cizim"):
-            giris.pop(alan, None)
-        giris.update(metin=f"{ad} kartında şut {okunus}. {soru}",
-                     yazi=f"{ad} kartında şut {sut}. {soru}", duygu="merak",
-                     kart=[dict(t=0, bit="son-0.3", ad=ad, yer="sol")])
-        return v, kn
+        v = json.loads((_DIZIN / (ders[0]+".json")).read_text(encoding="utf-8"))
+        return _kartli(v,secim,ders)
     except (F.requests.RequestException, OSError, ValueError, TypeError, KeyError) as hata:
-        print("Kart günü atlandı:", type(hata).__name__)
+        print("Kart günü atlandı",type(hata).__name__)
         return None

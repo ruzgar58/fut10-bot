@@ -39,21 +39,25 @@ class TestKart(unittest.TestCase):
         self.assertTrue(Path(v["_kartlar"]["Örnek"]).is_file())
         self.assertFalse(v["id"].startswith("tek-"))
         self.assertNotIn("seri", v)
-        self.assertIn("91 ŞUT", v["baslik"])
+        self.assertIn("Çaprazdan plase", v["baslik"])
+        self.assertIn("91 şut, 88 top sürme", v["aciklama"])
         self.assertNotIn("fut.gg", str(v).lower())
         b = v["bolumler"][0]
-        self.assertIn("doksan bir", b["metin"])
+        self.assertIn("Şut ve top sürme", b["metin"])
         self.assertEqual(b["kart"][0]["ad"], "Örnek")
         self.assertNotIn("kombo", b)
         self.assertEqual([], kontrol.metin(v))
         kaynak = json.loads((K._DIZIN / (kn + ".json")).read_text(encoding="utf-8"))
-        self.assertEqual(kaynak["bolumler"][1:], v["bolumler"][1:])
+        self.assertEqual(kaynak["bolumler"][1], v["bolumler"][1])
+        self.assertEqual(kaynak["bolumler"][-1]["tekrar"], v["bolumler"][-1]["tekrar"])
+        self.assertIn("kalecinin",v["bolumler"][-1]["metin"])
 
     def test_tekrar_yok(self):
         self.get.return_value.json.return_value = {"data": [kayit("İlk", 95), kayit("İkinci", 90)]}
         v, kn = K.bolum(["tek-sert-sut"], ["FC 27 Plase Şut", "FC 27 İlk kartı"])
         self.assertIn("İkinci", v["baslik"])
-        self.assertIn("doksan.", v["bolumler"][0]["metin"])
+        self.assertIn("Pas ve hız", v["bolumler"][0]["metin"])
+        self.assertIn("78 pas, 83 hız",v["aciklama"])
         self.assertNotIn(kn, ["tek-plase", "tek-sert-sut"])
         self.assertIsNone(K.bolum([d[0] for d in K._DERSLER], []))
         self.get.assert_called_once()
@@ -84,10 +88,11 @@ class TestKart(unittest.TestCase):
         giris, cevap, tekrar = v["bolumler"]
         self.assertEqual(["sol", "sag"], [k["yer"] for k in giris["kart"]])
         self.assertEqual(1, sum(b["metin"].count("?") for b in v["bolumler"]))
-        self.assertEqual("Örnek 99, Deneme 89.", cevap["yazi"])
-        self.assertIn("doksan dokuz", cevap["metin"])
-        self.assertIn("Örnek on puan önde", tekrar["metin"])
-        self.assertIn("10 puan", v["aciklama"])
+        self.assertIn("R1",cevap["yazi"])
+        self.assertIn("Vuruş için Örnek önde", tekrar["metin"])
+        self.assertIn("top sürme puanı eşit", tekrar["metin"])
+        self.assertIn("99 şut, 88 top sürme", v["aciklama"])
+        self.assertIn("89 şut, 88 top sürme", v["aciklama"])
         for yol in v["_kartlar"].values():
             with K.F.Image.open(yol) as im:
                 self.assertEqual(im.size, (780,484))
@@ -100,28 +105,37 @@ class TestKart(unittest.TestCase):
                 self.assertEqual(eski.get(k), yeni.get(k))
 
     def test_kiyas_tuslari_yalniz_asil_vurusta_ayni_zamanlamayla_gorunur(self):
-        self.get.return_value.json.return_value = {"data": [kayit("İlk", 85), kayit("Yeni", 99)]}
+        diger = kayit("Yeni",99)
+        diger["faceStatsV2"].update(facePace=75,facePassing=92,faceDribbling=79,facePhysicality=81)
+        self.get.return_value.json.return_value = {"data": [kayit("İlk",85),diger]}
         kullanilan = []
         for ders, _, _ in K._DERSLER:
             with self.subTest(ders=ders):
                 v, kn = K.bolum(kullanilan, [])
                 self.assertEqual(ders, kn)
                 kaynak = json.loads((K._DIZIN / (kn + ".json")).read_text(encoding="utf-8"))
-                giris, vurus, tekrar = v["bolumler"]
+                self.assertEqual(2,len(v["_kartlar"]))
+                self.assertEqual(len(kaynak["bolumler"]), len(v["bolumler"]))
                 for alan in ("kombo", "tus"):
-                    self.assertNotIn(alan, giris)
-                    self.assertNotIn(alan, tekrar)
-                    self.assertTrue(vurus[alan])
-                    self.assertEqual(kaynak["bolumler"][1][alan], vurus[alan])
+                    self.assertNotIn(alan, v["bolumler"][0])
+                    self.assertNotIn(alan, v["bolumler"][-1])
+                    for eski,yeni in zip(kaynak["bolumler"][1:-1],v["bolumler"][1:-1]):
+                        self.assertEqual(eski.get(alan),yeni.get(alan))
+                        self.assertTrue(yeni["tus"])
+                        self.assertEqual(eski["metin"],yeni["metin"])
                 self.assertEqual([], kontrol.metin(v))
             kullanilan.append(ders)
 
     def test_kiyas_tekrari_ve_senaryonun_donusumu(self):
         self.get.return_value.json.return_value = {"data": [kayit("İlk", 85), kayit("Yeni", 99)]}
         bir,kn = K.bolum([], [])
-        self.assertIn("Yeni on dört puan", bir["bolumler"][2]["metin"])
+        self.assertIn("Vuruş için Yeni önde", bir["bolumler"][2]["metin"])
+        self.assertIn("99 şut", bir["aciklama"])
+        self.assertIn("85 şut", bir["aciklama"])
         self.assertIsNone(K.bolum([kn], [bir["baslik"]]))
-        self.get.return_value.json.return_value["data"] += [kayit("Diğer",87), kayit("Son",96)]
+        son = kayit("Son",96)
+        son["faceStatsV2"]["facePace"] = 93
+        self.get.return_value.json.return_value["data"] += [kayit("Diğer",87), son]
         iki,kn2 = K.bolum([kn], [bir["baslik"]])
         self.assertEqual({"Diğer","Son"}, set(iki["_kartlar"]))
         self.assertNotEqual(kn, kn2)

@@ -36,6 +36,22 @@ _FUT_KONULAR = [
      r"kimya\w*|chemistry\b|chem (?:style|link)"),
 ]
 _KONULAR = _FUT_KONULAR + [
+    ("Şut puanı yüksekken kalecinin üstüne vurmamak için açıyı nasıl değiştiririm?",
+     r"sut (?:puani|reytingi)|kaleci\w* (?:ustune|uzerine|ustune vur)|high shooting|shot angle"),
+    ("Ceza sahasında bitiricilik mi, uzaktan şut mu daha önemli?",
+     r"bitiricilik|finishing|long shots?"),
+    ("Forvetin oyun tarzını hangi pozisyonda kullanabilirim?",
+     r"play ?styles?|oyun tarz"),
+    ("Maçın sonunda yorulan kanadı ne zaman değiştirmeliyim?",
+     r"yorul|kondisyon|dayaniklilik|stamina|tired winger"),
+    ("Savunmada kaleciyi erken çıkarınca hangi pas yolunu açıyorum?",
+     r"kaleci\w* erken (?:cik|ac)|keeper out too early"),
+    ("Merkezde pres yerken geriye mi döneyim, kanada mı çıkayım?",
+     r"merkez\w* (?:pres|baski)|press in midfield"),
+    ("Sırtım dönükken ilk dokunuşu hangi tarafa yapmalıyım?",
+     r"sirt\w* .{0,20}(?:ilk dokun|ilk kontrol)|first touch with my back"),
+    ("Skor berabereyken son hücumda kaç oyuncuyla risk almalıyım?",
+     r"(?:skor |mac )?berabere\w* .{0,22}(?:son|risk)|last attack at a draw"),
     # "Kornerden kontra yiyorum" gibi iki terimli sorunlar tek terimlerden önce.
     ("Kendi kornerimden sonra kontrayı nasıl durdururum?",
      r"(?:korner|kose vurusu|corner).{0,50}(?:kontra|counter)|(?:kontra|counter).{0,50}(?:korner|corner)"),

@@ -23,11 +23,19 @@ def karsilastir(gun, sd):
             kodlar.append(kod)
             gecmis.append(konu)
         elif tur in ('arama', 'soru', 'forum'):
-            yedek = program.arsiv(g, kodlar, gecmis)
+            yedek = program.arsiv(g, kodlar, gecmis, model)
             konu = 'Kaynağa bağlı. Arşiv alternatifi · ' + yedek.partition('||')[0].strip()
             kodlar.append(yedek)
+            gecmis.append(yedek.partition("||")[0].strip())
         elif tur == 'kart':
-            konu = 'Kart ve şut tekniği kaynak doğrulamasına bağlı'
+            ders, _ = program.kartgunu.ders_sec(kodlar[-28:],gecmis)
+            if ders:
+                kod, baslik, soru = ders
+                konu = f'{baslik} · {soru} Kartlar doğrulanınca seçilir.'
+                kodlar.append(kod)
+                gecmis.append(baslik)
+            else:
+                konu = 'Yeni kart dersi yok. Uygun bir saha uygulaması aranacak.'
         else:
             konu = 'Senaryo havuzundan seçilecek'
         satir.append(dict(gun=g.isoformat(), eski=seri.TAKVIM[g.weekday()], yeni=tur, konu=konu))

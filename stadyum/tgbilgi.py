@@ -8,7 +8,7 @@ _GUN = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "P
 _BOLUM = {
     "forum": "Forumdan bir oyuncu sorusu",
     "arama": "YouTube aramalarından oyun rehberi",
-    "kart": "Kart özelliklerini sahada deneme",
+    "kart": "Oyun tarzına göre kart seçimi ve saha uygulaması",
     "soru": "X ve YouTube yorumlarından soru",
     "taktik": "Diziliş ve taktik",
     "tek": "Tek hareket",
