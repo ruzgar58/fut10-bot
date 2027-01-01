@@ -3,14 +3,16 @@ import json,os,re,sys
 from pathlib import Path
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 import fut10 as F
-import kontrol
+import kontrol, kalite
 TALIMAT="""Sen Fut10 adli Turkce FC 27 YouTube Shorts kanalinin yonetmenisin. gercek insan oyuncularla mac yayini gibi gorunen 3B sahada gecen OGRETICI bir bolum yazacaksin.
 Izleyici 25-30 yas arasi, oyunu bilen yetiskin. Ton: Turk FC YouTuberlarinin konusmasi gibi: izleyiciye "siz" diye, TAM ve AKICI cumlelerle, hizli ve bilgi vererek anlat. Sirasi: hareketin/konunun adi ya da ne ise yaradigi, nasil yapildigi, nerede kullanilacagi. SLOGAN, kopuk iki uc kelimelik cumle, yapmacik unlem ("Oh be", "Vay be", "hazir misin", "iste bu"), alay ve ukalalik YASAK; unlem isareti kullanma. Ornek: "Yapmaniz gereken sadece sag analogu gitmek istediginiz yana basili tutmak.", "Vurmasi biraz uzun suruyor, o yuzden onunuz bosken kullanmaniz lazim."; bilgi ve tus YINE dogru ve acik soylensin. Cocukca espri, "kanka", hakaret, kufur yok. Kusursuz Turkce.
 KURALLAR
 1. Goruntu soylenen sozle BIREBIR ayni olsun: "sag kanada pas" diyorsan top o an sag kanattaki oyuncuya gitsin. Hareketleri @kelime ile bagla.
 2. Yapi: {yapi} 3-4 bolum, TOPLAM 28-44 KELIME (video 12-18 saniye surecek; her bolum tek akici cumle). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma; FC 27: L1 dokun arkadasini kosuya gonder; L1+R1 kivrimli kosu; L1+R1+Çarpı pas ver ve kos; L2+R2 savunmada hizli kayma; kornerde nisandan sonra R1 basili kalabaliktan siyrilma; L1+R1+Daire sert sut. KONU NOTUNDA dogrulanmis yazan tuslar da kullanilabilir. Emin olmadigin tusu yazma.
-4. Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN ve FUT.GG dahil kaynak adlarini baslik, aciklama, etiketler, ses ve ekrandaki hicbir alana yazma. EA kurali, ban, risk yazma.
+4. KKG/SBC ÖDÜLÜ: Bu botun doğrulanmış canlı görev-ödül akışı yok. KKG'den alınan stoper/forvet/oyuncu gibi cümleler, isimsiz kart iddiaları ve KKG tavsiyeleri YASAK. Sadece maç içi doğrulanabilir genel taktiği anlat.
+   OYUNCU KARARLARI: Pas alan oyuncunun ilk dokunuşu anında boş yöne hareket etsin, en geç 0.8 saniyede pas/şut/koşu yapsın. Top yaklaşırken omuz kontrolü ve vücut açısı; yakın rakip pas kanalını kapatsın, uzak rakip alanı korusun. Müdahale ancak ayak topa ulaşabiliyorsa; rastgele hamle, boşluğa tekme, topa sırt dönüp donma yok. Topla koşu yönü aynı. Pasın hedefi, varış zamanı ve alıcının hareketi birbirine bağlı olsun. Bir kamera aksiyonu takip etsin, ikinci kamera kritik teması yakın göstersin. Ekranda gereksiz büyük paneller yok; tuş ve saha aynı anda okunabilsin.
+   Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN ve FUT.GG dahil kaynak adlarini baslik, aciklama, etiketler, ses ve ekrandaki hicbir alana yazma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
 6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 12 kelimelik tam cumleyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
    BASLIK (tek teknigi acikca soyle, or. "FC 27 Kornerden Direkt Gol Nasıl Atılır"): 28-50 harf, "FC 27" gecsin, somut fayda ya da soru icersin, aranan kelimeyle baslasin (or. "FC 27 Ara Pası: ..."). Tarih, tamami buyuk harf, yalan vaat yok.
@@ -101,7 +103,9 @@ def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
     for a in (kartlar or {}):
         if not any(q.get('ad')==a for _,q in K): h.append(f"{a} kartini en az bir bolumde goster (kart alani)")
     if kartlar: v['_kartlar']=kartlar
+    h += kalite.icerik(v)
     if h: return h
+    v['hareket_v2'] = True
     Path(yol).write_text(json.dumps(v,ensure_ascii=False,indent=1), encoding="utf-8")
     try:
         from oynat import Film,np; f=Film(yol,sesdizin='/yok'); n=0

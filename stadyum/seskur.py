@@ -22,6 +22,16 @@ def karistir(f,cikti):
     def dalga(t0,g,s): 
         nonlocal env; env=env+g*np.clip((tm-t0+.08)/.18,0,1)*np.exp(-np.clip(tm-t0-.2,0,99)/s)
     for t in gol: dalga(t,.26,1.0)
+    if f.v.get('hareket_v2'):
+        # A real rise in the crowd at a goalward shot, followed by a reaction only at the goal.
+        for q in f.top:
+            h=q.get('hedef')
+            if isinstance(h,(list,tuple)) and len(h)>1 and h[1]<-.5:
+                dalga(q['t'],.11,.65)
+        # Layer wider-band stadium voices over the base stereo crowd.
+        c3=bp(rg.normal(size=n),420,2400)
+        vocal=env*(.20+.08*np.sin(tm*5.3))
+        mx[:,0]+=(c3*vocal).astype('f4'); mx[:,1]+=(np.roll(c3,420)*vocal).astype('f4')
     for q in f.dam: dalga(q['t'],.07,.7)
     env*=np.clip((f.TOP-tm)/.4,0,1); mx[:,0]+=(c*env).astype('f4'); mx[:,1]+=((c*.6+c2*.6)*env).astype('f4')
     for q in f.v.get('ahh',[]):   # kacan golde tribunun ic cekmesi + direk tinisi
@@ -29,7 +39,7 @@ def karistir(f,cikti):
         for h_ in range(26): f0=rg.uniform(120,330); y+=np.sign(np.sin(2*np.pi*np.cumsum(f0*(1.12-.34*u/1.7))/R+rg.uniform(0,6)))*rg.uniform(.4,1)
         y=bp(y,380,1100)/9*np.clip(u/.18,0,1)*np.exp(-np.clip(u-.5,0,9)*2.2); ek(t0+.12,y,.30); d_=tt(.8); ek(t0,(np.sin(2*np.pi*612*d_)+.6*np.sin(2*np.pi*1490*d_)+.35*np.sin(2*np.pi*2380*d_))*np.exp(-d_*9),.30)
     b=60/112; notes=f.v.get('nota',[41.2,41.2,49,36.7]); k=0; t0=0.
-    while t0<f.TOP-.7:
+    while not f.v.get('muziksiz') and t0<f.TOP-.7:
         q=tt(b*.9); fr=notes[(k//8)%4]*2; x=(np.sin(2*np.pi*fr*q)+.35*np.sign(np.sin(2*np.pi*fr*q)))*np.exp(-q*4.5)*(1-np.exp(-q*200)); ek(t0,sosfilt(butter(2,420,fs=R,output='sos'),x),.075)
         if k%2==0: ek(t0,kick(),.15)
         if f.rek or t0>f.TOP*.4: h=tt(.05); ek(t0+b/2,np.diff(rg.normal(size=len(h)+1))*np.exp(-h*90),.022,.3)

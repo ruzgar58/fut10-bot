@@ -130,7 +130,7 @@ def kalite_raporu(uret):
 
 def cizim_oncesi(yol):
     """gercek ses surelerine gore son kez denetler"""
-    import kontrol,seslendir
+    import kontrol,seslendir,kalite
     from oynat import Film
     _KALITE.clear()
     film=Film(yol)
@@ -138,6 +138,9 @@ def cizim_oncesi(yol):
     _KALITE.update(film.kalite)
     print('Sahne ölçümleri',_KALITE,flush=True)
     print('sahne denetimi:',h or 'temiz')
+    engel=kalite.icerik(film.v)+kalite.aksiyon(film)
+    if engel:
+        raise RuntimeError('İçerik/aksiyon denetimi başarısız: ' + ' | '.join(engel[:5]))
     if film.kalite.get('fizik_hata'):
         raise RuntimeError('Fizik denetimi başarısız: ' + ' | '.join(h[:5]))
     return h + list(seslendir.SORUN)

@@ -375,6 +375,18 @@ class Film:
                 o=[e for e in s.top if e['t']<q['t']-1e-6 and e['t']>=s.donem(t)-1e-6]
                 if (q.get('vuran')==k or (o and o[-1].get('kim')==k)) and not q.get('hafif'): return (t-q['t']+.24)/.58
         return None
+    def ilk_kontrol(s,k,t):
+        """Incoming pass: prepare before arrival and cushion exactly on contact.
+        Never confuse kick-off, cuts, tricks or a set ball with a reception."""
+        for i,q in enumerate(s.top):
+            if i==0 or q.get('kim')!=k or q.get('calim'): continue
+            a=q['t']; p=s.top[i-1]
+            if not a-.20<=t<=a+.30 or s.donem(a)!=s.donem(t): continue
+            if s.donem(p['t'])!=s.donem(a) or p.get('hedef')!=k: continue
+            if abs(a-p['t']-float(p.get('sure',.6)))>.16: continue
+            return cl((t-a+.20)/.50)
+        return None
+
     def oyuncular(s,t):
         o=[]; e=s.sahip(t); d0=s.donem(t); vis=[q for q in s.iz['sahne'] if q[0]<=t+1e-6][-1][1]; top_=s.topyer(t) if s.top else None
         for n,k in enumerate(s.iz):
@@ -403,10 +415,13 @@ class Film:
             ro*=1-s.vurus_yonu(k,t,yw)[1]
             w=s.vurus(k,t)
             if w is not None and pz in('oto','dur'): pz,fz='sut',w
+            alis=s.ilk_kontrol(k,t)
+            if alis is not None and pz=='oto' and w is None:
+                pz,fz='ilk_kontrol',alis
             if pz in('oto','dur','bekle','kaleci'):
                 ac=abs((math.atan2(V_[0],V_[1])-yw+PI)%(2*PI)-PI) if v>.3 else 0; yakin=top_ is not None and np.hypot(top_[0]-p[0],top_[2]-p[1])<8.5
                 if 'gk' in k and v<3: pz,fz='kaleci',yl/1.2+t*.55+f
-                elif e and e.get('kim')==k and pz!='dur': pz,fz=('sur',s.adim(k,t)) if v>.7 else ('bekle',t*.6+f)
+                elif e and e.get('kim')==k and pz!='dur': pz,fz=('sur',s.adim(k,t)) if v>.7 else ('dur',t*.78+f)
                 elif pz!='dur' and .5<v<1.9 and ac<.9: pz,fz='yuru',yl/2.0
                 elif pz=='dur' or v>.35 and (v<1.9 or ac>1.05): pz,fz='dur',yl/1.5+t*.45+f
                 elif v>=1.9: pz,fz='kos',yl/3.6
@@ -436,12 +451,27 @@ class Film:
         return s._kd[d0]
     def ekyer(s,q,t,d0,d1):
         _,b,w,f=q; bs=np.mean([s.topyer(cl(t-x,d0,d1))[[0,2]] for x in (0,.3,.6,.9,1.2)],0); p=np.array(b,float)+(bs-np.array([0,24.]))*np.array([w,w*.95])+np.array([math.sin(t*.8+f)+.5*math.sin(t*1.7+f*2),math.sin(t*.7+f*1.3)+.5*math.cos(t*1.5+f)])*1.15
-        for k in s._vis:
+        if s.v.get('hareket_v2') and 'gk' not in q[0]:
+            # One off-ball defender covers the next passing lane; the rest stay compact.
+            # Do not steal possession from authored tutorial events.
+            owner=s.sahip(t) or {}
+            holder=owner.get('kim')
+            rivals=[a for a in s.kadro(d0) if a[0][0]==q[0][0] and 'gk' not in a[0]]
+            if holder and holder[0]!=q[0][0] and rivals:
+                # Use formation slots for a stable assignment (not random per frame).
+                closest=min(rivals,key=lambda a: np.linalg.norm(np.asarray(a[1])-bs))
+                if q==closest:
+                    target=bs+np.array([0.,-3.9 if q[0].startswith('k') else 3.9])
+                    delta=target-p
+                    p+=delta*min(.49,3.8/max(.1,np.linalg.norm(delta)))
+                else:
+                    p[0]=p[0]*.91+bs[0]*.09
+        for k in next(q[1] for q in reversed(s.iz['sahne']) if q[0]<=t+1e-6):
             o=s.yer(k,t)
-            if o is not None: d=p-o; n=np.linalg.norm(d)+1e-6; tp=s._sh==k and k[0]!=q[0][0]; p=p+d/n*((5.2 if tp else 2.6)*math.exp(-(n/(4.6 if tp else 2.4))**2))
+            if o is not None: d=p-o; n=np.linalg.norm(d)+1e-6; tp=(s.sahip(t) or {}).get('kim')==k and k[0]!=q[0][0]; p=p+d/n*((5.2 if tp else 2.6)*math.exp(-(n/(4.6 if tp else 2.4))**2))
         return np.array([cl(p[0],-32,32),cl(p[1],3.5,60)])
     def ekip_ciz(s,t):
-        d0=s.donem(t); d1=min([x-3e-3 for x in s.kes if x>d0+1e-6]+[s.TOP]); s._vis=[q for q in s.iz['sahne'] if q[0]<=t+1e-6][-1][1]; o=[]; b=s.topyer(t); s._sh=(s.sahip(t) or {}).get('kim',getattr(s,'_sh',None)); s._nk=[(k,s.yer(k,t)) for k in s._vis]
+        d0=s.donem(t); d1=min([x-3e-3 for x in s.kes if x>d0+1e-6]+[s.TOP]); s._vis=[q for q in s.iz['sahne'] if q[0]<=t+1e-6][-1][1]; o=[]; b=s.topyer(t); s._sh=(s.sahip(t) or {}).get('kim'); s._nk=[(k,s.yer(k,t)) for k in s._vis]
         for j,q in enumerate(s.kadro(d0)):
             p=s.ekyer(q,t,d0,d1); a,c=max(d0,t-.10),min(d1,t+.10); V_=(s.ekyer(q,c,d0,d1)-s.ekyer(q,a,d0,d1))/max(.05,c-a); v=float(np.linalg.norm(V_)); by=math.atan2(b[0]-p[0],b[2]-p[1]); vy=math.atan2(V_[0],V_[1]); w=ss(1.6,3.0,v); yw=math.atan2(math.sin(by)*(1-w)+math.sin(vy)*w,math.cos(by)*(1-w)+math.cos(vy)*w)
             if not hasattr(s,'_ey'): s._ey={}
@@ -532,10 +562,14 @@ class Film:
         F_=s.oyuncular(t)
         if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
         ck=max([math.exp(-max(0,T_-x-1.2)*.8)*ss(-.05,.35,T_-x) for x in [q['t'] for q in s.dam if ('GOL' in q['yazi'] or q.get('gol') or 'GOAL' in q['yazi'] or 'هدف' in q['yazi'])] if T_>=x-.05]+[0.])
+        if s.v.get('hareket_v2') and bl is not None:
+            # Crowd swells as an attack enters the box instead of only waking at a goal.
+            ck=max(ck,.32*(1-ss(9.,26.,float(bl[2]))))
         im=ciz(cam,F_,bl,s.top_donusu(t),z.out(),GL,focus=fo,apert=ap_*(.68 if c['tip'] in ('saha','yuz','takip','bitiris') else .42),net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
         s.cimsac(im,cam,t)
-        if 'alt' not in CACHE: y=np.arange(im.shape[0])*H/im.shape[0]; a=np.ones((len(y),1,1),'f4'); a[:,0,0]=1-.36*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE['alt']=a
-        im=(im*CACHE['alt']).astype('u1')
+        altkey=('alt',im.shape[0])
+        if altkey not in CACHE: y=np.arange(im.shape[0])*H/im.shape[0]; a=np.ones((len(y),1,1),'f4'); a[:,0,0]=1-.36*np.clip((y-1250)/330,0,1)*(1-.35*np.clip((y-1700)/200,0,1))-.40*np.clip((190-y)/190,0,1); CACHE[altkey]=a
+        im=(im*CACHE[altkey]).astype('u1')
         # tribunde flas patlamalari
         fr=np.random.default_rng(int(T_*12)); 
         for _ in range(4):
@@ -581,7 +615,7 @@ class Film:
                 h=t-q['t']; o=1-ss(q['bit'],q['bit']+.2,t); f=q.get('sol',[0,0]); g_=q.get('sag',[0,0]); sw=1. if q.get('basili') else ss(0,.18,h)*(1-ss(.45,.6,h%1.3)) 
                 qv=lambda v,w: (round(v[0]*w*4)/4,round(v[1]*w*4)/4)
                 sp=[[q2 for q2 in q['tuslar']],qv(f,1 if q.get('basili') else sw),qv(g_,sw)]; tk=1 if (q.get('basili') or h%1.0<.6) else .4
-                P=spr(('k',tuple(sp[0]),sp[1],sp[2],tk,q['ad'],q['alt']),lambda:kolpanel(sp[0],q['ad'],q['alt'],sp[1],sp[2],tk)); bas(im,P,W/2,1300,o,.75+.25*bk((h+.05)/.25))
+                P=spr(('k',tuple(sp[0]),sp[1],sp[2],tk,q['ad'],q['alt']),lambda:kolpanel(sp[0],q['ad'],q['alt'],sp[1],sp[2],tk)); bas(im,P,W/2,1390 if s.v.get('hareket_v2') else 1300,o,(.74 if s.v.get('hareket_v2') else 1.)*(.75+.25*bk((h+.05)/.25)))
         for q in s.B[n].get('secim',[]):
             a=s.z(n,q['t'])
             if t>a:

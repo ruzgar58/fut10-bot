@@ -215,7 +215,22 @@ def _savun(p,v):
                     ayak(1),ayak(-1),kol(1),kol(-1),0.,0.,(0.,0.)),
                    -(.053+.031*hiz)*yuk)
 
+def _ilk_kontrol(p,v):
+    """Plant, open the receiving foot, cushion the ball, then accelerate.
+    Phase .40 is contact. Bone lengths remain fixed in the FK/IK pipeline."""
+    u=min(1.,max(0.,p))
+    D,R=_savun(.10+u*.44,max(1.,v*.5))
+    E,S=kos((u-.40)*.8,min(4.4,max(1.2,v)))
+    w=(1.-math.cos(pi*max(0.,(u-.43)/.57)))*.5
+    D=orto(D*(1-w)+E*w); R=R*(1-w)+S*w
+    _dokun(D,R,(u-.40)*.5)
+    eg=math.sin(pi*u)
+    D[1:4]=rv(np.array([.14*eg,.10*eg,0.]))@D[1:4]
+    D[4:6]=rv(np.array([.12*eg,0.,0.]))@D[4:6]
+    return D,R
+
 def poz(ad,p,v=4.,don=0.):
+    if ad=='ilk_kontrol': return _ilk_kontrol(p,v)
     if ad=='sut': return _sut(p)
     if ad=='ucus': return _ucus(p,don)
     if ad=='hamle': return _hamle(p)
@@ -248,7 +263,7 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     """Son kemik matrisleri, zamana bağlı geçiş ve dönüşte ayak desteği."""
     D,R=poz(ad,p,v,don); D=orto(D)
     yat=don
-    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle') else 0.
+    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle','ilk_kontrol') else 0.
     s=_st.get(anahtar) if anahtar is not None and t is not None else None
     dt=t-s['t'] if s else None
     devam=s is not None and 0<=dt<=.10
@@ -263,7 +278,7 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
                 s['of']=Rotation.from_matrix(s['D']@D.transpose(0,2,1)).as_rotvec()
                 s['or']=s['R']-R; s['t0']=s['t']
             if 't0' in s:
-                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru','ucus') else .24); w=1-u*u*(3-2*u) if u<1 else 0
+                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru','ucus','ilk_kontrol') else .24); w=1-u*u*(3-2*u) if u<1 else 0
                 if w>0: D=Rotation.from_rotvec(s['of']*w).as_matrix()@D; R=R+s['or']*w
                 else: s.pop('t0')
             ba=s['bas']+(bas-s['bas'])*(-math.expm1(-6.*(t-s['t'])))

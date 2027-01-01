@@ -9,6 +9,7 @@ import kartgunu
 import seri
 import sinyal
 import yaz
+import kalite
 from stadyum import fayda
 
 _DIZIN = Path(__file__).parent / 'bolumler'
@@ -89,7 +90,7 @@ def _web(tur, gun):
 
 def _icerik(v):
     import sinyal
-    return sinyal.yayin_uygun(v)
+    return sinyal.yayin_uygun(v) and not kalite.icerik(v)
 
 
 def arsiv(gun,kullanilan,gecmis,model=None):
@@ -118,7 +119,7 @@ def arsiv(gun,kullanilan,gecmis,model=None):
     if seri.DEVAM not in kullanilan:
         # İki bölümlük pas kararını arşiv bir gün önce anlatmasın.
         yakin.add(sinyal.tema("İkiye birde şut mu pas mı?"))
-    kalan=[k for k in havuz if k not in kullanilan and sinyal.uygun(k.split('||')[0])]
+    kalan=[k for k in havuz if k not in kullanilan and not kalite.kkg(k) and sinyal.uygun(k.split('||')[0])]
     yeni = [k for k in kalan if sinyal.tema(k) not in yakin]
     return max(yeni or kalan, key=lambda k:fayda.puan(k,gecmis,model), default=None) or seri.sec('soru',gun,kullanilan)
 
@@ -228,7 +229,7 @@ def hazirla(gun, sd, gecmis, yol, yukselen, sorular, plan=None, model=None):
         tur = 'oynanis'
     elif plan in ('forum','soru','arama'):
         konu,kaynak = _soru(plan,gun,gecmis,kullanilan,yukselen,sorular,model)
-        if konu in kullanilan[-14:]:
+        if kalite.kkg(konu) or konu in kullanilan[-14:]:
             konu,kaynak = arsiv(gun,kullanilan,gecmis,model), 'Yakın zamanda işlendi · soru arşivi'
         tur = 'soru' if 'arşivi' in kaynak else plan
         aday = hazir(_esles(konu))

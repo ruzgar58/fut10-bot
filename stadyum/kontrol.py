@@ -1,5 +1,6 @@
 """Kalite kapisi: video cizilmeden ve yuklenmeden once yazi, tus, gol, skor, ekran cakismasi, goruntu ve ses denetimi."""
 import json,os,re,subprocess,sys,unicodedata
+import kalite
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
 # PlayStation varsayilan ayarlari (birden cok FC 27 rehberinden dogrulandi)
 TUS=[(r'top çek',{'SAĞ ANALOG'}),(r'\bmakas',{'SAĞ ANALOG'}),(r'sahte şut',{'DAİRE','ÇARPI'}),(r'\bplase',{'R1','DAİRE'}),(r'aşırtma',{'L1','DAİRE'}),(r'panenka',{'L1','DAİRE'}),(r'(?<!yerden )sert şut',{'L1','R1','DAİRE'}),(r'\bdepar',{'R2'}),(r'\bara pas',{'ÜÇGEN'})]
@@ -17,7 +18,7 @@ def kaynak_adi(veri):
 
 def metin(v):
     """yazi, tus, skor ve gol mantigi"""
-    h=[]; B=v['bolumler']; tr=v.get('dil','tr')=='tr'; b=str(v.get('baslik',''))
+    h=kalite.icerik(v); B=v['bolumler']; tr=v.get('dil','tr')=='tr'; b=str(v.get('baslik',''))
     if kaynak_adi(v): h.append('yasak ifade: kaynak site adini tum gorunen alanlardan kaldir')
     if not 12<=len(b)<=88: h.append(f'baslik uzunlugu {len(b)} harf, 15-85 olmali')
     for ad,x in [('baslik',b),('aciklama',str(v.get('aciklama','')))]+[(f'bolum {i}',str(q.get(a,''))) for i,q in enumerate(B) for a in ('metin','yazi')]:
@@ -192,7 +193,7 @@ def senaryo(yol,f=None):
     if sorun:
         return sorun + metin(f.v) + sahne(f)
     yon, f.kalite['yon_kare'] = yon_kontrol(f)
-    return metin(f.v)+sahne(f)+yon+ekran(f)
+    return metin(f.v)+sahne(f)+yon+kalite.aksiyon(f)+ekran(f)
 def video(mp4,sure=None):
     """bitmis dosya: olcu, sure, siyah/donuk kare, sessizlik, ses siddeti, ses-goruntu farki"""
     h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}
@@ -219,6 +220,6 @@ def goz(mp4,v):
     d=tempfile.mkdtemp(); n=8; dur=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',mp4],capture_output=True,text=True).stdout); p=[]
     for i in range(n):
         y=f'{d}/{i}.jpg'; subprocess.run(['ffmpeg','-y','-loglevel','error','-ss',f'{dur*(i+.5)/n:.2f}','-i',mp4,'-frames:v','1','-vf','scale=540:-2','-q:v','4',y],check=True); p.append({"inlineData":{"mimeType":"image/jpeg","data":base64.b64encode(open(y,'rb').read()).decode()}})
-    p.insert(0,{"text":"Bunlar bir FC 27 YouTube Shorts videosunun sirayla 8 karesi. Yayin oncesi son denetcisin. Seslendirme: "+' / '.join(b['yazi'] for b in v['bolumler'])+"\nYalniz ACIKCA GORULEN ve videoyu yayinlanamaz yapan hatalari yaz: yanlis yazilmis Turkce kelime, ekrandan tasan ya da ust uste binen yazi, gorunen FUT.GG veya FUTBIN ibaresi, soylenenle ekrandaki tusun farkli olmasi, bozuk/parcalanmis oyuncu. Emin degilsen yazma; kelimelerin sirayla belirmesi, radar, bulanik arka plan, serit gecis hata DEGIL. JSON: {\"ciddi\":[\"...\"]}"})
+    p.insert(0,{"text":"Bunlar bir FC 27 YouTube Shorts videosunun sirayla 8 karesi. Yayin oncesi son denetcisin. Seslendirme: "+' / '.join(b['yazi'] for b in v['bolumler'])+"\nYalniz ACIKCA GORULEN ve videoyu yayinlanamaz yapan hatalari yaz: yanlis yazilmis Turkce kelime, ekrandan tasan ya da ust uste binen yazi, gorunen FUT.GG veya FUTBIN ibaresi, soylenenle ekrandaki tusun farkli olmasi, bozuk/parcalanmis oyuncu, topu alan oyuncunun hareketsiz kalması, topa erişmeden rastgele müdahale, konu ile gösterilen aksiyonun çelişmesi, KKG/SBC ödülü veya isimsiz oyuncu hakkında uydurma anlatım. Emin degilsen yazma; kelimelerin sirayla belirmesi, radar, bulanik arka plan, serit gecis hata DEGIL. JSON: {\"ciddi\":[\"...\"]}"})
     try: r=F.gemini_istek(F.model_sec('text'),{"contents":[{"role":"user","parts":p}],"generationConfig":{"responseMimeType":"application/json","temperature":0}},150); y=json.loads("".join(x.get("text","") for x in r["candidates"][0]["content"]["parts"])); return [str(x)[:160] for x in (y.get('ciddi') if isinstance(y,dict) else y) or []]
     except Exception as e: print('goz denetimi atlandi:',str(e)[:120]); return None

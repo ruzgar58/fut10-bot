@@ -1,7 +1,7 @@
 """Haftalik seri: her gune ayri video turu. Konuyu internetten (forumlar, FUT.GG, EA duyurulari) arastirip not hazirlar."""
 import json,os,re,sys,datetime
 KOK=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[KOK,os.path.dirname(KOK)]
-import fut10 as F,kesif
+import fut10 as F,kesif,kalite
 from stadyum import performans
 # Pazartesiden pazara birer yayın. Dış kaynak yoksa planlı seri içinde yedek seçilir.
 TAKVIM=('forum','arama','kart','soru','taktik','komik','oyunici')
@@ -114,7 +114,11 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None,yorum=None):
         k=next((x for x in TEK if x not in kullanilan),None)
         if k: return '',[],'tek',k
         tur='duran' if gun.weekday()<3 else 'calim'   # hazir sahneler bitti
+    if tur == 'sbc':
+        tur = 'oynanis'  # verified SBC rewards are not supplied to the video bot
     ek=sec(tur,gun,kullanilan)
+    if kalite.kkg(ek):
+        tur='oynanis'; ek='Baskı altında ilk dokunuşu boş alana yönlendir'
     if tur=='komik': return f'KONU: {ek}\nBu bir KOMIK canlandirma: FC 27 oynayan herkesin yasadigi tanidik ani sahnede canlandir. Bilgi, tavsiye, tus YOK.',[],'komik',ek
     if tur=='meydan': return f'KONU: {ek}\nBu bir MEYDAN OKUMA: ders degil, seyirlik. Gittikce zorlasan denemeler sahada oynanir. Tus, tavsiye, gercek oyuncu ya da kulup adi, rakamsal iddia YOK.',[],'meydan',ek
     kk='"oyuncular" listesinde 1-3 kart ver (ad, kart turu, reyting ve mevki dogru olsun).' if tur in KARTLI else '"oyuncular": konu bir kart ozelligini ya da oyuncu tipini anlatiyorsa bunu en iyi gosteren TEK guncel gercek karti ver (ad, kart turu, reyting, mevki FUT.GG ile ayni olsun); degilse bos liste.' if tur=='oyunici' else '"oyuncular" bos liste olsun.'
@@ -129,6 +133,8 @@ def arastir(tur,gun,gecmis,kullanilan=(),yukselen=None,yorum=None):
         t2=tur if tur in KONU and tur not in KARTLI and tur!='calim' else 'oynanis'; k=sec(t2,gun,kullanilan) or sec('oynanis',gun,kullanilan); print('seri: yedek konu',k)
         return f'KONU: {k}\nArastirma sonucu yok: yalniz herkesce bilinen genel oynanis bilgisini kullan, yenilik/yama/rakam iddia etme.',[],t2,k
     n=f"KONU: {s['konu']}\n{s.get('ozet','')}\nDOGRULANMIS BILGILER:\n"+'\n'.join(f'- {x}' for x in (s.get('bilgiler') or [])[:6])+'\nCOZUMLER:\n'+'\n'.join(f'- {x}' for x in (s.get('cozumler') or [])[:4])+'\nKaynaklar: '+', '.join(map(str,(s.get('kaynaklar') or [])[:4]))
+    if kalite.kkg(n):
+        return 'KONU: Baskıda ilk dokunuş ve boş alana pas. Yalnız maç içi hareketi göster; kart ve ödül iddiası yok.', [], 'oynanis', 'ilk-dokunus-baski'
     return F.fiyat_sade(n),oy,tur,ek.split('\n')[0] or s['konu']
 def kart_resimleri(oy):
     """once FUT.GG'deki kart gorseli; yoksa botun kendi cizdigi kart"""
