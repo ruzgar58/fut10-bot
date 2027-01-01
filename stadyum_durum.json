@@ -189,46 +189,40 @@
  "seri_onay": {
   "dosya": "seri.mp4",
   "kalite": {
-   "fizik_kare": 525,
+   "fizik_kare": 495,
    "fizik_hata": 0,
-   "yon_kare": 30,
+   "yon_kare": 397,
    "ps": 2,
-   "sure": 17.5,
-   "ses_ms": 0.1
+   "sure": 16.5,
+   "ses_ms": 0.0
   },
   "veri": {
-   "baslik": "FC 27 Pres Kırma: Baskıdan Nasıl Çıkılır?",
-   "aciklama": "Weekend League maçlarında öne geçtikten sonra rakibin açtığı yoğun presi kırmak sanıldığı kadar zor değil. L1 tuşuyla oyuncunuzu derin koşuya yönlendirip havadan hat kıran ara pasıyla kolayca pozisyon yaratabilirsiniz. FC 27 Ultimate Team modunda galibiyeti korumanın en etkili yöntemi.\n\n📅 Seri: ARAMA REHBERİ\n▶️ Yarın: KART DERSİ. Her gün 19.00.",
+   "baslik": "FC 27 Kadro Kurma: KKG Kartı Hangi Bölgeye Konur?",
+   "aciklama": "Ultimate Team Rivals maçlarında orta sahanız geçit veriyorsa doğru KKG kartı profilini seçmeniz gerekir. Savunma farkındalığı yüksek kartla pas açısını kapatıp kontraya çıkın.\n\n📅 Seri: ARAMA REHBERİ\n▶️ Yarın: TANIDIK GELDİ Mİ?. Her gün 19.00.",
    "etiketler": [
-    "fc 27 pres kırma",
-    "fc 27 savunmadan çıkış",
+    "fc 27 kadro kurma",
+    "fc 27 kkg",
+    "fc 27 orta saha",
     "fc 27 taktik",
-    "fc 27 oynanış",
-    "fc 27 ara pası",
-    "fc 27 weekend league",
-    "fc 27 l1 üçgen",
+    "fc 27 savunma",
+    "ultimate team rivals",
     "fc 27 rehber",
-    "ultimate team taktik"
+    "fc 27 ipuclari"
    ],
    "diller": {
     "en": {
-     "title": "FC 27 Press Breaking: How to Beat the Press",
-     "description": "Breaking your opponent's heavy press after taking the lead in Weekend League isn't as hard as it seems. Trigger a run in behind using the L1 button and easily create a chance with a lofted line-breaking through ball. The most effective way to protect your lead in FC 27 Ultimate Team."
+     "title": "FC 27 Squad Building: Where to Position Your SBC Card?",
+     "description": "If your midfield gets bypassed in Ultimate Team Rivals matches, you need to choose the right SBC card profile. Cut passing lanes and counter-attack using a card with high defensive awareness."
     },
     "ar": {
-     "title": "كسر الضغط في FC 27: كيف تتخلص من الضغط العالي؟",
-     "description": "كسر الضغط المكثف للخصم بعد التقدم في مباريات Weekend League ليس صعباً كما تظن. وجّه لاعبك للركض في العمق بزر L1 واصنع فرصة بسهولة بتمريرة بينية هوائية كاسرة للخطوط. الطريقة الأكثر فعالية للحفاظ على الفوز في طور FC 27 Ultimate Team."
+     "title": "بناء تشكيلة FC 27: أين تضع بطاقة الـ SBC؟",
+     "description": "إذا كان خط وسطك يسهل اختراقه في مباريات Ultimate Team Rivals، فيجب عليك اختيار بروفايل بطاقة SBC المناسب. اغلق زوايا التمرير وانطلق بالمرتدة ببطاقة تمتلك وعياً دفاعياً عالياً."
     }
    },
    "_tanitim": false
   },
-  "gun": "2026-12-31",
-  "tur": "arama",
-  "bekle": [
-   "3. karede alt yazıda 'BASKIYI KIRMAK İÇİN L1' metni ortadaki oyuncunun omzu ve üst üste binen unsurlar nedeniyle okunabilirliği zorlaştıracak şekilde çakışmış.",
-   "7. karede seslendirme 'Siz presi havadan pasla mı...' derken ekranda soru cümlesi 'BASKIYI NASIL AŞIYORSUNUZ?' şeklinde kalmış ve ses ile metin uyuşmuyor.",
-   "8. karede üst üste binen yazılar mevcut ('ABONE OL' butonu ve 'BASKIYI NASIL AŞIYORSUNUZ?' yazısı ile altındaki 'Mİ KIRIYORSUNUZ?' metni çakışıyor)."
-  ]
+  "gun": "2027-01-01",
+  "tur": "arama"
  },
  "konular": [
   "tek-frikik-falso",
@@ -244,7 +238,8 @@
   "tek-plase",
   "karar-sut-acisi",
   "ic-pas-ver-kos",
-  "Weekend League maçında öne geçince baskıyı nasıl kırarım?"
+  "Weekend League maçında öne geçince baskıyı nasıl kırarım?",
+  "KKG kartı ilk on birimde hangi boşluğu doldurur?"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
