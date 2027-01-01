@@ -56,3 +56,33 @@ def aksiyon(f):
             if mes and min(mes)>2.8:
                 h.append(f'{k}: top erişim dışında, havaya müdahale etme; önce pas kanalını kapat')
     return h
+
+
+def mekanik_kontrol(f):
+    """A lesson claiming a technique must render its actual action, not generic shots."""
+    if not f.v.get('mekanik_v3') or f.v.get('reklam'): return []
+    import mekanik
+    import numpy as np
+    h=[]
+    for q in f.top:
+        if 'hedef' in q:
+            st=mekanik.stil(q)
+            if st not in mekanik.STILLER: h.append(f"Geçersiz vuruş stili: {st}")
+            if st=='pas' and not isinstance(q['hedef'],str): h.append("Pas için gerçek alıcı oyuncu belirt")
+            if st in ('plase','asirtma','sert','yerden') and isinstance(q['hedef'],str):
+                h.append(f"{st}: bitiriş, pas hedefi olamaz")
+    for i,b in enumerate(f.B):
+        metin=sade(b.get('metin','')+' '+b.get('yazi','')+' '+' '.join(str(q.get('alt','')) for q in b.get('tus',[])))
+        a,z=f.SS[i] if i else 0.,f.SS[i+1]
+        q=[e for e in f.top if a-1e-6<=e['t']<z]
+        stiller={mekanik.stil(e) for e in q if 'hedef' in e}
+        for r,st in [(r'plase','plase'),(r'asirtma (?:sut|vur|gol|bitir)','asirtma'),(r'sert sut|guclu sut','sert'),(r'yerden sut|alcak sut','yerden')]:
+            if re.search(r,metin) and st not in stiller:
+                h.append(f'Bölüm {i+1}: {st} anlatılıyor fakat ayrı {st} vuruşu yok')
+        if re.search(r'kontrollu (?:sprint|depar)',metin):
+            if not any(e.get('surus')=='kontrollu' for e in q): h.append(f'Bölüm {i+1}: kontrollü sprint gösterilmiyor')
+        if re.search(r'depar|sprint',metin) and not re.search(r'kontrollu (?:sprint|depar)',metin):
+            t=np.arange(a+.10,z-.05,.10)
+            v=[np.linalg.norm(f.hiz(k,x)) for x in t if (k:=(f.sahip(x) or {}).get('kim')) in f.iz]
+            if not v or max(v)<4.8: h.append(f'Bölüm {i+1}: depar anlatılıyor ama hızlanma yok')
+    return list(dict.fromkeys(h))

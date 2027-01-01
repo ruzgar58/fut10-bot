@@ -23,3 +23,7 @@ Bolum alanlari:
 - tekrar: [{"t":"@Kendi","bit":"son","kaynak":["@açıldığı","@Daire+0.8"],"kamera":{"tip":"yan","kim":["k9","b4"],"uzak":11,"yuk":2.6,"aci":-0.35,"by":1.3}}] ayni bolumdeki kilit ani yavas cekimle yakindan tekrar gosterir. Bolum basina en fazla bir, videoda 1-2 tane. Tekrarda gorunecek cizime "tekrarda":true yaz.
 - cizim tur "sonraki": {"tur":"sonraki","kim":"b4"} sirada secilecek oyuncunun ustunde gri ok.
 - adlar (en ustte): "adlar":{"b4":"STOPER"} kontrol edilen oyuncunun alt soldaki plakasinda yazar.
+
+
+## Mekanik V3 (yeni senaryolar)
+En üstte mekanik_v3:true. Top olayında stil: "pas" (takım arkadaşı hedefi), "normal", "plase", "asirtma", "sert", "yerden" (koordinat hedefi); ayak:"sol" veya "sag". Plase, kavisli top ve iç ayak; aşırtma, kısa süpürme ve yükselen/alçalan top; yerden şut alçak gider. falso yönü uçuş doğrultusuna göre yanal. Top sahibi olayında surus:"kontrollu" veya "depar"; kontrollü sprint R1, depar R2 (klasik PS düzeni). Deparı 5–8 birim/sn, kontrollü sürüşü 2.5–4.5 birim/sn tasarla. Profiller: {"b7":"patlayici","b9":"uzun_forvet","b10":"teknik","k4":"guclu_stoper"}; özgün vücut, tercih edilen ayak ve adım uzunluğu. KKG iddiaları doğrulanmış kaynak olmadan kullanılmaz.

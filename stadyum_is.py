@@ -138,10 +138,10 @@ def cizim_oncesi(yol):
     _KALITE.update(film.kalite)
     print('Sahne ölçümleri',_KALITE,flush=True)
     print('sahne denetimi:',h or 'temiz')
-    engel=kalite.icerik(film.v)+kalite.aksiyon(film)
+    engel=kalite.icerik(film.v)+kalite.aksiyon(film)+kalite.mekanik_kontrol(film)
     if engel:
         raise RuntimeError('İçerik/aksiyon denetimi başarısız: ' + ' | '.join(engel[:5]))
-    if film.kalite.get('fizik_hata'):
+    if film.kalite.get('fizik_hata') or film.kalite.get('mekanik_temas_hata'):
         raise RuntimeError('Fizik denetimi başarısız: ' + ' | '.join(h[:5]))
     return h + list(seslendir.SORUN)
 def cizim_sonrasi(mp4,v,h):

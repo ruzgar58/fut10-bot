@@ -3,7 +3,7 @@ import sys,json,re,wave,itertools
 if __name__=='__main__' and len(sys.argv)>2:
     import os; _v=json.load(open(sys.argv[2])); os.environ['PANO']=_v.get('pano','KARAR ANI'); os.environ['DIL']=_v.get('dil','tr')
 from grafik import *
-import insan,reji
+import insan,reji,mekanik
 PI=math.pi
 SAYI={'bir':1,'iki':2,'üç':3}
 VURGU=set()
@@ -176,6 +176,32 @@ class Film:
             return y+w*((aim-y+PI)%(2*PI)-PI),w
         return y,0.
 
+    def v3(s): return bool(s.v.get('mekanik_v3'))
+    def profil(s,k): return mekanik.profil(k,s.v.get('profiller'))
+    def vurus_olayi(s,k,t):
+        for q in s.top:
+            if 'hedef' not in q or q.get('hafif') or q['t']<.002 or not -.29<=t-q['t']<=.38 or s.donem(q['t'])!=s.donem(t): continue
+            once=s.sahip(q['t']-.001)
+            if q.get('vuran')==k or (once or {}).get('kim')==k: return q
+        return None
+    def vurus_poz(s,k,q):
+        pr=s.profil(k)
+        ad='vurus_'+mekanik.stil(q)
+        return ad+('_sol' if q.get('ayak',pr.ayak)=='sol' else '')
+    def kemik_temasi(s,k,t,poz,faz,sol,yaw):
+        # Pure pose evaluation matches the visible contact after the blend settles.
+        M=insan.hazir(poz,faz,max(1,np.linalg.norm(s.hiz(k,t))*1.25)).reshape(22,3,4)
+        P=M[:,:,3]+np.einsum('kij,kj->ki',M[:,:,:3],insan.BP)
+        pr=s.profil(k); sc=SC*insan.KISI.get(k,(0,0,0,0,0,1.0))[5]*pr.boy
+        p=P[17 if sol else 21]*np.array([pr.genislik,1.,pr.derinlik])*sc
+        h=np.array([math.sin(yaw),math.cos(yaw)]); r=np.array([math.cos(yaw),-math.sin(yaw)])
+        return s.yer(k,t)+h*(p[2]+.23)+r*p[0]
+    def alici_temasi(s,k,t):
+        if not hasattr(s,'_alici_temasi'): s._alici_temasi={}
+        if (k,t) not in s._alici_temasi:
+            pr=s.profil(k); sol=pr.ayak=='sol'
+            s._alici_temasi[k,t]=s.kemik_temasi(k,t,'ilk_kontrol' if sol else 'ilk_kontrol_sag',.40,sol,s._surus(k,t))
+        return s._alici_temasi[k,t]
     def ayak(s,k,t):
         v=s.hiz(k,t); n=float(np.linalg.norm(v)); y=s._surus(k,t)
         z,w=s.vurus_yonu(k,t,y)
@@ -184,6 +210,15 @@ class Film:
         # En kısa adımda da geri kaymasın (4 * .53 < 2.35).
         pay = .53 * ss(.45, 3.8, n)
         p = s.yer(k,t) + h*(.72 + pay*4*fr*(1-fr))
+        if s.v3():
+            p=mekanik.dribbling(s,k,t)
+            olay=s.vurus_olayi(k,t)
+            if olay is not None:
+                a=olay['t']; tur=s.vurus_poz(k,olay)
+                # Approach foot, then release from the real toe at the strike.
+                temas=s.kemik_temasi(k,t,tur,.24/.58,tur.endswith('_sol'),z)
+                p=mix(p,temas,w)
+            return np.array([p[0],.30,p[1]])
         if w:
             vur=s.yer(k,t)+np.array([1.15*math.sin(z)-.19*math.cos(z),1.15*math.cos(z)+.19*math.sin(z)])
             p=mix(p,vur,w)
@@ -208,6 +243,14 @@ class Film:
             if cm is None:      # calimdan cikista top yumusakca normal surmeye doner
                 c2=s.calim(e['kim'],t-.2) if t-.2>=s.donem(t) else None
                 if c2: w=cl((1-c2[1])*c2[2]/.2) ; p=mix(p,s.calimtop(e['kim'],t,c2[0],1.,c2[2]),w*w*(3-2*w))
+            if s.v3() and s.top.index(e)>0:
+                once=s.top[s.top.index(e)-1]
+                if once.get('hedef')==e['kim'] and abs(e['t']-once['t']-float(once.get('sure',.6)))<.16:
+                    dt=t-e['t']
+                    if dt<.32:
+                        nok=s.alici_temasi(e['kim'],e['t'])
+                        q=np.array([nok[0],.30,nok[1]])
+                        return mix(q,p,mekanik.yumusak(dt/.32))
             if u<1 and s.top.index(e)>0 and s.top[s.top.index(e)-1]['t']>=s.donem(t)-1e-6: return mix(s._son(e['t']-.001),p,ss(0,1,u))
             return p
         if 'yer' in e: return np.array([e['yer'][0],.30,e['yer'][1]])
@@ -221,12 +264,16 @@ class Film:
         # Takım arkadaşına pası ayak önüne gönder. Araya girişte konumu koru.
         if (isinstance(hedef,str) and once and once.get('kim','')[:1] == hedef[:1]
                 and (s.sahip(varis) or {}).get('kim') == hedef):
-            y = s._surus(hedef, varis)
-            k = k + .57*np.array([math.sin(y), math.cos(y)])
+            if s.v3(): k=s.alici_temasi(hedef,varis)
+            else:
+                y = s._surus(hedef, varis)
+                k = k + .57*np.array([math.sin(y), math.cos(y)])
         yb = float(e.get('son_yuk',.30))
         b = np.array([k[0],yb,k[1]])
         yk = float(e.get('yuk',0))
         if u <= 1:
+            if s.v3():
+                return mekanik.ucus(a,b,u,mekanik.stil(e),e.get('yuk'),e.get('falso'))
             # Yerde sürtünme, havada düşük direnç. Süreyi ve bitiş noktasını koru.
             direnc = .22 - .17*ss(0., .5, yk)
             w = u + direnc*u*(1-u)
@@ -330,6 +377,11 @@ class Film:
             if gecis<.28:
                 kos=s._surus(k,t)
                 y=kos+ss(0,.28,gecis)*((y-kos+PI)%(2*PI)-PI)
+        if s.v3():
+            alis=s.ilk_kontrol(k,t)
+            if alis is not None:
+                kos=s._surus(k,t); w=math.sin(math.pi*alis)**2
+                y=y+w*((kos-y+PI)%(2*PI)-PI)
         return s.vurus_yonu(k,t,y)[0]
 
     def _adimlar(s,k,t):
@@ -343,6 +395,7 @@ class Film:
             d = np.linalg.norm(np.diff(p,axis=0),axis=1)
             hiz = d / np.maximum(1.e-6, np.diff(q))
             boy = np.interp(hiz, [0,2,4,6,9], [2.35,2.45,2.8,3.35,4.05])
+            if s.v3(): boy*=s.profil(k).adim
             s._yl[k,bas] = q, np.r_[0.,np.cumsum(d)], np.r_[0.,np.cumsum(d/boy)]
         return s._yl[k,bas]
 
@@ -366,6 +419,9 @@ class Film:
                 hedef += ss(.72,.25,olay['t']-t)*((vur-hedef+PI)%(2*PI)-PI)
             return cl((hedef-yaw+PI)%(2*PI)-PI,-.58,.58)
         dx,dz = top[[0,2]]-s.yer(k,t)
+        if s.v3():
+            aci=(math.atan2(dx,dz)-yaw+PI)%(2*PI)-PI
+            return .78*math.tanh(aci/.85)
         return cl((math.atan2(dx,dz)-yaw+PI)%(2*PI)-PI,-1.15,1.15)
 
     def vurus(s,k,t):
@@ -414,20 +470,29 @@ class Film:
                         if o_ and o_[-1].get('kim')==k: pz='sevinc'; fz=(t-q_['t'])*1.35; y0=.24*abs(math.sin(PI*fz))
             ro*=1-s.vurus_yonu(k,t,yw)[1]
             w=s.vurus(k,t)
-            if w is not None and pz in('oto','dur'): pz,fz='sut',w
+            if w is not None and pz in('oto','dur'):
+                pz,fz='sut',w
+                if s.v3():
+                    qv=s.vurus_olayi(k,t)
+                    if qv: pz=s.vurus_poz(k,qv)
             alis=s.ilk_kontrol(k,t)
             if alis is not None and pz=='oto' and w is None:
                 pz,fz='ilk_kontrol',alis
+                if s.v3() and s.profil(k).ayak=='sag': pz='ilk_kontrol_sag'
             if pz in('oto','dur','bekle','kaleci'):
                 ac=abs((math.atan2(V_[0],V_[1])-yw+PI)%(2*PI)-PI) if v>.3 else 0; yakin=top_ is not None and np.hypot(top_[0]-p[0],top_[2]-p[1])<8.5
                 if 'gk' in k and v<3: pz,fz='kaleci',yl/1.2+t*.55+f
-                elif e and e.get('kim')==k and pz!='dur': pz,fz=('sur',s.adim(k,t)) if v>.7 else ('dur',t*.78+f)
+                elif e and e.get('kim')==k and pz!='dur':
+                    if s.v3() and v>.7:
+                        pz='kontrollu' if e.get('surus')=='kontrollu' else 'depar_top' if v>=5.1 or e.get('surus')=='depar' and v>=3.8 else 'sur_v3' if v>=2.5 else 'kontrollu'
+                        fz=s.adim(k,t)
+                    else: pz,fz=('sur',s.adim(k,t)) if v>.7 else ('dur',t*.78+f)
                 elif pz!='dur' and .5<v<1.9 and ac<.9: pz,fz='yuru',yl/2.0
                 elif pz=='dur' or v>.35 and (v<1.9 or ac>1.05): pz,fz='dur',yl/1.5+t*.45+f
-                elif v>=1.9: pz,fz='kos',yl/3.6
+                elif v>=1.9: pz,fz='kos',s.adim(k,t) if s.v3() else yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
+            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(k) if s.v3() else None,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
         if (s.tahta(t) or {}).get('mevki'): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---
@@ -479,7 +544,7 @@ class Film:
             if key not in s._ey: tq=np.arange(d0,d1+.1,.1); P=np.array([s.ekyer(q,cl(x,d0,d1),d0,d1) for x in tq]); s._ey[key]=(tq,np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))])
             yl=float(np.interp(t,*s._ey[key])); s._nk.append((q[0],p))
             pz,fz=('kaleci',t*.55) if 'gk' in q[0] else ('kos',yl/3.6) if v>1.9 else ('yuru',yl/2.0) if v>.6 and abs((vy-yw+PI)%(2*PI)-PI)<.9 else ('dur',yl/1.5+t*.3+j*.3) if v>.7 else ('bekle',t*.45+j*.31)
-            o.append(fig(q[0],pz,p[0],p[1],yw,hiz=v*1.25,an=('e',d0,j,s._rp),t=t,bas=cl((by-yw+PI)%(2*PI)-PI,-1.15,1.15),faz=fz,halka=0.,uzak=s._uz))
+            o.append(fig(q[0],pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(q[0]) if s.v3() else None,an=('e',d0,j,s._rp),t=t,bas=cl((by-yw+PI)%(2*PI)-PI,-1.15,1.15),faz=fz,halka=0.,uzak=s._uz))
         hy=lambda x:(lambda w:np.array([cl(w[0]*.6-7.5,-30,30),cl(w[2]+7.5,8,60)]))(np.mean([s.topyer(cl(x-y,d0,d1)) for y in (0,.4,.8,1.2,1.6)],0)); p=hy(t); a,c=max(d0,t-.1),min(d1,t+.1); V_=(hy(c)-hy(a))/max(.05,c-a); v=float(np.linalg.norm(V_)); o.append(fig('hk','kos' if v>1.6 else 'bekle',p[0],p[1],math.atan2(V_[0],V_[1]) if v>1.6 else math.atan2(b[0]-p[0],b[2]-p[1]),hiz=v*1.2,an=('h',d0,s._rp),t=t,faz=t*1.15 if v>1.6 else t*.4,halka=0.,uzak=s._uz))
         return o
     def secili(s,k,t): return any(c.get('tur')=='halka' and c.get('kim')==k and c['t']<=t<=c['bit'] for c in s.ciz)

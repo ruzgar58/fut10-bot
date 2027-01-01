@@ -100,6 +100,52 @@ def _sut(p):
     D[4:6]=rv(np.array([.28*yuk-.13*sal,0.,0.]))@D[4:6]
     return D,R
 
+# Distinct football contacts and recoveries: wrap the foot around the ball,
+# scoop underneath it, drive through it, or use the inside for a pass.
+_VURUS_STIL={
+ 'plase': [
+    _VURUS[0],
+    (.84,(-.12,.08),(-.22,.085,.18),(.19,.49,-.43),(.95,1.08,.55),(-.65,.74,.73),.0,.68),
+    (.86,(-.10,.06),(-.19,.085,.07),(.05,.145,.43),(.55,1.1,.62),(-.64,.65,.70),0.,.03),
+    (.87,(-.08,.10),(-.15,.085,-.07),(-.24,.46,.62),(-.66,.95,.76),(.98,.61,.68),.18,-.20),
+    (.91,(.04,.14),(-.11,.15,-.15),(-.30,.45,.55),(-.65,.65,.78),(.92,.43,.80),.35,.0),
+    _VURUS[-1]],
+ 'asirtma': [
+    _VURUS[0],
+    (.86,(-.08,-.06),(-.15,.085,.13),(.15,.32,-.30),(.8,.80,.56),(-.50,.65,.76),0.,.60),
+    (.86,(-.075,-.12),(-.15,.085,.07),(.05,.095,.40),(.64,.88,.64),(-.46,.75,.72),0.,-.25),
+    (.88,(-.06,-.10),(-.14,.085,.03),(.04,.43,.58),(-.3,.68,.86),(.58,.66,.80),.1,-.5),
+    (.90,(.0,.03),(-.13,.12,-.06),(.10,.32,.51),(-.4,.53,.88),(.50,.45,.9),.15,.1),
+    _VURUS[-1]],
+ 'pas': [
+    _VURUS[0],
+    (.87,(-.07,.06),(-.15,.085,.12),(.13,.30,-.25),(.54,.72,.72),(-.35,.64,.83),0.,.45),
+    (.87,(-.07,.085),(-.15,.085,.06),(.05,.145,.43),(.48,.83,.75),(-.4,.59,.74),0.,.08),
+    (.89,(-.04,.12),(-.12,.085,-.02),(-.02,.30,.53),(-.38,.64,.84),(.5,.54,.84),.04,.0),
+    (.90,(.02,.14),(-.12,.13,-.14),(.09,.18,.41),(-.35,.48,.9),(.45,.42,.9),.2,.1),
+    _VURUS[-1]],
+}
+_VURUS_STIL['sert']=_VURUS
+_VURUS_STIL['yerden']=[*_VURUS[:3],(.86,(-.08,.25),(-.15,.085,-.05),(.05,.34,.68),(-.70,.97,.65),(1.,.52,.70),.03,-.16),(.89,(0.,.24),(-.13,.15,-.15),(.08,.44,.60),(-.80,.65,.70),(1.,.43,.80),.25,-.05),_VURUS[-1]]
+_ESLE=[0,1,2,3,4,5,10,11,12,13,6,7,8,9,18,19,20,21,14,15,16,17]
+_AYNA=np.diag([-1.,1.,1.])
+def _yansit(D,R):
+    return _AYNA@D[_ESLE]@_AYNA,_AYNA@R
+def _ozel_sut(ad,p):
+    sol=ad.endswith('_sol'); ad=ad.removesuffix('_sol')
+    u=min(1.,max(0.,p)); temas=.24/.58
+    x=u+(.4-temas)*u*(1-u)/(temas*(1-temas))
+    K=_VURUS_STIL.get(ad,_VURUS)
+    g=sin(pi*u)**2
+    D,R=_destek(M.mixp(K,x),(.075 if ad=='sert' else .045)*g)
+    # Lean and ankle orientation are meaningfully different, including contact.
+    eg,burgu={'plase':(.04,.38),'asirtma':(-.18,.10),'pas':(.025,.20),'yerden':(.22,.19),'sert':(.13,.34)}.get(ad,(.065,.25))
+    D[1:4]=rv(np.array([eg*g,burgu*sin(2*pi*(u-temas))*g,0.]))@D[1:4]
+    ac={'plase':-.55,'asirtma':.33,'pas':-.75,'yerden':-.18,'sert':0.}.get(ad,0.)
+    D[20:22]=rv(np.array([0.,ac*g,0.]))@D[20:22]
+    D[4:6]=rv(np.array([.05*g,0.,0.]))@D[4:6]
+    return _yansit(D,R) if sol else (D,R)
+
 # Kalecinin sağa atlayışı. Dış ayakla itiş, önce alttaki elin uzanması,
 # üstteki dizin toplanması ve düşüşte omuzla darbe sönümleme.
 _ATLAYIS = [
@@ -162,7 +208,7 @@ def _dokun(D,R,p):
 
 def _denge(D,R,ad,p,v,don,ivme):
     """Koşu klibinin üstüne diz çekişi, topuk toplama ve kol sürüşü."""
-    top=ad=='sur'
+    top=ad in ('sur','sur_v3','depar_top','kontrollu')
     faz=2*pi*p
     hiz=min(1.,max(0.,(v-1.)/7.))
     guc=.13 if ad=='yuru' else min(1.,max(0.,(v-.65)/2.8))
@@ -198,7 +244,12 @@ def _denge(D,R,ad,p,v,don,ivme):
         D[4:6] = rv(np.array([-.045*cos(faz),0.,-.28*don])) @ D[4:6]
         dis = 7 if don < 0 else 11
         D[dis:dis+3] = rv(np.array([0.,0.,-1.2*don])) @ D[dis:dis+3]
-        _dokun(D,R,p)
+        if ad=='sur': _dokun(D,R,p)
+        else:
+            # Two disjoint contact windows, no switching foot abruptly at half-cycle.
+            _dokun(D,R,p)
+            if abs((p%1)-.5)<.17:
+                A,B=_yansit(D,R); _dokun(A,B,p-.5); D[:],R[:]=_yansit(A,B)
 
 def _savun(p,v):
     """Alçak savunma duruşu, kısa yan adım ve çapraz kol dengesi."""
@@ -231,6 +282,12 @@ def _ilk_kontrol(p,v):
 
 def poz(ad,p,v=4.,don=0.):
     if ad=='ilk_kontrol': return _ilk_kontrol(p,v)
+    if ad.startswith('vurus_'): return _ozel_sut(ad[6:],p)
+    if ad=='depar_top': return kos(p,min(8.99,v))
+    if ad=='sur_v3': return kos(p,min(6.3,v))
+    if ad=='kontrollu': return kos(p,min(3.4,v))
+    if ad=='ilk_kontrol_sag':
+        D,R=_ilk_kontrol(p,v); return _yansit(D,R)
     if ad=='sut': return _sut(p)
     if ad=='ucus': return _ucus(p,don)
     if ad=='hamle': return _hamle(p)
@@ -263,7 +320,7 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     """Son kemik matrisleri, zamana bağlı geçiş ve dönüşte ayak desteği."""
     D,R=poz(ad,p,v,don); D=orto(D)
     yat=don
-    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle','ilk_kontrol') else 0.
+    don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle','ilk_kontrol','ilk_kontrol_sag','depar_top','sur_v3','kontrollu') or ad.startswith('vurus_') else 0.
     s=_st.get(anahtar) if anahtar is not None and t is not None else None
     dt=t-s['t'] if s else None
     devam=s is not None and 0<=dt<=.10
@@ -271,14 +328,14 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     if devam:
         hedef=max(-1.,min(1.,(v-s['v'])/(12.*max(dt,.001))))
         ivme=s['ivme']+(hedef-s['ivme'])*(-math.expm1(-8.*dt))
-    if ad in ('kos','sur','yuru'): _denge(D,R,ad,p,v,don,ivme)
+    if ad in ('kos','sur','yuru','sur_v3','depar_top','kontrollu'): _denge(D,R,ad,p,v,don,ivme)
     if anahtar is not None and t is not None:
         if devam:
             if ad!=s['ad']:
                 s['of']=Rotation.from_matrix(s['D']@D.transpose(0,2,1)).as_rotvec()
                 s['or']=s['R']-R; s['t0']=s['t']
             if 't0' in s:
-                u=(t-s['t0'])/(.12 if ad in('sut','hamle','sur','kos','yuru','ucus','ilk_kontrol') else .24); w=1-u*u*(3-2*u) if u<1 else 0
+                u=(t-s['t0'])/(.085 if ad.startswith('vurus_') or ad.startswith('ilk_kontrol') else .12 if ad in('sut','hamle','sur','kos','yuru','ucus','sur_v3','kontrollu','depar_top') else .24); w=1-u*u*(3-2*u) if u<1 else 0
                 if w>0: D=Rotation.from_rotvec(s['of']*w).as_matrix()@D; R=R+s['or']*w
                 else: s.pop('t0')
             ba=s['bas']+(bas-s['bas'])*(-math.expm1(-6.*(t-s['t'])))
@@ -290,7 +347,7 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
     # dönüşte ölç, basan ayağı çime gömmeden koşunun havada kaldığı anı koru.
     zemin=P[:,1]+math.tan(don)*P[:,0]
     alt=min(zemin[17],zemin[21],zemin[16]-.085,zemin[20]-.085)
-    P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc') else alt
+    P[:,1]-=min(0,alt) if ad in('kos','sur','ucus','sevinc','sur_v3','depar_top','kontrollu') else alt
     if ad=='ucus' and abs(yat)>1.:
         # Yere inişte omuz ya da eldiven çimin altına girmesin.
         # Dünya dikeyini ters dönüşle uygula, yanal uzanış sabit kalır.

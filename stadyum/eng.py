@@ -36,6 +36,7 @@ def put(i,V,N,T,P,A):
     V,N,T,P,A=[np.ascontiguousarray(x) for x in (V.astype('f4'),N.astype('f4'),T.astype('i4'),P.astype('f4'),A.astype('f4'))]
     K.extend((V,N,P,A,T)); L.set_mesh(i,len(V),len(T),*[x.ctypes.data for x in (V,N,P,A,T)])
 import insan as IN
+import mekanik
 AG={}; YUVA={}; DK={}; _sr=[0]; L.derile.argtypes=[C.c_int]+[C.c_void_p]*7; L.set_uv.argtypes=[C.c_int,C.c_void_p,C.c_float]; L.set_doku.argtypes=[C.c_int]*3+[C.c_void_p]*2+[C.c_int]*2; L.set_mesh.argtypes=[C.c_int]*3+[C.c_void_p]*5
 def kisi(kit):
     if kit not in AG:
@@ -121,7 +122,7 @@ def rot(yaw,pitch=0,roll=0):
     Y=np.array([[c(yaw),0,s(yaw)],[0,1,0],[-s(yaw),0,c(yaw)]]);X=np.array([[1,0,0],[0,c(pitch),-s(pitch)],[0,s(pitch),c(pitch)]]);Z=np.array([[c(roll),-s(roll),0],[s(roll),c(roll),0],[0,0,1]])
     return Y@X@Z
 SC=1.62
-def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,uzak=False,hiz=4.,bas=0.,an=None,t=None):
+def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,uzak=False,hiz=4.,bas=0.,an=None,t=None,profil=None):
     """poz: ad (faz: dongu ya da ilerleme) ya da mesh numarasi. an,t: ayni oyuncunun kareler arasi yumusak gecisi icin anahtar ve saniye"""
     i=Inst()
     if isinstance(poz,str):
@@ -129,6 +130,12 @@ def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,u
         if YUVA.get(k,(None,))[0]!=kit:
             v,n=np.empty((nv,3),'f4'),np.empty((nv,3),'f4'); YUVA[k]=(kit,v,n); L.set_mesh(k,nv,len(m['T']),v.ctypes.data,n.ctypes.data,m['A'].ctypes.data,m['A'].ctypes.data,m['T'].ctypes.data); L.set_uv(k,m['UV'].ctypes.data,.8)
         _,v,n=YUVA[k]; L.derile(nv,m['V'].ctypes.data,m['N'].ctypes.data,m['I'].ctypes.data,m['W'].ctypes.data,M_.ctypes.data,v.ctypes.data,n.ctypes.data); i.mesh=k; i.doku=m['d']; i.kes=m['kes']; i.num=-1; i.pal[:]=KIT[kit][0]; sc=sc*m['s']
+        if profil is not None:
+            # Scale the skinned geometry, not just the shirt. Transform normals too.
+            v[:,0]*=profil.genislik; v[:,2]*=profil.derinlik
+            n[:,0]/=profil.genislik; n[:,2]/=profil.derinlik
+            n[:]/=np.maximum(1e-7,np.linalg.norm(n,axis=1,keepdims=True))
+            sc*=profil.boy
     else: i.mesh=poz; halka=0.; p,n=KIT[kit]; i.num=n; i.pal[:]=p
     i.M[:]=rot(yaw,pitch,roll).ravel().tolist(); i.pos[:]=(x,y,zz); i.scale=sc; i.glow[:]=glow; i.halka=halka*max(0.,1-y); return i
 class Kam:

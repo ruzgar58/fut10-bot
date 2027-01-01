@@ -184,6 +184,44 @@ def yon_kontrol(f):
     return [f'{ad} ({t:.2f}. sn)' for ad,t in hatalar.items()], n
 
 
+def kaleci_temas(f):
+    """Goal-bound V3 shots must not pass through the rendered keeper's skeleton.
+    This is a conservative collision proxy, not a complete player mesh collision solver.
+    """
+    if not f.v.get('mekanik_v3') or f.v.get('reklam'): return []
+    import numpy as np,oynat as O,insan as I,eng
+    targets=[q for q in f.top if isinstance(q.get('hedef'),(list,tuple)) and q['hedef'][1]<-.5 and abs(q['hedef'][0])<5.7 and float(q.get('son_yuk',.3))<3.9]
+    if not targets: return []
+    h=[]; P={}; fig=O.fig; state=I._st.copy(); uz=f._uz
+    def figur(kit,poz,x,z,yaw,**kw):
+        if kit in ('gk','bgk') and isinstance(poz,str):
+            M=I.hazir(poz,kw['faz'],kw['hiz'],kw.get('bas',0),kw.get('an'),kw.get('t'),don=kw.get('roll',0)).reshape(22,3,4)
+            a=M[:,:,3]+np.einsum('kij,kj->ki',M[:,:,:3],I.BP)
+            pr=f.profil(kit); a*=np.array([pr.genislik,1,pr.derinlik])*eng.SC*I.KISI[kit][5]*pr.boy
+            P[kit]=a@eng.rot(yaw,kw.get('pitch',0),kw.get('roll',0)).T+np.array([x,kw.get('y',0),z])
+        return O.Inst()
+    try:
+        O.fig=figur; f._uz=True; I._st.clear()
+        for q in targets:
+            a=q['t']; son=min(a+float(q.get('sure',.6)),f.TOP-.001)
+            # Pre-roll lets the same animation transition settle as in normal render.
+            for t in np.arange(max(f.donem(a),a-.28),son+1e-6,1/30):
+                P.clear(); f.oyuncular(float(t))
+                if t<a: continue
+                b=f.topyer(float(t)); hit=False
+                for k,p in P.items():
+                    once=p[I.UST[1:]]; d=p[1:]-once
+                    u=np.clip(np.sum((b-once)*d,axis=1)/np.maximum(1e-8,np.sum(d*d,axis=1)),0,1)
+                    mes=np.linalg.norm(once+u[:,None]*d-b,axis=1).min()
+                    if mes<.28:
+                        h.append(f'{k}: gol olan şut {t:.2f}. saniyede kaleci iskeletinden geçiyor')
+                        hit=True; break
+                if hit: break
+    finally:
+        O.fig=fig; f._uz=uz; I._st.clear(); I._st.update(state)
+    return h
+
+
 def senaryo(yol,f=None):
     """cizimden onceki tum denetimler"""
     if f is None: from oynat import Film; f=Film(yol,'/yok')
@@ -193,7 +231,9 @@ def senaryo(yol,f=None):
     if sorun:
         return sorun + metin(f.v) + sahne(f)
     yon, f.kalite['yon_kare'] = yon_kontrol(f)
-    return metin(f.v)+sahne(f)+yon+kalite.aksiyon(f)+ekran(f)
+    temas=kaleci_temas(f)
+    f.kalite['mekanik_temas_hata']=len(temas)
+    return metin(f.v)+sahne(f)+yon+kalite.aksiyon(f)+kalite.mekanik_kontrol(f)+temas+ekran(f)
 def video(mp4,sure=None):
     """bitmis dosya: olcu, sure, siyah/donuk kare, sessizlik, ses siddeti, ses-goruntu farki"""
     h=[]; r=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',mp4],capture_output=True,text=True).stdout or '{}'); S={q['codec_type']:q for q in r.get('streams',[])}
