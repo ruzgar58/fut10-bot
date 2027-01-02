@@ -1,0 +1,52 @@
+name: FUT10 tek video - iki bitiriş
+on:
+  push:
+    branches: [fut10-hareket-v2-onizleme]
+    paths: ['.github/workflows/ek-kaleci-7.yml']
+permissions:
+  contents: read
+jobs:
+  ses:
+    if: github.event.before == 'a39e20d0850abfe7567c89f86d39c3caff58bfe7' && github.run_attempt == 1 && github.repository == 'ruzgar58/fut10-bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: a39e20d0850abfe7567c89f86d39c3caff58bfe7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q requests Pillow numpy
+      - name: Yalnız iki cümleyi kayıtlı Puck sesiyle oluştur
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          import sys, os, json, wave
+          sys.path.insert(0,'stadyum')
+          import seslendir
+          assert os.environ.get('GEMINI_API_KEY')
+          ses = json.load(open('durum.json',encoding='utf-8')).get('ses')
+          assert ses == 'Puck'
+          metin = ['Bire birde kaleciye bak. Öne çıktıysa, L1 tuşunu basılı tut, daireyle aşırt.', 'Çizgide kaldıysa köşeyi hedefle. Daireyle gücü ayarla, tekrar bas, yerden vur.']
+          v = dict(id='iki-bitiris-tek',dil='tr',bolumler=[dict(metin=m,yazi=m) for m in metin])
+          os.makedirs('ses7',exist_ok=True)
+          try:
+              seslendir.butun(v,'ses7',ses)
+              seslendir.dinle(v,'ses7',ses)
+          except Exception as e:
+              raise SystemExit('Puck: '+type(e).__name__)
+          for i in [0,1]:
+              with wave.open('ses7/s%d.wav'%i) as w:
+                  assert 2 < w.getnframes()/w.getframerate() < 10
+                  print('Ses',i,w.getnframes()/w.getframerate())
+          print('Kontrol uyarı sayısı',len(seslendir.SORUN))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fut10-iki-bitiris-puck
+          path: ses7/s?.wav
+          if-no-files-found: error
+          retention-days: 1
