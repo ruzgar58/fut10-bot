@@ -7,10 +7,10 @@ permissions:
   contents: read
   actions: read
 jobs:
-  saha:
-    if: github.event.before == '5136f51586fc8c3b081b6163f16448cd491e6280' && github.run_attempt == 1 && github.repository == 'ruzgar58/fut10-bot'
+  montaj:
+    if: github.event.before == 'abaac851843024207c130518d03291a9788075ac' && github.run_attempt == 1 && github.repository == 'ruzgar58/fut10-bot'
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,45 +18,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: |
-          python -m pip install -q requests Pillow numpy scipy scikit-image opencv-python-headless
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          python -c 'import fut10; fut10.fontlari_hazirla()'
-      - name: İki pozisyon ve iki çizgi geçişi
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-          PYTHONPATH: stadyum
-          PANO: Futjeton
-          OLCEK: '1'
-          CRF: '15'
-        run: |
-          python -u - <<'PY'
-          from pathlib import Path
-          import cv2,numpy as np,oynat,insan,kontrol,seskur
-          import subprocess, multiprocessing as mp
-          cv2.setNumThreads(1)
-          yol='stadyum/onizleme/iki-bitiris.json'
-          f=oynat.Film(yol,'/yok')
-          assert f.N==348 and len(f.tr_golleri)==2 and f.tr_plan is None and not f.portre
-          sorun=kontrol.senaryo(yol,f)
-          assert not sorun, sorun
-          seskur.karistir(f,'stadyum7.wav')
-          def ciz(i):
-              insan.Z=np.load(insan.KOK+'/insan.npz')
-              sahne=oynat.Film(yol,'/yok')
-              oynat.ciz_araligi(sahne,87*i,87*(i+1),f'alan{i}.mp4')
-              print('Kısım hazır',i)
-          with mp.get_context('fork').Pool(4) as pool:
-              pool.map(ciz,range(4))
-          Path('alan.txt').write_text(''.join(f'file alan{i}.mp4\n' for i in range(4)))
-          subprocess.run('ffmpeg -loglevel error -f concat -safe 0 -i alan.txt -c:v copy alan7.mp4'.split(),check=True)
-          PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fut10-iki-bitiris-puck
+          github-token: ${{ github.token }}
+          run-id: 53228490320
+      - uses: actions/download-artifact@v4
         with:
           name: fut10-iki-bitiris-saha
-          path: |
-            alan7.mp4
-            stadyum7.wav
-          if-no-files-found: error
+          github-token: ${{ github.token }}
+          run-id: 53228688436
+      - run: |
+          python -m pip install -q requests Pillow numpy opencv-python-headless
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python -c 'import fut10; fut10.fontlari_hazirla()'
+      - name: İki tuş rehberi, özgün ses ve kalite denetimi
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+          PYTHONPATH: stadyum
+        run: |
+          set -e
+          ffmpeg -hide_banner -v error -y -i stadyum7.wav -i s0.wav -i s1.wav -filter_complex "[0:a]volume=0.34[fx];[1:a]highpass=f=85,acompressor=threshold=0.16:ratio=2.1:attack=10:release=130:makeup=1.46,atempo=1.125,aresample=48000,adelay=70:all=1,pan=stereo|c0=c0|c1=c0[one];[2:a]highpass=f=85,acompressor=threshold=0.16:ratio=2.1:attack=10:release=130:makeup=1.39,atempo=1.083,aresample=48000,adelay=5890:all=1,pan=stereo|c0=c0|c1=c0[two];[fx][one][two]amix=inputs=3:duration=first:normalize=0,alimiter=limit=0.84:attack=4:release=75:level=0:latency=1,afade=t=out:st=11.25:d=0.35" -ar 48000 -ac 2 -t 11.6 mix7.wav
+          python stadyum/iki_bitiris.py
+          python - <<'PY'
+          import kontrol
+          h=kontrol.video('FUT10-Kaleciyi-Oku.mp4',11.6)
+          assert not h,h
+          print('Ses ve görüntü denetimi geçti.')
+          PY
+          sha256sum FUT10-Kaleciyi-Oku.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fut10-iki-bitiris-son
+          path: FUT10-Kaleciyi-Oku.mp4
           retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
