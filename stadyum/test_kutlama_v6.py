@@ -84,7 +84,11 @@ class Gol(unittest.TestCase):
                     f=oynat.Film(str(ROOT/'onizleme'/'gol-v6-demo.json'),'/yok')
                     self.assertEqual((f.N,f.cikti_N),(108,son))
                     self.assertEqual(len(f.tr_golleri),1)
-                    self.assertAlmostEqual(f.tr_golleri[0][0],2.882681,places=4)
+                    # Kadrajdan bağımsız olarak topun tamamı çizgiyi 87. karede geçer.
+                    an=f.tr_golleri[0][0]
+                    self.assertEqual(int(np.ceil(an*30)),87)
+                    self.assertGreater(f.topyer(an-.00001)[2],-.265)
+                    self.assertLessEqual(f.topyer(an)[2],-.265)
                     self.assertEqual(f.tr_golleri[0][1],'b9')
 
     def test_komik_jest_akici(self):

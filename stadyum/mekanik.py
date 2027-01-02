@@ -9,25 +9,21 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Profil:
-    boy: float = 1.0
-    genislik: float = 1.0
-    derinlik: float = 1.0
     adim: float = 1.0
     hizlanma: float = 1.0
     kontrol: float = 1.0
     ayak: str = 'sag'
 
-# Original generic athletes. Geometry and movement profile are separate.
+# Katalog yalnız hareketi belirler. Boy ve en için ikinci çarpan yok.
 PROFILLER={
-    'patlayici': Profil(.975,1.035,1.04,.94,1.15,1.08),
-    'uzun_forvet': Profil(1.065,1.055,1.045,1.10,.94,.98),
-    'teknik': Profil(.96,.965,.97,.91,1.06,1.18,'sol'),
-    'guclu_stoper': Profil(1.075,1.12,1.10,1.09,.88,.94),
-    # Animation constants for the local rig. Not card ratings.
-    'ilk_adim': Profil(1.047,1.045,1.055,.982,1.23,1.09),
-    'uzun_adim': Profil(1.05,1.058,1.052,1.075,.92,1.03),
-    'kisa_pas': Profil(.998,.97,.98,.928,1.07,1.23),
-    'takip': Profil(1.022,1.06,1.042,1.045,.95,.99),
+    'patlayici': Profil(.94,1.15,1.08),
+    'uzun_forvet': Profil(1.10,.94,.98),
+    'teknik': Profil(.91,1.06,1.18,'sol'),
+    'guclu_stoper': Profil(1.09,.88,.94),
+    'ilk_adim': Profil(.982,1.23,1.09),
+    'uzun_adim': Profil(1.075,.92,1.03),
+    'kisa_pas': Profil(.928,1.07,1.23),
+    'takip': Profil(1.045,.95,.99),
     'dengeli': Profil(),
 }
 DEFAULT={'b7':'patlayici','b9':'uzun_forvet','b10':'teknik','k4':'guclu_stoper','k5':'guclu_stoper'}
@@ -73,12 +69,12 @@ def tempo(pr,hiz,zaman):
     adim=1.-.55*(pr.hizlanma-1.)*hizlan
     return adim-.25*(pr.kontrol-1.)*np.clip(1.-hiz/6.,0.,1.)
 
-def ayak_nokta(yaw,merkez,adim,pr,sc=1.62):
+def ayak_nokta(yaw,merkez,adim):
     """Alternating contacts: grounded ball centre lies in front of the active foot."""
     h=np.array([math.sin(yaw),math.cos(yaw)])
     r=np.array([math.cos(yaw),-math.sin(yaw)])
     taraf=1. if adim%2 else -1.
-    return np.asarray(merkez,float)+h*(.72*pr.boy)+r*(.16*taraf*pr.genislik)
+    return np.asarray(merkez,float)+h*.72+r*(.16*taraf)
 
 def dribbling(f,k,t):
     """Ball travels on the pitch from touch to touch, not welded to the pelvis.
@@ -92,14 +88,14 @@ def dribbling(f,k,t):
     i=math.floor(p); u=p-i
     # End of a run: stationary phases can have repeated values. Keep exact time.
     uniq,idx=np.unique(faz*2,return_index=True)
-    if len(uniq)<2: return ayak_nokta(f._surus(k,t),f.yer(k,t),i,pr)
+    if len(uniq)<2: return ayak_nokta(f._surus(k,t),f.yer(k,t),i)
     def contact(j):
         if j<uniq[0] or j>uniq[-1]:
             # Extrapolate at most half a step, and never predict across a cut.
             tt=times[0] if j<uniq[0] else times[-1]
-            return ayak_nokta(f._surus(k,tt),f.yer(k,tt),j,pr)
+            return ayak_nokta(f._surus(k,tt),f.yer(k,tt),j)
         tt=float(np.interp(j,uniq,times[idx]))
-        return ayak_nokta(f._surus(k,tt),f.yer(k,tt),j,pr)
+        return ayak_nokta(f._surus(k,tt),f.yer(k,tt),j)
     a,b=contact(i),contact(i+1)
     itis=.16
     if f.v.get('karakter_v4'):

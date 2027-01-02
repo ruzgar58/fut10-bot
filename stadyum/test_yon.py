@@ -23,6 +23,7 @@ def sahne(yol):
     f.v = {'rakip_savunur': True}
     f.bak = {'b10': [(0., [0., 60.])]}
     f.top = [{'t': 0., 'kim': 'b10'}]
+    f.portre = ()
     f.poz = {}
     f.tah = []
     f.ciz = []

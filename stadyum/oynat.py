@@ -207,8 +207,8 @@ class Film:
         # Pure pose evaluation matches the visible contact after the blend settles.
         M=insan.hazir(poz,faz,max(1,np.linalg.norm(s.hiz(k,t))*1.25)).reshape(22,3,4)
         P=M[:,:,3]+np.einsum('kij,kj->ki',M[:,:,:3],insan.BP)
-        pr=s.profil(k); sc=SC*insan.KISI.get(k,(0,0,0,0,0,1.0))[5]*pr.boy
-        p=P[17 if sol else 21]*np.array([pr.genislik,1.,pr.derinlik])*sc
+        sc=SC*insan.KISI.get(k,(0,0,0,0,0,1.0))[5]
+        p=P[17 if sol else 21]*sc
         h=np.array([math.sin(yaw),math.cos(yaw)]); r=np.array([math.cos(yaw),-math.sin(yaw)])
         return s.yer(k,t)+h*(p[2]+.23)+r*p[0]
     def alici_temasi(s,k,t):

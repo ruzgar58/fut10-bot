@@ -197,7 +197,7 @@ def kaleci_temas(f):
         if kit in ('gk','bgk') and isinstance(poz,str):
             M=I.hazir(poz,kw['faz'],kw['hiz'],kw.get('bas',0),kw.get('an'),kw.get('t'),don=kw.get('roll',0)).reshape(22,3,4)
             a=M[:,:,3]+np.einsum('kij,kj->ki',M[:,:,:3],I.BP)
-            pr=f.profil(kit); a*=np.array([pr.genislik,1,pr.derinlik])*eng.SC*I.KISI[kit][5]*pr.boy
+            a *= eng.SC * I.KISI[kit][5]
             P[kit]=a@eng.rot(yaw,kw.get('pitch',0),kw.get('roll',0)).T+np.array([x,kw.get('y',0),z])
         return O.Inst()
     try:
@@ -222,10 +222,37 @@ def kaleci_temas(f):
     return h
 
 
+def oyuncu_oranlari():
+    """Hareket ve perspektiften bağımsız olarak iki takımın gerçek ağlarını ölç."""
+    import numpy as np
+    import insan as I
+    boylar, enler = [], []
+    for kit, (bas, govde, _, _, _, olcek) in I.KISI.items():
+        if kit in ('hk', 'gk', 'bgk'):
+            continue
+        if not np.isfinite(olcek) or abs(olcek - 1.) > 1.e-6:
+            return [f'{kit} saha oyuncusu ölçeği formayla değişiyor']
+        # Omurga ağırlığıyla kolları dışarıda bırak. Poz verilmemiş ağ metre cinsinde.
+        mesh = I.ag(bas, govde, 3)
+        v = mesh['V']
+        omurga = (mesh['W'] * (mesh['I'] <= 3)).sum(axis=1)
+        kesit = v[(np.abs(v[:,1] - 1.28) < .04) & (omurga > .55)]
+        if not np.isfinite(v).all() or len(kesit) < 2:
+            return [f'{kit} oyuncu gövdesi ölçülemedi']
+        boylar.append(float(np.ptp(v[:,1])) * olcek)
+        enler.append(float(np.ptp(kesit[:,0])) * olcek)
+    if not boylar or min(boylar) <= 0 or min(enler) <= 0:
+        return ['Geçerli saha oyuncusu ölçüleri eksik']
+    # Saç ve doğal gövde farklılıklarını koru. Aşırı ölçekli modeli çizime gönderme.
+    if max(boylar) > min(boylar)*1.06 or max(enler) > min(enler)*1.08:
+        return ['Saha oyuncularının boy veya gövde oranı sınırı aşıldı']
+    return []
+
+
 def senaryo(yol,f=None):
     """cizimden onceki tum denetimler"""
     if f is None: from oynat import Film; f=Film(yol,'/yok')
-    sorun = fizik(f)
+    sorun = oyuncu_oranlari() + fizik(f)
     f.kalite={'fizik_kare': f.N, 'fizik_hata': len(sorun), 'yon_kare':0, 'ps':len(f.tus)+len(f.kmb)+sum(bool(q.get('ps')) for q in f.top),
               'sure':round(f.N/30,2)}
     if sorun:

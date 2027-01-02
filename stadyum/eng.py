@@ -168,12 +168,8 @@ def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,u
             if portre: L.set_face(k,m['face'].ctypes.data,m['head'],m['hd'])
         V=karakter.ifade(m,t) if portre and not uzak and t is not None else m['V']
         _,v,n=YUVA[k]; L.derile(nv,V.ctypes.data,m['N'].ctypes.data,m['I'].ctypes.data,m['W'].ctypes.data,M_.ctypes.data,v.ctypes.data,n.ctypes.data); i.mesh=k; i.doku=m['d']; i.kes=m['kes']; i.num=-1; i.pal[:]=KIT[kit][0]; sc=sc*m['s']
-        if profil is not None:
-            # Scale the skinned geometry, not just the shirt. Transform normals too.
-            v[:,0]*=profil.genislik; v[:,2]*=profil.derinlik
-            n[:,0]/=profil.genislik; n[:,2]/=profil.derinlik
-            n[:]/=np.maximum(1e-7,np.linalg.norm(n,axis=1,keepdims=True))
-            sc*=profil.boy
+        # "profil" is accepted for legacy callers. A movement style must never
+        # stretch the skinned head, torso or limbs, or rescale the rig again.
     else: i.mesh=poz; halka=0.; p,n=KIT[kit]; i.num=n; i.pal[:]=p
     i.M[:]=rot(yaw,pitch,roll).ravel().tolist(); i.pos[:]=(x,y,zz); i.scale=sc; i.glow[:]=glow; i.halka=halka*max(0.,1-y); return i
 class Kam:

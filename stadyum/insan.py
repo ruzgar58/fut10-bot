@@ -139,11 +139,11 @@ def _ozel_sut(ad,p):
     g=sin(pi*u)**2
     D,R=_destek(M.mixp(K,x),(.075 if ad=='sert' else .045)*g)
     # Lean and ankle orientation are meaningfully different, including contact.
-    eg,burgu={'plase':(.04,.38),'asirtma':(-.18,.10),'pas':(.025,.20),'yerden':(.22,.19),'sert':(.13,.34)}.get(ad,(.065,.25))
+    eg,burgu={'plase':(.04,.38),'asirtma':(-.18,.10),'pas':(.025,.20),'yerden':(.115,.19),'sert':(.13,.34)}.get(ad,(.065,.25))
     D[1:4]=rv(np.array([eg*g,burgu*sin(2*pi*(u-temas))*g,0.]))@D[1:4]
     ac={'plase':-.55,'asirtma':.33,'pas':-.75,'yerden':-.18,'sert':0.}.get(ad,0.)
     D[20:22]=rv(np.array([0.,ac*g,0.]))@D[20:22]
-    D[4:6]=rv(np.array([.05*g,0.,0.]))@D[4:6]
+    D[4:6]=rv(np.array([(-.04 if ad=='yerden' else .05)*g,0.,0.]))@D[4:6]
     return _yansit(D,R) if sol else (D,R)
 
 # Kalecinin sağa atlayışı. Dış ayakla itiş, önce alttaki elin uzanması,
@@ -215,7 +215,7 @@ def _denge(D,R,ad,p,v,don,ivme):
     yuk=sin(faz)
     sal=cos(faz-.10)
     R[0]+=(.015+.015*guc)*yuk
-    egim=guc*((.16 if top else .085)+.068*hiz+.13*ivme+.022*cos(2*faz))
+    egim=guc*((.105 if top else .085)+.068*hiz+.105*ivme+.022*cos(2*faz))
     burgu=(.04+.13*guc)*sal
     cevap=don*.62
     D[1:4]=rv(np.array([egim,burgu,.06*yuk*guc]))@D[1:4]
@@ -235,7 +235,7 @@ def _denge(D,R,ad,p,v,don,ivme):
         topuk=guc*max(0.,-s*sin(faz+.46))**2
         D[j]=rv(np.array([-(.115+.035*hiz)*diz,0.,0.]))@D[j]
         D[j+1]=rv(np.array([(.22-.075*hiz)*topuk+.04*diz,0.,0.]))@D[j+1]
-    D[4:6]=rv(np.array([.12+.07*cos(faz) if top else -.035*guc,0.,-cevap]))@D[4:6]
+    D[4:6]=rv(np.array([.055+.05*cos(faz) if top else -.035*guc,0.,-cevap]))@D[4:6]
     if top:
         # Topa basışta baş sakin, boş kol virajın dışına açılır.
         # Leğen kemiğini ve destek ayağını sabit bırak.
@@ -519,9 +519,11 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.,temas=0.):
 # --- kisi listesi: kafa, govde, forma ---
 BIZ=dict(ust='f3f5f7',kol='f3f5f7',serit='12305c',sort='12305c',corap='f3f5f7',yazi='12305c',syazi='f3f5f7',sponsor='futjeton.net'); RAK=dict(ust='b80f1d',kol='b80f1d',serit='2e060c',gecis='5d0710',sort='b80f1d',corap='b80f1d',yazi='ffffff',sponsor='RAKİP',kontur='2e060c')
 KAL=dict(ust='f2a20f',kol='f2a20f',serit='1a1408',sort='1a1408',corap='f2a20f',yazi='1a1408',syazi='f2a20f',sponsor='futjeton.net'); KAL2=dict(ust='18a058',kol='18a058',serit='07150d',sort='07150d',corap='18a058',yazi='ffffff',sponsor='RAKİP'); HAK=dict(ust='1b1d22',kol='1b1d22',serit='d9e021',sort='15171b',corap='1b1d22',yazi='d9e021',sponsor='')
+# Both sides share a single outfield rig. Shirt order never changes stature.
+# Keep the keeper reach calibrated to the dive animation.
 KR=['f2f2f2','ff5a1f','c8f02a','16181c','28b4f0','ffd23a']; KISI={}
-for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(0,6,1,13,4,11,7,14,9))): KISI['b'+n]=(h,i%2,BIZ,n,KR[i%6],.985+.012*((i*5)%6-2))
-for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(8,1,5,12,15,4,3,10,2))): KISI['k'+n]=(h,(i+1)%2,RAK,n,KR[(i+2)%6],.985+.012*((i*7+3)%6-2))
+for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(0,6,1,13,4,11,7,14,9))): KISI['b'+n]=(h,i%2,BIZ,n,KR[i%6],1.0)
+for i,(n,h) in enumerate(zip(('10','7','11','4','5','9','3','6','8'),(8,1,5,12,15,4,3,10,2))): KISI['k'+n]=(h,(i+1)%2,RAK,n,KR[(i+2)%6],1.0)
 KISI['gk']=(12,0,KAL2,'1','f2f2f2',1.05); KISI['bgk']=(14,1,KAL,'1','f2f2f2',1.05); KISI['hk']=(9,0,HAK,'','16181c',1.0)
 KN=22; YAKIN=None   # bir filmde yakindan gorunecek oyuncular (None: hepsi)
 def ag(h,g,sut):
