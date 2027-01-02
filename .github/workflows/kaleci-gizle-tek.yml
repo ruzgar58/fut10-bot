@@ -1,0 +1,61 @@
+name: FUT10 tek Short yayından kaldırma
+on:
+  push:
+    branches: [fut10-hareket-v2-onizleme]
+    paths: ['.github/workflows/kaleci-gizle-tek.yml']
+permissions: {}
+jobs:
+  gizle:
+    if: github.event.before == 'a34c6bff6607df51de0e2bbf738b6d9ae0308526' && github.run_attempt == 1 && github.repository == 'ruzgar58/fut10-bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Sadece eşleşen videoyu gizle ve yeniden oku
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, sys
+          from urllib.request import urlopen, Request
+          from urllib.parse import urlencode
+          from urllib.error import HTTPError
+          video='OhK3A0t2y7c'
+          canal='UCQCCFioz8J3jh4ls7AbYu5Q'
+          title='FC 27 | Kaleciyle karşı karşıya kaldın. Hangi şut?'
+          endpoint='https://www.googleapis.com/youtube/v3/videos'
+          def call(phase,req):
+              try:
+                  with urlopen(req,timeout=20) as res:
+                      return json.load(res)
+              except HTTPError as e:
+                  fail=phase+' HTTP '+str(e.code)
+                  if e.code==403 and b'insufficientPermissions' in e.read(): fail+=' insufficientPermissions'
+                  sys.exit(fail)
+              except Exception:
+                  sys.exit(phase+' failed')
+          payload=urlencode(dict(client_id=os.environ['YT_CLIENT_ID'],client_secret=os.environ['YT_CLIENT_SECRET'],refresh_token=os.environ['YT_REFRESH_TOKEN'],grant_type='refresh_token')).encode()
+          result=call('OAuth',Request('https://oauth2.googleapis.com/token',data=payload))
+          scopes=result.get('scope','').split()
+          if scopes and not any(s in scopes for s in ('https://www.googleapis.com/auth/youtube','https://www.googleapis.com/auth/youtube.force-ssl','https://www.googleapis.com/auth/youtubepartner')):
+              sys.exit('FUT10_STATUS_WRITE_NOT_GRANTED')
+          h={'Authorization':'Bearer '+result['access_token'],'Content-Type':'application/json'}
+          def read():
+              items=call('Read',Request(endpoint+'?part=snippet,status&id='+video,headers=h))['items']
+              if len(items)!=1: sys.exit('missing video')
+              row=items[0]
+              if row['id']!=video or row['snippet']['channelId']!=canal or row['snippet']['title'] not in (title,title+' #shorts'):
+                  sys.exit('Identity mismatch')
+              return row
+          original=read()
+          status=original['status']
+          if status['privacyStatus']!='private':
+              if status.get('publishAt') or not all(k in status for k in ('license','embeddable','publicStatsViewable')): sys.exit('Incomplete/changed status')
+              save={k:status[k] for k in ('embeddable','publicStatsViewable','license','selfDeclaredMadeForKids','containsSyntheticMedia') if k in status}
+              save['privacyStatus']='private'
+              call('Update',Request(endpoint+'?part=status',method='PUT',headers={**h,'If-Match':original['etag']},data=json.dumps(dict(id=video,status=save)).encode()))
+          check=read()['status']
+          if check['privacyStatus']!='private': sys.exit('Check failed')
+          print('FUT10_PRIVATE_VERIFIED')
+          PY
