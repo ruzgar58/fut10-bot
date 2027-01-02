@@ -137,6 +137,15 @@ class Film:
         s.mudahale=[]
         if s.v.get('mekanik_v5'):
             s.mudahale=mucadele.hazirla(s)
+        s.tr_golleri=[]
+        s.tr_plan=None
+        s.cikti_N=s.N
+        if s.v.get('tribun_v6'):
+            import gol_anlari
+            s.tr_golleri=gol_anlari.bul(s)
+            s.tr_plan=gol_anlari.son_plan(s,os.getenv('FUT10_TRIBUN_ATLASI'))
+            if s.tr_plan is not None:
+                s.cikti_N+=gol_anlari.PLAN_KARE[s.tr_plan]
         if s.v.get('bitiris_kamera'):
             reji.bitiris_ekle(s)
     _rp=False; _tip=''; _uz=False
@@ -655,6 +664,9 @@ class Film:
         if s.v.get('hareket_v2') and bl is not None:
             # Crowd swells as an attack enters the box instead of only waking at a goal.
             ck=max(ck,.32*(1-ss(9.,26.,float(bl[2]))))
+        if s.v.get('tribun_v6'):
+            import gol_anlari
+            ck=gol_anlari.enerji(s.tr_golleri,s.donem(t),t,ck)
         im=ciz(cam,F_,bl,s.top_donusu(t),z.out(),GL,focus=fo,apert=ap_*(.68 if c['tip'] in ('saha','yuz','takip','bitiris') else .42),net=net,lc=(float(g[0]),0,float(g[2])),lext=36 if m or c['tip']=='oyun' else 26,exposure=.94,bordt=T_*.012,cosku=ck)
         s.cimsac(im,cam,t)
         altkey=('alt',im.shape[0])
@@ -727,7 +739,7 @@ class Film:
         sr=s.v.get('seri')      # dizi rozeti: ilk 1.9 saniye
         if sr and t<1.9 and not s.rek: bas(im,spr(('srk',sr['ad'],sr['no']),lambda:baslik(sr['ad'],f"BÖLÜM {sr['no']}")),W/2,452,min(1,t/.12)*(1-ss(1.65,1.9,t)),.85+.15*bk(t/.25))
         ab=t-(s.TOP-2.0)
-        if ab>0 and not s.rek and not (ust_dolu or sonuc):
+        if ab>0 and not s.rek and not s.v.get('abone_yok') and not (ust_dolu or sonuc):
             y=265 if genis_yayin else 600 if dm_ else 430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374
             olcek=.90*eo(ab/.25) if genis_yayin else bk(ab/.3)*(1+.03*math.sin(ab*9))
             bas(im,spr('abone',lambda:aboneres(s.v.get('yarin',''))),W/2,y,cl(ab/.15),olcek)
@@ -854,14 +866,19 @@ def kaide():
 def ciz_araligi(f,a,b,y):
     import subprocess
     # Bölünmüş çizimde kesim çizgisinde ayağın veya omzun bir karede sıçramasını önle.
-    for i in range(max(0,a-14),a):
+    def oynat_kare(i):
+        if i<f.N:return f.kare(i/FPS)
+        if f.tr_plan is None or i>=f.cikti_N:raise ValueError('Geçersiz kapanış karesi')
+        import taraftar
+        return taraftar.kare(f.tr_plan,i-f.N,f.TOP-f.tr_golleri[-1][0])
+    for i in range(max(0,a-14),min(f.N,a)):
         t=i/FPS
         r=next((q for q in f.tek_ if q['t']<=t<q['bit']),None)
         f._rp=bool(r)
         if r: t=r['k'][0]+(r['k'][1]-r['k'][0])*(t-r['t'])/(r['bit']-r['t'])
         if not f.rek and f.top: f.oyuncular(t)
-    ol=float(os.environ.get('CRF','13')); ilk=f.kare(a/FPS); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{ilk.shape[1]}x{ilk.shape[0]}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
-    for k in range(a,b): p.stdin.write((ilk if k==a else f.kare(k/FPS)).tobytes())
+    ol=float(os.environ.get('CRF','13')); ilk=oynat_kare(a); p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{ilk.shape[1]}x{ilk.shape[0]}','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf',str(ol),'-pix_fmt','yuv420p','-threads','1',y+'.tmp.mp4'],stdin=subprocess.PIPE)
+    for k in range(a,b): p.stdin.write((ilk if k==a else oynat_kare(k)).tobytes())
     p.stdin.close(); assert p.wait()==0; os.replace(y+'.tmp.mp4',y)
 if __name__=='__main__':
     m=sys.argv[1]; f=Film(sys.argv[2])

@@ -336,7 +336,107 @@ def _ilk_kontrol(p,v):
     D[4:6]=rv(np.array([.12*eg,0.,0.]))@D[4:6]
     return D,R
 
+_GOL_POZLARI=('gol_kulak','gol_alkis','gol_uzuntu')
+
+def _jest_kol(D,P,k,s,bilek,dirsek,parmak,avuc):
+    """Bileğin hedefinden omuz ve dirseği çöz. Avuç, önkoldan bağımsız döner."""
+    v=bilek-P[k]
+    n=nz(v)
+    a,b=np.linalg.norm(OF[k+1]),np.linalg.norm(OF[k+2])
+    l=max(abs(a-b)+.006,min(a+b-.004,np.linalg.norm(v)))
+    x=(a*a+l*l-b*b)/(2*l)
+    u=nz(dirsek-n*(dirsek@n))
+    ust=n*x+u*math.sqrt(max(0.,a*a-x*x))
+    alt=n*l-ust
+    # Dirsek kıvrımının iç yüzü, bilek doğrultusuna bakar.
+    D[k]=cer(ust,alt)@C_[k]
+    D[k+1]=cer(alt,-ust)@C_[k+1]
+    # Modelin nötr parmak ekseni ve el sırtının normali.
+    bicim=cer(np.array([.57*s,-.805,.17]),np.array([.78*s,.59,.20]))
+    D[k+2]=cer(parmak,avuc)@bicim.T
+
+def _gol_jesti(ad,p):
+    """Gol sonrası tek seferlik tepki. İki krampon da zemine basar."""
+    u=min(1.,max(0.,float(p)))
+    def gec(a,b):
+        w=min(1.,max(0.,(u-a)/(b-a)))
+        return w*w*(3.-2.*w)
+    haz=gec(0.,.095)-gec(.095,.235)
+    nefes=sin(4*pi*u)
+    if ad=='gol_kulak':
+        kulak=gec(.015,.285)-gec(.575,.785)
+        isaret=gec(.07,.355)-gec(.585,.815)
+        yuk=gec(.55,.725)-gec(.725,.855)
+        asagi=gec(.72,.85)-gec(.85,1.)
+        agir=-.044*kulak+.037*asagi
+        h=.904-.040*haz+.018*kulak+.014*yuk-.070*asagi+.005*nefes
+        egim=(.055*kulak-.047*asagi,.048+.05*haz-.067*kulak+.077*asagi)
+        bas=np.array([-.175*kulak+.19*asagi,.285*kulak-.105*asagi,.215*kulak])
+        burgu=.19*kulak-.20*asagi
+    elif ad=='gol_alkis':
+        alkis=gec(.0,.22)-gec(.84,1.)*.42
+        ritim=sin(pi*(u-.26)/.186)**2
+        acik=1.-(1.-ritim)**2
+        agir=.038*sin(2*pi*u)
+        h=.905-.02*haz+.014*alkis-.021*alkis*(1.-ritim)
+        egim=(-.023*nefes,.026+.05*haz-.029*alkis)
+        bas=np.array([-.115*alkis+.089*ritim,.14*nefes,.054*nefes])
+        burgu=.10*nefes
+    else:
+        tut=gec(.055,.375)-gec(.865,1.)*.15
+        son=gec(.45,.945)
+        agir=.035*tut-.057*son
+        h=.91-.026*haz+.01*tut-.046*son
+        egim=(-.023*tut,.04-.075*tut+.178*son)
+        bas=np.array([-.31*tut+.829*son,.225*sin(6*pi*u)*tut,-.071*tut])
+        burgu=-.105*tut+.115*son
+    gevsek=(.22,.32,.66)
+    D,R=_destek((h,egim,(-.153,.085,.064),(.153,.085,-.064),
+                 gevsek,gevsek,0.,0.,(0.,0.)),agir)
+    for j,w in ((1,.48),(2,.81),(3,1.)):
+        D[j]=rv(np.array([0.,burgu*w,0.]))@D[j]
+    D[4]=rv(.54*bas)@D[4]
+    D[5]=rv(bas)
+    D[6]=D[10]=D[3]
+    P=fk(D,R)
+    for k,s in ((7,1.),(11,-1.)):
+        omuz=P[k]
+        bos=omuz+np.array([s*.092,-.442,.215])
+        el=np.array([s*.11,-.51,.86])
+        dis=np.array([s,0.,0.])
+        if ad=='gol_kulak' and s>0:
+            # Sol kolu tribüne uzat, sonra geriye açarak gücü dengele.
+            bilek=bos+isaret*np.array([.302,.666+.051*nefes,.101])
+            bilek+=np.array([.23,.151,-.292])*asagi
+            parmak=el+isaret*np.array([.76,.95,-.38])
+            dirsek=np.array([.73,-.95,-.55])
+            avuc=dis+isaret*np.array([-1.,1.,-.25])
+        elif ad=='gol_alkis':
+            # Avuçlar göğüs önünde birleşir. Şaklama anından sonra hızlı ayrılır.
+            hedef=P[3]+np.array([s*(.046+.169*acik),.179+.041*nefes,.422-.101*acik])
+            bilek=bos+(hedef-bos)*alkis
+            dirsek=np.array([.74*s,-.93,-.38])
+            parmak=el+alkis*np.array([-.17*s,1.36,-.31])
+            avuc=dis
+        else:
+            kul=ad=='gol_kulak'
+            w=kulak if kul else tut
+            hedef=P[5]+D[5]@np.array([s*(.143 if kul else .119),.012 if kul else .102,
+                                       -.024 if kul else .05])
+            bilek=bos+(hedef-bos)*w+np.array([s*.068,0.,.103])*4*w*(1.-w)
+            dirsek=np.array([s,-.54+.73*w,-.43+(.62 if kul else 1.14)*w])
+            parmak=el+np.array([-.165*s,1.51,-.59 if kul else -1.18])*w
+            avuc=dis+np.array([0.,.14,.34 if kul else .13])*w
+            if kul:
+                # Önce yukarı yüklenir, sonra dirseği böğrüne doğru çeker.
+                cek=gec(.575,.785)
+                bilek+=np.array([-.046*cek,.538*cek+.282*yuk-.128*asagi,.063*cek+.054*yuk])
+                parmak+=np.array([.08,1.42,-.46])*cek
+        _jest_kol(D,P,k,s,bilek,dirsek,parmak,avuc)
+    return D,R
+
 def poz(ad,p,v=4.,don=0.):
+    if ad in _GOL_POZLARI: return _gol_jesti(ad,p)
     if ad in ('ayak_mudahale','ayak_mudahale_sol'):
         return _ayak_mudahale(p,ad.endswith('_sol'))
     if ad=='ilk_kontrol': return _ilk_kontrol(p,v)

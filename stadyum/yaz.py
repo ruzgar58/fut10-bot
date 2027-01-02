@@ -87,6 +87,7 @@ def _yayin_ayarla(v):
         return
     v['karakter_v4'] = True
     v['mekanik_v5'] = True
+    v['tribun_v6'] = True
     # Renderer-owned bindings only. Do not accept an identity supplied by a text model.
     v.pop('kadro_portre',None)
     if os.environ.get('FUT10_YUZ_ATLASI') and v.get('rakip_savunur'):

@@ -12,7 +12,7 @@ def miks_filtresi(kare):
 def uret(yol,cikti,reklam=None,is_=None):
     v=json.load(open(yol)); ort={**os.environ,'PANO':v.get('pano','KARAR ANI'),'DIL':v.get('dil','tr')}; tmp=cikti+'.parca'; os.makedirs(tmp,exist_ok=True)
     py=lambda *a: [sys.executable,os.path.join(KOK,'oynat.py'),*a]
-    N=int(subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from oynat import Film;print(Film({yol!r}).N)"],env=ort,capture_output=True,text=True,check=True).stdout.split()[-1])
+    N=int(subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from oynat import Film;print(Film({yol!r}).cikti_N)"],env=ort,capture_output=True,text=True,check=True).stdout.split()[-1])
     subprocess.run([sys.executable,'-c',f"import sys;sys.path.insert(0,{KOK!r});from seskur import *;karistir(Film({yol!r}),{tmp+'/mix.wav'!r})"],env=ort,check=True)
     is_=is_ or os.cpu_count() or 2; ps=[]; t0=time.time()
     for k in range(is_): ps.append(subprocess.Popen(py('ciz',yol,str(N*k//is_),str(N*(k+1)//is_),f'{tmp}/p{k}.mp4'),env=ort))

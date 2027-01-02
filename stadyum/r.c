@@ -129,15 +129,129 @@ typedef struct{f eye[3],tgt[3],fov,focus,apert,roll,exposure,sat; f gl[4]; int g
 static f *col,*dep;static int CW,CH;static G*gb;
 static inline f netpat(f u,f w,f fw){f s=.30f;f a=fabsf(u/s-roundf(u/s))*s,b=fabsf(w/s-roundf(w/s))*s;f hw=.0095f;f k=cl(2*hw/fw,0,1);return fmaxf(cl((hw+fw*.5f-a)/fw,0,1),cl((hw+fw*.5f-b)/fw,0,1))*k;}
 static inline f hsh(int a,int b,int c){uint32_t h=(uint32_t)a*374761393u+(uint32_t)b*668265263u+(uint32_t)c*2147483647u;h=(h^(h>>13))*1274126177u;h^=h>>16;return (h&0xffffff)/16777216.f;}
+/* V6 goal-mode clock is relative, including for a seek or a replay. Read-only
+   for every sample in a frame. The 128 existing spectator tiles stay intact. */
+typedef struct {f rise,sway,scarf,energy;} Fan;
+static Fan fans[4][2][16][384];
+static int lifted[128];
+
+static inline f fan_delay(int side,int deck,int row,f x){
+ /* First the block behind the near goal, then the wings and upper tier. */
+ f travel=side==0?fabsf(x):side==3?150.f+fabsf(x):44.f+fabsf(x+10.f);
+ return .065f+.0061f*travel+.022f*row+.39f*deck;
+}
+
+static inline Fan fan_motion(int side,int deck,int row,int seat,f age){
+ int seed=side*7+deck;
+ f x=(seat+.5f-.5f*(row&1))*.92f;
+ f a=hsh(seat,row,seed+89), b=hsh(seat,row,seed+113);
+ f elapsed=age-fan_delay(side,deck,row,x)-.22f*a;
+ f cheer=ss(0,.18f,elapsed)*(1.f-ss(3.1f+b,7.7f,elapsed));
+ f rise=0.f;
+ if(elapsed>0.f){
+   /* A ballistic take-off and landing, with feet on the ground for part
+      of each cycle. Local chants synchronize the first bounce only. */
+   f beat=elapsed/(.56f+.14f*b);
+   f u=cl((beat-floorf(beat))/.76f,0,1);
+   rise=4.f*u*(1.f-u)*(.31f+.34f*b)*expf(-.24f*elapsed);
+ }
+ f weight=a>.14f?1.f:.30f;
+ Fan out={(rise+.125f*cheer)*weight,
+          cheer*(.10f+.06f*b)*sinf(5.4f*elapsed+1.8f*a+.16f*x)*weight,
+          cheer*(.05f+.045f*b)*sinf(7.f*elapsed+.3f*x),
+          weight*cheer};
+ return out;
+}
+
+static void fan_frame(f age){
+ Tex*tx=&TX[63];
+ for(int i=0;i<128;i++){
+   int left=0,right=0;
+   /* Detect both raised hands from the existing, shuffled atlas instead
+      of assuming a particular index order or substituting a new person. */
+   for(int j=1;j<=5;j++){
+     int y=(i/16*tx->h)/8+j*tx->h/(8*32);
+     for(int k=1;k<31;k++){
+       int x=(i%16*tx->w)/16+k*tx->w/(16*32);
+       if(tx->c[0][4*(y*tx->w+x)+3]>100){left|=k<10;right|=k>22;}
+     }
+   }
+   lifted[i]=left&&right;
+ }
+ for(int q=0;q<4;q++)for(int e=0;e<2;e++)for(int r=0;r<16;r++)
+   for(int c=-192;c<192;c++)fans[q][e][r][c+192]=fan_motion(q,e,r,c,age);
+}
+
+static inline v3 fan_colors(f u,f v,int reverse){
+ int stripe=(int)floorf(u*11);
+ int navy=((stripe&1)^reverse)||v<.10f||v>.90f;
+ return navy?V(.018f,.055f,.115f):V(.02f,.84f,.90f);
+}
+
+/* A pole is held by a front-row fan. The trailing edge responds later
+   than the hoist. Give each bank its own timing and keep stairways clear. */
+static int fan_flag(int q,int e,int r,f x,f h,f age,f footprint,v3*rgb){
+ if(r%5!=2||h<.8f)return 0;
+ int block=(int)floorf(x/(26*.92f));
+ f seed=hsh(block,r,q+e*17+780);
+ if(seed<.41f&&!(q==0&&block==0&&r==2&&!e))return 0;
+ f base=(block*26+(r==2?6.f:10.f+seed*7.f))*.92f;
+ f t=age-fan_delay(q,e,r,base)-.12f*seed,up=ss(.03f,.44f,t)*(1-ss(4.f+seed,7.7f,t));
+ if(up<.01f)return 0;
+ f phase=t*5.f+seed*23.f, tilt=.44f*sinf(phase)*up;
+ f high=.87f+up*(2.16f+.14f*cosf(phase*2.f));
+ f pole=base+(h-.84f)*tilt;
+ if(h<high&&fabsf(x-pole)<.025f){*rgb=V(.57f,.62f,.7f);return 1;}
+ f u=(x-pole)/(3.5f+.14f*sinf(phase));
+ if(u<=0.f||u>=1.f)return 0;
+ f wave=u*.13f*sinf(10.f*u-1.8f*phase);
+ f v=(high-h+wave-.13f*u*u)/(.86f*up);
+ if(v<=0.f||v>=1.f)return 0;
+ if(q>1)u=1-u;
+ if(TX[60].w){
+    f z[4];
+    f mip=log2f(fmaxf(footprint*TX[60].w/3.5f,1.f));
+    tsam(&TX[60],u,v,mip,z);
+    *rgb=V(z[0]*z[0],z[1]*z[1],z[2]*z[2]);
+ }else *rgb=fan_colors(u,v,(int)(seed>.5f));
+ *rgb=mul(*rgb,1.2f+.26f*cosf(10.f*u-1.8f*phase));
+ return 1;
+}
 /* her seyirci kendi koltugunda duran ayri figur: siralar arasinda gercek derinlik, ziplama ve el cirpma */
 static v3 tribun(v3 eye,v3 d,f best,int q,int e,f sa,f sv,f pxu,f zaman,f cosku){
+ int goal=cosku>=2.f;
+ f age=cosku-2.f;
+ if(goal){
+  f t=age-fan_delay(q,e,(int)(sv/1.30f),sa);
+  cosku=.28f+.72f*ss(0,.31f,t)*(1.f-ss(3.8f,7.9f,t));
+ }
  const f D=1.30f,SW=.92f,HP=2.02f,GN=.78f;f k=e?.78f:.58f,y0=e?16.6f-.78f*20:1.9f,sm=e?20:0;f s0=q==0?-eye.z-10:q==1?eye.x-44:q==2?-eye.x-44:eye.z-114,sd=q==0?-d.z:q==1?d.x:q==2?-d.x:d.z;f a0=q==0||q==3?eye.x:eye.z,ad=q==0||q==3?d.x:d.z;
  f A=0,o[3]={0,0,0};int r1=(int)floorf(sv/D);Tex*tx=&TX[63];
  if(sd>1e-4f){f cs=fmaxf(sd/sqrtf(sd*sd+ad*ad),.42f);f yw=GN/cs;int nn=(int)ceilf(yw/SW);f lod=cl(log2f(fmaxf(pxu*best*(tx->h/8)/HP*.9f,1e-3f)),0,3.4f);int l=(int)(lod+.05f);
   for(int r=r1-4;r<=r1&&A<.96f;r++){if(r<0)continue;f s=sm+r*D+.5f*D;f t=(s-s0)/sd;if(t<=0)continue;f h=eye.y+t*d.y-(y0+k*(s-.5f*D));if(h<0||h>3.0f+.42f*cosku)continue;f aa=a0+t*ad;
+   if(goal){
+    v3 cloth;
+    if(fan_flag(q,e,r,aa,h,age,pxu*best,&cloth)){
+     f w=1-A; o[0]+=cloth.x*w; o[1]+=cloth.y*w; o[2]+=cloth.z*w; A=1; continue;
+    }
+   }
    {Tex*pt=&TX[62];int bi=(int)floorf(aa/SW/26);f hb=hsh(bi,r,q*7+e+501);if(pt->w&&hb<.085f){f cb=(bi*26+14.2f)*SW,pw=3.1f+hb*8,uu=(aa-cb)/(2*pw)+.5f;if(uu>0&&uu<1){if(q>1)uu=1-uu;f dl=.05f*sinf(zaman*2.3f+hb*400+uu*5)+.30f*cosku*fabsf(sinf(zaman*4+hb*90)),vv=(h-1.32f-dl)/(pw*.46f);if(vv>0&&vv<1){int no=(int)(hsh(bi,r,q+e*5+77)*7.99f);f z[4];f lp=cl(log2f(fmaxf(pxu*best*1024/(2*pw),1e-3f)),0,5);tsam(pt,((no&1)+cl(uu,.004f,.996f))*.5f,((no>>1)+cl(1-vv,.01f,.99f))*.25f,(int)(lp+.3f),z);f g=(.80f+.14f*sinf(uu*17+zaman*2+hb*50))*1.05f;f w=1-A;for(int m=0;m<3;m++)o[m]+=w*powf(z[m],2.2f)*g;A=1;continue;}}}}f of=(r&1)*.5f;int c0=(int)floorf(aa/SW+of);
-   for(int j=-nn;j<=nn&&A<.96f;j++){int c=c0+j;int bl=((c%26)+26)%26;if(bl<2)continue;f h1=hsh(c,r,q*7+e);if(h1<.05f)continue;f h2=hsh(c,r,q*7+e+31),h3=hsh(c,r,q*7+e+77);f cx=(c+.5f-of+(h2-.5f)*.18f)*SW;f u=(aa-cx)/(2*yw)+.5f;if(u<=.01f||u>=.99f)continue;
-     f zp=h3>.62f?(.20f+.22f*cosku)*fabsf(sinf(zaman*(3.4f+h2*1.6f)+h1*40)):.035f*sinf(zaman*2.1f+h1*40)+.40f*cosku*fabsf(sinf(zaman*(4.2f+h2*1.8f)+h1*40));f v=(h-zp)/(HP*(.92f+.14f*h2));if(v<=.01f||v>=.99f)continue;int id=(int)(h2*127.99f);if(h3>.5f)u=1-u;f z[4];tsam(tx,((id&15)+u)/16.f,((id>>4)+1-v)/8.f,l,z);if(z[3]<.02f)continue;
+   for(int j=-nn;j<=nn&&A<.96f;j++){int c=c0+j;int bl=((c%26)+26)%26;if(bl<2)continue;f h1=hsh(c,r,q*7+e);if(h1<.05f)continue;f h2=hsh(c,r,q*7+e+31),h3=hsh(c,r,q*7+e+77);f cx=(c+.5f-of+(h2-.5f)*.18f)*SW;Fan fan={0};
+     if(goal&&r<16&&c>=-192&&c<192){
+       fan=fans[q][e][r][c+192];cx+=fan.sway;
+     }
+     f u=(aa-cx)/(2*yw)+.5f;if(u<=.01f||u>=.99f)continue;
+     f zp=h3>.62f?(.20f+.22f*cosku)*fabsf(sinf(zaman*(3.4f+h2*1.6f)+h1*40)):.035f*sinf(zaman*2.1f+h1*40)+.40f*cosku*fabsf(sinf(zaman*(4.2f+h2*1.8f)+h1*40));if(goal)zp=zp*(1-.88f*fan.energy)+fan.rise;
+     f v=(h-zp)/(HP*(.92f+.14f*h2));if(v<=.01f||v>=.99f)continue;int id=(int)(h2*127.99f);
+     if(goal&&lifted[id]&&h1<.53f&&fan.energy>.01f){
+       f top=.939f+fan.scarf*(u-.5f)-.098f*(1-fan.energy);
+       f sy=(top-v)/(.068f*fan.energy);
+       if(sy>0&&sy<1&&u>.048f&&u<.952f){
+         v3 sc=fan_colors(u,sy,h1>.22f);
+         f w=1-A;o[0]+=sc.x*w;o[1]+=sc.y*w;o[2]+=sc.z*w;A=1;continue;
+       }
+     }
+     if(h3>.5f)u=1-u;f z[4];tsam(tx,((id&15)+u)/16.f,((id>>4)+1-v)/8.f,l,z);if(z[3]<.02f)continue;
      f g=(.42f+.62f*hsh(c,r,q+99))*(.50f+.55f*cl(v*1.35f,0,1));f w=(1-A);for(int m=0;m<3;m++){f y_=z[m]/z[3];o[m]+=w*z[3]*powf(cl(y_,0,1),2.2f)*g;}A+=w*z[3];}}}
  f rr=sv/D-r1;f bs=rr<.28f?.050f:.020f;int bl=(((int)floorf(sa/SW)%26)+26)%26;if(bl<2)bs=rr<.5f?.10f:.055f;f w=1-A;f g=(.29f+.12f*cosku)*(e?.60f:1.f);
  /* Banked seats in shadow, lit by the stadium fascia. */
@@ -155,6 +269,7 @@ static v3 tribun(v3 eye,v3 d,f best,int q,int e,f sa,f sv,f pxu,f zaman,f cosku)
  return add(V((o[0]+w*bs*.7f)*g*.77f,(o[1]+w*bs*.95f)*g,(o[2]+w*bs*1.25f)*g*1.23f),
             V(.78f*blink+.001f,.91f*blink+.004f+.013f*edge,blink+.011f+.023f*edge));}
 int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
+ if(S->cosku>=2.f&&TX[63].w)fan_frame(S->cosku-2.f);
  int w=W*2,h=H*2; if(CW!=W){CW=W;CH=H;gb=malloc(sizeof(G)*(size_t)w*h);col=malloc(sizeof(f)*3*(size_t)W*H);dep=malloc(sizeof(f)*(size_t)W*H);for(int k=0;k<2;k++)smap[k]=malloc(sizeof(f)*SM*SM);
   int c=0;f t=1.618034f;for(int a=-1;a<2;a+=2)for(int b=-1;b<2;b+=2){IC[c++]=nrm(V(0,a,b*t));IC[c++]=nrm(V(a,b*t,0));IC[c++]=nrm(V(b*t,0,a));}}
  v3 lp[2]={nrm(V(.55f,1.0f,.50f)),nrm(V(-.75f,.75f,-.62f))};
@@ -237,13 +352,39 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
       int sacmi=T->kes&&g->tri>=T->kes;
       if(!sacmi&&uu*tx->w<tx->h)forma_renk(T,q);
       f amount=0.f;
-      if(head && !sacmi && TX[61].w){
+      int fan=T->num<=-6 && T->num>=-9;
+      int face_tex=fan?59:61;
+      /* Tribün kıyafetinin deseni deriye bağlanır. Kol kalkınca çizgiler kaymaz. */
+      if(!sacmi && T->num<=-6 && T->num>=-15 && uu*tx->w<tx->h && q[3]<.44f){
+        int code=-T->num-6;
+        f col[10][3]={{.04,.65,.73},{.095,.14,.25},{.95,.53,.07},{.94,.94,.95},
+           {.45,.46,.57},{.035,.41,.46},{.15,.18,.28},{.27,.58,.85},{.64,.42,.22},{.10,.31,.5}};
+        f line=0.f;
+        if(fan && m->face){
+          f *A=m->face+3*t[0],*B=m->face+3*t[1],*C=m->face+3*t[2];
+          f x0=A[0]*b0+B[0]*b1+C[0]*b2,y0=A[1]*b0+B[1]*b1+C[1]*b2;
+          f diag=y0+.43f*fabsf(x0);
+          if(code==0) line=ss(.045f,.034f,fabsf(diag-1.34f))+.65f*ss(.008f,.005f,fabsf(diag-1.27f));
+          if(code==1) line=ss(.028f,.023f,fabsf(x0+.086f))+.44f*ss(.008f,.005f,fabsf(x0+.038f));
+          if(code==2) line=ss(.047f,.042f,fabsf(y0-1.317f))+.7f*ss(.012f,.009f,fabsf(y0-1.397f));
+          if(code==3) line=ss(.026f,.022f,fabsf(diag-1.44f))+.67f*ss(.01f,.007f,fabsf(diag-1.37f));
+          if(y0<.95f)code=4;
+        }
+        f trim[3]={.03f,.14f,.24f};
+        if(code==1||code==3){trim[0]=.045f;trim[1]=.72f;trim[2]=.75f;}
+        for(int j=0;j<3;j++)q[j]=col[code][j]*(1.f-line)+trim[j]*line;
+      }
+      if(fan && T->num<=-8 && sacmi){
+        f gray=.47f+.39f*(q[0]+q[1]+q[2])/3.f;
+        q[0]=gray;q[1]=gray;q[2]=gray*1.03f;
+      }
+      if(head && !sacmi && TX[face_tex].w){
         f *A=m->face+3*t[0],*B=m->face+3*t[1],*C=m->face+3*t[2];
         amount=cl(A[2]*b0+B[2]*b1+C[2]*b2,0,1);
         if(amount>0){
           f px=A[0]*b0+B[0]*b1+C[0]*b2,py=A[1]*b0+B[1]*b1+C[1]*b2;
           f col[4],coarse[4],lev=cl(log2f(fmaxf(.01f,2200.f*best/(fl*T->scale)))-.40f,0.f,5.f);
-          tsam(&TX[61],px,py,lev,col);tsam(&TX[61],px,py,lev+1.f,coarse);
+          tsam(&TX[face_tex],px,py,lev,col);tsam(&TX[face_tex],px,py,lev+1.f,coarse);
           for(int j=0;j<3;j++){
             f face=col[j]+(coarse[j]-col[j])*(lev-floorf(lev));
             q[j]+=amount*(face-q[j]);

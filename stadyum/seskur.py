@@ -3,7 +3,10 @@ import sys,json,os
 from oynat import *
 from scipy.signal import butter,sosfilt,resample_poly
 def karistir(f,cikti):
-    R=48000; n=int(f.TOP*R)+R; mx=np.zeros((n,2),'f4'); rg=np.random.default_rng(9); tm=np.arange(n)/R
+    # Anlatımın süresi değişmez, ek planda tribün sesi devam eder.
+    kare=getattr(f,'cikti_N',f.N)
+    son=kare/FPS if kare>f.N else f.TOP
+    R=48000; n=int(son*R)+R; mx=np.zeros((n,2),'f4'); rg=np.random.default_rng(9); tm=np.arange(n)/R
     def ek(t,x,g=1.,pan=0.):
         i=int(t*R)
         if i<0: x=x[-i:]; i=0
@@ -18,10 +21,12 @@ def karistir(f,cikti):
     def ding(q): t=tt(.9); return (np.sin(2*np.pi*q*t)+.4*np.sin(2*np.pi*q*2.76*t)*np.exp(-t*9))*np.exp(-t*5)
     c=bp(rg.normal(size=n),180,1400); c2=bp(rg.normal(size=n),300,900)
     gol=[q['t']+q.get('sure',.6) for q in f.top if not isinstance(q.get('hedef','x'),str) and q['hedef'][1]<-.5]
+    if f.v.get('tribun_v6'):
+        gol=[zaman for zaman,_ in f.tr_golleri]
     env=np.full(n,.022)*(1+.18*np.sin(tm*1.7)+.12*np.sin(tm*.9+1))
     def dalga(t0,g,s): 
         nonlocal env; env=env+g*np.clip((tm-t0+.08)/.18,0,1)*np.exp(-np.clip(tm-t0-.2,0,99)/s)
-    for t in gol: dalga(t,.26,1.0)
+    for t in gol: dalga(t,.26,2.3 if kare>f.N else 1.0)
     if f.v.get('hareket_v2'):
         # A real rise in the crowd at a goalward shot, followed by a reaction only at the goal.
         for q in f.top:
@@ -33,7 +38,7 @@ def karistir(f,cikti):
         vocal=env*(.20+.08*np.sin(tm*5.3))
         mx[:,0]+=(c3*vocal).astype('f4'); mx[:,1]+=(np.roll(c3,420)*vocal).astype('f4')
     for q in f.dam: dalga(q['t'],.07,.7)
-    env*=np.clip((f.TOP-tm)/.4,0,1); mx[:,0]+=(c*env).astype('f4'); mx[:,1]+=((c*.6+c2*.6)*env).astype('f4')
+    env*=np.clip((son-tm)/.4,0,1); mx[:,0]+=(c*env).astype('f4'); mx[:,1]+=((c*.6+c2*.6)*env).astype('f4')
     for q in f.v.get('ahh',[]):   # kacan golde tribunun ic cekmesi + direk tinisi
         t0=f.z(*q) if isinstance(q,list) else q; u=tt(1.7); y=np.zeros(len(u))
         for h_ in range(26): f0=rg.uniform(120,330); y+=np.sign(np.sin(2*np.pi*np.cumsum(f0*(1.12-.34*u/1.7))/R+rg.uniform(0,6)))*rg.uniform(.4,1)
@@ -69,4 +74,4 @@ def karistir(f,cikti):
         if not s: continue
         x=resample_poly(s[0],R,s[1]).astype('f4'); q_=int(.01*R); x[:q_]*=np.linspace(0,1,q_); x[-q_:]*=np.linspace(1,0,q_); r=np.sqrt(np.mean(x[np.abs(x)>.02]**2)); x*=.155/r; j=int(getattr(f,'SK',f.S)[i]*R); x=x[:n-j]; an_[j:j+len(x)]+=x
     an_=sosfilt(butter(2,85,'high',fs=R,output='sos'),an_); e=np.sqrt(np.convolve(an_**2,np.ones(4800)/4800,'same')); mx*=(1-.48*np.clip(e/.06,0,1))[:,None]
-    o=np.tanh((mx+an_[:,None])*1.15)[:int(f.N/FPS*R)]; w=wave.open(cikti,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(o*.93,-1,1)*32767).astype('<i2').tobytes()); w.close()
+    o=np.tanh((mx+an_[:,None])*1.15)[:kare*(R//FPS)]; w=wave.open(cikti,'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(o*.93,-1,1)*32767).astype('<i2').tobytes()); w.close()
