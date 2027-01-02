@@ -211,7 +211,42 @@
    }
   }
  },
- "seri_onay": null,
+ "seri_onay": {
+  "dosya": "seri.mp4",
+  "kalite": {
+   "fizik_kare": 431,
+   "fizik_hata": 0,
+   "yon_kare": 1,
+   "ps": 0,
+   "sure": 14.367,
+   "ses_ms": 0.1
+  },
+  "veri": {
+   "baslik": "FC 27'de Golü 3 Kere İzleten Rakip 😂",
+   "aciklama": "Boş kaleye dokundu ama tekrarını üç açıdan izletti. FC 27 oynayıp da bu rakibe denk gelmeyen yok. Sen golünü geçer misin, izletir misin? Yorumlara yaz.\n\n📅 Seri: TANIDIK GELDİ Mİ?\n▶️ Yarın: TAKTİK. Her gün 19.00.",
+   "etiketler": [
+    "fc 27 komik",
+    "fc 27 komik anlar",
+    "fc27 türkçe",
+    "ultimate team komik",
+    "ea fc 27",
+    "fc 27 gol tekrarı"
+   ],
+   "diller": {
+    "en": {
+     "title": "Rivals Who Make You Watch 3 Replays 😂",
+     "description": "Do you skip, or make them watch?"
+    },
+    "ar": {
+     "title": "خصم يجبرك على مشاهدة الإعادة 3 مرات 😂",
+     "description": "هل تتخطى الإعادة أم تجعله يشاهد؟"
+    }
+   },
+   "_tanitim": false
+  },
+  "gun": "2027-01-02",
+  "tur": "komik"
+ },
  "konular": [
   "tek-frikik-falso",
   "seviye-gol",
@@ -227,7 +262,8 @@
   "karar-sut-acisi",
   "ic-pas-ver-kos",
   "Weekend League maçında öne geçince baskıyı nasıl kırarım?",
-  "KKG kartı ilk on birimde hangi boşluğu doldurur?"
+  "KKG kartı ilk on birimde hangi boşluğu doldurur?",
+  "tekrar-izleten"
  ],
  "ek_onay": null,
  "kanal": "UCQCCFioz8J3jh4ls7AbYu5Q",
