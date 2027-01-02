@@ -1,13 +1,13 @@
 """FUT10 • iki alternatif hücum, aynı açı. Tüm zamanlar 30 fps."""
-import os,math,subprocess,sys
+import subprocess
+from pathlib import Path
 from functools import lru_cache
 import cv2, numpy as np
 from PIL import Image,ImageDraw,ImageFont
-cv2.setNumThreads(1)
 G=(85,255,174); GOLD=(255,207,90); WHITE=(250,252,255); DIM=(197,208,222); INK=(6,17,25)
 @lru_cache(None)
 def font(s,heavy=False):
-    f=ImageFont.truetype('fonts/Montserrat.ttf',s)
+    f=ImageFont.truetype(str(Path(__file__).resolve().parents[1]/'fonts'/'Montserrat.ttf'),s)
     try: f.set_variation_by_axes([850 if heavy else 690])
     except (OSError,ValueError): pass
     return f
@@ -107,7 +107,20 @@ def overlay(raw,k):
         p=clip((k-174*x+1)/174)
         if p:cv2.rectangle(im,(u,1190),(u+round(404*p),1194),[G,GOLD][x][::-1],-1)
     return im
+def ders(im,t,gecis,son):
+    # 174 karelik iki evreyi ses kaydı zamanına ve çıktı boyuna uyarla.
+    h,w=im.shape[:2]
+    i=int(t>=gecis)
+    oran=(t-gecis)/(son-gecis) if i else t/gecis
+    kare=174*i+min(173,round(174*clip(oran)))
+    kaynak=im if (w,h)==(W,H) else cv2.resize(im,(W,H),interpolation=cv2.INTER_AREA)
+    bgr=overlay(kaynak[:,:,::-1],kare)
+    if (w,h)!=(W,H):
+        bgr=cv2.resize(bgr,(w,h),interpolation=cv2.INTER_LINEAR)
+    return np.ascontiguousarray(bgr[:,:,::-1])
+
 def render():
+    cv2.setNumThreads(1)
     v=cv2.VideoCapture('alan7.mp4')
     assert int(v.get(cv2.CAP_PROP_FRAME_COUNT))==348
     cmd='ffmpeg -v error -y -f rawvideo -pix_fmt bgr24 -s 1080x1920 -r 30 -i - -i mix7.wav -map 0:v -map 1:a -c:v libx264 -threads 3 -crf 16 -preset veryfast -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -vf scale=out_color_matrix=bt709,setsar=1 -c:a aac -b:a 192k -ar 48000 -ac 2 -t 11.6 -movflags +faststart FUT10-Kaleciyi-Oku.mp4'
