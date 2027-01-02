@@ -678,6 +678,9 @@ class Film:
             a_=fr.uniform(0,2*PI); x,yy,z_=cam.p(e+np.array([math.cos(a_),fr.uniform(-.30,.16),math.sin(a_)])*90)
             if z_>1 and 0<x<W and 0<yy<700 and e[1]+(yy*0)>0 and (e[1]<8 or yy<330): bas(im,spr('fls',flas),x,yy,.85,fr.uniform(.5,1.1))
         t=T_
+        if s.v.get('yayin')=='iki-bitiris' and s.v.get('id')=='kaleci7':
+            # İki alternatif oyun. Skorlar toplanmaz, öğretici katman montajda eklenir.
+            return im
         if s.v.get('yayin')=='karar' and s.v.get('id')=='karar-ikiye-bir':
             return yayin.ekran(s,im,cam,T_,tn_,rp,bas,spr)
         if any(q.get('ps') for q in s.top):

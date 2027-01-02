@@ -1,0 +1,628 @@
+{
+  "id": "kaleci7",
+  "baslik": "FC 27 | Kaleciyle karşı karşıya kaldın. Hangi şut?",
+  "aciklama": "Aynı koşu, iki farklı bitiriş. Kaleci öne çıktıysa L1’i basılı tutup daireyle aşırt. Çizgide kaldıysa yakından köşeyi hedefle. Daireyle gücü ayarla, ardından daireye tekrar bas.\n\nPlayStation klasik kontrolleri. FUT10 tarafından hazırlanan 3B canlandırma. Seslendirme yapay zekâ ile üretildi.",
+  "etiketler": [
+    "aşırtma",
+    "yerden şut",
+    "şut seçimi",
+    "PlayStation"
+  ],
+  "pano": "Futjeton",
+  "dil": "tr",
+  "hareket_v2": true,
+  "mekanik_v3": true,
+  "rakip_savunur": true,
+  "kadro_yok": true,
+  "skor": {
+    "dakika": 76,
+    "saniye": 10,
+    "skor": "0 - 0",
+    "gol": "1 - 0",
+    "say": true
+  },
+  "skor_kal": true,
+  "profiller": {
+    "b9": "teknik",
+    "b10": "patlayici",
+    "k6": "guclu_stoper"
+  },
+  "adlar": {
+    "b9": "SANTRFOR",
+    "b10": "OYUN KURUCU"
+  },
+  "vurgu": [
+    "Kaleci",
+    "aşırtma",
+    "yerden",
+    "köşeye"
+  ],
+  "bolumler": [
+    {
+      "metin": "Bire birde kaleciye bak. Öne çıktıysa, L1’e basılı tut, daireyle aşırt.",
+      "yazi": "Bire birde kaleciye bak. Öne çıktıysa, L1’e basılı tut, daireyle aşırt.",
+      "duygu": "heyecan",
+      "sonra": 0.85,
+      "oyuncular": {
+        "b9": [
+          [
+            0,
+            -6.4,
+            31.6
+          ],
+          [
+            0.6,
+            -5.8,
+            28.3
+          ],
+          [
+            1.24,
+            -4.8,
+            24.1
+          ],
+          [
+            1.96,
+            -3.2,
+            19.0
+          ],
+          [
+            2.42,
+            -2.45,
+            16.1
+          ],
+          [
+            2.9,
+            -2.03,
+            13.9
+          ],
+          [
+            3.32,
+            -1.8,
+            12.55
+          ],
+          [
+            3.93,
+            -1.6,
+            11.75
+          ],
+          [
+            4.52,
+            -1.15,
+            10.75
+          ],
+          [
+            5.4,
+            0.4,
+            9.1
+          ]
+        ],
+        "k6": [
+          [
+            0,
+            -7.8,
+            29.4
+          ],
+          [
+            0.52,
+            -7.2,
+            26.8
+          ],
+          [
+            1.24,
+            -6.65,
+            24.45
+          ],
+          [
+            1.96,
+            -5.6,
+            20.4
+          ],
+          [
+            2.42,
+            -4.9,
+            17.6
+          ],
+          [
+            2.9,
+            -4.12,
+            15.1
+          ],
+          [
+            3.32,
+            -3.65,
+            13.8
+          ],
+          [
+            4.0,
+            -3.0,
+            11.35
+          ],
+          [
+            4.53,
+            -2.8,
+            9.1
+          ],
+          [
+            5.4,
+            -3.4,
+            8.65
+          ]
+        ],
+        "b10": [
+          [
+            0,
+            6.6,
+            31.85
+          ],
+          [
+            1,
+            7.3,
+            25.7
+          ],
+          [
+            2.15,
+            8.3,
+            19.5
+          ],
+          [
+            3.2,
+            7.6,
+            14.3
+          ],
+          [
+            4.33,
+            6.6,
+            9.22
+          ],
+          [
+            5.4,
+            5.5,
+            7.3
+          ]
+        ],
+        "k5": [
+          [
+            0,
+            3.9,
+            28.13
+          ],
+          [
+            1.2,
+            4.5,
+            21.3
+          ],
+          [
+            2.45,
+            5.65,
+            15.5
+          ],
+          [
+            3.32,
+            5.7,
+            12.1
+          ],
+          [
+            4.44,
+            5.05,
+            8.1
+          ],
+          [
+            5.4,
+            4.7,
+            7.6
+          ]
+        ],
+        "gk": [
+          [
+            0,
+            0.0,
+            1.4
+          ],
+          [
+            1.0,
+            -0.33,
+            1.79
+          ],
+          [
+            1.72,
+            -0.75,
+            2.55
+          ],
+          [
+            2.41,
+            -1.29,
+            4.66
+          ],
+          [
+            3.1,
+            -1.68,
+            7.04
+          ],
+          [
+            3.5,
+            -1.55,
+            7.42
+          ],
+          [
+            3.99,
+            -0.43,
+            7.61
+          ],
+          [
+            4.4,
+            0.56,
+            7.67
+          ],
+          [
+            5.4,
+            0.72,
+            7.67
+          ]
+        ]
+      },
+      "top": [
+        {
+          "t": 0,
+          "kim": "b9",
+          "surus": "depar"
+        },
+        {
+          "t": 3.23,
+          "hedef": [
+            2.9,
+            -1.7
+          ],
+          "sure": 1.12,
+          "son_yuk": 0.8,
+          "stil": "asirtma",
+          "yuk": 4.6,
+          "ayak": "sol"
+        }
+      ],
+      "poz": {
+        "gk": [
+          [
+            3.48,
+            "ucus"
+          ]
+        ]
+      },
+      "kamera": [
+        {
+          "t": 0,
+          "tip": "yayin_genis"
+        }
+      ],
+      "tus": [
+        {
+          "t": 2.15,
+          "bit": 3.4,
+          "tuslar": [
+            "L1",
+            "DAİRE"
+          ],
+          "ad": "L1 + DAİRE",
+          "alt": "Aşırtma"
+        }
+      ],
+      "damga": [
+        {
+          "t": 4.26,
+          "bit": "son",
+          "yazi": "GOL",
+          "renk": "yesil",
+          "y": 395
+        }
+      ],
+      "cizim": [
+        {
+          "t": 1.16,
+          "bit": 2.82,
+          "kim": "gk",
+          "tur": "halka",
+          "renk": "sari"
+        }
+      ],
+      "kes": false
+    },
+    {
+      "metin": "Çizgide kaldıysa köşeyi hedefle. Daireyle gücü ayarla, tekrar bas, yerden vur.",
+      "yazi": "Çizgide kaldıysa köşeyi hedefle. Daireyle gücü ayarla, tekrar bas, yerden vur.",
+      "duygu": "heyecan",
+      "sonra": 0.6,
+      "oyuncular": {
+        "b9": [
+          [
+            0,
+            -6.4,
+            31.6
+          ],
+          [
+            0.6,
+            -5.8,
+            28.3
+          ],
+          [
+            1.24,
+            -4.8,
+            24.1
+          ],
+          [
+            1.96,
+            -3.2,
+            19.0
+          ],
+          [
+            2.42,
+            -2.45,
+            16.1
+          ],
+          [
+            2.9,
+            -2.03,
+            13.9
+          ],
+          [
+            3.32,
+            -1.8,
+            12.55
+          ],
+          [
+            3.95,
+            -1.5,
+            9.15
+          ],
+          [
+            4.31,
+            -1.1,
+            8.18
+          ],
+          [
+            4.72,
+            -0.6,
+            7.7
+          ],
+          [
+            5.4,
+            0.8,
+            7.0
+          ]
+        ],
+        "k6": [
+          [
+            0,
+            -7.8,
+            29.4
+          ],
+          [
+            0.52,
+            -7.2,
+            26.8
+          ],
+          [
+            1.24,
+            -6.65,
+            24.45
+          ],
+          [
+            1.96,
+            -5.6,
+            20.4
+          ],
+          [
+            2.42,
+            -4.9,
+            17.6
+          ],
+          [
+            2.9,
+            -4.12,
+            15.1
+          ],
+          [
+            3.32,
+            -3.65,
+            13.8
+          ],
+          [
+            4.0,
+            -3.0,
+            11.35
+          ],
+          [
+            4.53,
+            -2.8,
+            9.1
+          ],
+          [
+            5.4,
+            -3.4,
+            8.65
+          ]
+        ],
+        "b10": [
+          [
+            0,
+            6.6,
+            31.85
+          ],
+          [
+            1,
+            7.3,
+            25.7
+          ],
+          [
+            2.15,
+            8.3,
+            19.5
+          ],
+          [
+            3.2,
+            7.6,
+            14.3
+          ],
+          [
+            4.33,
+            6.6,
+            9.22
+          ],
+          [
+            5.4,
+            5.5,
+            7.3
+          ]
+        ],
+        "k5": [
+          [
+            0,
+            3.9,
+            28.13
+          ],
+          [
+            1.2,
+            4.5,
+            21.3
+          ],
+          [
+            2.45,
+            5.65,
+            15.5
+          ],
+          [
+            3.32,
+            5.7,
+            12.1
+          ],
+          [
+            4.44,
+            5.05,
+            8.1
+          ],
+          [
+            5.4,
+            4.7,
+            7.6
+          ]
+        ],
+        "gk": [
+          [
+            0,
+            0.0,
+            1.4
+          ],
+          [
+            1.0,
+            -0.33,
+            1.79
+          ],
+          [
+            1.72,
+            -0.75,
+            1.72
+          ],
+          [
+            2.41,
+            -0.95,
+            1.4
+          ],
+          [
+            3.1,
+            -1.09,
+            1.52
+          ],
+          [
+            3.98,
+            -0.78,
+            1.59
+          ],
+          [
+            4.25,
+            -0.62,
+            1.57
+          ],
+          [
+            4.65,
+            1.04,
+            1.6
+          ],
+          [
+            5.4,
+            1.22,
+            1.61
+          ]
+        ]
+      },
+      "top": [
+        {
+          "t": 0,
+          "kim": "b9",
+          "surus": "depar"
+        },
+        {
+          "hedef": [
+            5.0,
+            -1.65
+          ],
+          "sure": 0.405,
+          "son_yuk": 0.32,
+          "stil": "yerden",
+          "yuk": 0.045,
+          "ayak": "sol",
+          "t": 4.1
+        }
+      ],
+      "poz": {
+        "gk": [
+          [
+            4.205,
+            "ucus"
+          ]
+        ]
+      },
+      "kamera": [
+        {
+          "t": 0,
+          "tip": "yayin_genis"
+        }
+      ],
+      "tus": [
+        {
+          "t": 2,
+          "bit": 4.25,
+          "tuslar": [
+            "DAİRE"
+          ],
+          "ad": "DAİRE",
+          "alt": "Güç ver, tekrar bas"
+        }
+      ],
+      "damga": [
+        {
+          "t": 4.49,
+          "bit": "son",
+          "yazi": "GOL",
+          "renk": "yesil",
+          "y": 395
+        }
+      ],
+      "cizim": [
+        {
+          "t": 1.16,
+          "bit": 2.82,
+          "kim": "gk",
+          "tur": "halka",
+          "renk": "sari"
+        }
+      ],
+      "kes": true
+    }
+  ],
+  "karakter_v4": true,
+  "hakem": false,
+  "mekanik_v5": true,
+  "abone_yok": true,
+  "tribun_v6": true,
+  "tribun_yakin_v6": false,
+  "yayin": "iki-bitiris",
+  "muziksiz": true
+}

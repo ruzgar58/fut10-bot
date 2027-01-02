@@ -12,7 +12,7 @@ with patch.object(sys,'path',[str(ROOT),*sys.path]):
 class Gol(unittest.TestCase):
     def film(self,x=0,y=1,z=-2):
         return SimpleNamespace(
-            v={'id':'gol-v6-demo','tribun_v6':True},TOP=3.6,N=108,rek=False,
+            v={'id':'gol-v6-demo','tribun_v6':True,'tribun_yakin_v6':True},TOP=3.6,N=108,rek=False,
             top=[dict(t=1.,sure=2.,hedef=[x,z])],tr_golleri=[(2.4,'b9')],
             dam=[dict(t=2.4,yazi='GOL')],tek_=[],donem=lambda t:0,
             sahip=lambda t:{'kim':'b9'},topyer=lambda t:(x,y,4+(z-4)*(t-1)/2))
@@ -34,6 +34,14 @@ class Gol(unittest.TestCase):
         self.assertEqual(G.enerji([(2.,'b9')],0.,2.3,.6),2.3)
         self.assertLess(G.enerji([(2.,'b9')],2.2,2.4,.6),1)
         self.assertLess(G.enerji([(2.,'b9')],0.,11.,.6),1)
+
+    def test_ders_sahada_biter(self):
+        f=self.film()
+        f.v.pop('tribun_yakin_v6')
+        self.assertIsNone(G.son_plan(f,__file__))
+        for flag in [False,'true',1]:
+            f.v['tribun_yakin_v6']=flag
+            self.assertIsNone(G.son_plan(f,__file__))
 
     def test_son_plani_koru(self):
         f=self.film()

@@ -33,6 +33,9 @@ def son_plan(f,atlas):
     from pathlib import Path
     import zlib
     v=f.v
+    # Maç içi anlatım sahada biter. Özel tribün çekimi yalnız yönetmen seçerse açılır.
+    if v.get('tribun_yakin_v6') is not True:
+        return None
     if (not v.get('tribun_v6') or not f.tr_golleri or f.rek or v.get('dil','tr')!='tr'
             or v.get('bitiris_kamera') or v.get('yayin') or not atlas or not Path(atlas).is_file()):
         return None
