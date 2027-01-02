@@ -266,6 +266,62 @@ def _savun(p,v):
                     ayak(1),ayak(-1),kol(1),kol(-1),0.,0.,(0.,0.)),
                    -(.053+.031*hiz)*yuk)
 
+def _omuz_dengesi(D,temas):
+    """İmzalı yerel X yönünde yük. Kalça ve iki ayak koşu klibinde kalır."""
+    t=max(-1.,min(1.,float(temas)))
+    a=abs(t)
+    if a<1e-7: return
+    # Göğüs temastan kaçar, boyun bakışı ufka geri getirir. D matrisleri
+    # dünya eksenlerindedir; omurganın her parçası ayrı ağırlık alır.
+    egim=np.array([.10*a,.16*t,-.31*t])
+    for j,w in ((1,.53),(2,.87),(3,1.),(4,.43),(5,.12)):
+        D[j]=rv(egim*w)@D[j]
+    for k,s in ((7,1.),(11,-1.)):
+        dis=t*s>0
+        # Darbeyi alan kol dirseğini kaburga hizasına toplar. Diğer kol
+        # yana açılır. Koşu salınımını koruyarak kemikleri hedefe döndür.
+        D[k-1]=rv(egim+np.array([0.,0.,s*(.19 if dis else -.07)*a]))@D[k-1]
+        ust,alt=((.84,-.52,-.13),(.66,-.08,.74)) if dis else (
+            (.24,-.91,.30),(.06,-.01,1.))
+        for j,(x,y,z) in ((k,ust),(k+1,alt)):
+            eski=nz(D[j]@OF[j+1])
+            hedef=nz(np.array([s*x,y,z])+.28*eski)
+            eks=np.cross(eski,hedef)
+            aci=math.atan2(np.linalg.norm(eks),eski@hedef)
+            cevir=rv(nz(eks)*aci*a*(.82 if dis else .92))
+            D[j]=cevir@D[j]
+            if j==k+1: D[j+1]=cevir@D[j+1]
+
+def _ayak_mudahale(p,sol=False):
+    """Ayakta top dürtme. Destek tabanı yerinde, en uzun erişim p=.48."""
+    u=max(0.,min(1.,float(p)))
+    def gec(a,b):
+        x=max(0.,min(1.,(u-a)/(b-a)))
+        return x*x*(3-2*x)
+    # Topu yoklamadan önce ağırlığı destek bacağına bindir. Uzanırken
+    # kalça öne gelir, dönüşte ayak sürtünmesin diye diz yeniden toplanır.
+    yuk=gec(0,.19)-gec(.19,.48)
+    uzan=gec(.115,.48)-gec(.48,.89)
+    cek=gec(.48,.71)-gec(.71,.95)
+    atalet=gec(.16,.55)-gec(.55,1.)
+    x=.065*yuk+.026*uzan+.046*cek
+    z=-.022*yuk+.165*uzan+.038*cek
+    h=.82-.041*yuk-.096*uzan-.052*cek
+    destek=(-.222,.085,.042-z)
+    ayak=(.222-.101*uzan-.033*cek,
+          .085+.060*yuk+.020*uzan+.072*cek,
+          -.042+.702*uzan-.042*yuk-z)
+    govde=(-.047*yuk+.065*atalet,.18+.047*yuk+.056*atalet)
+    sol_kol=(.41+.18*yuk-.83*atalet,.70+.40*atalet,.49+.18*yuk)
+    sag_kol=(-.19+.30*yuk+.93*atalet,.70-.27*uzan,.87-.31*atalet)
+    D,R=_destek((h,govde,destek,ayak,sol_kol,sag_kol,0.,
+                 -.14*uzan-.09*yuk-.065*cek,(0.,0.)),x)
+    # _destek çözerken z kadar geri alınan bilekleri yerlerine getir.
+    R[2]=z
+    D[20:22]=rv(np.array([0.,.21*uzan,0.]))@D[20:22]
+    D[4:6]=rv(np.array([.13*uzan,-.12*atalet,0.]))@D[4:6]
+    return _yansit(D,R) if sol else (D,R)
+
 def _ilk_kontrol(p,v):
     """Plant, open the receiving foot, cushion the ball, then accelerate.
     Phase .40 is contact. Bone lengths remain fixed in the FK/IK pipeline."""
@@ -281,6 +337,8 @@ def _ilk_kontrol(p,v):
     return D,R
 
 def poz(ad,p,v=4.,don=0.):
+    if ad in ('ayak_mudahale','ayak_mudahale_sol'):
+        return _ayak_mudahale(p,ad.endswith('_sol'))
     if ad=='ilk_kontrol': return _ilk_kontrol(p,v)
     if ad.startswith('vurus_'): return _ozel_sut(ad[6:],p)
     if ad=='depar_top': return kos(p,min(8.99,v))
@@ -316,8 +374,8 @@ def fk(D,R):
     for k in range(1,22): P[k]=P[UST[k]]+D[UST[k]]@OF[k]
     return P
 _st={}
-def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
-    """Son kemik matrisleri, zamana bağlı geçiş ve dönüşte ayak desteği."""
+def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.,temas=0.):
+    """Son kemik matrisleri. temas: yerel X yönünde omuz yükü (-1…1)."""
     D,R=poz(ad,p,v,don); D=orto(D)
     yat=don
     don=max(-.22,min(.22,don)) if ad in ('kos','sur','yuru','dur','sut','hamle','ilk_kontrol','ilk_kontrol_sag','depar_top','sur_v3','kontrollu') or ad.startswith('vurus_') else 0.
@@ -335,13 +393,16 @@ def hazir(ad,p,v,bas=0.,anahtar=None,t=None,don=0.):
                 s['of']=Rotation.from_matrix(s['D']@D.transpose(0,2,1)).as_rotvec()
                 s['or']=s['R']-R; s['t0']=s['t']
             if 't0' in s:
-                u=(t-s['t0'])/(.085 if ad.startswith('vurus_') or ad.startswith('ilk_kontrol') else .12 if ad in('sut','hamle','sur','kos','yuru','ucus','sur_v3','kontrollu','depar_top') else .24); w=1-u*u*(3-2*u) if u<1 else 0
+                u=(t-s['t0'])/(.085 if ad.startswith(('vurus_','ilk_kontrol','ayak_mudahale')) else .12 if ad in('sut','hamle','sur','kos','yuru','ucus','sur_v3','kontrollu','depar_top') else .24); w=1-u*u*(3-2*u) if u<1 else 0
                 if w>0: D=Rotation.from_rotvec(s['of']*w).as_matrix()@D; R=R+s['or']*w
                 else: s.pop('t0')
             ba=s['bas']+(bas-s['bas'])*(-math.expm1(-6.*(t-s['t'])))
         else: s={}; ba=bas
         s.update(t=t,ad=ad,D=D,R=R,bas=ba,v=v,ivme=ivme); _st[anahtar]=s; bas=ba
-    D=D.copy(); D[4]=rv(np.array([0,bas*.4,0]))@D[4]; D[5]=rv(np.array([0,bas*.85,0]))@D[5]
+    # Omuz etkisi geçiş önbelleğine yazılmaz; yük kalkınca kalıntı bırakmaz.
+    D=D.copy()
+    if temas: _omuz_dengesi(D,temas)
+    D[4]=rv(np.array([0,bas*.4,0]))@D[4]; D[5]=rv(np.array([0,bas*.85,0]))@D[5]
     P=fk(D,R)
     # eng.rot yön değiştirmede oyuncuyu tümüyle yatırıyor. Zemini bu son
     # dönüşte ölç, basan ayağı çime gömmeden koşunun havada kaldığı anı koru.

@@ -1,6 +1,6 @@
 """Elle çalıştır: FUT10_YUZ_ATLASI=/özel/kadro.png python -B stadyum/test_karakter_sahne.py -v
 
-V4 önizlemesindeki gerçek kamera ile poz verilmiş ağları ölçer. Ses okuyup
+V5 için --duello ekle. Seçilen önizlemedeki gerçek kamera ile poz verilmiş ağları ölçer. Ses okuyup
 üretmez, piksel veya video işlemez. Otomatik test keşfinde motoru yüklemez.
 """
 from pathlib import Path
@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 
 DIZIN = Path(__file__).resolve().parent
-DEMO = DIZIN / "onizleme" / "karakter-v4-demo.json"
+DUELLO = __name__ == "__main__" and "--duello" in sys.argv
+if DUELLO: sys.argv.remove("--duello")
+DEMO = DIZIN / "onizleme" / ("duello-v5-demo.json" if DUELLO else "karakter-v4-demo.json")
 
 
 class Kadraj(Exception):
@@ -22,7 +24,7 @@ def yakala(kamera, oyuncular, top, *_args, **_kwargs):
     raise Kadraj(kamera, oyuncular, top)
 
 
-@unittest.skipUnless(__name__ == "__main__", "V4 sahnesi özel varlıklarla elle denetlenir")
+@unittest.skipUnless(__name__ == "__main__", "Önizleme özel varlıklarla elle denetlenir")
 class KarakterSahnesi(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -50,13 +52,13 @@ class KarakterSahnesi(unittest.TestCase):
         self.assertEqual(self.kontrol.senaryo(str(DEMO), self.f), [])
         self.assertEqual(self.f.kalite["fizik_kare"], 252)
 
-    def test_iki_bitiris(self):
+    def test_bitirisler(self):
         import numpy as np
 
         f = self.f
         sutlar = [q for q in f.top if isinstance(q.get("hedef"), list)]
-        self.assertEqual([q["stil"] for q in sutlar], ["plase", "asirtma"])
-        self.assertEqual([f.donem(q["t"]) for q in sutlar], f.kes)
+        self.assertEqual([q["stil"] for q in sutlar], ["plase"] if DUELLO else ["plase", "asirtma"])
+        self.assertEqual([f.donem(q["t"]) for q in sutlar], f.kes[1:] if DUELLO else f.kes)
         for q in sutlar:
             with self.subTest(stil=q["stil"]):
                 a, b = q["t"], q["t"] + q["sure"]

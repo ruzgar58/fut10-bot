@@ -3,7 +3,7 @@ import sys,json,re,wave,itertools
 if __name__=='__main__' and len(sys.argv)>2:
     import os; _v=json.load(open(sys.argv[2])); os.environ['PANO']=_v.get('pano','KARAR ANI'); os.environ['DIL']=_v.get('dil','tr')
 from grafik import *
-import insan,reji,mekanik,karakter
+import insan,reji,mekanik,karakter,mucadele
 PI=math.pi
 SAYI={'bir':1,'iki':2,'üç':3}
 VURGU=set()
@@ -134,6 +134,9 @@ class Film:
         s.kes=sorted(set(s.kes)); s.fitc={}; s.sars=[q['t'] for q in s.dam]+[t+.16 for k in s.poz for t,p in s.poz[k] if p=='hamle']+[q['t']+q.get('sure',.6) for q in s.top if not isinstance(q.get('hedef','x'),str) and q['hedef'][1]<-.5]
         if s.v.get('karakter_v4'):
             mekanik.takip_ekle(s.iz,s.top,s.kes,s.TOP)
+        s.mudahale=[]
+        if s.v.get('mekanik_v5'):
+            s.mudahale=mucadele.hazirla(s)
         if s.v.get('bitiris_kamera'):
             reji.bitiris_ekle(s)
     _rp=False; _tip=''; _uz=False
@@ -239,6 +242,9 @@ class Film:
         on,ya={'cek':([.72,.70,.70,.70,.80],[0,-.10,.16,.42,.30]),'makas':([.72,.74,.74,.72,.72,.86],[0,0,0,0,.04,.30]),'sahte':([.72,.70,.66,.64,.70,.86],[.12,.10,.08,.06,.40,.34])}[a]
         x=cl(u)*(len(on)-1); i=min(int(x),len(on)-2); w=x-i; w=w*w*(3-2*w); p=s.yer(k,t)+h*(on[i]*(1-w)+on[i+1]*w)+r*(ya[i]*(1-w)+ya[i+1]*w); return np.array([p[0],.30,p[1]])
     def topyer(s,t):
+        if getattr(s,'mudahale',None):
+            yuvarlan=mucadele.top(s,t)
+            if yuvarlan is not None: return yuvarlan
         e=s.sahip(t)
         if e is None: return np.array([0,.30,52.])
         if 'kim' in e:
@@ -502,7 +508,11 @@ class Film:
                 elif v>=1.9: pz,fz='kos',s.adim(k,t) if s.v3() else yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(k) if s.v3() else None,portre=k in s.portre,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
+            basinc=0.
+            if s.v.get('mekanik_v5'):
+                yw,pz,fz,ro=mucadele.poz_ver(s,k,t,yw,pz,fz,ro)
+                basinc=mucadele.omuz(s,k,t,vis,yw,pz)
+            o.append(fig(k,pz,p[0],p[1],yw,temas=basinc,hiz=v*1.25,profil=s.profil(k) if s.v3() else None,portre=k in s.portre,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
         if (s.tahta(t) or {}).get('mevki'): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---

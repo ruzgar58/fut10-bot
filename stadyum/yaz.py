@@ -13,6 +13,7 @@ KURALLAR
 4. KKG/SBC ÖDÜLÜ: Bu botun doğrulanmış canlı görev-ödül akışı yok. KKG'den alınan stoper/forvet/oyuncu gibi cümleler, isimsiz kart iddiaları ve KKG tavsiyeleri YASAK. Sadece maç içi doğrulanabilir genel taktiği anlat.
    OYUNCU KARARLARI: Pas alan oyuncunun ilk dokunuşu anında boş yöne hareket etsin, en geç 0.8 saniyede pas/şut/koşu yapsın. Top yaklaşırken omuz kontrolü ve vücut açısı; yakın rakip pas kanalını kapatsın, uzak rakip alanı korusun. Müdahale ancak ayak topa ulaşabiliyorsa; rastgele hamle, boşluğa tekme, topa sırt dönüp donma yok. Topla koşu yönü aynı. Pasın hedefi, varış zamanı ve alıcının hareketi birbirine bağlı olsun. Ekranda gereksiz büyük paneller yok; tuş ve saha aynı anda okunabilsin.
    KAMERA: Normal maçta ana açı "yayin_genis" olsun. Koşu, pas, müdahale ve şut sırasında topu, savunmayı ve kaleyi birlikte göster. Örnekte eski açı varsa yeni açıya öncelik ver. Yakın planı sonuçtan sonra kısa bir tepki için kullan. Normal akışta tekrar ekleme.
+   İKİLİ MÜCADELE: Topu alan oyuncuyu dengede tut. Baskı altındayken kısa dokun, boş alana çıkarken topu ileri it. Bekleyen savunmacı önce açıyı daraltsın. Omuz temasında iki koşu paralel olsun ve oyuncuların merkezleri üst üste binmesin. Top kazanma anlatıyorsan yalnızca açık topa erişen ayakta müdahalede kazan alanını kullan. Başarısız hamlede top hücumcuda kalsın.
    MEKANIK V3: Vurus olayinda stil alanini kullan: pas, normal, plase, asirtma, sert, yerden. Plase dendiginde stil:plase, falso:-2.0 veya +2.0 ve yandan hedef; asirtma dendiginde stil:asirtma ve yuk:2.5-4.5, kaleci ileride olmalı. Hedef ve sureyi gercekci sec; top havadayken alici hemen sahip olmasin. Kontrollu sprint: top sahipligi olayinda surus:kontrollu, 2.5-4.5 birim/sn; depar: surus:depar, 5-8 birim/sn, ilk 1 saniyede ivmelenme. Saha hareketi gercekten anlatilan hareket olsun. Vurus ayagi sol veya sag olabilir. Profil (profiller) yalniz patlayici, uzun_forvet, teknik, guclu_stoper, dengeli; gercek kisiye benzetme iddiasi yapma.
    Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN ve FUT.GG dahil kaynak adlarini baslik, aciklama, etiketler, ses ve ekrandaki hicbir alana yazma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
@@ -85,6 +86,7 @@ def _yayin_ayarla(v):
             or not any(b.get('top') for b in bolumler)):
         return
     v['karakter_v4'] = True
+    v['mekanik_v5'] = True
     # Renderer-owned bindings only. Do not accept an identity supplied by a text model.
     v.pop('kadro_portre',None)
     if os.environ.get('FUT10_YUZ_ATLASI') and v.get('rakip_savunur'):

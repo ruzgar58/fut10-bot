@@ -30,3 +30,12 @@ En üstte mekanik_v3:true. Top olayında stil: "pas" (takım arkadaşı hedefi),
 
 ## Geniş maç yayını
 Yeni üretilen normal maçlarda yaz.py, karakter_v4 seçeneğini açar ve ana planı yayin_genis olarak kaydeder. Özel çekimler kendi açılarını korur. Tekrar, taktik tahtası, reklam, kart veya özel yayın içeren bölümler otomatik dönüşüme girmez. Önceden kaydedilmiş senaryoların kamera seçimi korunur.
+
+## Top kontrolü ve ayakta müdahale
+Yeni maç sahnelerinde mekanik_v5 açılır. Kayıtlı V3 ve V4 dosyaları, bu seçenek yoksa kendi hareketlerini korur. Kısa kontrol için surus değerini kontrollu, boş alanda hızlanmak için depar seç. Birlikte koşan iki rakibin merkezlerini çakıştırma. Omuz tepkisi kalabalıktaki bütün oyunculara uygulanmaz. Top taşıyıcısı ve yanındaki rakip arasındaki mesafeye, yöne ve dengeye bağlıdır.
+
+Savunmacı gerçekten topu kazanıyorsa taşıyıcı olayından sonra aynı sahnede rakip oyuncuya yeni bir top olayı ver. Örneğin `{"t":1.6,"kim":"k6","kazan":"ayak","aci":0.05,"ayak":"sag","surus":"kontrollu"}`. Yön, +z ekseninden +x yönüne radyanla ölçülür. Ayağı sag veya sol seç. Savunmacı temasın 0,6 saniye öncesinden 0,6 saniye sonrasına kadar konumunu korusun. Topa erişemeyen oyuncuya top devretme. Pas sonrası kavisli destek koşusu için pas olayına `"takip":[2.85,3.45,12.0,1.55]` eklenebilir. Değerler süre, hedef x, hedef z ve yanal kavis miktarıdır.
+
+Kadronun özel yüz görselini depo dışında tut. FUT10_YUZ_ATLASI özel dosyanın yoludur. Bu değişken yoksa standart maçlarda mevcut modeller kullanılır. Özel kadro isteyen denemeler eksik dosyayla çalışmaz. Geniş açı denetimini 1080×1920 çözünürlükte `python -B stadyum/test_karakter_sahne.py --duello -v` ile çalıştır. İlk iki pozisyon için --duello seçeneğini kaldır.
+
+Özel dosya hazır olduğunda `python -B stadyum/duello_tekrar.py 0 savunma.mp4` ve `python -B stadyum/duello_tekrar.py 1 omuz.mp4` ile 45'er karelik sessiz saha kamerası çekimleri üretilir. Bunlar kurgu için ayrı kliplerdir. Ses, ekran yazısı ve klip birleştirme bu komutlarda yoktur.

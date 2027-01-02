@@ -84,6 +84,8 @@ def dribbling(f,k,t):
     """Ball travels on the pitch from touch to touch, not welded to the pelvis.
     The timeline and the pose use the same distance-driven gait phase.
     """
+    if f.v.get('mekanik_v5'):
+        return _surus_v5(f,k,t)
     times,_,faz=f._adimlar(k,t)
     pr=profil(k,f.v.get('profiller'))
     p=float(np.interp(t,times,faz))*2
@@ -104,6 +106,90 @@ def dribbling(f,k,t):
         v=float(np.linalg.norm(f.hiz(k,t)))
         itis=float(np.clip(.14+.16*min(v/7.,1.)-.40*(pr.kontrol-1.),.08,.32))
     return a+(b-a)*(u+itis*u*(1-u))
+
+
+def _itme(u, guc):
+    """Önce kısa temas, ardından sabit yavaşlama. Uçlarda konum ve eğim sabit."""
+    # Hız, temasın ilk ve son %8'inde taban hızına bağlanır. Arada
+    # 1+guc'ten 1-guc'e iner. guc < 1 olduğundan top geriye dönmez.
+    e = .08
+    s = min(u,1.-u)
+    ek = s*s/(2*e) if s<e else e*.5+(s-e)*(1.-(s-e)/(1.-2*e))
+    return u + guc*ek
+
+
+def _temaslar(f,k,zaman,yol,faz):
+    """Her kesitte iskeletin basış fazlarını bir kere dünya uzayına taşı."""
+    pr = profil(k,f.v.get('profiller'))
+    # Duraklamalar aynı fazı birkaç kez üretir. İlk geçişi kullan.
+    adim, ilk = np.unique(2*faz,return_index=True)
+    an = np.interp(np.arange(math.floor(adim[-1])+1),adim,zaman[ilk])
+    d = np.interp(an,zaman,yol)
+    p = np.array([f.yer(k,t) for t in an])
+    aci = np.array([f._surus(k,t) for t in an])
+    yon = np.column_stack((np.sin(aci),np.cos(aci)))
+    hiz = np.array([np.linalg.norm(f.hiz(k,t)) for t in an])
+    olay = [f.sahip(t) or {} for t in an]
+    surus = [q.get('surus') if q.get('kim')==k else None for q in olay]
+    depar = np.array([s!='kontrollu' and (v>=5.1 or s=='depar' and v>=3.8)
+                      for v,s in zip(hiz,surus)])
+    al = [0]
+    while al[-1]+1<len(an):
+        i = al[-1]
+        # Düz depar sırasında güçlü ayağın iki basışı arasını tek itişte
+        # koş. Virajda, yavaşlarken veya pas yaklaşınca kısa dokun.
+        uzun = (i+2<len(an) and (i%2==0)==(pr.ayak=='sol')
+                and olay[i].get('kim')==k and olay[i]==olay[i+2]
+                and depar[i:i+3].all() and an[i+2]-an[i]<.78
+                and min(yon[i:i+3]@yon[i])>.91)
+        al.append(i+(2 if uzun else 1))
+    nokta = []
+    for i in al:
+        poz = 'depar_top' if depar[i] else 'kontrollu' if surus[i]=='kontrollu' or hiz[i]<2.5 else 'sur_v3'
+        # İskeletin 17 ve 21 numaralı parmak uçları sırasıyla tam ve
+        # yarım fazlarda topa değer. Aynı ölçek ve eksenleri kullan.
+        nokta.append(f.kemik_temasi(k,an[i],poz,i*.5,i%2==0,aci[i]))
+    guc = []
+    for i,j in zip(al,al[1:]):
+        itis = .78 if j-i==2 else .17 if surus[i]=='kontrollu' else .49 if depar[i] else .29
+        guc.append(min(.81,itis/pr.kontrol))
+    temas = d[al]
+    # Yarım kalan adımda karşı ayak için yapay temas üretme.
+    if yol[-1]-temas[-1]>1.e-6:
+        nokta.append(nokta[-1] + (f.yer(k,zaman[-1])-p[-1]))
+        temas = np.append(temas,yol[-1])
+        guc.append(.12)
+    nokta = np.asarray(nokta)
+    v = np.diff(nokta,axis=0)
+    boy = np.linalg.norm(v,axis=1)
+    # İki dokunuş arasında top, oyuncunun kalça hareketini takip etmez.
+    # Bitişik kirişlere ortak teğet vererek her adımda zikzak yapmayı önle.
+    birim = v/np.maximum(1.e-9,boy[:,None])
+    teget = np.zeros_like(nokta)
+    if len(v):
+        teget[0],teget[-1] = birim[0],birim[-1]
+        teget[1:-1] = .5*(birim[:-1]+birim[1:])
+    return temas,nokta,teget,boy,guc
+
+
+def _surus_v5(f,k,t):
+    zaman,yol,faz = f._adimlar(k,t)
+    if not hasattr(f,'_top_temaslari'):
+        f._top_temaslari = {}
+    key = (k,zaman[0])
+    if key not in f._top_temaslari:
+        f._top_temaslari[key] = _temaslar(f,k,zaman,yol,faz)
+    temas,p,teget,boy,guc = f._top_temaslari[key]
+    d = np.interp(t,zaman,yol)
+    if d>=temas[-1]:
+        return p[-1].copy()
+    i = max(0,int(np.searchsorted(temas,d,side='right'))-1)
+    u = _itme((d-temas[i])/(temas[i+1]-temas[i]),guc[i])
+    # Kübik Hermite, temas noktalarından tam geçer. Mesafe saati
+    # oyuncu durduğunda durur, tekrar oynatımında da aynı yolu izler.
+    return (p[i] + (p[i+1]-p[i])*(u*u*(3.-2.*u))
+            + boy[i]*u*(1.-u)*((1.-u)*teget[i]-u*teget[i+1]))
+
 
 def temas_stili(q):
     if not q or 'hedef' not in q:return 'normal'
