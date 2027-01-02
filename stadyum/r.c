@@ -10,7 +10,7 @@ static inline v3 nrm(v3 a){f l=sqrtf(dot(a,a))+1e-12f;return mul(a,1/l);} static
 static inline f cl(f x,f a,f b){return x<a?a:x>b?b:x;} static inline f ss(f a,f b,f x){x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x);}
 #define MM 260
 #define MI 40
-typedef struct{int nv,nt;f*v,*n,*p,*a;int*t;f*uv;f dens;}Mesh;
+typedef struct{int nv,nt;f*v,*n,*p,*a;int*t;f*uv;f dens;f *face;int head,headtex;}Mesh;
 typedef struct{int w,h,lv;uint8_t*c[8],*n;}Tex; static Tex TX[128];
 static void mip_kur(Tex*t,int w,int h,uint8_t*c);
 /* normal dokusu da kademeli kucultulur: uzakta titreme/parlama olmaz. TX[64+i] = i'nin normali */
@@ -21,8 +21,28 @@ void derile(int nv,f*v,f*n,uint8_t*bi,f*bw,f*M,f*ov,f*on){for(int i=0;i<nv;i++){
 typedef struct{int mesh,num; f M[9],pos[3],scale,pal[9][3]; f glow[3]; f mat; f numy; f halka; int doku; int kes;}Inst;
 static f *noise;static int NS=1024; static f*pano;static int PW,PH; static uint8_t*nums; static int NW,NH; static uint8_t*bord;static int BW,BH;
 void set_mesh(int i,int nv,int nt,f*v,f*n,f*p,f*a,int*t){Mesh m={nv,nt,v,n,p,a,t,0,0};ME[i]=m;}
+/* Optional second material on the skinned head, in rest-pose UVs.
+   set_mesh resets bindings when a worker reuses its mesh slot. */
+void set_face(int i,f *uvmask,int head,int tex){
+ ME[i].face=uvmask;ME[i].head=head;ME[i].headtex=tex;
+}
 void set_uv(int i,f*uv,f dens){ME[i].uv=uv;ME[i].dens=dens;}
 static void tsam(Tex*t,f u,f v,f lod,f*o){int l=(int)cl(lod,0,t->lv-1);int w=t->w>>l,h=t->h>>l;f X=cl(u*w-.5f,0,w-1.001f),Y=cl(v*h-.5f,0,h-1.001f);int i=X,j=Y;f a=X-i,b=Y-j;uint8_t*q=t->c[l]+(j*w+i)*4;int rw=w*4;for(int k=0;k<4;k++)o[k]=((q[k]*(1-a)+q[4+k]*a)*(1-b)+(q[rw+k]*(1-a)+q[rw+4+k]*a)*b)/255.f;}
+/* The opacity tile encodes covered hair as 140, empty as 0. Filter the same
+   mask in the light and camera passes. Only sample alpha, never the colour
+   tile's material IDs. */
+static inline int hair_covered(const Inst *inst,const Mesh *m,int tri,f b1,f b2){
+ const Tex *tx=&TX[inst->doku-1];
+ const int *t=m->t+tri*3;
+ const f *a=m->uv+2*t[0],*b=m->uv+2*t[1],*c=m->uv+2*t[2];
+ f u=a[0]+b1*(b[0]-a[0])+b2*(c[0]-a[0]);
+ f v=a[1]+b1*(b[1]-a[1])+b2*(c[1]-a[1]);
+ f x=cl(u*tx->w-.5f,tx->w-tx->h,tx->w-1.001f),y=cl(v*tx->h-.5f,0,tx->h-1.001f);
+ int ix=(int)x,iy=(int)y,row=4*tx->w;
+ const uint8_t *s=tx->c[0]+iy*row+ix*4+3;
+ x-=ix;y-=iy;
+ return ((1-x)*s[0]+x*s[4])*(1-y)+((1-x)*s[row]+x*s[row+4])*y>=70.f;
+}
 void set_tex(f*n,f*pa,int pw,int ph,uint8_t*nu,int nw,int nh,uint8_t*b,int bw,int bh){noise=n;pano=pa;PW=pw;PH=ph;nums=nu;NW=nw;NH=nh;bord=b;BW=bw;BH=bh;}
 #define SM 2048
 static f *smap[2]; typedef struct{v3 r,u,d;v3 c;f ext;}Lt; static Lt L[2];
@@ -76,7 +96,7 @@ static v3 shade(v3 p,v3 n,v3 v,v3 alb,f rough,f metal,f ao,f coat,f reflectance)
  if(coat<=0&&metal<=0)return o;
  v3 rf=sub(mul(n,2*dot(n,v)),v);v3 e=env(rf,1);if(rf.y<0){f g=cl(-rf.y*3,0,1);e=V(e.x*(1-g)+.02f*g,e.y*(1-g)+.06f*g,e.z*(1-g)+.02f*g);}
  f F=(.035f+.55f*fr)*coat*ao*(.25f+.75f*up); o.x+=e.x*(F*(1-metal)+metal*alb.x*ao);o.y+=e.y*(F*(1-metal)+metal*alb.y*ao);o.z+=e.z*(F*(1-metal)+metal*alb.z*ao);
- if(coat>0){f g=up*up*ao;o.x+=fr*.12f*g;o.y+=fr*.15f*g;o.z+=fr*.2f*g;} return o;}
+ if(coat>0){f g=up*up*ao*fminf(1.f,coat/.06f);o.x+=fr*.12f*g;o.y+=fr*.15f*g;o.z+=fr*.2f*g;} return o;}
 /* Atlas material 85/255 is fabric. Keep the dark trim, lettering, boots,
    skin and both keeper kits. Compute ink coverage after the mip blend so
    embroidery edges and cloth folds survive close-ups and long shots. */
@@ -152,8 +172,22 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
     f x0=fminf(a[0],fminf(b[0],c[0])),x1=fmaxf(a[0],fmaxf(b[0],c[0])),y0=fminf(a[1],fminf(b[1],c[1])),y1=fmaxf(a[1],fmaxf(b[1],c[1]));
     if(x1<0||y1<0||x0>=sw||y0>=sh)continue;int X0=(int)ceilf(fmaxf(x0-.5f,0)),X1=(int)fminf(x1-.5f,sw-1),Y0=(int)ceilf(fmaxf(y0-.5f,0)),Y1=(int)fminf(y1-.5f,sh-1);f ia=1/ar;
     for(int y=Y0;y<=Y1;y++)for(int x=X0;x<=X1;x++){f px=x+.5f,py=y+.5f;f e1=((px-a[0])*(c[1]-a[1])-(py-a[1])*(c[0]-a[0]))*ia,e2=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))*ia;if(e1<0||e2<0||e1+e2>1)continue;
-      if(k<2){f z=a[2]+(b[2]-a[2])*e1+(c[2]-a[2])*e2;f*s=&smap[k][y*SM+x];if(z<*s)*s=z;}
-      else{f i0=(1-e1-e2)/a[2],i1=e1/b[2],i2=e2/c[2],z=1/(i0+i1+i2);G*g=&gb[(size_t)y*w+x];if(z<g->z){if(T->kes&&t>=T->kes){f*U=m->uv;int*q3=m->t+t*3;f b1_=i1*z,b2_=i2*z,b0_=1-b1_-b2_;f uu=U[q3[0]*2]*b0_+U[q3[1]*2]*b1_+U[q3[2]*2]*b2_,vv=U[q3[0]*2+1]*b0_+U[q3[1]*2+1]*b1_+U[q3[2]*2+1]*b2_;Tex*tx=&TX[T->doku-1];int X_=cl(uu*tx->w,0,tx->w-1),Y_=cl(vv*tx->h,0,tx->h-1);if(tx->c[0][(Y_*tx->w+X_)*4+3]<100)continue;}g->z=z;g->u=i1*z;g->v=i2*z;g->tri=t;g->inst=q;}}}}}}
+      int hair=T->kes&&t>=T->kes;
+      if(k<2){
+        f z=a[2]+(b[2]-a[2])*e1+(c[2]-a[2])*e2;
+        f*s=&smap[k][y*SM+x];
+        if(z<*s&&(!hair||hair_covered(T,m,t,e1,e2)))*s=z;
+      }else{
+        f i0=(1-e1-e2)/a[2],i1=e1/b[2],i2=e2/c[2],z=1/(i0+i1+i2);
+        G*g=&gb[(size_t)y*w+x];
+        if(z<g->z&&(!hair||hair_covered(T,m,t,i1*z,i2*z))){
+          g->z=z;g->u=i1*z;g->v=i2*z;g->tri=t;g->inst=q;
+        }
+      }
+    }
+   }
+  }
+ }
  v3 bc=V(S->ball[0],S->ball[1],S->ball[2]);f br=S->ballr;
  for(int k=0;k<2;k++)if(br>0){v3 d=sub(bc,L[k].c);f cx=(dot(d,L[k].r)/L[k].ext*.5f+.5f)*SM,cy=(dot(d,L[k].u)/L[k].ext*.5f+.5f)*SM,z=dot(d,L[k].d),R=br/L[k].ext*.5f*SM;
   for(int y=cy-R;y<=cy+R;y++)for(int x=cx-R;x<=cx+R;x++)if(x>=0&&y>=0&&x<SM&&y<SM){f a=x-cx,b=y-cy,e=1-(a*a+b*b)/(R*R);if(e>0){f*s=&smap[k][y*SM+x];f q=z-br*sqrtf(e);if(q<*s)*s=q;}}}
@@ -162,7 +196,14 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
  for(int k=0;k<2;k++)for(int s=0;s<3;s++)for(int i=0;i<1200;i++){v3 p=add(PA[s],mul(sub(PB[s],PA[s]),i/1199.f));v3 d=sub(p,L[k].c);int x=(dot(d,L[k].r)/L[k].ext*.5f+.5f)*SM,y=(dot(d,L[k].u)/L[k].ext*.5f+.5f)*SM;f z=dot(d,L[k].d);int R=.12f/L[k].ext*.5f*SM+1;for(int b=-R;b<=R;b++)for(int a=-R;a<=R;a++)if(x+a>=0&&y+b>=0&&x+a<SM&&y+b<SM){f*q=&smap[k][(y+b)*SM+x+a];if(z<*q)*q=z;}}
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){
   G*g4[4]={&gb[(size_t)(2*y)*w+2*x],&gb[(size_t)(2*y)*w+2*x+1],&gb[(size_t)(2*y+1)*w+2*x],&gb[(size_t)(2*y+1)*w+2*x+1]};
-  int same=1;for(int s=1;s<4;s++)if(g4[s]->inst!=g4[0]->inst||fabsf(g4[s]->z-g4[0]->z)>.02f*g4[0]->z)same=0;
+  /* Adjacent triangles of the same player can have different materials,
+     UV islands and normals. Share shading only within one triangle. */
+  int same=1;
+  for(int s=1;s<4;s++){
+    if(g4[s]->inst!=g4[0]->inst ||
+       (g4[0]->inst>=0&&g4[s]->tri!=g4[0]->tri) ||
+       fabsf(g4[s]->z-g4[0]->z)>.02f*g4[0]->z){same=0;break;}
+  }
   v3 dc0=nrm(add(fw,add(mul(r,(2*x+1-w*.5f)/fl),mul(u,-(2*y+1-h*.5f)/fl))));
   if(br>0){v3 oc=sub(bc,eye);f t=dot(oc,dc0);f d2=dot(oc,oc)-t*t;f m=fabsf(sqrtf(fmaxf(d2,0))-br);if(m<t*3.0f/fl&&t<g4[0]->z*1.2f+1)same=0;}
   if(dc0.z<0||1){ /* direk kenari */ for(int s=0;s<3&&same;s++){v3 ab=sub(PB[s],PA[s]);v3 c=crs(dc0,nrm(ab));f l=sqrtf(dot(c,c));f d=fabsf(dot(sub(PA[s],eye),c))/(l+1e-6f);if(d<.3f)same=0;} if(eye.y>0&&fabsf(dc0.y*(-3.0f-eye.z)/ (dc0.z-1e-6f)+eye.y-1.15f)<.12f)same=0;}
@@ -182,21 +223,78 @@ int render(Sc*S,Inst*I,uint8_t*gt,uint8_t*out,int W,int H){
      if(d.y>1e-4f){f t=(31.5f-eye.y)/d.y,s=s0+t*sd;if(t<best&&s>9.f&&s<60){best=t;kind=7;st_=3;sa_=a0+t*ad;sv_=s-9.f;}} if(sd>1e-5f){f t=(9.f-s0)/sd,y=eye.y+t*d.y;if(t<best&&y>=31.5f&&y<34.2f){best=t;kind=7;st_=4;sa_=a0+t*ad;sv_=(y-31.5f)/2.7f;}}}
    v3 p=add(eye,mul(d,best)),v=mul(d,-1),c;f zz=best;
    if(kind==0){f e_=cl(d.y*1.3f,0,1);c=V(.016f-.010f*e_,.030f-.020f*e_,.062f-.040f*e_);zz=140;}
-   else if(kind==1){Inst*T=&I[g->inst];Mesh*m=&ME[T->mesh];int*t=m->t+g->tri*3;f b1,b2;if(same){b1=.5f*(g4[0]->u+g4[3]->u);b2=.5f*(g4[0]->v+g4[3]->v);if(g4[0]->tri!=g4[3]->tri){b1=g->u;b2=g->v;}}else{b1=g->u;b2=g->v;}f b0=1-b1-b2;
+   else if(kind==1){Inst*T=&I[g->inst];Mesh*m=&ME[T->mesh];int*t=m->t+g->tri*3;f b1,b2;if(same){b1=.5f*(g4[0]->u+g4[3]->u);b2=.5f*(g4[0]->v+g4[3]->v);}else{b1=g->u;b2=g->v;}f b0=1-b1-b2;
      f ln[3],lpz[3];for(int q=0;q<3;q++){ln[q]=m->n[t[0]*3+q]*b0+m->n[t[1]*3+q]*b1+m->n[t[2]*3+q]*b2;lpz[q]=m->v[t[0]*3+q]*b0+m->v[t[1]*3+q]*b1+m->v[t[2]*3+q]*b2;}
      v3 n=nrm(xn(T,ln));f ao=m->a[t[0]]*b0+m->a[t[1]]*b1+m->a[t[2]]*b2;int pt=(int)m->p[t[0]];f*pc=T->pal[pt];v3 al=V(pc[0],pc[1],pc[2]);
      f ro=pt==0?.55f:pt==1?.6f:pt==2||pt==3?.5f:.35f,me=0,co=pt==6?1.f:pt==5?.9f:.55f;
      if(T->mat>0){me=T->mat;ro=.28f;co=1;}
      if(pt==2&&T->num>=0&&ln[2]<-.12f){f uu=.5f-lpz[0]/.27f*-1.f,vv=(T->numy-lpz[1])/.29f;uu=1-uu;uu=1-uu;uu=.5f-lpz[0]/.27f;if(uu>0&&uu<1&&vv>0&&vv<1){int i=uu*(NW-1),j=vv*(NH-1);f k=nums[T->num*NW*NH+j*NW+i]/255.f;al=V(al.x*(1-k)+T->pal[8][0]*k,al.y*(1-k)+T->pal[8][1]*k,al.z*(1-k)+T->pal[8][2]*k);}}
      if(T->mat>0&&T->num>=100){f uu=lpz[0]*.5f+.5f,vv=.5f-lpz[1]*.5f;int i=cl(uu,0,1)*(BW>0?511:0),j=cl(vv,0,1)*511;(void)i;(void)j;}
-     if(T->doku){Tex*tx=&TX[T->doku-1];f*U=m->uv;f uu=U[t[0]*2]*b0+U[t[1]*2]*b1+U[t[2]*2]*b2,vv=U[t[0]*2+1]*b0+U[t[1]*2+1]*b1+U[t[2]*2+1]*b2;v3 a_=V(m->v[t[0]*3],m->v[t[0]*3+1],m->v[t[0]*3+2]),e1_=sub(V(m->v[t[1]*3],m->v[t[1]*3+1],m->v[t[1]*3+2]),a_),e2_=sub(V(m->v[t[2]*3],m->v[t[2]*3+1],m->v[t[2]*3+2]),a_),cr_=crs(e1_,e2_);f de_=fabsf((U[t[1]*2]-U[t[0]*2])*(U[t[2]*2+1]-U[t[0]*2+1])-(U[t[2]*2]-U[t[0]*2])*(U[t[1]*2+1]-U[t[0]*2+1]));f dens=sqrtf(de_*tx->w*(f)tx->h/(sqrtf(dot(cr_,cr_))+1e-9f));f lod=-.35f+log2f(fmaxf(best/fl*(same?2.f:1.f)/T->scale*cl(dens,200,9000),1e-3f))+.15f;f q[4],q2[4];int l0=lod>0?(int)lod:0;tsam(tx,uu,vv,l0,q);if(lod>0){tsam(tx,uu,vv,l0+1,q2);f k=lod-l0;for(int e=0;e<4;e++)q[e]=q[e]*(1-k)+q2[e]*k;}
+     if(T->doku){
+     int head=m->face&&t[0]>=m->head;
+     int material=head?m->headtex:T->doku-1;
+     Tex*tx=&TX[material];f*U=m->uv;f uu=U[t[0]*2]*b0+U[t[1]*2]*b1+U[t[2]*2]*b2,vv=U[t[0]*2+1]*b0+U[t[1]*2+1]*b1+U[t[2]*2+1]*b2;v3 a_=V(m->v[t[0]*3],m->v[t[0]*3+1],m->v[t[0]*3+2]),e1_=sub(V(m->v[t[1]*3],m->v[t[1]*3+1],m->v[t[1]*3+2]),a_),e2_=sub(V(m->v[t[2]*3],m->v[t[2]*3+1],m->v[t[2]*3+2]),a_),cr_=crs(e1_,e2_);f de_=fabsf((U[t[1]*2]-U[t[0]*2])*(U[t[2]*2+1]-U[t[0]*2+1])-(U[t[2]*2]-U[t[0]*2])*(U[t[1]*2+1]-U[t[0]*2+1]));f dens=sqrtf(de_*tx->w*(f)tx->h/(sqrtf(dot(cr_,cr_))+1e-9f));f lod=-.35f+log2f(fmaxf(best/fl*(same?2.f:1.f)/T->scale*cl(dens,200,9000),1e-3f))+.15f;f q[4],q2[4];int l0=lod>0?(int)lod:0;tsam(tx,uu,vv,l0,q);if(lod>0){tsam(tx,uu,vv,l0+1,q2);f k=lod-l0;for(int e=0;e<4;e++)q[e]=q[e]*(1-k)+q2[e]*k;}
       int sacmi=T->kes&&g->tri>=T->kes;
       if(!sacmi&&uu*tx->w<tx->h)forma_renk(T,q);
-      al=V(powf(q[0],2.2f),powf(q[1],2.2f),powf(q[2],2.2f)); {f k_=dot(n,v);if(k_<.04f)n=nrm(add(n,mul(v,.04f-k_)));}
-      if(lod<4.2f&&!sacmi){f nn[4];tsam(&TX[64+T->doku-1],uu,vv,fmaxf(0,lod-log2f((f)tx->h/TX[64+T->doku-1].h)+.5f),nn);f nx=nn[0]*2-1,ny=nn[1]*2-1;f gu=(4.2f-cl(lod,1.2f,4.2f))/3.f*1.25f;
-        v3 A_=V(m->v[t[0]*3],m->v[t[0]*3+1],m->v[t[0]*3+2]),E1=sub(V(m->v[t[1]*3],m->v[t[1]*3+1],m->v[t[1]*3+2]),A_),E2=sub(V(m->v[t[2]*3],m->v[t[2]*3+1],m->v[t[2]*3+2]),A_);f du1=U[t[1]*2]-U[t[0]*2],dv1=U[t[1]*2+1]-U[t[0]*2+1],du2=U[t[2]*2]-U[t[0]*2],dv2=U[t[2]*2+1]-U[t[0]*2+1];f de=du1*dv2-du2*dv1;if(fabsf(de)>1e-12f){v3 tg=mul(sub(mul(E1,dv2),mul(E2,dv1)),1/de),bt=mul(sub(mul(E2,du1),mul(E1,du2)),1/de);f ta[3]={tg.x,tg.y,tg.z},ba[3]={bt.x,bt.y,bt.z};v3 tw=nrm(xn(T,ta)),bw_=nrm(xn(T,ba));n=nrm(add(n,add(mul(tw,nx*gu),mul(bw_,-ny*gu))));}}
-      f mt=q[3];ro=mt<.45f?.80f:mt<.8f?.50f:.36f;co=mt<.45f?.06f:mt<.8f?.17f:.5f;if(sacmi){ro=.6f;co=.12f;} ao=.55f+.45f*cl(n.y*.5f+.6f,0,1); f cil=mt>=.45f&&mt<.8f?1:0;
-      c=shade(p,n,v,al,ro,0,ao,co,.045f); if(!cil&&mt<.45f){f w=1-cl(dot(n,v),0,1);w=w*w*w*.10f;c=add(c,V(w*(al.x+.15f),w*(al.y+.15f),w*(al.z+.18f)));} if(cil){f w=cl(dot(n,mul(L[0].d,-1))*.5f+.5f,0,1);c=add(c,V(al.x*.11f*w,al.y*.045f*w,al.z*.03f*w));}}
+      f amount=0.f;
+      if(head && !sacmi && TX[61].w){
+        f *A=m->face+3*t[0],*B=m->face+3*t[1],*C=m->face+3*t[2];
+        amount=cl(A[2]*b0+B[2]*b1+C[2]*b2,0,1);
+        if(amount>0){
+          f px=A[0]*b0+B[0]*b1+C[0]*b2,py=A[1]*b0+B[1]*b1+C[1]*b2;
+          f col[4],coarse[4],lev=cl(log2f(fmaxf(.01f,2200.f*best/(fl*T->scale)))-.40f,0.f,5.f);
+          tsam(&TX[61],px,py,lev,col);tsam(&TX[61],px,py,lev+1.f,coarse);
+          for(int j=0;j<3;j++){
+            f face=col[j]+(coarse[j]-col[j])*(lev-floorf(lev));
+            q[j]+=amount*(face-q[j]);
+          }
+        }
+      }
+      al=V(powf(q[0],2.2f),powf(q[1],2.2f),powf(q[2],2.2f));
+      if(!sacmi && ao<.9999f) al=mul(al,cl(ao,.05f,1.f));
+      {f k_=dot(n,v);if(k_<.04f)n=nrm(add(n,mul(v,.04f-k_)));}
+      f mt=q[3];
+      int skin=!sacmi&&mt>=.45f&&mt<.8f, fabric=!sacmi&&mt<.45f;
+      if(lod<4.2f&&!sacmi&&tx->n){
+        Tex *ntx=&TX[64+material];
+        f nlod=fmaxf(0,lod-log2f((f)tx->h/ntx->h));
+        f nn[4];tsam(ntx,uu,vv,nlod,nn);
+        if(nlod>0.f){
+          f nn2[4],mix=nlod-floorf(nlod);tsam(ntx,uu,vv,nlod+1.f,nn2);
+          for(int j=0;j<2;j++)nn[j]+=(nn2[j]-nn[j])*mix;
+        }
+        f nx=nn[0]*2-1,ny=nn[1]*2-1;
+        f gu=(4.2f-cl(lod,1.2f,4.2f))/3.f*(skin?.94f:1.25f)*(1-.82f*amount);
+        f du1=U[t[1]*2]-U[t[0]*2],dv1=U[t[1]*2+1]-U[t[0]*2+1];
+        f du2=U[t[2]*2]-U[t[0]*2],dv2=U[t[2]*2+1]-U[t[0]*2+1];
+        f de=du1*dv2-du2*dv1;
+        if(fabsf(de)>1e-12f){
+          v3 tg=mul(sub(mul(e1_,dv2),mul(e2_,dv1)),1/de);
+          v3 bt=mul(sub(mul(e2_,du1),mul(e1_,du2)),1/de);
+          f ta[3]={tg.x,tg.y,tg.z},ba[3]={bt.x,bt.y,bt.z};
+          /* Re-orthogonalize skinned tangents against the smooth normal,
+             retaining handedness on mirrored UV islands. Atlas V is flipped. */
+          v3 tw=xn(T,ta);
+          tw=nrm(sub(tw,mul(n,dot(n,tw))));
+          v3 bw=crs(n,tw);
+          if(dot(bw,xn(T,ba))<0)bw=mul(bw,-1);
+          n=nrm(add(n,add(mul(tw,nx*gu),mul(bw,-ny*gu))));
+        }
+      }
+      ro=sacmi?.70f:skin?.58f:fabric?.80f:.36f;
+      co=sacmi?.02f:skin?.04f:fabric?.06f:.5f;
+      ao=.55f+.45f*cl(n.y*.5f+.6f,0,1);
+      c=shade(p,n,v,al,ro,0,ao,co,skin?.032f:.045f);
+      if(amount>0.f)c=add(mul(c,1.f-.22f*amount),mul(al,amount*.38f));
+      if(fabric){
+        f w=1-cl(dot(n,v),0,1);w=w*w*w*.10f;
+        c=add(c,V(w*(al.x+.15f),w*(al.y+.15f),w*(al.z+.18f)));
+      }
+      if(skin){
+        f w=cl(dot(n,mul(L[0].d,-1))*.5f+.5f,0,1);
+        c=add(c,V(al.x*.11f*w,al.y*.045f*w,al.z*.03f*w));
+      }
+     }
      else{c=shade(p,n,v,al,ro,me,ao,co,.045f);c=add(c,pt==6?V(T->glow[0],T->glow[1],T->glow[2]):V(0,0,0));}}
    else if(kind==2){v3 n=nrm(sub(p,bc));f*R=S->ballR;v3 q=V(R[0]*n.x+R[3]*n.y+R[6]*n.z,R[1]*n.x+R[4]*n.y+R[7]*n.z,R[2]*n.x+R[5]*n.y+R[8]*n.z);f m1=-1,m2=-1;for(int i=0;i<12;i++){f k=dot(q,IC[i]);if(k>m1){m2=m1;m1=k;}else if(k>m2)m2=k;}
      f fwp=best/fl*2/br;f ang=acosf(cl(m1,-1,1));int ic=0;for(int i=1;i<12;i++)if(dot(q,IC[i])>dot(q,IC[ic]))ic=i;v3 tb=nrm(crs(IC[ic],fabsf(IC[ic].y)<.8f?V(0,1,0):V(1,0,0))),bb=crs(IC[ic],tb);f az=atan2f(dot(q,bb),dot(q,tb));

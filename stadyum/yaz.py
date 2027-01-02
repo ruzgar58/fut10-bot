@@ -11,8 +11,9 @@ KURALLAR
 2. Yapi: {yapi} 3-4 bolum, TOPLAM 28-44 KELIME (video 12-18 saniye surecek; her bolum tek akici cumle). TEK teknik ya da tek fikir; giris, aciklama, ozet cumlesi yok. Ikinci bolumde cozum baslamis olsun.
 3. Her cozum adiminda PlayStation tusu soyle ve tus paneliyle goster. YALNIZ su tuslar: sol analog yon; R2 kosu; Çarpı kisa pas; Üçgen ara pas; L1+Üçgen havadan ara pas; Kare orta; Daire sut; R1+Daire plase sut; L1+Daire asirtma sut; R1 kontrollu sprint; Daire sonra Daire (guc sonrasi) yerden sut; L2 topu koruma, savunmada onunde kalma; Daire savunmada mudahale; Kare kayarak mudahale; L1 oyuncu degistirme; sag analog oyuncu secme / yetenek hareketi; R1 basili takim arkadasi baskisi; Üçgen basili kaleci cikarma; FC 27: L1 dokun arkadasini kosuya gonder; L1+R1 kivrimli kosu; L1+R1+Çarpı pas ver ve kos; L2+R2 savunmada hizli kayma; kornerde nisandan sonra R1 basili kalabaliktan siyrilma; L1+R1+Daire sert sut. KONU NOTUNDA dogrulanmis yazan tuslar da kullanilabilir. Emin olmadigin tusu yazma.
 4. KKG/SBC ÖDÜLÜ: Bu botun doğrulanmış canlı görev-ödül akışı yok. KKG'den alınan stoper/forvet/oyuncu gibi cümleler, isimsiz kart iddiaları ve KKG tavsiyeleri YASAK. Sadece maç içi doğrulanabilir genel taktiği anlat.
-   OYUNCU KARARLARI: Pas alan oyuncunun ilk dokunuşu anında boş yöne hareket etsin, en geç 0.8 saniyede pas/şut/koşu yapsın. Top yaklaşırken omuz kontrolü ve vücut açısı; yakın rakip pas kanalını kapatsın, uzak rakip alanı korusun. Müdahale ancak ayak topa ulaşabiliyorsa; rastgele hamle, boşluğa tekme, topa sırt dönüp donma yok. Topla koşu yönü aynı. Pasın hedefi, varış zamanı ve alıcının hareketi birbirine bağlı olsun. Bir kamera aksiyonu takip etsin, ikinci kamera kritik teması yakın göstersin. Ekranda gereksiz büyük paneller yok; tuş ve saha aynı anda okunabilsin.
-   MEKANIK V3: Vurus olayinda stil alanini kullan: pas, normal, plase, asirtma, sert, yerden. Plase dendiginde stil:plase, falso:-2.0 veya +2.0 ve yandan hedef; asirtma dendiginde stil:asirtma ve yuk:2.5-4.5, kaleci ileride olmalı. Hedef ve sureyi gercekci sec; top havadayken alici hemen sahip olmasin. Kontrollu sprint: top sahipligi olayinda surus:kontrollu, 2.5-4.5 birim/sn; depar: surus:depar, 5-8 birim/sn, ilk 1 saniyede ivmelenme. Saha hareketi gercekten anlatilan hareket olsun. Vurus ayagi sol veya sag olabilir. Profil (profiller) yalniz patlayici, uzun_forvet, teknik, guclu_stoper, dengeli; gercek kisiye benzetme iddiasi yapma. 
+   OYUNCU KARARLARI: Pas alan oyuncunun ilk dokunuşu anında boş yöne hareket etsin, en geç 0.8 saniyede pas/şut/koşu yapsın. Top yaklaşırken omuz kontrolü ve vücut açısı; yakın rakip pas kanalını kapatsın, uzak rakip alanı korusun. Müdahale ancak ayak topa ulaşabiliyorsa; rastgele hamle, boşluğa tekme, topa sırt dönüp donma yok. Topla koşu yönü aynı. Pasın hedefi, varış zamanı ve alıcının hareketi birbirine bağlı olsun. Ekranda gereksiz büyük paneller yok; tuş ve saha aynı anda okunabilsin.
+   KAMERA: Normal maçta ana açı "yayin_genis" olsun. Koşu, pas, müdahale ve şut sırasında topu, savunmayı ve kaleyi birlikte göster. Örnekte eski açı varsa yeni açıya öncelik ver. Yakın planı sonuçtan sonra kısa bir tepki için kullan. Normal akışta tekrar ekleme.
+   MEKANIK V3: Vurus olayinda stil alanini kullan: pas, normal, plase, asirtma, sert, yerden. Plase dendiginde stil:plase, falso:-2.0 veya +2.0 ve yandan hedef; asirtma dendiginde stil:asirtma ve yuk:2.5-4.5, kaleci ileride olmalı. Hedef ve sureyi gercekci sec; top havadayken alici hemen sahip olmasin. Kontrollu sprint: top sahipligi olayinda surus:kontrollu, 2.5-4.5 birim/sn; depar: surus:depar, 5-8 birim/sn, ilk 1 saniyede ivmelenme. Saha hareketi gercekten anlatilan hareket olsun. Vurus ayagi sol veya sag olabilir. Profil (profiller) yalniz patlayici, uzun_forvet, teknik, guclu_stoper, dengeli; gercek kisiye benzetme iddiasi yapma.
    Uydurma rakam, istatistik, yama bilgisi yazma. Yalniz verilen notta olan bilgiyi soyle. FUTBIN ve FUT.GG dahil kaynak adlarini baslik, aciklama, etiketler, ses ve ekrandaki hicbir alana yazma. EA kurali, ban, risk yazma.
 5. Eski bolumlere benzemesin: {gecmis}
 6. ILK CUMLE KANCA: izleyicinin yasadigi somut ani ya da sonucu en fazla 12 kelimelik tam cumleyle soyle; ilk goruntude top hareket halinde olsun (sut, calim ya da gol ani), oyuncular durmasin; "merhaba", "bu videoda", "bugun" ile baslama. Her bolum yeni bir bilgi versin, tekrar etme.
@@ -75,6 +76,35 @@ def _damga_duzelt(v, hatalar):
     return degisti
 
 
+def _yayin_ayarla(v):
+    """Yalnız yeni maç senaryolarının ana planını değiştir."""
+    bolumler = v.get('bolumler', [])
+    if (v.get('reklam') or v.get('yayin') or v.get('bitiris_kamera') or v.get('_kartlar')
+            or any(b.get('tekrar') or b.get('tahta') or b.get('kart') for b in bolumler)
+            or not any(b.get('oyuncular') for b in bolumler)
+            or not any(b.get('top') for b in bolumler)):
+        return
+    v['karakter_v4'] = True
+    # Renderer-owned bindings only. Do not accept an identity supplied by a text model.
+    v.pop('kadro_portre',None)
+    if os.environ.get('FUT10_YUZ_ATLASI') and v.get('rakip_savunur'):
+        import karakter
+        ids={k for b in bolumler for k in b.get('oyuncular',{})}
+        secilen=[k for k,o in karakter.KADRO.items() if k in ids
+                 and v.get('adlar',{}).get(k,o.ad)==o.ad
+                 and v.get('profiller',{}).get(k,o.stil)==o.stil]
+        if secilen:
+            v['kadro_portre']=secilen
+            karakter.sec(v)
+    for i, b in enumerate(bolumler):
+        planlar = b.get('kamera', [])
+        if (i == 0 or b.get('kes')) and not any(c.get('t', 0) == 0 for c in planlar):
+            b.setdefault('kamera', []).insert(0, {'t':0, 'tip':'yayin_genis'})
+        for c in planlar:
+            if c.get('tip') in ('oyun', 'genis'):
+                c['tip'] = 'yayin_genis'
+
+
 def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
     h=[]; B=v.get('bolumler') or []
     if not 3<=len(B)<=6: h.append(f'bolum sayisi {len(B)}, 4-5 olmali')
@@ -108,6 +138,7 @@ def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
     if h: return h
     v['hareket_v2'] = True
     v['mekanik_v3'] = True
+    _yayin_ayarla(v)
     Path(yol).write_text(json.dumps(v,ensure_ascii=False,indent=1), encoding="utf-8")
     try:
         from oynat import Film,np; f=Film(yol,sesdizin='/yok'); n=0
@@ -128,7 +159,7 @@ def denetle(v,yol,kartlar=None,komik=False,tussuz=False):
             n+=1
         for i,b in enumerate(f.B):
             for c in b.get('kamera',[]):
-                if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
+                if c.get('tip') not in('genis','omuz','yan','kale','serbest','yuz','oyun','yayin_genis'): h.append(f'bolum {i}: kamera tipi {c.get("tip")}')
     except Exception as e: h.append(f'{type(e).__name__}: {e}')
     if not h:
         h+=kontrol.senaryo(yol,f)

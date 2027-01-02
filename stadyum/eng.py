@@ -4,7 +4,15 @@ import os,subprocess,sys
 KOK=os.path.dirname(os.path.abspath(__file__)); FD=os.path.join(KOK,'..','fonts','')
 if not os.path.isdir(FD): FD='/home/claude/fut10-bot/fonts/'
 for _a,_b in (('r.so','gcc -O3 -march=native -ffast-math -w -shared -fPIC r.c -o r.so -lm'.split()),):
-    if not os.path.exists(os.path.join(KOK,_a)): subprocess.run(_b,cwd=KOK,check=True)
+    _dosya=os.path.join(KOK,_a)
+    if not os.path.isfile(_dosya) or os.path.getmtime(_dosya)<os.path.getmtime(os.path.join(KOK,'r.c')):
+        # Publish atomically: parallel workers must never dlopen a partial binary.
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=KOK) as build:
+            hedef=os.path.join(build,_a)
+            _b[_b.index('-o')+1]=hedef
+            subprocess.run(_b,cwd=KOK,check=True)
+            os.replace(hedef,_dosya)
 DIL=os.environ.get('DIL','tr'); METIN={'tr':('SEN','RAKİP','TEKRAR'),'en':('YOU','RIVAL','REPLAY'),'ar':('أنت','الخصم','إعادة')}[DIL]
 class ArFont(ImageFont.FreeTypeFont):
     """Arapca yaziyi sagdan sola, Latin harf ve rakami kanalin kendi fontuyla cizer"""
@@ -27,7 +35,11 @@ if DIL=='ar':
 def anton(s):
     f=ImageFont.truetype(FD+'Anton-Regular.ttf',s); return _ar('Lalezar-Regular.ttf',s,f,1.12) if DIL=='ar' else f
 def mont(s,w=800):
-    f=ImageFont.truetype(FD+'Montserrat.ttf',s); f.set_variation_by_axes([w]); return _ar('Tajawal-Black.ttf',s,f,1.14) if DIL=='ar' else f
+    f=ImageFont.truetype(FD+'Montserrat.ttf',s)
+    try: axes=f.get_variation_axes()
+    except OSError: axes=[]  # Sabit ağırlıklı çevrimdışı yazı tipi
+    if axes: f.set_variation_by_axes([w])
+    return _ar('Tajawal-Black.ttf',s,f,1.14) if DIL=='ar' else f
 L=C.CDLL(os.path.join(KOK,'r.so')); fp=C.POINTER(C.c_float); K=[]
 def ap(a,t=C.c_float): K.append(a); return a.ctypes.data_as(C.POINTER(t))
 class Inst(C.Structure): _fields_=[('mesh',C.c_int),('num',C.c_int),('M',C.c_float*9),('pos',C.c_float*3),('scale',C.c_float),('pal',C.c_float*27),('glow',C.c_float*3),('mat',C.c_float),('numy',C.c_float),('halka',C.c_float),('doku',C.c_int),('kes',C.c_int)]
@@ -36,8 +48,31 @@ def put(i,V,N,T,P,A):
     V,N,T,P,A=[np.ascontiguousarray(x) for x in (V.astype('f4'),N.astype('f4'),T.astype('i4'),P.astype('f4'),A.astype('f4'))]
     K.extend((V,N,P,A,T)); L.set_mesh(i,len(V),len(T),*[x.ctypes.data for x in (V,N,P,A,T)])
 import insan as IN
-import mekanik
+import mekanik,karakter
 AG={}; YUVA={}; DK={}; _sr=[0]; L.derile.argtypes=[C.c_int]+[C.c_void_p]*7; L.set_uv.argtypes=[C.c_int,C.c_void_p,C.c_float]; L.set_doku.argtypes=[C.c_int]*3+[C.c_void_p]*2+[C.c_int]*2; L.set_mesh.argtypes=[C.c_int]*3+[C.c_void_p]*5
+def portreli(kit):
+    anahtar=(kit,'portre')
+    if anahtar in AG: return AG[anahtar]
+    if not hasattr(portreli,'atlas'):
+        # Yüz dosyası sadece çalışma anında yerel özel dizinden alınır.
+        atlas=cv2.imread(karakter.yol(),cv2.IMREAD_COLOR)
+        if atlas is None or atlas.shape[:2]!=(1254,1254):
+            raise ValueError('Kadro portre dokusu eksik veya biçimi hatalı')
+        portreli.atlas=cv2.cvtColor(atlas,cv2.COLOR_BGR2RGBA)
+        L.set_doku(61,1254,1254,portreli.atlas.ctypes.data,None,0,0)
+        L.set_face.argtypes=[C.c_int,C.c_void_p,C.c_int,C.c_int]
+    kaynak=karakter.KADRO[kit].kafa
+    govde,bas=kisi(kit),kisi(kaynak)
+    tex=DK[kit][0]
+    if tex.shape[1]//tex.shape[0]!=DK[kaynak][0].shape[1]//DK[kaynak][0].shape[0]:
+        raise ValueError('Uyumsuz doku düzeni')
+    g=IN.KISI[kit][1]
+    m=IN.ag(IN.KISI[kaynak][0],g,tex.shape[1]//tex.shape[0])
+    m.update(d=govde['d'],s=govde['s'],hd=bas['d']-1)
+    karakter.isle(m,kit,len(IN.Z[f'g{g}_V']))
+    AG[anahtar]=m
+    return m
+
 def kisi(kit):
     if kit not in AG:
         c,n=IN.doku(kit); i=len(DK)
@@ -122,14 +157,17 @@ def rot(yaw,pitch=0,roll=0):
     Y=np.array([[c(yaw),0,s(yaw)],[0,1,0],[-s(yaw),0,c(yaw)]]);X=np.array([[1,0,0],[0,c(pitch),-s(pitch)],[0,s(pitch),c(pitch)]]);Z=np.array([[c(roll),-s(roll),0],[s(roll),c(roll),0],[0,0,1]])
     return Y@X@Z
 SC=1.62
-def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,uzak=False,hiz=4.,bas=0.,an=None,t=None,profil=None):
+def fig(kit,poz,x,zz,yaw,y=0,pitch=0,roll=0,glow=(0,0,0),sc=SC,faz=0.,halka=.9,uzak=False,hiz=4.,bas=0.,an=None,t=None,profil=None,portre=False):
     """poz: ad (faz: dongu ya da ilerleme) ya da mesh numarasi. an,t: ayni oyuncunun kareler arasi yumusak gecisi icin anahtar ve saniye"""
     i=Inst()
     if isinstance(poz,str):
-        kit=kit if kit in IN.KISI else ('bgk' if kit[0]=='b' else 'gk') if kit[1:] in('1','gk') else kit[0]+'8'; m=kisi(kit); M_=IN.hazir(poz,faz,hiz,bas,an,t,don=roll); k=100+_sr[0]%120; _sr[0]+=1; nv=len(m['V'])
-        if YUVA.get(k,(None,))[0]!=kit:
-            v,n=np.empty((nv,3),'f4'),np.empty((nv,3),'f4'); YUVA[k]=(kit,v,n); L.set_mesh(k,nv,len(m['T']),v.ctypes.data,n.ctypes.data,m['A'].ctypes.data,m['A'].ctypes.data,m['T'].ctypes.data); L.set_uv(k,m['UV'].ctypes.data,.8)
-        _,v,n=YUVA[k]; L.derile(nv,m['V'].ctypes.data,m['N'].ctypes.data,m['I'].ctypes.data,m['W'].ctypes.data,M_.ctypes.data,v.ctypes.data,n.ctypes.data); i.mesh=k; i.doku=m['d']; i.kes=m['kes']; i.num=-1; i.pal[:]=KIT[kit][0]; sc=sc*m['s']
+        kit=kit if kit in IN.KISI else ('bgk' if kit[0]=='b' else 'gk') if kit[1:] in('1','gk') else kit[0]+'8'; m=portreli(kit) if portre else kisi(kit); M_=IN.hazir(poz,faz,hiz,bas,an,t,don=roll); k=100+_sr[0]%120; _sr[0]+=1; nv=len(m['V'])
+        mesh_key=(kit,'portre') if portre else kit
+        if YUVA.get(k,(None,))[0]!=mesh_key:
+            v,n=np.empty((nv,3),'f4'),np.empty((nv,3),'f4'); YUVA[k]=(mesh_key,v,n); L.set_mesh(k,nv,len(m['T']),v.ctypes.data,n.ctypes.data,m['A'].ctypes.data,m['A'].ctypes.data,m['T'].ctypes.data); L.set_uv(k,m['UV'].ctypes.data,.8)
+            if portre: L.set_face(k,m['face'].ctypes.data,m['head'],m['hd'])
+        V=karakter.ifade(m,t) if portre and not uzak and t is not None else m['V']
+        _,v,n=YUVA[k]; L.derile(nv,V.ctypes.data,m['N'].ctypes.data,m['I'].ctypes.data,m['W'].ctypes.data,M_.ctypes.data,v.ctypes.data,n.ctypes.data); i.mesh=k; i.doku=m['d']; i.kes=m['kes']; i.num=-1; i.pal[:]=KIT[kit][0]; sc=sc*m['s']
         if profil is not None:
             # Scale the skinned geometry, not just the shirt. Transform normals too.
             v[:,0]*=profil.genislik; v[:,2]*=profil.derinlik

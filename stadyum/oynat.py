@@ -3,7 +3,7 @@ import sys,json,re,wave,itertools
 if __name__=='__main__' and len(sys.argv)>2:
     import os; _v=json.load(open(sys.argv[2])); os.environ['PANO']=_v.get('pano','KARAR ANI'); os.environ['DIL']=_v.get('dil','tr')
 from grafik import *
-import insan,reji,mekanik
+import insan,reji,mekanik,karakter
 PI=math.pi
 SAYI={'bir':1,'iki':2,'üç':3}
 VURGU=set()
@@ -11,6 +11,7 @@ TK=1.75   # dizilis ekraninda oyuncular buyuk cizilir
 class Film:
     def __init__(s,yol,sesdizin=None):
         with open(yol,encoding='utf-8') as dosya: s.v=json.load(dosya)
+        s.portre=karakter.sec(s.v)
         s.B=s.v['bolumler']; s.rek=bool(s.v.get('reklam')); s.sd=sesdizin or os.path.join(KOK,'ses',s.v['id']); n=len(s.B)
         s.ses=[s.oku(i) for i in range(n)]
         s.D=[len(x[0])/x[1] if x else len(s.B[i]['metin'].split())*.40+.3 for i,x in enumerate(s.ses)]
@@ -131,6 +132,8 @@ class Film:
             if k!='sahne': s.iz[k].sort(key=lambda q:q[0])
         s.top.sort(key=lambda q:q['t']); s.kam.sort(key=lambda q:q['t'])
         s.kes=sorted(set(s.kes)); s.fitc={}; s.sars=[q['t'] for q in s.dam]+[t+.16 for k in s.poz for t,p in s.poz[k] if p=='hamle']+[q['t']+q.get('sure',.6) for q in s.top if not isinstance(q.get('hedef','x'),str) and q['hedef'][1]<-.5]
+        if s.v.get('karakter_v4'):
+            mekanik.takip_ekle(s.iz,s.top,s.kes,s.TOP)
         if s.v.get('bitiris_kamera'):
             reji.bitiris_ekle(s)
     _rp=False; _tip=''; _uz=False
@@ -343,6 +346,11 @@ class Film:
                 d=h-p
                 return math.atan2(d[0],d[1])
         v=s.hiz(k,t)
+        if (s.v.get('karakter_v4') and not b and 'gk' not in k and e and e.get('kim')
+            and k[0]!=e['kim'][0] and (k[0]=='k')==bool(s.v.get('rakip_savunur'))):
+            tasiyan=e['kim']
+            hedef=s.yer(tasiyan,t)+.10*s.hiz(tasiyan,t)
+            return mekanik.markaj(p,hedef,float(np.linalg.norm(v)),s._surus(k,t))
         if np.linalg.norm(v)>1.4 or (b and b[-1][1]=='kos'):
             return s._surus(k,t)
         if e:
@@ -396,6 +404,8 @@ class Film:
             hiz = d / np.maximum(1.e-6, np.diff(q))
             boy = np.interp(hiz, [0,2,4,6,9], [2.35,2.45,2.8,3.35,4.05])
             if s.v3(): boy*=s.profil(k).adim
+            if s.v.get('karakter_v4'):
+                boy*=mekanik.tempo(s.profil(k),hiz,q)
             s._yl[k,bas] = q, np.r_[0.,np.cumsum(d)], np.r_[0.,np.cumsum(d/boy)]
         return s._yl[k,bas]
 
@@ -492,7 +502,7 @@ class Film:
                 elif v>=1.9: pz,fz='kos',s.adim(k,t) if s.v3() else yl/3.6
                 elif yakin: pz,fz='dur',t*1.05+f
                 else: pz,fz='bekle',t*.45+f
-            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(k) if s.v3() else None,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
+            o.append(fig(k,pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(k) if s.v3() else None,portre=k in s.portre,an=('s',k,d0,s._rp),t=t,bas=s.bas_yonu(k,t,yw,pz,top_),y=y0,pitch=pi,roll=ro,faz=fz,halka=.95 if s.secili(k,t) else 0.,uzak=s._uz,**({'sc':SC*TK} if (s.tahta(t) or {}).get('mevki') else {})))
         if (s.tahta(t) or {}).get('mevki'): s._nk=[]; return o
         return o+s.ekip_ciz(t)
     # --- tam kadro: senaryoda olmayan oyuncular dizilisi koruyarak topla birlikte hareket eder ---
@@ -544,7 +554,8 @@ class Film:
             if key not in s._ey: tq=np.arange(d0,d1+.1,.1); P=np.array([s.ekyer(q,cl(x,d0,d1),d0,d1) for x in tq]); s._ey[key]=(tq,np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))])
             yl=float(np.interp(t,*s._ey[key])); s._nk.append((q[0],p))
             pz,fz=('kaleci',t*.55) if 'gk' in q[0] else ('kos',yl/3.6) if v>1.9 else ('yuru',yl/2.0) if v>.6 and abs((vy-yw+PI)%(2*PI)-PI)<.9 else ('dur',yl/1.5+t*.3+j*.3) if v>.7 else ('bekle',t*.45+j*.31)
-            o.append(fig(q[0],pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(q[0]) if s.v3() else None,an=('e',d0,j,s._rp),t=t,bas=cl((by-yw+PI)%(2*PI)-PI,-1.15,1.15),faz=fz,halka=0.,uzak=s._uz))
+            o.append(fig(q[0],pz,p[0],p[1],yw,hiz=v*1.25,profil=s.profil(q[0]) if s.v3() else None,portre=q[0] in s.portre,an=('e',d0,j,s._rp),t=t,bas=cl((by-yw+PI)%(2*PI)-PI,-1.15,1.15),faz=fz,halka=0.,uzak=s._uz))
+        if s.v.get('hakem',True) is False: return o
         hy=lambda x:(lambda w:np.array([cl(w[0]*.6-7.5,-30,30),cl(w[2]+7.5,8,60)]))(np.mean([s.topyer(cl(x-y,d0,d1)) for y in (0,.4,.8,1.2,1.6)],0)); p=hy(t); a,c=max(d0,t-.1),min(d1,t+.1); V_=(hy(c)-hy(a))/max(.05,c-a); v=float(np.linalg.norm(V_)); o.append(fig('hk','kos' if v>1.6 else 'bekle',p[0],p[1],math.atan2(V_[0],V_[1]) if v>1.6 else math.atan2(b[0]-p[0],b[2]-p[1]),hiz=v*1.2,an=('h',d0,s._rp),t=t,faz=t*1.15 if v>1.6 else t*.4,halka=0.,uzak=s._uz))
         return o
     def secili(s,k,t): return any(c.get('tur')=='halka' and c.get('kim')==k and c['t']<=t<=c['bit'] for c in s.ciz)
@@ -557,6 +568,9 @@ class Film:
         return r,c
     def tek(s,c,t,n):
         tip=s._tip=c['tip']; u=cl((t-c['t'])/max(.01,n-c['t'])); lt=t-c['t']; fov=float(c.get('fov',.92)); ro=0.
+        if tip=='yayin_genis':
+            import yayin_kamera
+            return yayin_kamera.plan(s,t)
         if tip=='oyun':   # mac yayini: yandan, yuksek, topu yumusakca izler
             d0=s.donem(t); q=[s.topyer(cl(t+x,d0,s.TOP if len(s.kes)<2 else min([y-3e-3 for y in s.kes if y>d0+1e-6]+[s.TOP]))) for x in (-.9,-.6,-.3,0,.3,.6)]; b=np.mean(q,0); y=float(c.get('taraf',1)); m=float(c.get('uzak',30))*(1.04-.06*u); h=float(c.get('yuk',19)); of=float(c.get('kay',-2.5))
             g=np.array([b[0]*.55-1.2*y,0.6,b[2]+of]); return [np.array([cl(g[0]+y*m,-36.5,36.5),h,g[2]+3.0*(1-u)]),g,float(c.get('fov',.86)),float(np.hypot(m,h)),.012,0.]
@@ -622,7 +636,8 @@ class Film:
         if not s.v.get('yayin') and np.linalg.norm(bl-pb)>1.9 and np.linalg.norm(bl-pb)<9: z.yol([(pb[0],pb[2]),(bl[0],bl[2])],BE,1,ok=False,w=.30,al=.45)
         v=[q for q in s.top if 'hedef' in q and not isinstance(q['hedef'],str) and q['hedef'][1]<-.5 and q['t']+q.get('sure',.6)<=t and q['t']>=s.donem(t)-1e-6]
         if v: h=t-v[-1]['t']-v[-1].get('sure',.6); net=(v[-1]['hedef'][0],v[-1].get('son_yuk',.9),.69*math.exp(-h*4.65)*math.sin(h*14))
-        s._uz=c['tip'] in('oyun','genis'); cam=Kam(e,g,fov,roll=ro); m=c['tip'] in('genis','oyun'); mk=g if m else (e+g)/2
+        genis_yayin=c['tip']=='yayin_genis' and not rp
+        s._uz=c['tip'] in('oyun','genis','yayin_genis'); cam=Kam(e,g,fov,roll=ro); m=s._uz; mk=g if m else (e+g)/2
         # isik merkezi: bakilan nokta zemin izdusumu
         F_=s.oyuncular(t)
         if c['tip']=='yuz': F_=[i_ for i_ in F_ if math.hypot(i_.pos[0]-e[0],i_.pos[2]-e[2])>.74*float(c.get('uzak',6.5))]   # yakin planda kamerayi kapatanlari cizme
@@ -660,6 +675,9 @@ class Film:
         if rp and not rp.get('kanca') and not dm_: h_=t-rp['t']; w_=rp['bit']-t; bas(im,spr('tkr',tekraretiket),150,(440 if any(len(q['tuslar'])>2 and q['t']<=t<=q['bit'] for q in s.kmb) else 268) if not s.cipd or s.cipd[0][0]>t else 372,min(1,h_/.15,w_/.15)); im[:8]=im[-8:]=Y
         n=s.B and max(i for i in range(len(s.B)) if t>=s.SS[i]-1e-6 or i==0)
         cd=[q for q in s.cipd if q[0]<=t]
+        # Geniş planda 340..1210 arası topa ve oyunculara ayrılır.
+        ust_dolu=genis_yayin and ((cd and s.v.get('cipler')) or any(q['t']<=t<=q['bit']+.2 for q in s.kmb))
+        sonuc=genis_yayin and any(q['t']<=t<=q['bit'] for q in s.dam)
         if cd and s.v.get('cipler'):
             t0=s.cipd[0][0]; dz={}
             for a,i,du in cd: dz[i]=(du,a)
@@ -674,7 +692,15 @@ class Film:
         for q in s.kart:
             if q['t']<=t<=q['bit']+.25: k=bk((t-q['t'])/.28); bas(im,spr(('q',q['yazi']),lambda:soru(q.get('ust','FORUM SORUSU'),q['yazi'])),W/2,float(q.get('y',470)),1-ss(q['bit'],q['bit']+.25,t),.7+.3*k)
         for q in s.dam:
-            if q['t']<=t<=q['bit']: k=eo((t-q['t'])/.16); bas(im,spr(('d',q['yazi']),lambda:damga(q['yazi'],RENK[q.get('renk','kirmizi')])),W/2,float(q.get('y',455)),k*(1-ss(q['bit']-.2,q['bit'],t)),(1.8-.8*k)*min(1,930/CACHE[('d',q['yazi'])].shape[1]))
+            if q['t']<=t<=q['bit']:
+                k=eo((t-q['t'])/.16)
+                sp=spr(('d',q['yazi']),lambda:damga(q['yazi'],RENK[q.get('renk','kirmizi')]))
+                if genis_yayin:
+                    x,y,w=(967,140,192) if ust_dolu else (W/2,265,850)
+                    olcek=(.88+.12*k)*min(w/sp.shape[1],116/sp.shape[0])
+                else:
+                    x,y,olcek=W/2,float(q.get('y',455)),(1.8-.8*k)*min(1,930/sp.shape[1])
+                bas(im,sp,x,y,k*(1-ss(q['bit']-.2,q['bit'],t)),olcek)
         for q in s.tus:
             if q['t']-.05<=t<=q['bit']+.2:
                 h=t-q['t']; o=1-ss(q['bit'],q['bit']+.2,t); f=q.get('sol',[0,0]); g_=q.get('sag',[0,0]); sw=1. if q.get('basili') else ss(0,.18,h)*(1-ss(.45,.6,h%1.3)) 
@@ -691,7 +717,10 @@ class Film:
         sr=s.v.get('seri')      # dizi rozeti: ilk 1.9 saniye
         if sr and t<1.9 and not s.rek: bas(im,spr(('srk',sr['ad'],sr['no']),lambda:baslik(sr['ad'],f"BÖLÜM {sr['no']}")),W/2,452,min(1,t/.12)*(1-ss(1.65,1.9,t)),.85+.15*bk(t/.25))
         ab=t-(s.TOP-2.0)
-        if ab>0 and not s.rek: bas(im,spr('abone',lambda:aboneres(s.v.get('yarin',''))),W/2,600 if dm_ else 430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374,cl(ab/.15),bk(ab/.3)*(1+.03*math.sin(ab*9)))
+        if ab>0 and not s.rek and not (ust_dolu or sonuc):
+            y=265 if genis_yayin else 600 if dm_ else 430 if s.cipd or any(q['bit']>=s.TOP-1.5 for q in s.kmb) else 374
+            olcek=.90*eo(ab/.25) if genis_yayin else bk(ab/.3)*(1+.03*math.sin(ab*9))
+            bas(im,spr('abone',lambda:aboneres(s.v.get('yarin',''))),W/2,y,cl(ab/.15),olcek)
         for q in s.tek_:      # tekrar gecisi: parlak serit
             for x_ in ((q['bit'],) if q.get('kanca') else (q['t'],q['bit'])):
                 if (q.get('devam') and x_==q['t']) or any(d.get('devam') and abs(d['t']-x_)<.001 for d in s.tek_): continue
@@ -735,7 +764,7 @@ class Film:
         """kontrol edilen oyuncu: numara, ad, yorgunluk cubugu"""
         q=[c for c in s.ciz if c['tur']=='halka' and c['t']<=t<=c['bit']]
         if not q: return
-        k=q[-1]['kim']; ad=s.v.get('adlar',{}).get(k,'OYUNCU'); en=cl(.86-.0045*s.yolu(k,t)*1.0,.25,1); e=round(en*50)/50; bas(im,spr(('okr',k,e),lambda:oyuncuplaka(k[1:],ad,e)),180,1735,1)
+        k=q[-1]['kim']; ad=s.v.get('adlar',{}).get(k,'OYUNCU'); en=cl(.86-.0045*s.yolu(k,t)*1.0,.25,1); e=round(en*50)/50; bas(im,spr(('okr',k,ad,e),lambda:oyuncuplaka(k[1:],ad,e)),180,1735,1)
     def radar(s,im,t):
         w,h=420,190; x0,y0=W//2-w//2+96,1640; bas(im,spr('rd',radarzemin),x0+w/2,y0+h/2,1); K_=im.shape[1]/W*16; pt=lambda p:(int((x0+w-14-(p[1]/104)*(w-28))*K_),int((y0+h/2-p[0]/34*(h/2-10))*K_))   # kale sagda
         for k,p in getattr(s,'_nk',[]):
